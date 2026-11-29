@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { clipExists, discoverNumberedClips, discoverRestrictedClips, keepCatalogVideoPlaying } from '../../src/scripts/learn/catalogVideo';
+import { clipExists, discoverNumberedClips, discoverRestrictedClips, keepCatalogVideoPlaying, RESTRICTED_CLIP_BASES } from '../../src/scripts/learn/catalogVideo';
 
 describe('learn catalog looping video', () => {
   const page = readFileSync('src/pages/learn.astro', 'utf8');
@@ -241,6 +241,18 @@ describe('catalog videos follow the same login rule as 每日市場精讀', () =
   it('crops to the top two fifths when not full and shows the whole frame when full', () => {
     expect(css).toMatch(/\.learn-catalog-video:not\(\[data-full="true"\]\)\s*\{[^}]*aspect-ratio:\s*832\s*\/\s*217\.6/);
     expect(css).toMatch(/\.learn-catalog-video:not\(\[data-full="true"\]\) video[^{]*\{[^}]*top:\s*0/);
+  });
+});
+
+describe('restricted series list', () => {
+  it('covers prison.mp4 and palais.mp4, and learn.astro loads every series', () => {
+    expect(RESTRICTED_CLIP_BASES).toEqual([
+      'https://tymultiverse.cc/images/people/prison',
+      'https://tymultiverse.cc/images/people/palais',
+    ]);
+    const page = readFileSync('src/pages/learn.astro', 'utf8');
+    expect(page).toContain('RESTRICTED_CLIP_BASES');
+    expect(page).not.toMatch(/discoverRestrictedClips\(clipExists\)/);
   });
 });
 

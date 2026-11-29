@@ -9,10 +9,14 @@ const WATCHDOG_MS = 3000;
 
 export const CATALOG_CLIP_BASE = 'https://tymultiverse.cc/images/people/walking';
 export const CATALOG_MAX_NUMBERED_CLIPS = 200;
-/** prison.mp4, prison2.mp4 ... only join the rotation for viewers allowed to see the full presenter (data-full="true"). */
-export const RESTRICTED_CLIP_BASE = 'https://tymultiverse.cc/images/people/prison';
+/** prison.mp4, palais.mp4 series (and their numbered successors) only join the rotation for viewers allowed to see the full presenter (data-full="true"). */
+export const RESTRICTED_CLIP_BASES = [
+  'https://tymultiverse.cc/images/people/prison',
+  'https://tymultiverse.cc/images/people/palais',
+];
+export const RESTRICTED_CLIP_BASE = RESTRICTED_CLIP_BASES[0];
 
-/** Finds the restricted playlist: prison.mp4, then prison2.mp4 through the first missing number. */
+/** Finds one restricted series: name.mp4, then name2.mp4 through the first missing number. */
 export async function discoverRestrictedClips(
   exists: (url: string) => Promise<boolean>,
   base = RESTRICTED_CLIP_BASE,
