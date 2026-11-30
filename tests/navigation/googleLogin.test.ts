@@ -13,3 +13,11 @@ it('uses the Google identity provider only when explicitly requested', () => {
   expect(page).toContain("Astro.url.searchParams.get('provider') === 'google'");
   expect(page).toContain('kc_idp_hint=google');
 });
+
+it('opens both sign-in links as full document navigations', () => {
+  const nav = readFileSync('src/components/Nav.astro', 'utf8');
+  for (const marker of ['data-auth-link', 'data-google-login']) {
+    const link = nav.match(new RegExp('<a\\b[^>]*' + marker + '[^>]*>'));
+    expect(link?.[0]).toContain('data-astro-reload');
+  }
+});
