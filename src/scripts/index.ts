@@ -1761,7 +1761,7 @@ function buildMacroRelease(event: MacroEvent) {
 // separateAxes: series in different units (e.g. USD/TWD, JPY/USD, dollar index) share the date axis but each of the
 // first three gets its own y-axis (left, right, outer right) drawn in that series' color.
 export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMetricFormat, indicatorLabel: string, comparisons: Array<{ indicator: MacroIndicator; format: MacroMetricFormat; label: string }> = [], options: { separateAxes?: boolean; hiddenSeries?: Set<string> } = {}): HTMLElement {
-    options.hiddenSeries ??= new Set<string>();
+    const hiddenSeries = options.hiddenSeries ?? new Set<string>();
     const wrap = document.createElement('section');
     wrap.className = 'macro-trend-chart';
     const heading = document.createElement('h6'); heading.className = 'macro-trend-title';
@@ -1793,7 +1793,7 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
     const points = inView(allPoints);
     const comparisonLines = allComparisonLines.map(line => ({ ...line, values: inView(line.values) }));
     const retailYear = inView(allRetailYear), expected = inView(allExpected), consensus = inView(allConsensus);
-    const redraw = () => wrap.replaceWith(buildMacroTrendChart(indicator, format, indicatorLabel, comparisons, options));
+    const redraw = () => wrap.replaceWith(buildMacroTrendChart(indicator, format, indicatorLabel, comparisons, { ...options, hiddenSeries }));
     addChartControls(wrap, chartKey, dates, redraw, marketLocale() === 'zh-TW');
     const periods = [...new Set([...points.map((point) => point.period), ...comparisonLines.flatMap((line) => line.values.map((point) => point.period)), ...retailYear.map((point) => point.period), ...expected.map((point) => point.period), ...consensus.map((point) => point.period)])].sort();
     const periodIndex = new Map(periods.map((period, index) => [period, index]));
@@ -1849,15 +1849,15 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
     for (let tick = 0; tick <= 3; tick++) {
         const value = low + ((high - low) * tick) / 3, tickY = y(value);
         add('line', { x1: String(left), x2: String(width - right), y1: String(tickY), y2: String(tickY), class: 'macro-trend-gridline' });
-        add('text', { x: String(left - 6), y: String(tickY + 3), 'text-anchor': 'end', class: 'macro-trend-axis-label', ...(separate ? { style: `fill:${toneColor('base')}` } : {}) }, tickText(value, format, indicator.unit));
+        add('text', { x: String(left - 6), y: String(tickY + 3), 'text-anchor': 'end', class: 'macro-trend-axis-label', 'data-macro-axis': '0', ...(separate ? { style: `fill:${toneColor('base')}` } : {}) }, tickText(value, format, indicator.unit));
         for (let axis = 1; axis < axisCount; axis++) {
             const owner = series.find((item) => item.axis === axis)!;
             const axisValue = ranges[axis].low + ((ranges[axis].high - ranges[axis].low) * tick) / 3;
             const onLeft = axis === 3;
-            add('text', { x: String(onLeft ? left - 46 : width - right + 4 + (axis - 1) * 40), y: String(tickY + 3), 'text-anchor': onLeft ? 'end' : 'start', class: 'macro-trend-axis-label', style: `fill:${toneColor(owner.tone)}` }, tickText(axisValue, owner.format, owner.unit));
+            add('text', { x: String(onLeft ? left - 46 : width - right + 4 + (axis - 1) * 40), y: String(tickY + 3), 'text-anchor': onLeft ? 'end' : 'start', class: 'macro-trend-axis-label', 'data-macro-axis': String(axis), style: `fill:${toneColor(owner.tone)}` }, tickText(axisValue, owner.format, owner.unit));
         }
     }
-    if (!outerLeft) add('text', { x: '10', y: String(top + plotHeight / 2), transform: `rotate(-90 10 ${top + plotHeight / 2})`, 'text-anchor': 'middle', class: 'macro-trend-axis-title', ...(separate ? { style: `fill:${toneColor('base')}` } : {}) }, displayUnit);
+    if (!outerLeft) add('text', { x: '10', y: String(top + plotHeight / 2), transform: `rotate(-90 10 ${top + plotHeight / 2})`, 'text-anchor': 'middle', class: 'macro-trend-axis-title', 'data-macro-axis': '0', ...(separate ? { style: `fill:${toneColor('base')}` } : {}) }, displayUnit);
     add('line', { x1: String(left), x2: String(width - right), y1: String(top + plotHeight), y2: String(top + plotHeight), class: 'macro-trend-axis' });
     const pathOn = (axis: number, values: Array<{period:string;value:number}>) => values.map((point, index) => `${index === 0 ? 'M' : 'L'} ${x(point.period).toFixed(1)} ${yOn(axis, point.value).toFixed(1)}`).join(' ');
     series.forEach((item) => add('path', { d: pathOn(item.axis, item.values), class: `macro-trend-line macro-trend-line--${item.tone}`, style: `--tone:${toneColor(item.tone)}` }));
@@ -1924,7 +1924,7 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
         series.forEach((item, index) => {
             const value = macroValueAtOrBefore(item.values, period);
             const marker = markers[index];
-            if (options.hiddenSeries?.has(item.code ?? item.tone)) {
+            if (hiddenSeries.has(item.code ?? item.tone)) {
                 marker.style.display = 'none';
                 return;
             }
@@ -1933,7 +1933,7 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
             marker.setAttribute('cx', String(x(value.period))); marker.setAttribute('cy', String(yOn(item.axis, value.value)));
             const entry = document.createElement('span'); entry.className = 'macro-trend-readout-item';
             entry.style.setProperty('--tone', toneColor(item.tone));
-            const name = series.length > 1 || format === 'sales' || options.hiddenSeries ? item.label : marketText('Actual', '實際');
+            const name = item.label;
             // A carried-forward close (another market's calendar) shows its own date.
             entry.textContent = `${name} ${describeMacroPoint(value, item.format, item.unit, item.code)}${value.period === period ? '' : ` (${value.period.slice(5)})`}`;
             readout.append(entry);
@@ -1964,33 +1964,45 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
     add('text', { x: String(left + plotWidth / 2), y: String(height - 1), 'text-anchor': 'middle', class: 'macro-trend-axis-title' }, marketText('Date', '日期'));
     bindChartZoom(svg, chartKey, dates, redraw, { left: left / width, right: (width - right) / width });
     wrap.append(svg, readout);
-    if (series.length > 1 || options.hiddenSeries) {
+    if (series.length > 1 || hiddenSeries.size || options.hiddenSeries) {
         const legend = document.createElement('div'); legend.className = 'macro-trend-legend macro-trend-legend--series';
+        const updateAxes = () => {
+            const visibleAxes = new Map<number, MacroSeriesTone>();
+            for (const item of series) {
+                if (!hiddenSeries.has(item.code ?? item.tone) && !visibleAxes.has(item.axis)) {
+                    visibleAxes.set(item.axis, item.tone);
+                }
+            }
+            svg.querySelectorAll<SVGElement>('[data-macro-axis]').forEach(node => {
+                const tone = visibleAxes.get(Number(node.dataset.macroAxis));
+                node.style.display = tone ? '' : 'none';
+                if (tone && separate) node.style.fill = toneColor(tone);
+            });
+        };
         for (const item of series) {
-            const hiddenSeries = options.hiddenSeries;
             const key = item.code ?? item.tone;
-            const entry = document.createElement(hiddenSeries ? 'button' : 'span');
+            const entry = document.createElement('button');
+            entry.type = 'button';
             entry.className = `macro-trend-legend-item macro-trend-legend-item--${item.tone}`;
             entry.style.setProperty('--tone', toneColor(item.tone));
             entry.textContent = item.label;
-            if (entry instanceof HTMLButtonElement && hiddenSeries) {
-                entry.type = 'button';
-                const update = () => {
-                    const hidden = hiddenSeries.has(key);
-                    entry.setAttribute('aria-pressed', String(!hidden));
-                    svg.querySelectorAll<SVGElement>(`.macro-trend-line--${item.tone}, .macro-trend-point--${item.tone}`)
-                        .forEach(node => { node.style.display = hidden ? 'none' : ''; });
-                };
+            const update = () => {
+                const hidden = hiddenSeries.has(key);
+                entry.setAttribute('aria-pressed', String(!hidden));
+                svg.querySelectorAll<SVGElement>(`.macro-trend-line--${item.tone}, .macro-trend-point--${item.tone}`)
+                    .forEach(node => { node.style.display = hidden ? 'none' : ''; });
+            };
+            update();
+            entry.addEventListener('click', () => {
+                if (hiddenSeries.has(key)) hiddenSeries.delete(key);
+                else hiddenSeries.add(key);
                 update();
-                entry.addEventListener('click', () => {
-                    if (hiddenSeries.has(key)) hiddenSeries.delete(key);
-                    else hiddenSeries.add(key);
-                    update();
-                    showPoint(active, false);
-                });
-            }
+                updateAxes();
+                showPoint(active, false);
+            });
             legend.append(entry);
         }
+        updateAxes();
         wrap.append(legend);
     }
     // The Michigan expectation and the release consensus are annual rates: only the YoY CPI chart cites them.

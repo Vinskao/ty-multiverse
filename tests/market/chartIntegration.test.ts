@@ -66,6 +66,35 @@ it('toggles individual macro lines, their points, and readout through chart redr
   expect(document.querySelector('.macro-trend-readout')?.textContent).toContain('Capex');
 });
 
+it('uses the Taiwan positioning legend to hide several lines and their unused axes independently', () => {
+  const indicator = (code: string, unit: string, value: string) => ({
+    code, name: code, unit, frequency: 'daily', value, referencePeriod: '2026-11-27',
+    history: [{ period: '2025-03-28', value }, { period: '2026-11-27', value }],
+  });
+  const chart = buildMacroTrendChart(indicator('TW_MARGIN_BALANCE', 'TWD 100 million', '3160.23'), 'raw', 'Margin balance', [
+    { indicator: indicator('TW_MARKET_TURNOVER', 'TWD 100 million', '3271.13'), format: 'raw', label: 'Turnover' },
+    { indicator: indicator('TX_ROLL_EXCESS_SPREAD', 'points', '101'), format: 'raw', label: 'Roll premium' },
+    { indicator: indicator('TW_MARGIN_MAINTENANCE', 'percent', '154.31'), format: 'raw', label: 'Maintenance ratio' },
+  ], { separateAxes: true });
+  document.body.append(chart);
+  const toggles = [...chart.querySelectorAll<HTMLButtonElement>('.macro-trend-legend button')];
+  const lines = [...chart.querySelectorAll<SVGElement>('.macro-trend-line')];
+  const axis = (index: number) => [...chart.querySelectorAll<SVGElement>(`[data-macro-axis="${index}"]`)];
+  expect(toggles).toHaveLength(4);
+  toggles[0].click();
+  toggles[3].click();
+  expect(lines.map(line => line.style.display)).toEqual(['none', '', '', 'none']);
+  expect(chart.querySelector('.macro-trend-readout')?.textContent).toContain('Turnover');
+  expect(chart.querySelector('.macro-trend-readout')?.textContent).not.toContain('Maintenance ratio');
+  expect(axis(0)).toHaveLength(5);
+  expect(axis(0).every(node => node.style.display === '')).toBe(true);
+  expect(axis(2)).toHaveLength(4);
+  expect(axis(2).every(node => node.style.display === 'none')).toBe(true);
+  toggles[3].click();
+  expect(axis(2).every(node => node.style.display === '')).toBe(true);
+  expect(lines[0].style.display).toBe('none');
+});
+
 it('switches the three bias series and identifies the missing indices', () => {
   document.body.innerHTML = '<section id="macro-leverage"></section>';
   const indicators = ['TW_TAIEX_BIAS_20', 'US_SP500_BIAS_20', 'US_SOX_BIAS_20', 'TW_TAIEX_BIAS_60', 'US_SOX_BIAS_60'].map((code, i) => ({
