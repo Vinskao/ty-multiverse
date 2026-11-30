@@ -259,7 +259,7 @@ export class AuthService {
   }
 
   // 測試登出功能 - 通過 Gateway 調用 Keycloak logout
-  public async testLogout(refreshToken: string, idToken?: string): Promise<any> {
+  public async testLogout(refreshToken: string | undefined, idToken?: string): Promise<any> {
     try {
       const gatewayUrl = config.api.gatewayUrl || config.api.baseUrl || TYMG_URL || TYMB_URL;
       
@@ -283,7 +283,9 @@ export class AuthService {
 
       // 構建請求體 - 使用 form-urlencoded 格式
       const formParams = new URLSearchParams();
-      formParams.append('refreshToken', refreshToken);
+      if (refreshToken) {
+        formParams.append('refreshToken', refreshToken);
+      }
       // 如果有 id_token，也添加到請求中（用於清除服務器端 session）
       if (idToken) {
         formParams.append('idToken', idToken);
@@ -410,8 +412,8 @@ export class AuthService {
       // 保存當前主題設置
       const currentTheme = localStorage.getItem('theme');
 
-      // Step 1: 如果有 refresh token，先調用 Gateway API 撤銷 token
-      if (refreshToken) {
+      // Step 1: 一律調用 Gateway 撤銷 token（refresh token 可能只在 HttpOnly cookie 裡）
+      {
         try {
           await this.testLogout(refreshToken, idToken);
         } catch (e) {

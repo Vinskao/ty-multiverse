@@ -213,11 +213,10 @@ export class NavController {
         idToken = urlParams.get('id_token');
       }
 
-      // 如果有 refreshToken，調用後端登出 API
-      if (refreshToken) {
+      // 一律調用後端登出 API：refresh token 現在在 HttpOnly cookie，JS 讀不到也要讓 gateway 撤銷並清 cookie
+      {
         try {
-          // 調用 logout API，傳遞 refreshToken 和 idToken
-          await logout.logout(refreshToken, idToken || undefined);
+          await logout.logout(refreshToken || undefined, idToken || undefined);
 
           // 等待一小段時間確保 Keycloak 處理完成
           await new Promise(resolve => setTimeout(resolve, 500));
