@@ -32,16 +32,18 @@ function render() {
     const line = document.createElement('div'); line.className = 'heat-row'; line.dataset.group = row.group;
     const tag = document.createElement('b'); tag.className = 'heat-tag'; tag.textContent = row.label;
     line.append(tag);
+    const view = document.createElement('span'); view.className = 'heat-view';
     row.parts.forEach((part, index) => {
-      if (index) line.append(document.createTextNode(' · '));
+      if (index) view.append(document.createTextNode(' · '));
       const node = part.href ? Object.assign(document.createElement('a'), { href: part.href }) : document.createElement('span');
       node.textContent = part.text;
-      line.append(node);
+      view.append(node);
     });
-    if (rowIndex === lastRow) { const note = document.createElement('small'); note.textContent = heat.footnote; line.append(note); }
+    if (rowIndex === lastRow) { const note = document.createElement('small'); note.textContent = heat.footnote; view.append(note); }
     const track = document.createElement('span'); track.className = 'heat-marquee-track';
-    track.append(...Array.from(line.childNodes));
-    line.append(track);
+    track.append(...Array.from(view.childNodes));
+    view.append(track);
+    line.append(view);
     return line;
   }));
   el.hidden = false;
@@ -49,9 +51,10 @@ function render() {
   el.querySelector('button')!.onclick = () => { el.hidden = true; try { sessionStorage.setItem(heat.key, '1'); } catch { /* private mode */ } };
   const measure = () => text.querySelectorAll<HTMLElement>('.heat-row').forEach((line) => {
     const track = line.querySelector<HTMLElement>('.heat-marquee-track');
-    line.classList.toggle('heat-marquee', !!track && track.scrollWidth > line.clientWidth + 2);
+    const room = line.querySelector<HTMLElement>('.heat-view')?.clientWidth ?? line.clientWidth;
+    line.classList.toggle('heat-marquee', !!track && track.scrollWidth > room + 2);
     if (track) {
-      const distance = Math.max(0, track.scrollWidth - line.clientWidth);
+      const distance = Math.max(0, track.scrollWidth - room);
       track.style.setProperty('--heat-marquee-distance', `${distance}px`);
       track.style.setProperty('--heat-marquee-duration', `${Math.max(8, Math.min(24, distance / 34))}s`);
     }

@@ -104,3 +104,13 @@ it('links only same-site paths, whatever the server sends', () => {
   const heat = pickHeat(odd, 'zh')!;
   expect(heat.rows.flatMap((row) => row.parts.map((part) => part.href))).toEqual([null, null, null]);
 });
+
+it('keeps the pulse rings inside the bar and the market tag still while the headline scrolls', () => {
+  const css = readFileSync(join(process.cwd(), 'src/styles/market-heat.css'), 'utf8');
+  const astro = readFileSync(join(process.cwd(), 'src/components/MarketHeat.astro'), 'utf8');
+  const shock = css.match(/@keyframes heat-shock\s*\{[^@]*?scale\(([\d.]+)\)\s*;?\s*opacity:0\}/)!;
+  expect(Number(shock[1])).toBeLessThanOrEqual(1.6);                       // 30px ring x 2.6 spilled into a blank green arch at the top-left
+  expect(css).toMatch(/\.heat-view\s*\{[^}]*overflow:\s*hidden/);          // only the text scrolls, under the fixed tag
+  expect(astro).toMatch(/heat-view/);
+  expect(astro).not.toMatch(/track\.append\(\.\.\.Array\.from\(line\.childNodes\)\)/);
+});
