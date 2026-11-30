@@ -11,14 +11,17 @@ export const WRITING_GUIDE = {
     'Quant Finance 段落依序：問題（常見做法為何失真）→ 定義與公式（單位、頻率、公布時差）→ 用公開資料的逐步算例 → 實作對應（缺值、修正、時區、前視偏誤）→ 敏感度與反例 → 限制（不是投資建議）→ 參考資料。',
     '加一段「踩過的坑」或檢查清單：別人最可能卡住的地方，以及怎麼避開。',
     '數字、測試數、上線狀態都要能核對；計畫、程式完成、測試通過、正式上線分開寫。',
+    '每篇至少一張 Mermaid 流程圖（```mermaid + flowchart TD），畫出文章講的流程或架構。這張圖會做成正方形圖片發到社群，所以要在手機上看得清楚：由上往下、每個框的文字 16 字以內、一張圖 5 個框以內最好（超過會自動拆成多張）。',
   ],
   forbidden: [
     '「決策一、決策二…」「最近幾天」「本週」「下一步」這類日記結構。',
     '一篇拼多個主題；沒有程式碼或公式；「更穩定」「提升體驗」這類無法驗證的形容。',
-    '金鑰、帳戶資料、內網位址、私人報告。',
+    '金鑰、帳戶資料、內網位址、私人報告、個人 email。',
+    '色情或成人內容（含遊戲 mod 的相關細節）。',
   ],
 } as const;
 
+const MAX_LABEL = 16; // same limit as Maya Sawa's blog_social.MAX_LABEL
 const DIARY = /開發紀錄|工程紀錄|研究室開發|近期|最近幾天|本週|決策[一二三四五六七八九十]|下一步/;
 const SECTIONS = {
   'Software Engineering': [['問題'], ['原理', '機制'], ['實作'], ['替代方案'], ['驗證'], ['限制'], ['參考資料']],
@@ -49,12 +52,20 @@ export function auditArticle(markdown: string): string[] {
   if (!headings.some(h => h.includes('替代方案')) || !/^\|.*\|\s*$/m.test(body)) {
     if (kind !== 'Quant Finance') problems.push('替代方案要用表格比較至少兩個做法');
   }
-  const fences = (body.match(/^```/gm) ?? []).length / 2;
+  // a flowchart is not code: mermaid fences do not count towards the code (or formula) requirement
+  const fences = (body.replace(/^```mermaid[\s\S]*?^```/gm, '').match(/^```/gm) ?? []).length / 2;
   if (kind === 'Quant Finance') {
     if (!/\$\$[\s\S]+?\$\$/.test(body) && fences < 1) problems.push('Quant Finance 文章要有公式（$$…$$ 或程式碼區塊）');
   } else if (fences < 2) {
     problems.push('Software Engineering 文章要有至少兩段真實程式碼');
   }
+  const charts = [...body.matchAll(/^```mermaid[ \t]*\r?\n([\s\S]*?)^```/gm)].map(m => m[1].trim())
+    .filter(chart => /^(flowchart|graph)\s+(TB|TD|BT|LR|RL)\b/i.test(chart));
+  if (!charts.length) problems.push('要有至少一張 Mermaid 流程圖（```mermaid + flowchart TD），它也是社群貼文的圖片');
+  const labels = charts.flatMap(chart => [...chart.matchAll(/[\[({]\s*"?([^"\])}]+)"?\s*[\])}]|\|([^|]+)\|/g)]
+    .map(m => (m[1] ?? m[2]).replace(/<br\s*\/?>/g, '').trim()));
+  const long = labels.filter(label => [...label].length > MAX_LABEL);
+  if (long.length) problems.push(`流程圖的框或箭頭文字要在 ${MAX_LABEL} 字以內，手機才看得清楚：${long.map(l => l.slice(0, 12) + '…').join('、')}`);
   return problems;
 }
 
@@ -76,6 +87,14 @@ publishDate: "${now.toISOString()}"
 ## 原理
 
 機制與一手來源。
+
+## 流程
+
+\`\`\`mermaid
+flowchart TD
+  A["輸入"] --> B["處理"]
+  B --> C["輸出"]
+\`\`\`
 
 ## 實作
 

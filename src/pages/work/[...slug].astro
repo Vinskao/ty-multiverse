@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { readBlog } from '../../services/server/blog';
 import { renderArticle } from '../../scripts/work/markdown';
 import ArticleSidebar from '../../components/ArticleSidebar.astro';
+import MermaidLoader from '../../components/MermaidLoader.astro';
 import { articleTopic } from '../../scripts/work/articleTopic';
 import { sortArticles } from '../../scripts/work/catalog';
 import { articleStructuredData, isDailyReading } from '../../scripts/seo/articleSeo';
@@ -27,6 +28,7 @@ const html = article ? renderArticle(article.content) : '';
     {article ? <>
       <header class="knowledge-header"><p class="knowledge-eyebrow">{articleTopic(article)} / ENGINEERING NOTES</p><h1>{article.title}</h1>{!article.tags.includes('Daily Reading') && <p class="knowledge-intro">{article.description}</p>}<time datetime={article.publishDate}>{article.publishDate.slice(0,10)}</time><div class="knowledge-tags">{article.tags.map(tag => <span>{tag}</span>)}</div></header>
       <article class="knowledge-prose" set:html={html} />
+      {html.includes('class="mermaid"') && <MermaidLoader />}
     </> : <h1>{status === 404 ? '找不到文章' : '文章服務暫時無法使用，請稍後再試。'}</h1>}
     </div>
   </div>

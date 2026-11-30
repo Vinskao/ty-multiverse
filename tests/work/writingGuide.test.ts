@@ -7,8 +7,10 @@ import { auditArticle, articleTemplate, WRITING_GUIDE } from '../../src/scripts/
 const front = (tags: string, title = '不加依賴的 OpenTimestamps') =>
   `---\nslug: x\ntitle: "${title}"\ndescription: d\ncategory: Software Engineering\ntags: [${tags}]\npublishDate: "2026-10-28T17:00:00+08:00"\n---\n`;
 const code = '```ts\nconst a = 1;\n```\n';
+// 2026-11-30: every article needs a phone-readable flowchart (see articleMermaid.test.ts).
+const flow = '## 流程\n```mermaid\nflowchart TD\n  A["輸入"] --> B["輸出"]\n```';
 const software = front('Software Engineering, Python') + [
-  '## 問題\n輸入、輸出、限制。', '## 原理\n機制。', `## 實作\n${code}${code}`,
+  '## 問題\n輸入、輸出、限制。', '## 原理\n機制。', flow, `## 實作\n${code}${code}`,
   '## 替代方案\n| 方案 | 取捨 |\n|---|---|\n| A | B |', '## 驗證\n`test_x`', '## 限制\n…', '## 參考資料\n- RFC',
 ].join('\n\n');
 
@@ -30,7 +32,7 @@ describe('the technical-article check', () => {
   it('asks a quant finance article for a formula and a worked example instead of code', () => {
     const finance = front('Quant Finance, Valuation', '一次性項目稅後還原的本益比') + [
       '## 問題\n…', '## 定義與公式\n$$PE = P / EPS$$', '## 算例\n2330：…', '## 實作對應\n缺值…',
-      '## 敏感度與反例\n…', '## 限制\n不是投資建議。', '## 參考資料\n- IFRS',
+      '## 敏感度與反例\n…', '## 限制\n不是投資建議。', '## 參考資料\n- IFRS', flow,
     ].join('\n\n');
     expect(auditArticle(finance)).toEqual([]);
     expect(auditArticle(finance.replace('$$PE = P / EPS$$', '本益比是股價除以盈餘。'))).toContain('Quant Finance 文章要有公式（$$…$$ 或程式碼區塊）');
