@@ -541,7 +541,7 @@ const diagrams: Record<DiagramId, string> = {
       RMQ["RabbitMQ 4.1 StatefulSet<br/>AMQP 5672 · Stream 5552"]
       PVC[("OCI Block Volume PVC<br/>50 GiB · persistent")]
       SECRET["Kubernetes Secret<br/>RabbitMQ credentials"]
-      CONSUMER["Consumer Pod<br/>Spring WebFlux + R2DBC"]
+      CONSUMER["Consumer Pod<br/>Rust (tokio + lapin + sqlx)"]
       PUBLISHER["Outbox Publisher<br/>confirm + retry/backoff"]
       RMQ --- PVC
       SECRET -.-> RMQ
@@ -567,8 +567,8 @@ const diagrams: Record<DiagramId, string> = {
     class PVC,SECRET infra`,
 
   webfluxConsumerFlow: `flowchart TD
-    Q["Classic work queue"] --> C["WebFlux consumer"]
-    C --> TX["Reactive transaction"]
+    Q["Classic work queue"] --> C["Rust consumer"]
+    C --> TX["Database transaction"]
     TX --> WRITE["Write business data"]
     TX --> EVENT["Insert BusinessEvent into outbox"]
     WRITE --> COMMIT["Commit both writes"]
@@ -603,7 +603,7 @@ const diagrams: Record<DiagramId, string> = {
       K2["startupProbe<br/>/actuator/health"]
       K3["readinessProbe<br/>/actuator/health/readiness"]
       K4["livenessProbe<br/>/actuator/health/liveness"]
-      C["Consumer Pod<br/>Spring Boot WebFlux<br/>Reactive RabbitMQ + R2DBC"]
+      C["Consumer Pod<br/>Rust<br/>lapin + sqlx"]
     end
 
     subgraph Biz["Business Queue Consumers"]

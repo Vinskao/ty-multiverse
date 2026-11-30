@@ -19,7 +19,7 @@
     "commonRole": { "zh": "Java 服務共用的例外處理、錯誤代碼與記錄工具。", "en": "Shared exception handling, error codes and logging tools for Java services." },
     "commonHelp": { "zh": "統一的 API 回應與錯誤格式、Servlet／WebFlux 例外轉換、日誌敏感資料遮罩、限流與重試，以及 outbox 事件格式。", "en": "Unified API responses and errors, Servlet/WebFlux exception mapping, masking of sensitive data in logs, rate limiting and retry, and the outbox event schema." },
     "consumerRole": { "zh": "接收 RabbitMQ 訊息，執行非同步工作與資料寫入。", "en": "Consumes RabbitMQ messages for asynchronous work and database writes." },
-    "consumerHelp": { "zh": "訊息重試、去重、ACK／NACK、資料一致性與反應式流程。", "en": "Retries, deduplication, ACK/NACK handling, data consistency and reactive flows." }
+    "consumerHelp": { "zh": "訊息重試、去重、ACK／NACK、斷路器與資料一致性。", "en": "Retries, deduplication, ACK/NACK handling, circuit breaking and data consistency." }
   },
   "diary": {
     "category": { "en": "Category", "zh": "分類" },
