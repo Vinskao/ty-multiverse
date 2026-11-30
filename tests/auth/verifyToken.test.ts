@@ -39,6 +39,24 @@ describe('verifyToken keeps the session through transient failures', () => {
     expect((await verify(401)).valid).toBe(false);
   });
 
+  it('notifies the navigation when the HttpOnly cookie renews the access token', async () => {
+    const fresh = jwt(1500);
+    vi.stubGlobal('fetch', vi.fn(async () =>
+      Response.json({ access_token: fresh, expires_in: 1500 })));
+    const { startTokenVerification, stopTokenVerification } = await import('../../src/services/api/auth');
+    const onRefreshed = vi.fn();
+    const onInvalid = vi.fn();
+    try {
+      startTokenVerification(jwt(-10), '', onRefreshed, onInvalid);
+      await vi.waitFor(() => expect(onRefreshed).toHaveBeenCalledWith(fresh, undefined));
+      expect(onInvalid).not.toHaveBeenCalled();
+      expect(localStorage.getItem('token')).toBe(fresh);
+      expect(localStorage.getItem('refreshToken')).toBeNull();
+    } finally {
+      stopTokenVerification();
+    }
+  });
+
   it('adopts tokens another tab already refreshed instead of logging out', async () => {
     const newer = jwt(600);
     localStorage.setItem('token', newer);

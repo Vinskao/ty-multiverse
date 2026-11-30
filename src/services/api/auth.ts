@@ -700,7 +700,7 @@ function getTokenVerificationDelay(token: string): number {
 function startTokenVerification(
   token: string,
   refreshToken: string,
-  onTokenRefreshed: (newToken: string, newRefreshToken: string) => void,
+  onTokenRefreshed: (newToken: string, newRefreshToken?: string) => void,
   onTokenInvalid: () => void
 ): void {
   // 清除現有的 interval
@@ -720,9 +720,9 @@ function startTokenVerification(
       return;
     }
 
-    if (result.tokenRefreshed && result.accessToken && result.refreshToken) {
+    if (result.tokenRefreshed && result.accessToken) {
       currentToken = result.accessToken;
-      currentRefreshToken = result.refreshToken;
+      currentRefreshToken = result.refreshToken ?? currentRefreshToken;
       onTokenRefreshed(result.accessToken, result.refreshToken);
     }
 
