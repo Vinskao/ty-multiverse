@@ -26,7 +26,16 @@ export type VisibilityView = {
   trend: Totals[]; pending: number; social?: SocialView | null; week?: string; thisWeek?: string[]; fixes: { runId: string; at: string | null; items: string[] }[];
 };
 
-export const PLATFORM_NAMES: Record<string, string> = { chatgpt: 'ChatGPT', grok: 'Grok', gemini: 'Gemini', claude: 'Claude' };
+export const PLATFORM_NAMES: Record<string, string> = { chatgpt: 'ChatGPT', grok: 'Grok', gemini: 'Gemini', claude: 'Claude', codex: 'Codex' };
+
+export function visiblePlatforms(cells: Cell[]): string[] {
+  const hasCodex = cells.some((cell) => cell.platform === 'codex');
+  return Object.keys(PLATFORM_NAMES).filter((platform) => platform !== 'codex' || hasCodex);
+}
+
+export function isPlatformLive(platform: string, totals?: PlatformTotals): boolean {
+  return AUTO_PLATFORMS.includes(platform) || platform === 'codex' || !!totals?.checked;
+}
 
 export function headline(view: VisibilityView): string {
   if (!view.latest) return `尚無已審核的檢視結果${view.pending ? `（${view.pending} 份待審）` : ''}`;
@@ -48,10 +57,10 @@ export function cellLabel(cell: Cell): string {
 export function platformLine(platform: string, totals: PlatformTotals | undefined): string {
   const name = PLATFORM_NAMES[platform] ?? platform;
   if (platform === 'grok') return 'Grok 已棄用';
-  if (!AUTO_PLATFORMS.includes(platform) && !totals?.checked) return `${name} 暫停（需 API 額度）`;
+  if (!isPlatformLive(platform, totals)) return `${name} 暫停（需 API 額度）`;
   if (!totals || !totals.checked) return `${name} 無法檢視`;
   return `${name} ${totals.appeared}/${totals.checked}${totals.bestRank ? ` · #${totals.bestRank}` : ''}`;
 }
 
-/** Checked without the owner: Gemini by the backend's free API probe, Claude by the Monday routine. ChatGPT / Grok need paid API credit. */
+/** Platforms whose checks go directly into the accepted results. */
 export const AUTO_PLATFORMS = ['gemini', 'claude'];

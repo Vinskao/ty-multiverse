@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AUTO_PLATFORMS, cellLabel, headline, platformLine, type VisibilityView } from '../../src/scripts/palais/aiVisibility';
+import { AUTO_PLATFORMS, cellLabel, headline, platformLine, visiblePlatforms, type Cell, type VisibilityView } from '../../src/scripts/palais/aiVisibility';
 
 const view = (over: Partial<VisibilityView> = {}): VisibilityView => ({
   latest: { id: 'a', at: '2026-11-17T19:00:00+00:00', checked: 8, appeared: 2, unavailable: 4, bestRank: 3 },
@@ -45,6 +45,17 @@ describe('fully automatic checks (2026-11-15)', () => {
     expect(platformLine('chatgpt', undefined)).toBe('ChatGPT 暫停（需 API 額度）');
     expect(platformLine('gemini', undefined)).toBe('Gemini 無法檢視');
   });
+});
+
+it('adds a separate Codex column when reviewed Codex data is available', () => {
+  const codex: Cell = {
+    keyword: '台股研究工具', platform: 'codex', status: 'unavailable', appeared: false,
+    rank: null, cited: false, snippet: '', competitors: [], change: 'unavailable',
+  };
+  expect(visiblePlatforms([])).toEqual(['chatgpt', 'grok', 'gemini', 'claude']);
+  expect(visiblePlatforms([codex])).toEqual(['chatgpt', 'grok', 'gemini', 'claude', 'codex']);
+  expect(platformLine('codex', undefined)).toBe('Codex 無法檢視');
+  expect(platformLine('codex', { checked: 1, appeared: 1, bestRank: 2 })).toBe('Codex 1/1 · #2');
 });
 
 // 2026-11-16: social follower / reach numbers shown under the AI visibility table.

@@ -69,7 +69,7 @@ import LinkedInJobsPanel from "./LinkedInJobsPanel.astro";
 </style>
 <script>
   import { northStarLine, type NorthStarWeek } from '../scripts/analytics/northStar';
-  import { AUTO_PLATFORMS, PLATFORM_NAMES, cellLabel, headline, socialChange, socialTrend, type VisibilityView } from '../scripts/palais/aiVisibility';
+  import { PLATFORM_NAMES, cellLabel, headline, isPlatformLive, socialChange, socialTrend, visiblePlatforms, type VisibilityView } from '../scripts/palais/aiVisibility';
 
   const token = () => window.localStorage.getItem('token') || window.localStorage.getItem('accessToken');
   const el = (tag: string, cls?: string, text?: string) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -112,12 +112,12 @@ import LinkedInJobsPanel from "./LinkedInJobsPanel.astro";
     badge.className = `aiv-badge ${view.latest?.appeared ? 'good' : 'none'}`;
     document.getElementById('ai-visibility-headline')!.textContent = headline(view);
 
-    const platforms = Object.keys(PLATFORM_NAMES);
+    const platforms = visiblePlatforms(view.cells);
     const cards = document.getElementById('ai-visibility-platforms')!;
     cards.replaceChildren();
     platforms.forEach((p) => {
       const totals = view.byPlatform[p];
-      const live = AUTO_PLATFORMS.includes(p) || !!totals?.checked;
+      const live = isPlatformLive(p, totals);
       const card = el('div', `aiv-card${!live ? ' off' : ''}${totals?.appeared ? ' hit' : ''}`);
       card.appendChild(el('strong', undefined, PLATFORM_NAMES[p]));
       if (p === 'grok') { card.appendChild(el('span', 'num', '已棄用')); }
