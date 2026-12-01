@@ -93,19 +93,20 @@ describe('platform cards', () => {
   });
 
   it('shows counts for a platform with accepted data', () => {
-    expect(platformCard('claude', { checked: 3, appeared: 0, bestRank: null }, undefined, [])).toEqual({ num: '0/3', note: '格出現', off: false });
-    expect(platformCard('claude', { checked: 3, appeared: 1, bestRank: 4 }, undefined, [])).toEqual({ num: '1/3', note: '最佳 #4', off: false });
+    expect(platformCard('claude', { checked: 3, appeared: 0, bestRank: null }, undefined, [])).toEqual({ num: '0/3', note: '格出現', off: false, detail: '' });
+    expect(platformCard('claude', { checked: 3, appeared: 1, bestRank: 4 }, undefined, [])).toEqual({ num: '1/3', note: '最佳 #4', off: false, detail: '' });
   });
 
   it('shows the Codex run that waits for review, clearly marked as not counted yet', () => {
     const pending = { checked: 3, appeared: 0, bestRank: null, unavailable: 0, week: '2026-W49' };
-    expect(platformCard('codex', undefined, pending, [])).toEqual({ num: '待審 0/3', note: '已送出，審核通過後才計入', off: false });
+    expect(platformCard('codex', undefined, pending, [])).toEqual({ num: '待審 0/3', note: '已送出，審核通過後才計入', off: false, detail: '' });
   });
 
   it('says why a live platform could not be checked instead of a bare dash', () => {
     const gemini = platformCard('gemini', undefined, undefined, [cell({ snippet: 'models/gemini-2.5-flash is no longer available to new users' })]);
     expect(gemini.num).toBe('—');
     expect(gemini.note).toBe('本週無法檢視：models/gemini-2.5-flash is no longer ava…');
+    expect(gemini.detail).toBe('models/gemini-2.5-flash is no longer available to new users');   // the whole reason, shown under the card
     expect(platformCard('gemini', undefined, undefined, []).note).toBe('本週無法檢視');
     expect(platformCard('codex', undefined, undefined, []).note).toBe('本週尚未送件');
   });

@@ -39,6 +39,7 @@ import LinkedInJobsPanel from "./LinkedInJobsPanel.astro";
   .aiv-card strong { font-size: 0.8rem; font-weight: 600; opacity: 0.75; overflow-wrap: anywhere; }
   .aiv-card .num { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .aiv-card small { font-size: 0.75rem; opacity: 0.65; }
+  .aiv-card .aiv-reason { overflow-wrap: anywhere; opacity: 0.85; }
   .aiv-card.off { border-style: dashed; opacity: 0.5; }
   .aiv-card.off .num { font-size: 1rem; }
   .aiv-card.hit .num { color: var(--aiv-hit); }
@@ -122,6 +123,7 @@ import LinkedInJobsPanel from "./LinkedInJobsPanel.astro";
       card.appendChild(el('strong', undefined, PLATFORM_NAMES[p]));
       card.appendChild(el('span', 'num', info.num));
       if (info.note) card.appendChild(el('small', undefined, info.note));
+      if (info.detail) { card.title = info.detail; card.appendChild(el('small', 'aiv-reason', info.detail)); }   // the full reason, not a truncated hint
       cards.appendChild(card);
     });
 
@@ -139,6 +141,7 @@ import LinkedInJobsPanel from "./LinkedInJobsPanel.astro";
           const td = tr.insertCell();
           td.className = cell?.appeared ? 'hit' : cell?.status === 'checked' ? 'miss' : 'na';
           td.appendChild(el('span', 'aiv-chip', cell ? cellLabel(cell) : '—'));
+          if (cell && cell.status !== 'checked' && cell.snippet) td.title = cell.snippet;
         });
       });
     }

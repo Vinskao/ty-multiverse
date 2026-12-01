@@ -39,16 +39,16 @@ export function visiblePlatforms(cells: Cell[]): string[] {
 export type PendingTotals = PlatformTotals & { unavailable: number; week: string };
 
 /** What one platform card says: accepted counts, a not-yet-counted Codex run, or why nothing could be checked. */
-export function platformCard(platform: string, totals: PlatformTotals | undefined, pending: PendingTotals | undefined, cells: Cell[]): { num: string; note: string; off: boolean } {
-  if (platform === 'grok') return { num: '已棄用', note: '', off: true };
-  if (!isPlatformLive(platform, totals)) return { num: '暫停', note: '需 API 額度', off: true };
-  if (totals?.checked) return { num: `${totals.appeared}/${totals.checked}`, note: totals.bestRank ? `最佳 #${totals.bestRank}` : '格出現', off: false };
+export function platformCard(platform: string, totals: PlatformTotals | undefined, pending: PendingTotals | undefined, cells: Cell[]): { num: string; note: string; off: boolean; detail: string } {
+  if (platform === 'grok') return { num: '已棄用', note: '', off: true, detail: '' };
+  if (!isPlatformLive(platform, totals)) return { num: '暫停', note: '需 API 額度', off: true, detail: '' };
+  if (totals?.checked) return { num: `${totals.appeared}/${totals.checked}`, note: totals.bestRank ? `最佳 #${totals.bestRank}` : '格出現', off: false, detail: '' };
   if (pending && (pending.checked || pending.unavailable)) {
-    return { num: pending.checked ? `待審 ${pending.appeared}/${pending.checked}` : '待審', note: '已送出，審核通過後才計入', off: false };
+    return { num: pending.checked ? `待審 ${pending.appeared}/${pending.checked}` : '待審', note: '已送出，審核通過後才計入', off: false, detail: '' };
   }
   const reason = cells.find((cell) => cell.platform === platform && cell.status !== 'checked' && cell.snippet)?.snippet.trim();
-  if (reason) return { num: '—', note: `本週無法檢視：${reason.length > 40 ? `${reason.slice(0, 40)}…` : reason}`, off: false };
-  return { num: '—', note: platform === 'codex' ? '本週尚未送件' : '本週無法檢視', off: false };
+  if (reason) return { num: '—', note: `本週無法檢視：${reason.length > 40 ? `${reason.slice(0, 40)}…` : reason}`, off: false, detail: reason };
+  return { num: '—', note: platform === 'codex' ? '本週尚未送件' : '本週無法檢視', off: false, detail: '' };
 }
 
 export function isPlatformLive(platform: string, totals?: PlatformTotals): boolean {
