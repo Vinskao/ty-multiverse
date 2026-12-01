@@ -23,6 +23,7 @@
   import { storageService } from '../services/core/storageService';
   import { mountNotifications, collectNotifications, emptyNotice } from '../scripts/notifications/center';
   import { loadReceipts, saveReceipts } from '../scripts/notifications/receipts';
+  import { notificationsSince } from '../scripts/notifications/since';
   let version = 0;
   let cleanup: (() => void) | undefined;
   async function check() {
@@ -37,7 +38,7 @@
     const username = storageService.get<string>(storageService.KEYS.USERNAME) || new URLSearchParams(location.search).get('username') || '';
     cleanup = mountNotifications(root, username || 'owner', [], lang, emptyNotice('none', lang));
     const collected = await collectNotifications({
-      token, username, lang, request: fetch, base: import.meta.env.BASE_URL || '/',
+      token, username, lang, request: fetch, since: notificationsSince(localStorage), base: import.meta.env.BASE_URL || '/',
       getDiary: () => createDiaryClient(config.api.backendUrl || '/tymb', () => token || '')<{ pending: boolean; triggeredAt: string | null; nextDueAt: string }>('/check-in', {}),
     });
     if (current !== version) return;
