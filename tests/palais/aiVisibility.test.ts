@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AUTO_PLATFORMS, cellLabel, headline, platformLine, visiblePlatforms, type Cell, type VisibilityView } from '../../src/scripts/palais/aiVisibility';
+import { AUTO_PLATFORMS, cellLabel, headline, platformCard, platformLine, visiblePlatforms, type Cell, type VisibilityView } from '../../src/scripts/palais/aiVisibility';
 
 const view = (over: Partial<VisibilityView> = {}): VisibilityView => ({
   latest: { id: 'a', at: '2026-11-17T19:00:00+00:00', checked: 8, appeared: 2, unavailable: 4, bestRank: 3 },
@@ -52,8 +52,9 @@ it('adds a separate Codex column when reviewed Codex data is available', () => {
     keyword: '台股研究工具', platform: 'codex', status: 'unavailable', appeared: false,
     rank: null, cited: false, snippet: '', competitors: [], change: 'unavailable',
   };
-  expect(visiblePlatforms([])).toEqual(['chatgpt', 'grok', 'gemini', 'claude']);
-  expect(visiblePlatforms([codex])).toEqual(['chatgpt', 'grok', 'gemini', 'claude', 'codex']);
+  // Dead platforms (ChatGPT needs API credit, Grok is retired) leave the panel; Gemini, Claude and Codex always have a card.
+  expect(visiblePlatforms([])).toEqual(['gemini', 'claude', 'codex']);
+  expect(visiblePlatforms([codex])).toEqual(['gemini', 'claude', 'codex']);
   expect(platformLine('codex', undefined)).toBe('Codex 無法檢視');
   expect(platformLine('codex', { checked: 1, appeared: 1, bestRank: 2 })).toBe('Codex 1/1 · #2');
 });
@@ -82,3 +83,30 @@ describe('social numbers', () => {
 });
 
 it('labels Grok as discontinued', () => expect(platformLine('grok', undefined)).toBe('Grok 已棄用'));
+
+
+describe('platform cards', () => {
+  const cell = (over: Partial<Cell>): Cell => ({ keyword: 'k', platform: 'gemini', status: 'unavailable', appeared: false, rank: null, cited: false, snippet: '', competitors: [], change: 'unavailable', ...over });
+
+  it('only shows ChatGPT or Grok when the latest accepted run actually has cells for them', () => {
+    expect(visiblePlatforms([cell({ platform: 'chatgpt', status: 'checked' })])).toEqual(['chatgpt', 'gemini', 'claude', 'codex']);
+  });
+
+  it('shows counts for a platform with accepted data', () => {
+    expect(platformCard('claude', { checked: 3, appeared: 0, bestRank: null }, undefined, [])).toEqual({ num: '0/3', note: '格出現', off: false });
+    expect(platformCard('claude', { checked: 3, appeared: 1, bestRank: 4 }, undefined, [])).toEqual({ num: '1/3', note: '最佳 #4', off: false });
+  });
+
+  it('shows the Codex run that waits for review, clearly marked as not counted yet', () => {
+    const pending = { checked: 3, appeared: 0, bestRank: null, unavailable: 0, week: '2026-W49' };
+    expect(platformCard('codex', undefined, pending, [])).toEqual({ num: '待審 0/3', note: '已送出，審核通過後才計入', off: false });
+  });
+
+  it('says why a live platform could not be checked instead of a bare dash', () => {
+    const gemini = platformCard('gemini', undefined, undefined, [cell({ snippet: 'models/gemini-2.5-flash is no longer available to new users' })]);
+    expect(gemini.num).toBe('—');
+    expect(gemini.note).toBe('本週無法檢視：models/gemini-2.5-flash is no longer ava…');
+    expect(platformCard('gemini', undefined, undefined, []).note).toBe('本週無法檢視');
+    expect(platformCard('codex', undefined, undefined, []).note).toBe('本週尚未送件');
+  });
+});

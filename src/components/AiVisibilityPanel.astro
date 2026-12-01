@@ -69,7 +69,7 @@ import LinkedInJobsPanel from "./LinkedInJobsPanel.astro";
 </style>
 <script>
   import { northStarLine, type NorthStarWeek } from '../scripts/analytics/northStar';
-  import { PLATFORM_NAMES, cellLabel, headline, isPlatformLive, socialChange, socialTrend, visiblePlatforms, type VisibilityView } from '../scripts/palais/aiVisibility';
+  import { PLATFORM_NAMES, cellLabel, headline, platformCard, socialChange, socialTrend, visiblePlatforms, type VisibilityView } from '../scripts/palais/aiVisibility';
 
   const token = () => window.localStorage.getItem('token') || window.localStorage.getItem('accessToken');
   const el = (tag: string, cls?: string, text?: string) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -117,13 +117,11 @@ import LinkedInJobsPanel from "./LinkedInJobsPanel.astro";
     cards.replaceChildren();
     platforms.forEach((p) => {
       const totals = view.byPlatform[p];
-      const live = isPlatformLive(p, totals);
-      const card = el('div', `aiv-card${!live ? ' off' : ''}${totals?.appeared ? ' hit' : ''}`);
+      const info = platformCard(p, totals, view.pendingByPlatform?.[p], view.cells);
+      const card = el('div', `aiv-card${info.off ? ' off' : ''}${totals?.appeared ? ' hit' : ''}`);
       card.appendChild(el('strong', undefined, PLATFORM_NAMES[p]));
-      if (p === 'grok') { card.appendChild(el('span', 'num', '已棄用')); }
-      else if (!live) { card.appendChild(el('span', 'num', '暫停')); card.appendChild(el('small', undefined, '需 API 額度')); }
-      else if (!totals?.checked) { card.appendChild(el('span', 'num', '—')); card.appendChild(el('small', undefined, '本週無法檢視')); }
-      else { card.appendChild(el('span', 'num', `${totals.appeared}/${totals.checked}`)); card.appendChild(el('small', undefined, totals.bestRank ? `最佳 #${totals.bestRank}` : '格出現')); }
+      card.appendChild(el('span', 'num', info.num));
+      if (info.note) card.appendChild(el('small', undefined, info.note));
       cards.appendChild(card);
     });
 
