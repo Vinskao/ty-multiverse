@@ -114,6 +114,7 @@ export function initSitePalette(
     if (key.key.toLowerCase() === 'k' && (key.ctrlKey || key.metaKey)) { key.preventDefault(); if (box.hidden) open(); else close(); }
   });
   if (opener) on(opener, 'click', open);
+  for (const trigger of doc.querySelectorAll('[data-site-search-trigger]')) on(trigger, 'click', open);
   on(box, 'click', (event) => {
     const target = event.target as Element;
     if (target === box || target.closest('[data-search-close]') || target.closest('a[href]')) close();

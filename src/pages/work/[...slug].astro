@@ -19,6 +19,7 @@ else {
 }
 Astro.response.status = status;
 const html = article ? renderArticle(article.content) : '';
+const marketReading = article && isDailyReading({ id: slug, tags: article.tags });
 ---
 <BaseLayout title={`${article?.title || (status === 404 ? '找不到文章' : '文章服務暫時無法使用')} | TY Multiverse`} description={article?.description} lang="zh-TW" indexable={status === 200 && !!article && !isDailyReading({ id: slug, tags: article.tags })}>
   {article && !isDailyReading({ id: slug, tags: article.tags }) && <script slot="head" type="application/ld+json" set:html={JSON.stringify(articleStructuredData(article, slug)).replace(/</g, '\u003c')} />}
@@ -26,8 +27,13 @@ const html = article ? renderArticle(article.content) : '';
     <ArticleSidebar projects={catalog} currentId={slug} />
     <div class="knowledge-article">
     {article ? <>
-      <header class="knowledge-header"><p class="knowledge-eyebrow">{articleTopic(article)} / ENGINEERING NOTES</p><h1>{article.title}</h1>{!article.tags.includes('Daily Reading') && <p class="knowledge-intro">{article.description}</p>}<time datetime={article.publishDate}>{article.publishDate.slice(0,10)}</time><div class="knowledge-tags">{article.tags.map(tag => <span>{tag}</span>)}</div></header>
+      <header class="knowledge-header"><p class="knowledge-eyebrow">{marketReading ? <span data-i18n="work.marketResearch">市場研究</span> : articleTopic(article)}</p><h1>{article.title}</h1>{!marketReading && <p class="knowledge-intro">{article.description}</p>}<time datetime={article.publishDate}>{article.publishDate.slice(0,10)}</time><div class="knowledge-tags">{article.tags.map(tag => <span>{tag}</span>)}</div></header>
       <article class="knowledge-prose" set:html={html} />
+      {marketReading && <nav class="knowledge-header-links" aria-label="Research tools">
+        <a href="/reports/#market-reports" data-i18n="home.zoneReports">研究報告</a>
+        <a href="/macro/#macro-chains" data-i18n="home.macroViewChains">邏輯鏈</a>
+        <a href="/stocks/" data-i18n="home.stockJourney">搜尋公司或代號</a>
+      </nav>}
       {html.includes('class="mermaid"') && <MermaidLoader />}
     </> : <h1>{status === 404 ? '找不到文章' : '文章服務暫時無法使用，請稍後再試。'}</h1>}
     </div>

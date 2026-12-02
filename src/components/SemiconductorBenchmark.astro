@@ -44,6 +44,12 @@ try {
 const coverage = current ? monitorCoverage(current, monitor) : null;
 const companyNames = new Map((current?.layers ?? []).flatMap(layer => layer.stages.flatMap(stage => stage.companies)).map(company => [company.code, company.company_name]));
 const conflicts = monitorConflicts(monitor);
+const selectedCode = Astro.url.searchParams.get('benchmark');
+const selection = selectedCode
+  ? current?.layers.flatMap(layer => layer.stages.flatMap(stage => stage.companies.map(company => ({ layer, stage, company }))))
+    .find(({ company }) => company.code === selectedCode)
+  : undefined;
+const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.claims?.[0];
 ---
 
 <section id="benchmark" aria-labelledby="benchmark-title" data-lineup={current ? JSON.stringify(current) : ''}>
@@ -53,13 +59,18 @@ const conflicts = monitorConflicts(monitor);
     <li><strong><a href="/macro/">總體</a></strong>用利率、流動性與景氣循環判斷產業現在走到哪個階段，決定該偏重哪些環節。</li>
     <li><strong><a href="/stocks/">個體</a></strong>回到預計買進的公司，用 Benchmark 定下的指引與景氣位置，檢查它的營收、訂單與展望是否說得通。</li>
   </ol>
-  <p>下方的研究報告依這條路線蒐集與選讀。年報與年度財務報告分開查閱。</p>
+  <p><a href="#market-reports" data-i18n="home.zoneReports">研究報告</a> · <span>年報與年度財務報告分開查閱。</span></p>
   {current && <details class="benchmark-version">
     <summary><strong>第 {current.version} 版・{current.name}</strong></summary>
     <p>{current.rationale}</p>
   </details>}
   <section id="benchmark-overview" class="overview" aria-labelledby="benchmark-overview-title">
     <h5 id="benchmark-overview-title">供應鏈綜觀研究圖・產業風向與持股定位</h5>
+    {selection && <div class="benchmark-example">
+      <p><strong>{selection.company.company_name} {selection.company.code}</strong> · {selection.layer.title} › {selection.stage.title}</p>
+      {exampleClaim && <p>p.{exampleClaim.page} · {exampleClaim.claim}</p>}
+      {exampleClaim?.source?.startsWith('https://') && <a href={exampleClaim.source} data-i18n="home.verifySource">查閱原始年報</a>}
+    </div>}
     {(current || rows?.length) ? <>
       <p data-benchmark-loading class="market-updated" role="status">載入研究圖中…</p>
       <pre class="mermaid">{current ? monitorDiagram(current, monitor) : supplyChainDiagram(rows ?? [])}</pre>

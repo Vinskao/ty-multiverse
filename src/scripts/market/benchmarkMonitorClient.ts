@@ -8,7 +8,9 @@ export function focusEvidence(root: ParentNode, search: string): HTMLSelectEleme
   const select = root.querySelector<HTMLSelectElement>('[data-benchmark-evidence]');
   if (!code || !select || ![...select.options].some(option => option.value === code)) return null;
   select.value = code;
-  (select.closest('label') ?? select).scrollIntoView?.({ block: 'center' });
+  if (select.ownerDocument.defaultView?.location.hash !== '#benchmark-overview') {
+    (select.closest('label') ?? select).scrollIntoView?.({ block: 'center' });
+  }
   return select;
 }
 

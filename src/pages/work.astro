@@ -4,10 +4,11 @@ import WritingGuide from '../components/WritingGuide.astro';
 import { readBlog } from '../services/server/blog';
 import { articleTopic } from '../scripts/work/articleTopic';
 import { sortArticles } from '../scripts/work/catalog';
+import { isDailyReading } from '../scripts/seo/articleSeo';
 let projects = [];
 let unavailable = false;
 try {
-  projects = sortArticles((await readBlog()).map((row) => ({ id: row.id, data: { ...row, category: articleTopic(row), publishDate: new Date(row.publishDate) } })));
+  projects = sortArticles((await readBlog()).map((row) => ({ id: row.id, data: { ...row, category: isDailyReading(row) ? '市場研究' : articleTopic(row), publishDate: new Date(row.publishDate) } })));
 } catch { unavailable = true; Astro.response.status = 503; }
 const categories = [...new Set(projects.map(({data}) => data.category).filter(Boolean))].sort();
 const latest = projects[0];
@@ -16,7 +17,7 @@ const latest = projects[0];
   <div class="wrapper knowledge-page">
     <header class="knowledge-header">
       <p class="knowledge-eyebrow">TY MULTIVERSE / ENGINEERING</p>
-      <h1 data-i18n="work.title">工程知識庫與開發紀錄</h1>
+      <h1 data-i18n="work.researchTitle">市場研究與工程紀錄</h1>
       <p class="knowledge-intro" data-i18n="work.tagline">記錄問題、架構選擇與驗證結果，讓每次開發都成為下一次決策的依據。</p>
       <div class="knowledge-header-links"><a href="#article-library" data-i18n="work.browse">瀏覽知識庫 ↓</a><a href="/work/manage" data-i18n="work.manage">文章管理 ↗</a></div>
     </header>

@@ -167,6 +167,12 @@
     "productPricingBody": {"en": "Research claims, market data and research maps remain free to explore, supported by homepage ads. Miner is an optional paid API for programmatic data access. Pricing and access details have not been announced.", "zh": "研究主張、市場資料與研究圖持續免費開放，首頁以廣告支持營運。Miner 是額外付費的市場資料 API，供需要程式串接的人選用。價格與開放方式尚未公布。"},
     "heroSearchLabel": {"en": "Search research claims", "zh": "搜尋研究主張"},
     "heroSearchButton": {"en": "Search", "zh": "搜尋"},
+    "researchQuery": {"en": "Search by company, ticker, or topic", "zh": "搜尋公司、代號或研究主題"},
+    "researchExample": {"en": "See TSMC’s annual report and supply chain map", "zh": "看台積電年報與供應鏈圖"},
+    "reportJourney": {"en": "Find a report, expand its claims, and check the original source.", "zh": "搜尋報告，展開主張並核對原文。"},
+    "macroJourney": {"en": "How do liquidity, rates, and the business cycle affect markets? Follow the chain to see the indicators behind each step.", "zh": "流動性、利率與景氣如何影響市場？沿邏輯鏈查看每一步的指標。"},
+    "stockJourney": {"en": "Find a company or ticker", "zh": "搜尋公司或代號"},
+    "verifySource": {"en": "Open the original annual report", "zh": "查閱原始年報"},
     "heroSuggestSource": {"en": "Suggest a source", "zh": "推薦來源"},
     "heroUpload": {"en": "Upload reports", "zh": "上傳報告"},
     "statReports": {"en": "reports", "zh": "份報告"},
@@ -464,6 +470,8 @@
     "viewAll": { "en": "View All", "zh": "查看全部" }
   },
   "work": {
+    "researchTitle": {"en": "Market research and engineering notes", "zh": "市場研究與工程紀錄"},
+    "marketResearch": {"en": "Market research", "zh": "市場研究"},
     "title": {
       "en": "Engineering knowledge & development log",
       "zh": "工程知識庫與開發紀錄"

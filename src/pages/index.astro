@@ -113,6 +113,11 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						<p data-i18n="home.heroTagline">法說、財報、SEC 申報與公開研究頻道，由 AI 整理成附來源與頁碼的主張，連到標的、技術、供應鏈與總體經濟。</p>
 						<p class="home-product-audience" data-i18n="home.productAudience">每項主張都能回到原文核對。先搜尋代號或主題，讀完證據，再自行做出投資決策。</p>
 						</div>
+						<form id="home-hero-search" class="market-report-search" role="search" action="/reports/#market-reports">
+							<label for="home-research-query" data-i18n="home.researchQuery">搜尋公司、代號或研究主題</label>
+							<input id="home-research-query" type="search" name="q" required />
+							<button type="submit" data-i18n="home.heroSearchButton">搜尋</button>
+						</form>
 						{reportStats && reportStats.reports > 0 &&
 						<dl class="home-report-stats">
 							<div><dd>{formatNumber(reportStats.reports, 'count')}</dd><dt data-i18n="home.statReports">份報告</dt></div>
@@ -121,9 +126,9 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<div><dd>{formatNumber(reportStats.addedLast7Days, 'count')}</dd><dt data-i18n="home.statAdded">近 7 日新增</dt></div>
 						</dl>}
 						<div class="home-product-actions">
+							<a href="/reports/?benchmark=2330#benchmark-overview" data-i18n="home.researchExample">看台積電年報與供應鏈圖</a>
 							<a href="#benchmark-overview" data-i18n="home.productExplore">探索研究圖</a>
 							<a href="#market-reports" data-report-owner-only hidden data-i18n="home.heroUpload">上傳報告</a>
-							<a href="#open-source" data-i18n="openSource.explore">參與開源協作</a>
 						</div>
 					</div>
 					{ranking.length > 0 &&
@@ -149,9 +154,9 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						</div>
 						<section class="home-zone" id="zone-reports" aria-labelledby="zone-reports-title">
 							<header class="home-zone-head"><h3 id="zone-reports-title" class="home-zone-title" data-i18n="home.zoneReports">研究報告</h3></header>
-					<SemiconductorBenchmark />
+						{view !== 'reports' && <SemiconductorBenchmark />}
 <section id="market-reports" class="market-reports" aria-labelledby="market-reports-title">
-						<div class="market-reports-heading"><div><h4 id="market-reports-title">研究報告</h4><p>依上方 Benchmark 骨幹蒐集、選讀的報告，作為 Benchmark、總體、個體三步研究的材料。公開報告可供所有人閱讀；原始 PDF 僅上傳者可下載。</p></div><span id="market-reports-status" class="market-updated" role="status" aria-live="polite">載入報告中…</span></div>
+						<div class="market-reports-heading"><div><h4 id="market-reports-title">研究報告</h4><p data-i18n="home.reportJourney">搜尋報告，展開主張並核對原文。</p>{view === 'reports' && <a href="#benchmark-overview" data-i18n="home.productExplore">探索研究圖</a>}</div><span id="market-reports-status" class="market-updated" role="status" aria-live="polite">載入報告中…</span></div>
 						<form id="market-report-upload" class="market-report-upload" hidden>
 							<label class="market-report-file">選擇 PDF（可一次多選，每份最多 40 MB）<input name="file" type="file" accept="application/pdf,.pdf" multiple required /><small>檔名會自動作為報告標題；選完即可立即上傳。</small></label>
 							<div class="market-report-submit-row"><button type="submit">上傳研究報告</button><p id="market-report-upload-status" role="status" aria-live="polite"></p></div>
@@ -170,21 +175,26 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							</div>
 						</div>
 					</section>
+						{view === 'reports' && <SemiconductorBenchmark />}
 						</section>
 						<section class="home-zone" id="zone-macro" aria-labelledby="zone-macro-title" >
 							<header class="home-zone-head"><h3 id="zone-macro-title" class="home-zone-title" data-i18n="home.zoneMacro">總體經濟</h3></header>
 						<section id="macro-dashboard" class="macro-dashboard" data-macro-view="chains" data-macro-preview={view ? undefined : true} aria-labelledby="macro-dashboard-title" aria-live="polite">
 							<div class="macro-dashboard-heading"><div><h4 id="macro-dashboard-title" data-i18n="home.macroTitle">Key macro data · U.S., Taiwan and more</h4><p data-i18n="home.macroDescription">Labor, inflation, rates, consumption, trade and FX for the U.S., Taiwan and other major economies, with upcoming release reminders.</p></div><span id="macro-dashboard-status" class="market-updated" data-i18n="home.macroLoading">Loading macro data…</span></div>
 							{!view && <HomeMacroChain href="/macro/#macro-chains" />}
-							<section id="macro-leverage" class="macro-borrowing macro-leverage" aria-label="Key macro charts"></section>
+							{!view && <section id="macro-leverage" class="macro-borrowing macro-leverage" aria-label="Key macro charts"></section>}
+							{view === 'macro' && <>
+							<p data-i18n="home.macroJourney">流動性、利率與景氣如何影響市場？沿邏輯鏈查看每一步的指標。</p>
+							<div class="macro-view-toggle" role="tablist" aria-label="總經檢視方式"><button type="button" role="tab" aria-selected="true" aria-controls="macro-chains" data-macro-view="chains" data-i18n="home.macroViewChains">邏輯鏈</button><button type="button" role="tab" aria-selected="false" aria-controls="macro-indicator-grid" data-macro-view="grid" data-i18n="home.macroViewGrid">指標總表</button></div>
+							<div id="macro-chains" class="macro-chains" role="tabpanel"><p class="market-updated" data-i18n="home.macroLoading">Loading macro data…</p></div>
+							<div id="macro-indicator-grid" class="macro-group-grid" role="tabpanel" hidden><p class="market-updated" data-i18n="home.macroLoading">Loading macro data…</p></div>
+							</>}
+							{view === 'macro' && <section id="macro-leverage" class="macro-borrowing macro-leverage" aria-label="Key macro charts"></section>}
 							{view === 'macro' && <>
 							<div class="macro-country-coverage" role="group" aria-label="Economies"><strong data-i18n="home.macroCoverage">Economies covered</strong><button type="button" data-macro-country="us" aria-pressed="false" data-i18n="home.macroCountryUs">United States</button><button type="button" data-macro-country="tw" aria-pressed="false" data-i18n="home.macroCountryTaiwan">Taiwan</button><button type="button" data-macro-country="ez" aria-pressed="false" data-i18n="home.macroCountryEuroArea">Euro area</button><button type="button" data-macro-country="uk" aria-pressed="false" data-i18n="home.macroCountryUk">United Kingdom</button><button type="button" data-macro-country="jp" aria-pressed="false" data-i18n="home.macroCountryJapan">Japan</button><button type="button" data-macro-country="kr" aria-pressed="false" data-i18n="home.macroCountryKorea">South Korea</button><button type="button" data-macro-country-clear hidden data-i18n="home.macroCountryClear">Clear</button></div>
 							<p class="market-updated" data-i18n="home.macroPeriodNote">Reference months differ by source. BIS CPI can lag national releases; overnight call rates are market rates, not central-bank policy targets.</p>
 							<section id="macro-volatility" class="macro-borrowing" aria-label="波動率指數：台灣 VIX 與美國 VIX"></section>
 							<section id="macro-borrowing" class="macro-borrowing" aria-label="投資借錢的實際利率：場內與場外"></section>
-							<div class="macro-view-toggle" role="tablist" aria-label="總經檢視方式"><button type="button" role="tab" aria-selected="true" aria-controls="macro-chains" data-macro-view="chains" data-i18n="home.macroViewChains">邏輯鏈</button><button type="button" role="tab" aria-selected="false" aria-controls="macro-indicator-grid" data-macro-view="grid" data-i18n="home.macroViewGrid">指標總表</button></div>
-							<div id="macro-chains" class="macro-chains" role="tabpanel"><p class="market-updated" data-i18n="home.macroLoading">Loading macro data…</p></div>
-							<div id="macro-indicator-grid" class="macro-group-grid" role="tabpanel" hidden><p class="market-updated" data-i18n="home.macroLoading">Loading macro data…</p></div>
 							<div id="macro-event-list" class="macro-other-list" hidden></div>
 							<section id="macro-commentary" class="market-ai-panel macro-commentary" aria-labelledby="macro-commentary-title">
 								<div class="macro-commentary-heading"><h5 id="macro-commentary-title">總經評論｜所有個股分析共用</h5><span id="macro-commentary-meta" class="market-updated"></span></div>
@@ -236,6 +246,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						</section>
 						<section class="home-zone" id="zone-stocks" aria-labelledby="zone-stocks-title">
 							<header class="home-zone-head"><h3 id="zone-stocks-title" class="home-zone-title" data-i18n="home.zoneStocks">股票</h3></header>
+							{view === 'stocks' && <div class="home-product-actions"><button type="button" data-site-search-trigger aria-haspopup="dialog" aria-controls="site-search" data-i18n="home.stockJourney">搜尋公司或代號</button></div>}
 						<div class="market-overview-grid">
 							<div class="market-instrument-layout">
 							<section id="market-watchlist" class="market-watchlist market-quote-section market-side-panel" aria-label="Market watchlist">

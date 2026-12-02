@@ -2250,6 +2250,24 @@
 .home-page .home-product-actions { margin-top: 0; justify-content: flex-start; }
 .home-page .home-product-actions a:first-child { color: var(--gray-100); background: transparent; }
 .home-page .home-product-actions a[hidden] { display: none; }
+#home-hero-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .5rem;
+  width: min(100%, 38rem);
+}
+#home-hero-search label { grid-column: 1 / -1; }
+#home-hero-search input { min-width: 0; min-height: 44px; }
+#home-hero-search button, [data-site-search-trigger] {
+  min-height: 44px;
+  padding: .55rem 1rem;
+  border: 1px solid var(--gray-500);
+  border-radius: .5rem;
+  background: var(--gray-900);
+  color: var(--gray-100);
+  font: inherit;
+  cursor: pointer;
+}
 
 /* Topic ranking: one row per research topic; the bar is the tailwind share of directional claims. */
 .home-topic-ranking { text-align: left; }

@@ -2726,6 +2726,20 @@ function renderMarketReports(reports: MarketReport[]) {
             sections.append(sectionList); card.append(sections);
         }
         if (group.reports.some(({ claims }) => claims?.length)) {
+            const first = group.reports.find(({ claims }) => claims?.length);
+            const claim = first?.claims?.[0];
+            if (claim) {
+                const preview = document.createElement('p');
+                preview.className = 'market-report-claim';
+                preview.textContent = `p.${formatNumber(claim.page, 'count')} · ${claim.claim}`;
+                if (first?.source_url?.startsWith('https://')) {
+                    const source = document.createElement('a');
+                    source.href = first.source_url;
+                    source.textContent = marketText('Open original source', '查看原文');
+                    preview.append(' · ', source);
+                }
+                card.append(preview);
+            }
             const details = reportClaimsDetails(group.reports, weights, marketLocale() === 'zh-TW');
             details.addEventListener('toggle', () => { if (details.open) trackReaderEvent('claims_open', report.id); });
             card.append(details);
