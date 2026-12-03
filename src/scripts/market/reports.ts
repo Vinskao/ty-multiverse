@@ -35,6 +35,7 @@ export type MarketReport = {
     segment: string;
     direction: 'tailwind' | 'neutral' | 'headwind';
     claim: string;
+    codes?: string[];
     narrative_type?: 'new_narrative' | 'existing_confirmation' | null;
     narrative_reference?: string | null;
   }>;

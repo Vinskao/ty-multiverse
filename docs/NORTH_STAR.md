@@ -97,3 +97,21 @@ flowchart TD
 - 來源目錄頁、觀點翻轉、來源命中率。
 - 「近 7 日」以外的時間區間排行；目前排行是全部累計。
 - 投顧法規與著作權的法律確認。
+
+## 研究主題的技術面驗證
+
+```mermaid
+flowchart LR
+  Claims["排名主題的報告主張"] --> IDs["依市場和代號去重"]
+  IDs --> API["主題技術面 API"]
+  Bars["已收錄的個股日線"] --> API
+  Index["TAIEX / S&P 500 日線"] --> API
+  API --> Cards["偏強、中性、偏弱與覆蓋率"]
+```
+
+### 開發方法
+
+- 使用主張的結構化代號。純四位數沿用台股慣例，海外要求市場後綴。總經主題不猜測代表標的。明確辨識到的股票沒有資料時仍計入覆蓋率分母。
+- 同市場指數最近 60 個交易日與個股日線逐日對齊。以 20/60 日均線、20 日相對報酬與既有箱型量價規則判斷。指數或個股歷史缺漏、過期即不評分。日線沿用來源口徑，除權息有可能反映在訊號內。
+- 初版有 TAIEX 和 S&P 500 參照。其他市場先列為未覆蓋，待同市場指數入庫後再接入。頁面非同步讀取，伺服器共用請求與十分鐘快取，最多四檔同時查詢，並限制整批查詢時間。
+- 本機執行 `vitest run tests/market/topicTechnical.test.ts tests/market/reportStats.test.ts tests/home/topicSentiment.test.ts tests/lang/literalCoverage.test.ts`。上線後比對當日兩市場的覆蓋率和取樣標的收盤日。

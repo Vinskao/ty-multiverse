@@ -2,6 +2,7 @@ import { benchmarkAnnualFiscalYear, groupReportDocuments, reportHasAnalyzableTex
 import type { ResearchTagId } from './researchTaxonomy';
 
 export type ReportTopicStat = { tagId: ResearchTagId; reports: number; claims: number; tailwind: number; neutral: number; headwind: number;
+  stockCodes?: string[];
   directionalWeight: { tailwind: number; headwind: number } };
 export type ReportStats = { reports: number; claims: number; sources: number; addedLast7Days: number; ranking: ReportTopicStat[] };
 
@@ -75,6 +76,8 @@ export function summarizeReports(reports: readonly MarketReport[], now: Date = n
       tagId, reports: 0, claims: 0, tailwind: 0, neutral: 0, headwind: 0,
       directionalWeight: { tailwind: 0, headwind: 0 },
     };
+    const stockCodes = groupClaims.flatMap(claim => claim.codes ?? []);
+    if (stockCodes.length) topic.stockCodes = [...new Set([...(topic.stockCodes ?? []), ...stockCodes])];
     topic.reports += 1;
     topic.claims += count;
     for (const report of group.reports) {

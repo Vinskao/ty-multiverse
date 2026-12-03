@@ -2381,3 +2381,19 @@
 
 .market-history-legend button { min-height: 40px; color: inherit; background: transparent; border: 1px solid var(--gray-700); border-radius: .35rem; cursor: pointer; }
 .market-history-legend button[aria-pressed="false"] { text-decoration: line-through; }
+.home-topic-technical-note { margin: 0 0 .75rem; color: var(--home-muted); font-size: .82rem; }
+[data-topic-technical-loading]:not([hidden])::before {
+  content: '';
+  display: inline-block;
+  width: .65em;
+  height: .65em;
+  margin-inline-end: .4em;
+  border: 1px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: home-topic-spin .8s linear infinite;
+}
+@keyframes home-topic-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-topic-technical-loading]:not([hidden])::before { animation: none; }
+}

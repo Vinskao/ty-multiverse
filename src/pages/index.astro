@@ -134,12 +134,22 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 					{ranking.length > 0 &&
 					<section class="home-topic-ranking" aria-labelledby="home-topic-ranking-title">
 						<div class="home-topic-ranking-head"><h2 id="home-topic-ranking-title" data-i18n="home.topicRankingTitle">研究主題排行</h2><p data-i18n="home.topicRankingNote">依主張數排序。加權順風為報告中順風主張占順逆風主張的比例，不含技術面。從去年財年首份年報日起計算，每早 90 天權重減半。點選主題可篩選下方報告。</p></div>
+						<p class="home-topic-technical-note">技術面依日線均線、相對大盤與箱型量價判讀。涵蓋有足夠資料的台股與美股。</p>
 						<ol class="home-topic-ranking-list">
 							{ranking.map((topic) => { const share = tailwindShare(topic); return (
 							<li><button type="button" data-report-topic={topic.tagId} data-label-zh={researchTagLabel(topic.tagId, 'zh')} data-label-en={researchTagLabel(topic.tagId, 'en')}>
 								<strong data-topic-label>{researchTagLabel(topic.tagId, 'zh')}</strong>
 								<span class="home-topic-counts">{formatNumber(topic.claims, 'count')} <span data-i18n="home.statClaims">項主張</span> · {formatNumber(topic.reports, 'count')} <span data-i18n="home.statReports">份報告</span></span>
 								<span class="home-topic-share"><span>加權順風</span> {formatNumber(share, 'percent', { digits: 0 })}</span>
+								<span class="home-topic-technical home-topic-share" role="status">
+									<span data-topic-technical-loading>載入技術面…</span>
+									<span data-topic-technical-empty hidden><span>技術面資料不足</span><span data-missing-coverage></span></span>
+									<span data-topic-technical-result hidden>
+										<span>技術面</span> · <span>偏強</span> <span data-strong></span> ·
+										<span>中性</span> <span data-neutral></span> · <span>偏弱</span> <span data-weak></span> ·
+										<span>資料覆蓋</span> <span data-coverage></span>
+									</span>
+								</span>
 								<span class="home-topic-bar" aria-hidden="true"><span style={`width:${share ?? 0}%`}></span></span>
 							</button></li>
 							); })}
@@ -646,4 +656,38 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 			});
 			root.append(...(title ? [heading] : []), date, ...body);
 		}).catch(() => { if (root) root.textContent = '每日精讀暫時無法載入。'; });
+</script>
+
+<script>
+	import { formatNumber } from '../scripts/format/numbers';
+
+	type Summary = { strong: number; neutral: number; weak: number; total: number };
+	document.addEventListener('astro:page-load', async () => {
+		const rows = [...document.querySelectorAll<HTMLElement>('.home-topic-ranking [data-report-topic]')];
+		if (!rows.length) return;
+		let data: Record<string, Summary> = {};
+		try {
+			const response = await fetch(`${import.meta.env.BASE_URL}api/market/topic-technical`, { signal: AbortSignal.timeout(23000) });
+			if (response.ok) data = await response.json();
+		} catch { /* Show the unavailable state below. */ }
+		for (const row of rows) {
+			const summary = data[row.dataset.reportTopic ?? ''];
+			const loading = row.querySelector<HTMLElement>('[data-topic-technical-loading]')!;
+			const empty = row.querySelector<HTMLElement>('[data-topic-technical-empty]')!;
+			const result = row.querySelector<HTMLElement>('[data-topic-technical-result]')!;
+			const count = summary ? summary.strong + summary.neutral + summary.weak : 0;
+			if (summary) {
+				for (const tone of ['strong', 'neutral', 'weak'] as const) {
+					result.querySelector(`[data-${tone}]`)!.textContent = formatNumber(summary[tone], 'count');
+				}
+				result.querySelector('[data-coverage]')!.textContent = `${formatNumber(count, 'count')}/${formatNumber(summary.total, 'count')}`;
+			}
+			loading.hidden = true;
+			empty.hidden = Boolean(count);
+			result.hidden = !count;
+			empty.querySelector('[data-missing-coverage]')!.textContent = summary?.total && !count
+				? ` (${formatNumber(0, 'count')}/${formatNumber(summary.total, 'count')})`
+				: '';
+		}
+	});
 </script>

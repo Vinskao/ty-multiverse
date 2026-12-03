@@ -1,4 +1,12 @@
 {
+  "載入技術面…": "Loading technical signals…",
+  "技術面資料不足": "Insufficient technical data",
+  "技術面": "Technical signals",
+  "偏強": "Strong",
+  "中性": "Neutral",
+  "偏弱": "Weak",
+  "資料覆蓋": "Coverage",
+  "技術面依日線均線、相對大盤與箱型量價判讀。涵蓋有足夠資料的台股與美股。": "Technical signals use moving averages, performance versus the local index, and price and volume at range breaks. Coverage includes Taiwan and U.S. stocks with sufficient data.",
   "依主張數排序。加權順風為報告中順風主張占順逆風主張的比例，不含技術面。從去年財年首份年報日起計算，每早 90 天權重減半。點選主題可篩選下方報告。": "Ranked by claim count. Weighted tailwind is the share of directional report claims that are tailwinds; it excludes technical indicators. Claims count from the first annual report for the previous fiscal year, with weights halved every 90 days. Select a topic to filter reports below.",
   "新敘事": "New narrative",
   "舊敘事認證": "Existing narrative confirmed",
