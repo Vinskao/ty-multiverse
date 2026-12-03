@@ -204,7 +204,7 @@ function historyValue(point: MarketHistoryPoint, sourceKeys: string[], field: st
 
 // negative: an outflow (sells, borrowed-stock sales) is drawn below the zero axis as a negative value.
 interface HistoryChartField { label: string; color: string; sourceKeys: string[]; field: string; negative?: boolean; tooltip?: (point: MarketHistoryPoint, value: number) => string }
-interface HistoryChartOptions { hiddenSeries?: Set<number>; bars?: boolean; height?: number; format?: (value: number) => string; legend?: boolean; area?: boolean }
+interface HistoryChartOptions { hiddenSeries?: Set<number>; bars?: boolean; height?: number; format?: (value: number) => string; area?: boolean }
 
 function marketLocale() {
     return String((window as any).AppLang?.get?.() || 'en').toLowerCase().startsWith('zh') ? 'zh-TW' : 'en-US';
@@ -318,26 +318,25 @@ export function drawMarketHistoryChart(targetId: string, points: MarketHistoryPo
     target.append(svg);
     bindChartZoom(svg, targetId, dates, redraw, { left: left / width, right: right / width });
 
-    if (options.legend ?? series.length > 1) {
-        const legend = document.createElement('div'); legend.className = 'market-history-legend';
-        series.forEach((item, index) => {
-            const label = document.createElement('button'); label.type = 'button';
-            const dot = document.createElement('i'); dot.style.background = item.color;
-            label.append(dot, document.createTextNode(item.label));
-            const update = () => {
-                const hidden = hiddenSeries.has(index);
-                label.setAttribute('aria-pressed', String(!hidden));
-                svg.querySelectorAll<SVGElement>(`[data-history-series="${index}"]`).forEach(node => { node.style.display = hidden ? 'none' : ''; });
-            };
-            update();
-            label.addEventListener('click', () => {
-                if (hiddenSeries.has(index)) hiddenSeries.delete(index); else hiddenSeries.add(index);
-                update(); describe(activeIndex, false);
-            });
-            legend.append(label);
+    const legend = document.createElement('div'); legend.className = 'market-history-legend';
+    series.forEach((item, index) => {
+        if (item.values.every(value => value === null)) return;
+        const label = document.createElement('button'); label.type = 'button';
+        const dot = document.createElement('i'); dot.style.background = item.color;
+        label.append(dot, document.createTextNode(item.label));
+        const update = () => {
+            const hidden = hiddenSeries.has(index);
+            label.setAttribute('aria-pressed', String(!hidden));
+            svg.querySelectorAll<SVGElement>(`[data-history-series="${index}"]`).forEach(node => { node.style.display = hidden || node === hoverDots[index] ? 'none' : ''; });
+        };
+        update();
+        label.addEventListener('click', () => {
+            if (hiddenSeries.has(index)) hiddenSeries.delete(index); else hiddenSeries.add(index);
+            update(); describe(activeIndex, false);
         });
-        target.append(legend);
-    }
+        legend.append(label);
+    });
+    target.append(legend);
     // Readout replaces native <title> tooltips: shows the latest point at rest, the hovered point on move.
     const readout = document.createElement('div'); readout.className = 'market-chart-readout market-chart-readout--compact'; readout.setAttribute('aria-live', 'polite');
     let latestIndex = points.length - 1;
@@ -866,7 +865,7 @@ function renderTdccOwnership(points: MarketHistoryPoint[]) {
             const row = snapshots.find((snapshot) => snapshot.point.date === point.date)?.buckets[index];
             return row ? `${formatNumber(row.percent, 'percent')} (${formatPp(change)}) · ${compactNumber(row.shares, 2)} ${marketI18n('marketHistorySharesUnit', 'shares')} · ${formatNumber(row.holders, 'count', { locale: marketLocale() })} ${marketI18n('marketHistoryHolders', 'holders')}` : '—';
         },
-    })), { height: 240, area: false, legend: false, format: (v) => `${v} pp` });
+    })), { height: 240, area: false, format: (v) => `${v} pp` });
     const latestNote = document.createElement('p'); latestNote.className = 'market-updated market-history-tdcc-latest';
     latestNote.textContent = `${marketI18n('marketHistoryLatestSnapshot', 'Latest snapshot')}: ${snapshots[snapshots.length - 1].point.date}`;
     target.append(latestNote);
@@ -1964,47 +1963,45 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
     add('text', { x: String(left + plotWidth / 2), y: String(height - 1), 'text-anchor': 'middle', class: 'macro-trend-axis-title' }, marketText('Date', '日期'));
     bindChartZoom(svg, chartKey, dates, redraw, { left: left / width, right: (width - right) / width });
     wrap.append(svg, readout);
-    if (series.length > 1 || hiddenSeries.size || options.hiddenSeries) {
-        const legend = document.createElement('div'); legend.className = 'macro-trend-legend macro-trend-legend--series';
-        const updateAxes = () => {
-            const visibleAxes = new Map<number, MacroSeriesTone>();
-            for (const item of series) {
-                if (!hiddenSeries.has(item.code ?? item.tone) && !visibleAxes.has(item.axis)) {
-                    visibleAxes.set(item.axis, item.tone);
-                }
-            }
-            svg.querySelectorAll<SVGElement>('[data-macro-axis]').forEach(node => {
-                const tone = visibleAxes.get(Number(node.dataset.macroAxis));
-                node.style.display = tone ? '' : 'none';
-                if (tone && separate) node.style.fill = toneColor(tone);
-            });
-        };
+    const legend = document.createElement('div'); legend.className = 'macro-trend-legend macro-trend-legend--series';
+    const updateAxes = () => {
+        const visibleAxes = new Map<number, MacroSeriesTone>();
         for (const item of series) {
-            const key = item.code ?? item.tone;
-            const entry = document.createElement('button');
-            entry.type = 'button';
-            entry.className = `macro-trend-legend-item macro-trend-legend-item--${item.tone}`;
-            entry.style.setProperty('--tone', toneColor(item.tone));
-            entry.textContent = item.label;
-            const update = () => {
-                const hidden = hiddenSeries.has(key);
-                entry.setAttribute('aria-pressed', String(!hidden));
-                svg.querySelectorAll<SVGElement>(`.macro-trend-line--${item.tone}, .macro-trend-point--${item.tone}`)
-                    .forEach(node => { node.style.display = hidden ? 'none' : ''; });
-            };
-            update();
-            entry.addEventListener('click', () => {
-                if (hiddenSeries.has(key)) hiddenSeries.delete(key);
-                else hiddenSeries.add(key);
-                update();
-                updateAxes();
-                showPoint(active, false);
-            });
-            legend.append(entry);
+            if (!hiddenSeries.has(item.code ?? item.tone) && !visibleAxes.has(item.axis)) {
+                visibleAxes.set(item.axis, item.tone);
+            }
         }
-        updateAxes();
-        wrap.append(legend);
+        svg.querySelectorAll<SVGElement>('[data-macro-axis]').forEach(node => {
+            const tone = visibleAxes.get(Number(node.dataset.macroAxis));
+            node.style.display = tone ? '' : 'none';
+            if (tone && separate) node.style.fill = toneColor(tone);
+        });
+    };
+    for (const item of series) {
+        const key = item.code ?? item.tone;
+        const entry = document.createElement('button');
+        entry.type = 'button';
+        entry.className = `macro-trend-legend-item macro-trend-legend-item--${item.tone}`;
+        entry.style.setProperty('--tone', toneColor(item.tone));
+        entry.textContent = item.label;
+        const update = () => {
+            const hidden = hiddenSeries.has(key);
+            entry.setAttribute('aria-pressed', String(!hidden));
+            svg.querySelectorAll<SVGElement>(`.macro-trend-line--${item.tone}, .macro-trend-point--${item.tone}`)
+                .forEach(node => { node.style.display = hidden ? 'none' : ''; });
+        };
+        update();
+        entry.addEventListener('click', () => {
+            if (hiddenSeries.has(key)) hiddenSeries.delete(key);
+            else hiddenSeries.add(key);
+            update();
+            updateAxes();
+            showPoint(active, false);
+        });
+        legend.append(entry);
     }
+    updateAxes();
+    wrap.append(legend);
     // The Michigan expectation and the release consensus are annual rates: only the YoY CPI chart cites them.
     if (indicator.code === 'CUUR0000SA0') {
         const michiganLink = document.createElement('a'); michiganLink.href = 'https://www.sca.isr.umich.edu/tables.html'; michiganLink.target = '_blank'; michiganLink.rel = 'noopener noreferrer';

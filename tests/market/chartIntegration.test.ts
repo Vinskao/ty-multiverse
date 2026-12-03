@@ -146,3 +146,43 @@ it('toggles individual historical chart lines and values', () => {
   button.click();
   expect(document.querySelector('.market-chart-readout')?.textContent).toContain('B ');
 });
+
+it('toggles every plotted series in the Taiwan valuation and margin cards', () => {
+  document.body.innerHTML = '<section id="macro-leverage"></section>';
+  const indicators = [
+    ['TW_MARKET_PE', 'times', '19.56'],
+    ['TW_MARGIN_BALANCE', 'TWD 100 million', '4341.80'],
+    ['TW_MARGIN_MAINTENANCE', 'percent', '168.53'],
+    ['TW_MARGIN_CALL_ACCOUNTS', 'accounts', '84'],
+  ].map(([code, unit, value]) => ({
+    code, unit, value, name: code, frequency: 'daily', referencePeriod: '2026-12-02',
+    history: [{ period: '2026-12-01', value }, { period: '2026-12-02', value }],
+  }));
+  renderMacroLeverage(new Map(indicators.map(item => [item.code, item])));
+  for (const [code, count] of [['TW_MARKET_PE', 1], ['TW_MARGIN_BALANCE', 3]] as const) {
+    const card = document.querySelector(`[data-macro-codes^="${code}"]`)!;
+    const buttons = [...card.querySelectorAll<HTMLButtonElement>('.macro-trend-legend button')];
+    const lines = [...card.querySelectorAll<SVGElement>('.macro-trend-line')];
+    expect(buttons).toHaveLength(count);
+    for (const button of buttons) button.click();
+    expect(lines.map(line => line.style.display)).toEqual(Array(count).fill('none'));
+    expect(card.querySelectorAll('.macro-trend-readout-item')).toHaveLength(0);
+    for (const button of buttons) button.click();
+    expect(lines.map(line => line.style.display)).toEqual(Array(count).fill(''));
+    expect(card.querySelectorAll('.macro-trend-readout-item')).toHaveLength(count);
+  }
+});
+
+it('can hide and restore the only line in a market history chart', () => {
+  document.body.innerHTML = '<div id="single-history-toggle"></div>';
+  drawMarketHistoryChart('single-history-toggle', [
+    { date: '2026-12-01', code: '2330', name: 'TSMC', sources: { test: { value: 10 } } },
+    { date: '2026-12-02', code: '2330', name: 'TSMC', sources: { test: { value: 11 } } },
+  ], [{ label: 'Value', color: 'blue', sourceKeys: ['test'], field: 'value' }]);
+  const button = document.querySelector<HTMLButtonElement>('.market-history-legend button');
+  expect(button?.getAttribute('aria-pressed')).toBe('true');
+  button!.click();
+  expect(document.querySelector('.market-chart-readout span')).toBeNull();
+  button!.click();
+  expect(document.querySelector('.market-chart-readout span')?.textContent).toBe('11');
+});
