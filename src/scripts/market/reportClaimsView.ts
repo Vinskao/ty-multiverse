@@ -12,6 +12,11 @@ const DIRECTIONS = {
 } as const;
 type Direction = keyof typeof DIRECTIONS;
 const directions = Object.keys(DIRECTIONS) as Direction[];
+const NARRATIVES = {
+  new_narrative: ['New narrative', '新敘事'],
+  existing_confirmation: ['Existing narrative confirmed', '舊敘事認證'],
+  unclassified: ['Unclassified', '未分類'],
+} as const;
 const mermaidClaimLabel = (text: string) => Array.from(text.replace(/\s+/g, ' ').trim(), (char) =>
   /[\p{L}\p{N} .，。、；：！？（）／·]/u.test(char) ? char : char === '"' ? '#quot;' : `#${char.codePointAt(0)};`).join('');
 const REASONS = {
@@ -89,12 +94,22 @@ export function reportClaimsDetails(
   filter.append(new Option(zh ? '全部' : 'All', 'all'));
   for (const direction of directions) filter.append(new Option(DIRECTIONS[direction][locale], direction));
   filterLabel.append(filter);
+  const narrativeLabel = document.createElement('label');
+  narrativeLabel.className = 'market-report-direction';
+  narrativeLabel.textContent = zh ? '敘事分類' : 'Narrative classification';
+  const narrative = document.createElement('select');
+  narrative.dataset.narrativeFilter = '';
+  narrative.append(new Option(zh ? '全部' : 'All', 'all'));
+  for (const [key, label] of Object.entries(NARRATIVES)) narrative.append(new Option(label[locale], key));
+  narrativeLabel.append(narrative);
   const list = document.createElement('div');
   const drawList = () => {
     list.replaceChildren();
     const groups = new Map<string, HTMLElement>();
     for (const { claim, recency, publishedAt } of groupedClaims) {
       if (filter.value !== 'all' && filter.value !== claim.direction) continue;
+      const narrativeType = claim.narrative_type ?? 'unclassified';
+      if (narrative.value !== 'all' && narrative.value !== narrativeType) continue;
       let group = groups.get(claim.segment);
       if (!group) {
         group = document.createElement('section');
@@ -119,12 +134,15 @@ export function reportClaimsDetails(
         ? [REASONS[recency.reason][locale], recency.reason === 'before-cutoff' ? recency.cutoffDate : null].filter(Boolean).join(' ')
         : null;
       meta.textContent = [publishedAt, age, factor, reason].filter(Boolean).join(' · ');
-      item.append(text, meta);
+      const classification = document.createElement('small');
+      classification.textContent = [NARRATIVES[narrativeType][locale], claim.narrative_reference].filter(Boolean).join(' · ');
+      item.append(text, classification, meta);
       group.append(item);
     }
   };
   filter.onchange = drawList;
-  details.append(summary, graph, filterLabel, list);
+  narrative.onchange = drawList;
+  details.append(summary, graph, filterLabel, narrativeLabel, list);
   details.addEventListener('toggle', () => {
     if (!details.open || list.childElementCount) return;
     graph.open = true;

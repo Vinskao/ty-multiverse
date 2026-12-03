@@ -18,6 +18,22 @@ const visible = () => [...document.querySelectorAll<HTMLElement>('[data-article-
 describe('article list filter shared by the index and the article page', () => {
   beforeEach(() => { document.body.innerHTML = page(); sessionStorage.clear(); });
 
+  it('combines the narrative tag with article search', () => {
+    document.getElementById('article-catalog')!.textContent = JSON.stringify(catalog.map(row => ({
+      ...row, data: { ...row.data, tags: [...row.data.tags, row.id === 'thread-pool' ? '舊敘事認證' : '新敘事'] },
+    })));
+    document.body.insertAdjacentHTML('afterbegin', '<select id="article-narrative"><option value=""></option><option>舊敘事認證</option></select>');
+    initArticleFilter(document);
+    const select = document.querySelector<HTMLSelectElement>('#article-narrative')!;
+    select.value = '舊敘事認證';
+    select.dispatchEvent(new Event('change'));
+    expect(visible()).toEqual(['thread-pool']);
+    const input = document.querySelector<HTMLInputElement>('#article-search')!;
+    input.value = 'nio';
+    input.dispatchEvent(new Event('input'));
+    expect(visible()).toEqual([]);
+  });
+
   it('filters the list as you type or pick a category, and says how many were found', () => {
     initArticleFilter(document);
     const input = document.getElementById('article-search') as HTMLInputElement;

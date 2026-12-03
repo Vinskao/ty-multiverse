@@ -9,6 +9,7 @@ export function initArticleFilter(doc: Document = document): (() => void) | unde
   cleanup?.();
   const input = doc.querySelector<HTMLInputElement>('#article-search');
   const category = doc.querySelector<HTMLSelectElement>('#article-category');
+  const narrative = doc.querySelector<HTMLSelectElement>('#article-narrative');
   const source = doc.getElementById('article-catalog');
   if (!input || !category || !source) return undefined;
   const articles = JSON.parse(source.textContent || '[]').map((row: any) => ({ ...row, data: { ...row.data, publishDate: new Date(row.data.publishDate) } }));
@@ -17,7 +18,8 @@ export function initArticleFilter(doc: Document = document): (() => void) | unde
   input.value = saved.query;
   category.value = [...category.options].some((option) => option.value === saved.category) ? saved.category : '';
   const render = () => {
-    const found = filterArticles(articles, input.value, category.value);
+    const found = filterArticles(articles, input.value, category.value)
+      .filter(({ data }) => !narrative?.value || data.tags.includes(narrative.value));
     const ids = new Set(found.map((row: { id: string }) => row.id));
     doc.querySelectorAll<HTMLElement>('[data-article-id]').forEach((row) => { row.hidden = !ids.has(row.dataset.articleId!); });
     const lang = (window as any).AppLang?.get() === 'en' ? 'en' : 'zh';
@@ -29,8 +31,14 @@ export function initArticleFilter(doc: Document = document): (() => void) | unde
   const change = () => { saveFilter(storage, { query: input.value, category: category.value }); render(); };
   input.addEventListener('input', change);
   category.addEventListener('change', change);
+  narrative?.addEventListener('change', render);
   const off = (window as any).AppLang?.onChange(render);
-  cleanup = () => { off?.(); input.removeEventListener('input', change); category.removeEventListener('change', change); };
+  cleanup = () => {
+    off?.();
+    input.removeEventListener('input', change);
+    category.removeEventListener('change', change);
+    narrative?.removeEventListener('change', render);
+  };
   render();
   doc.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' }); // the open article stays visible in the list
   return cleanup;

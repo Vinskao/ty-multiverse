@@ -30,7 +30,14 @@ export type MarketReport = {
   failure_reason?: string | null;
   claim_count: number;
   can_download?: boolean;
-  claims: Array<{ page: number; segment: string; direction: 'tailwind' | 'neutral' | 'headwind'; claim: string }>;
+  claims: Array<{
+    page: number;
+    segment: string;
+    direction: 'tailwind' | 'neutral' | 'headwind';
+    claim: string;
+    narrative_type?: 'new_narrative' | 'existing_confirmation' | null;
+    narrative_reference?: string | null;
+  }>;
 };
 
 export function canUploadReports(authenticated: boolean, owner: boolean): boolean {

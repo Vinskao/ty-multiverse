@@ -470,6 +470,9 @@
     "viewAll": { "en": "View All", "zh": "查看全部" }
   },
   "work": {
+    "narrative": {"en": "Narrative classification", "zh": "敘事分類"},
+    "newNarrative": {"en": "New narrative", "zh": "新敘事"},
+    "existingNarrative": {"en": "Existing narrative confirmed", "zh": "舊敘事認證"},
     "researchTitle": {"en": "Market research and engineering notes", "zh": "市場研究與工程紀錄"},
     "marketResearch": {"en": "Market research", "zh": "市場研究"},
     "title": {

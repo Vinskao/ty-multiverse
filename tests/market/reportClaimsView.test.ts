@@ -2,6 +2,22 @@ import { expect, it, vi } from 'vitest';
 import { reportClaimsDetails } from '../../src/scripts/market/reportClaimsView';
 import type { MarketReport } from '../../src/scripts/market/reports';
 
+it('filters claims by narrative independently of direction and names the prior source', () => {
+  const claims: MarketReport['claims'] = [
+    { page: 1, segment: 'csp', direction: 'tailwind', claim: 'New mechanism', narrative_type: 'new_narrative' },
+    { page: 2, segment: 'csp', direction: 'tailwind', claim: 'Earlier thesis supported', narrative_type: 'existing_confirmation', narrative_reference: '2025 annual report p. 42' },
+    { page: 3, segment: 'csp', direction: 'tailwind', claim: 'Legacy claim' },
+  ];
+  const view = reportClaimsDetails([{ claims, id: 'report' } as MarketReport], new Map(), false);
+  const filter = view.querySelector<HTMLSelectElement>('[data-narrative-filter]')!;
+  filter.value = 'existing_confirmation';
+  filter.dispatchEvent(new Event('change'));
+  expect(view.textContent).toContain('Earlier thesis supported');
+  expect(view.textContent).toContain('2025 annual report p. 42');
+  expect(view.textContent).not.toContain('New mechanism');
+  expect(view.textContent).not.toContain('Legacy claim');
+});
+
 it('groups approved claims by direction, shows their source weights and renders a safe Mermaid summary', async () => {
   const claims: MarketReport['claims'] = [
     { page: 1, segment: 'csp', direction: 'tailwind', claim: 'Capacity expansion' },

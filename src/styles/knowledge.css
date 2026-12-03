@@ -19,6 +19,7 @@
 .knowledge-section-title h2{font-size:1.5rem}
 .knowledge-section-title span,#article-results{font-size:.85rem;color:var(--gray-300)}
 .knowledge-filters{display:grid;grid-template-columns:1fr 220px;gap:1rem;margin-block:1.5rem}
+@media(min-width:651px){.knowledge-filters--narrative{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,12rem))}}
 .knowledge-filters label,.knowledge-editor label{display:grid;gap:.6rem;font-size:.85rem;color:var(--gray-200)}
 .knowledge-page input,.knowledge-page select,.knowledge-page textarea{width:100%;box-sizing:border-box;border:1px solid var(--gray-600);background:var(--gray-999);color:var(--gray-100);padding:.8rem;border-radius:4px;font:inherit}
 .knowledge-page :is(input,select,textarea,a,button):focus-visible{outline:2px solid var(--link-color);outline-offset:4px}
