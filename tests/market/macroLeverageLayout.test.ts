@@ -17,6 +17,10 @@ it('caps the width of the whole block and the size of each chart', () => {
   expect(rule('.macro-leverage .macro-trend-chart svg')).toMatch(/max-height:\s*\d+px/);
 });
 
+it('balances the gutters around the capped chart grid', () => {
+  expect(rule('.macro-leverage')).toMatch(/margin-inline:\s*auto/);
+});
+
 it('falls back to one column on a phone', () => {
   expect(css).toMatch(/@media \(max-width: 760px\)[^\n]*\.macro-borrowing\s*\{\s*grid-template-columns:1fr/);
 });
