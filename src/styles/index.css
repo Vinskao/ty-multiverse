@@ -2409,3 +2409,14 @@
   .market-watch-price { text-align: right; white-space: nowrap; }
   .market-watch-row > .market-updated { grid-column: 1 / -1; font-size: .7rem; }
 }
+
+/* Market size cards on the stock research tab */
+.market-size-group { display:grid; gap:.5rem; }
+.market-size-card { display:grid; gap:.2rem; padding:.7rem .85rem; border:1px solid rgba(148,163,184,.3); border-radius:10px; min-width:0; overflow-wrap:break-word; }
+.market-size-card > strong { font-size:.85rem; }
+.market-size-value { font-size:1.05rem; font-weight:700; color:#facc15; }
+.market-size-detail { font-size:.78rem; color:var(--gray-300, #cbd5e1); }
+.market-size-source { font-size:.72rem; color:var(--gray-400, #94a3b8); text-decoration:none; }
+a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration:underline; }
+.market-size-stale { font-size:.72rem; color:#f59e0b; }
+.market-size-empty { margin:0; font-size:.78rem; color:var(--gray-400, #94a3b8); }

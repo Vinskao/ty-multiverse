@@ -1,6 +1,7 @@
 import { sharedFetch } from './net/sharedFetch';
 import { removeOpportunity, removeWatched } from './market/removeOpportunity';
 import { stockDeepLink } from './market/stockDeepLink';
+import { marketSizeView, type MarketSize } from './market/marketSize';
 import { prioritizeMacroGroups, type MacroCountry } from './market/macroCountry';
 import type { Portfolio, PortfolioPosition } from '../types/portfolio';
 import { taiwanPortfolio } from '../services/core/taiwanPortfolio';
@@ -913,6 +914,41 @@ async function renderResearchDiagrams(nodes: HTMLElement[]) {
 }
 
 // Same-group stocks (族群) above the research map: each group's members with their role; the selected one marked.
+// How big each market the stock sells into is, so a rally driven by that market can be sized against it.
+function renderMarketSizes(target: HTMLElement, sizes: MarketSize[]) {
+    const locale = marketLocale() === 'zh-TW' ? 'zh' : 'en';
+    const views = sizes.map((size) => marketSizeView(size, locale)).filter((view) => view !== null);
+    const section = document.createElement('section'); section.className = 'market-research-group market-size-group';
+    const title = document.createElement('h5'); title.textContent = marketText('Market size', '所屬市場規模');
+    section.append(title);
+    if (!views.length) {
+        const empty = document.createElement('p'); empty.className = 'market-size-empty';
+        empty.textContent = marketText('No sourced market size recorded for this stock yet; the daily analysis fills it in.', '尚未記錄這檔的市場規模；每日 AI 分析會補上並附出處。');
+        section.append(empty); target.append(section); return;
+    }
+    for (const view of views) {
+        const card = document.createElement('div'); card.className = 'market-size-card';
+        const name = document.createElement('strong'); name.textContent = view.title;
+        const size = document.createElement('span'); size.className = 'market-size-value'; size.textContent = view.size;
+        card.append(name, size);
+        for (const line of [view.forecast, view.growth, view.revision]) {
+            if (!line) continue;
+            const row = document.createElement('span'); row.className = 'market-size-detail'; row.textContent = line; card.append(row);
+        }
+        const note = view.note ? document.createElement('span') : null;
+        if (note && view.note) { note.className = 'market-size-detail'; note.textContent = view.note; card.append(note); }
+        const source = document.createElement(view.source.url ? 'a' : 'span'); source.className = 'market-size-source'; source.textContent = view.source.label;
+        if (source instanceof HTMLAnchorElement && view.source.url) { source.href = view.source.url; source.target = '_blank'; source.rel = 'noopener noreferrer'; }
+        card.append(source);
+        if (view.stale) {
+            const stale = document.createElement('span'); stale.className = 'market-size-stale';
+            stale.textContent = marketText('Estimate is over a year old', '估計已超過一年，僅供參考'); card.append(stale);
+        }
+        section.append(card);
+    }
+    target.append(section);
+}
+
 function renderIndustryPeers(target: HTMLElement, groups: IndustryGroup[], code: string) {
     for (const group of industryPeers(groups, code)) {
         const section = document.createElement('section'); section.className = 'market-research-group';
@@ -958,6 +994,9 @@ async function loadMarketResearch(instrument: DashboardInstrument) {
     const groupsRequest = fetch(astroApiPath(`/api/market/dashboard/industries?code=${encodeURIComponent(code)}`), { cache: 'no-store' })
         .then((response) => response.ok ? response.json() : { groups: [] }).then((body) => (body.groups ?? []) as IndustryGroup[])
         .catch(() => [] as IndustryGroup[]);
+    const sizesRequest = fetch(astroApiPath(`/api/market/dashboard/market-sizes?code=${encodeURIComponent(code)}`), { cache: 'no-store' })
+        .then((response) => response.ok ? response.json() : { markets: [] }).then((body) => (body.markets ?? []) as MarketSize[])
+        .catch(() => [] as MarketSize[]);
     status.textContent = marketText('Loading research…', '正在載入研究…');
     target.replaceChildren();
     let payload: { analysis: MarketAiComment | null; history: MarketAiComment[] };
@@ -972,9 +1011,11 @@ async function loadMarketResearch(instrument: DashboardInstrument) {
     }
     if (sequence !== marketResearchSequence) return;
     const groups = await groupsRequest;
+    const sizes = await sizesRequest;
     if (sequence !== marketResearchSequence) return;
     const saved = payload.analysis;
     const record = saved ? parseResearchRecord(saved.content) : null;
+    if (record?.kind !== 'etf') renderMarketSizes(target, sizes);
     if (!saved || !record) {
         status.textContent = marketText(`No research map saved for ${code} yet.`, `${code} 尚未保存研究（productType=research）。`);
         return;
