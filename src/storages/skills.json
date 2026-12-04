@@ -388,6 +388,10 @@
             {
               "name": "Maker–Checker Approval Workflows",
               "level": "shade5"
+            },
+            {
+              "name": "OpenAPI Specification",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -739,6 +743,14 @@
             {
               "name": "flutter_cache_manager",
               "level": "shade2"
+            },
+            {
+              "name": "Apple Health Data Integration",
+              "level": "shade5"
+            },
+            {
+              "name": "iOS Shortcuts Automation",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -878,6 +890,10 @@
             {
               "name": "Celery",
               "level": "shade4"
+            },
+            {
+              "name": "Dead-Letter Queues",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -1362,6 +1378,22 @@
             },
             {
               "name": "curl",
+              "level": "shade5"
+            },
+            {
+              "name": "Node Version Management",
+              "level": "shade5"
+            },
+            {
+              "name": "Test-Driven Development",
+              "level": "shade5"
+            },
+            {
+              "name": "Podcast RSS",
+              "level": "shade5"
+            },
+            {
+              "name": "Google Search Console",
               "level": "shade5"
             }
           ],
