@@ -1763,3 +1763,25 @@ body.avatars-locked .message-avatar img {
     font-size: 13px;
   }
 }
+
+/* Reserve the existing avatar dimensions until the image is decoded. */
+.avatar-pending {
+  display: inline-block;
+  color: transparent;
+  background: #d4d4d4;
+}
+
+:root.theme-dark .avatar-pending,
+.qa-bot-toggle .avatar-pending {
+  background: #626262;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-pending {
+    animation: avatar-pulse 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes avatar-pulse {
+  to { opacity: 0.55; }
+}

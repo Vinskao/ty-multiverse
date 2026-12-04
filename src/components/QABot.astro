@@ -179,7 +179,10 @@
 
       // 監聽 storage 變化（同頁 token 異動）
       window.addEventListener("storage", (e) => {
-        if (e.key === "token") this.updateAvatarMasks();
+        if (e.key === "token" || e.key === null) {
+          this.updateAvatarMasks();
+          this.updateAvatarAndName();
+        }
       });
 
       // 防右鍵下載：bubble 階段攔截所有頭像圖片
@@ -543,62 +546,51 @@
       void this.updateAvatarAndNameAsync();
     }
 
+    private avatarRender = 0;
+
     // 依目前 botName 更新 UI (非同步版本)
     private async updateAvatarAndNameAsync() {
-      const avatarUrl = await this.getAvatarUrl(this.state.botName);
-      const defaultAvatarUrl = this.getDefaultAvatarUrl();
-      // 更新 header 頭像
-      const avatarEl = this.elements.headerAvatar as HTMLImageElement;
-      if (avatarEl) {
-        avatarEl.src = avatarUrl;
-        avatarEl.alt = this.state.botName;
-        avatarEl.onerror = () => {
-          avatarEl.src = defaultAvatarUrl;
-        };
-      }
+      const render = ++this.avatarRender;
+      const name = this.state.botName;
+      const token = localStorage.getItem("token");
+      const isCurrent = () => render === this.avatarRender && token === localStorage.getItem("token");
+      const avatarEl = this.elements.headerAvatar;
+      const toggle = this.elements.qaBotToggle;
+      const avatars = [
+        avatarEl as HTMLImageElement | undefined,
+        toggle?.querySelector<HTMLImageElement>(".toggle-image"),
+        document.querySelector<HTMLImageElement>("#welcomeMsgAvatar"),
+        document.querySelector<HTMLImageElement>("#loadingMsgAvatar"),
+      ];
+      const labels = [
+        avatarEl?.parentElement?.querySelector(".header-text h3"),
+        toggle?.querySelector(".toggle-text"),
+        document.getElementById("welcomeMsgName"),
+        document.getElementById("loadingMsgName"),
+      ];
+      labels.forEach((label) => { if (label) label.textContent = name; });
 
-      // 更新 toggle 按鈕頭像
-      const toggleImage = this.elements.qaBotToggle?.querySelector(
-        ".toggle-image",
-      ) as HTMLImageElement;
-      if (toggleImage) {
-        toggleImage.src = avatarUrl;
-        toggleImage.alt = this.state.botName;
-        toggleImage.onerror = () => {
-          toggleImage.src = defaultAvatarUrl;
-        };
-      }
-
-      // 更新 toggle 按鈕文字
-      const toggleText = this.elements.qaBotToggle?.querySelector(
-        ".toggle-text",
-      ) as HTMLElement;
-      if (toggleText) toggleText.textContent = this.state.botName;
-
-      const headerName = avatarEl?.parentElement?.querySelector(
-        ".header-text h3",
-      ) as HTMLElement;
-      if (headerName) headerName.textContent = this.state.botName;
-
-      // 更新歡迎訊息頭像與名稱
-      const welcomeAvatar = document.getElementById("welcomeMsgAvatar") as HTMLImageElement;
-      if (welcomeAvatar) {
-        welcomeAvatar.src = avatarUrl;
-        welcomeAvatar.alt = this.state.botName;
-        welcomeAvatar.onerror = () => { welcomeAvatar.src = defaultAvatarUrl; };
-      }
-      const welcomeName = document.getElementById("welcomeMsgName") as HTMLElement;
-      if (welcomeName) welcomeName.textContent = this.state.botName;
-
-      // 更新 loading 訊息頭像與名稱
-      const loadingAvatar = document.getElementById("loadingMsgAvatar") as HTMLImageElement;
-      if (loadingAvatar) {
-        loadingAvatar.src = avatarUrl;
-        loadingAvatar.alt = this.state.botName;
-        loadingAvatar.onerror = () => { loadingAvatar.src = defaultAvatarUrl; };
-      }
-      const loadingName = document.getElementById("loadingMsgName") as HTMLElement;
-      if (loadingName) loadingName.textContent = this.state.botName;
+      avatars.forEach((image) => {
+        if (!image) return;
+        image.removeAttribute("src");
+        image.alt = "";
+        image.classList.add("avatar-pending");
+      });
+      const avatarUrl = await this.getAvatarUrl(name);
+      if (!isCurrent()) return;
+      await Promise.all(avatars.map(async (image) => {
+        if (!image) return;
+        image.src = avatarUrl;
+        try {
+          await image.decode();
+        } catch {
+          if (!isCurrent()) return;
+          image.src = this.getDefaultAvatarUrl();
+        }
+        if (!isCurrent()) return;
+        image.alt = name;
+        image.classList.remove("avatar-pending");
+      }));
     }
 
     // 取得預設頭貼 URL
@@ -610,21 +602,22 @@
     private static avatarRequests = new Map<string, Promise<string>>();
 
     private getAvatarUrl(name: string): Promise<string> {
-      const key = `${name}|${localStorage.getItem('token') ? 'auth' : 'anon'}`;
+      const token = localStorage.getItem('token');
+      const key = JSON.stringify([name, token]);
       const shared = QABot.avatarRequests.get(key);
       if (shared) return shared;
-      const request = this.requestAvatarUrl(name);
+      const request = this.requestAvatarUrl(name, token);
       QABot.avatarRequests.set(key, request);
       void request.then((url) => { if (url === this.getDefaultAvatarUrl()) QABot.avatarRequests.delete(key); });
       return request;
     }
 
-    private async requestAvatarUrl(name: string): Promise<string> {
+    private async requestAvatarUrl(name: string, token: string | null): Promise<string> {
       try {
         const url = new URL('/api/people/avatar', window.location.origin);
         url.searchParams.set('name', name);
-        const token = localStorage.getItem('token');
         const response = await fetch(url, {
+          signal: AbortSignal.timeout(30_000),
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         if (!response.ok) throw new Error(`Avatar request failed (${response.status})`);

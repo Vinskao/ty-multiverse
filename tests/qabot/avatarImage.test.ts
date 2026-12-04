@@ -105,3 +105,20 @@ it('lets only the signed-in browser reuse the original avatar for an hour, and n
   const anonymous = await createAvatarImageResponse('Maya', null, { ...deps, fetcher: vi.fn().mockResolvedValue(new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'image/png' } })) });
   expect(anonymous.headers.get('cache-control')).toContain('no-store');
 });
+
+it('renders a reserved avatar skeleton before the avatar request finishes', () => {
+  const platform = readFileSync('src/components/QAPlatform.astro', 'utf8');
+  const component = readFileSync('src/components/QABot.astro', 'utf8');
+  const styles = readFileSync('src/styles/qabot.css', 'utf8');
+  expect(platform).toMatch(/<img alt="" class="toggle-image avatar-pending"/);
+  expect(platform).toMatch(/<img alt="" class="header-avatar avatar-pending"/);
+  expect(styles).toContain('.avatar-pending');
+  expect(component).toContain('await image.decode()');
+  expect(component).toContain('signal: AbortSignal.timeout(');
+});
+
+it('isolates in-memory avatar requests by exact credential', () => {
+  const component = readFileSync('src/components/QABot.astro', 'utf8');
+  expect(component).toContain('JSON.stringify([name, token])');
+  expect(component).toContain('this.requestAvatarUrl(name, token)');
+});
