@@ -372,6 +372,22 @@
             {
               "name": "Multi-language Code Mapping",
               "level": "shade3"
+            },
+            {
+              "name": "Backend for Frontend (BFF)",
+              "level": "shade5"
+            },
+            {
+              "name": "API Contract Testing",
+              "level": "shade5"
+            },
+            {
+              "name": "API Mocking",
+              "level": "shade5"
+            },
+            {
+              "name": "Maker–Checker Approval Workflows",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -626,6 +642,18 @@
             {
               "name": "Single Source of Truth",
               "level": "shade3"
+            },
+            {
+              "name": "Responsive UI Testing",
+              "level": "shade5"
+            },
+            {
+              "name": "Accessible Form Validation",
+              "level": "shade5"
+            },
+            {
+              "name": "Browser PDF Printing",
+              "level": "shade5"
             }
           ],
           "descriptions": {}
@@ -892,6 +920,18 @@
             {
               "name": "OCP K8S",
               "level": "shade5"
+            },
+            {
+              "name": "Kubernetes Rollout Verification",
+              "level": "shade5"
+            },
+            {
+              "name": "Kubernetes Log Troubleshooting",
+              "level": "shade5"
+            },
+            {
+              "name": "Container Rehosting",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -1090,6 +1130,14 @@
             {
               "name": "SSL/TLS",
               "level": "shade1"
+            },
+            {
+              "name": "DNS Mail Routing",
+              "level": "shade5"
+            },
+            {
+              "name": "SMTP Relay",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -1287,6 +1335,30 @@
             {
               "name": "MCP",
               "level": "shade2"
+            },
+            {
+              "name": "Postman",
+              "level": "shade5"
+            },
+            {
+              "name": "Vitest",
+              "level": "shade5"
+            },
+            {
+              "name": "FFmpeg",
+              "level": "shade5"
+            },
+            {
+              "name": "Mermaid",
+              "level": "shade5"
+            },
+            {
+              "name": "Windows Task Scheduler",
+              "level": "shade5"
+            },
+            {
+              "name": "curl",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -1374,6 +1446,22 @@
               "name": "JWT",
               "level": "shade2",
               "specialClass": "jwt"
+            },
+            {
+              "name": "JWT Issuer and Audience Validation",
+              "level": "shade5"
+            },
+            {
+              "name": "OAuth 2.0 PKCE",
+              "level": "shade5"
+            },
+            {
+              "name": "Role-Based Access Control",
+              "level": "shade5"
+            },
+            {
+              "name": "Authorization Matrix Testing",
+              "level": "shade5"
             }
           ],
           "descriptions": {}
@@ -1485,6 +1573,22 @@
             {
               "name": "Fuzzy Text Matching",
               "level": "shade4"
+            },
+            {
+              "name": "Azure AI Speech",
+              "level": "shade5"
+            },
+            {
+              "name": "Speech Synthesis Markup Language (SSML)",
+              "level": "shade5"
+            },
+            {
+              "name": "Hosted MCP OAuth",
+              "level": "shade5"
+            },
+            {
+              "name": "AI Output Review Workflows",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -1560,6 +1664,14 @@
             {
               "name": "Prompt Completion Flow",
               "level": "shade3"
+            },
+            {
+              "name": "Search Visibility Monitoring",
+              "level": "shade5"
+            },
+            {
+              "name": "Codex Automations",
+              "level": "shade5"
             }
           ],
           "descriptions": {

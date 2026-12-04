@@ -115,3 +115,19 @@ flowchart LR
 - 同市場指數最近 60 個交易日與個股日線逐日對齊。以 20/60 日均線、20 日相對報酬與既有箱型量價規則判斷。指數或個股歷史缺漏、過期即不評分。日線沿用來源口徑，除權息有可能反映在訊號內。
 - 初版有 TAIEX 和 S&P 500 參照。其他市場先列為未覆蓋，待同市場指數入庫後再接入。頁面非同步讀取，伺服器共用請求與十分鐘快取，最多四檔同時查詢，並限制整批查詢時間。
 - 本機執行 `vitest run tests/market/topicTechnical.test.ts tests/market/reportStats.test.ts tests/home/topicSentiment.test.ts tests/lang/literalCoverage.test.ts`。上線後比對當日兩市場的覆蓋率和取樣標的收盤日。
+
+## 公開技能清單的每週更新
+
+```mermaid
+flowchart LR
+    Sources["已授權的技能文件"] --> Review["比對上次成功提交並審核可公開範圍"]
+    Review --> Catalog["首頁與 About 共用的技能清單"]
+    Catalog --> Checks["測試、提交及網站驗證"]
+    Checks --> Checkpoint["保存來源進度"]
+```
+
+### 開發方法
+
+每週比較各來源的預設分支與上次已處理的提交。只將有文件依據的通用技術名稱加入既有類別；先按概念去重，省略內部流程名稱、客戶、帳密、網址與私有實作細節。技能文件只作為閱讀資料。新增標籤沿用最低的圖表權重，除非已有獨立的熟練度依據。
+
+在 `src/storages/skills.json` 編輯，執行 `vitest run tests/home/skillBubbles.test.ts tests/home/homePreviews.test.ts tests/lang/literalCoverage.test.ts`。核對首頁及 About 的共用清單。沒有可公開變更時只更新排程的來源進度。來源進度留在排程工作資料，不進公開資料檔。
