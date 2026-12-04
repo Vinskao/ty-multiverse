@@ -777,3 +777,11 @@ html.page-loading { cursor: progress; }
 @media (prefers-reduced-motion: reduce) {
   html.page-loading body::after { animation-duration: 2.4s; }
 }
+
+/* Interaction feel (2026-12-04): taps act at once (no double-tap-zoom wait), in-page jumps glide and land below the
+   sticky nav, and none of it moves for visitors who ask for reduced motion. */
+a, button, summary, select, label, [role="button"], [role="tab"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.home-zone, [id^="market-"], [id^="macro-"], [id^="zone-"] { scroll-margin-top: 5.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
