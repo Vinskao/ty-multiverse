@@ -31,8 +31,11 @@ function confirmedBoxBreak(bars: DailyBar[]): number {
 }
 
 export function classifyTechnical(input: DailyBar[], benchmark: ReadonlyMap<string, number>, today: string): TechnicalTone | null {
-  const days = [...benchmark.keys()].filter(day => day <= today && positive(benchmark.get(day))).sort().slice(-60);
   const byDay = new Map(input.filter(bar => positive(bar.close)).map(bar => [bar.date, bar]));
+  // Stock prices are ingested a day or so after the index; compare on the stock's latest day, not the index's.
+  const stockLast = [...byDay.keys()].sort().at(-1);
+  if (!stockLast) return null;
+  const days = [...benchmark.keys()].filter(day => day <= today && day <= stockLast && positive(benchmark.get(day))).sort().slice(-60);
   const last = days.at(-1);
   if (!last || days.length < 60 || Date.parse(today) - Date.parse(last) > 7 * 86400000) return null;
   const bars = days.map(day => byDay.get(day));

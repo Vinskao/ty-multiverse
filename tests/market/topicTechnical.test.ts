@@ -19,6 +19,14 @@ it('requires current aligned history and distinguishes strength from mixed evide
   expect(classifyTechnical(bars, benchmark, '2026-10-31')).toBeNull();
 });
 
+it('still classifies when the stock history lags the index by a day', () => {
+  const bars = Array.from({ length: 63 }, (_, i) => ({
+    date: new Date(Date.UTC(2026, 8, i + 1)).toISOString().slice(0, 10), close: 100 + i,
+  }));
+  const benchmark = new Map(bars.map(({ date }) => [date, 100]));
+  expect(classifyTechnical(bars.slice(0, -1), benchmark, '2026-11-02')).toBe('strong');
+  expect(classifyTechnical(bars.slice(0, -3), benchmark, '2026-11-02')).toBe('strong');
+});
 
 it('uses a volume-backed box break only after the next close confirms it', () => {
   const bars = Array.from({ length: 60 }, (_, i) => ({
