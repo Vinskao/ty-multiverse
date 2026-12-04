@@ -868,6 +868,10 @@
               "level": "shade3"
             },
             {
+              "name": "Rust RabbitMQ Consumer Migration",
+              "level": "shade5"
+            },
+            {
               "name": "Producer-Consumer Pattern",
               "level": "shade3"
             },
