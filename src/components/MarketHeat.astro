@@ -5,6 +5,7 @@
   <button aria-label="關閉市場狀態條">×</button>
 </div>
 <script>
+import { sharedFetch } from '../scripts/net/sharedFetch';
 import { heatPollInterval, pickHeat, portfolioPositioningItem, type HeatItem, type HeatStatus } from '../scripts/market/marketHeat';
 
 let timer: number | undefined;
@@ -71,7 +72,7 @@ function render() {
 async function refresh() {
   if (!document.querySelector('#market-heat') || location.pathname.startsWith('/palais')) return;
   try {
-    const response = await fetch('/api/market/dashboard/status');
+    const response = await sharedFetch('/api/market/dashboard/status');
     if (!response.ok) return;
     last = await response.json() as HeatStatus;
     render();

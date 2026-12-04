@@ -87,3 +87,9 @@ describe('QABot avatar image access', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 });
+
+it('turns the avatar into a blob URL instead of a byte-by-byte base64 string', () => {
+  const component = readFileSync(resolve(process.cwd(), 'src/components/QABot.astro'), 'utf8');
+  expect(component).toContain('URL.createObjectURL');
+  expect(component).not.toContain('String.fromCharCode(byte)');
+});

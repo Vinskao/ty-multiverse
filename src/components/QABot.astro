@@ -629,11 +629,8 @@
           cache: 'no-store',
         });
         if (!response.ok) throw new Error(`Avatar request failed (${response.status})`);
-        const blob = await response.blob();
-        const bytes = new Uint8Array(await blob.arrayBuffer());
-        let binary = '';
-        for (const byte of bytes) binary += String.fromCharCode(byte);
-        return `data:${blob.type};base64,${btoa(binary)}`;
+        // A blob URL hands the bytes to the image decoder directly; building a base64 string byte by byte blocked the page.
+        return URL.createObjectURL(await response.blob());
       } catch {
         return this.getDefaultAvatarUrl();
       }

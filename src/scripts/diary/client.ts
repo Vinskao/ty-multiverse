@@ -1,5 +1,12 @@
+import { shareInFlight } from '../net/shareInFlight';
+
+// The reminder, the bell and the diary panel all ask "is a check-in due?" while the page loads: share one answer
+// for a few seconds. Keyed by the fetch function so separate tests/clients never see each other's result.
+const sharedByRequest = new WeakMap<typeof fetch, ReturnType<typeof shareInFlight>>();
+const CHECK_IN_SHARE_MS = 5000;
+
 export function createDiaryClient(base: string, token: () => string | null, request: typeof fetch = fetch) {
-  return async <T = any>(path: string, body?: unknown): Promise<T> => {
+  const send = async <T = any>(path: string, body?: unknown): Promise<T> => {
     const credential = token();
     if (!credential) throw new Error('請先登入以讀取私人日記。');
     const response = await request(`${base.replace(/\/$/, '')}/diary${path}`, {
@@ -11,6 +18,12 @@ export function createDiaryClient(base: string, token: () => string | null, requ
     if (response.status === 400) throw new Error('請檢查日期、標題與 MD 內容（最多 200,000 字元）。');
     if (!response.ok) throw new Error('日記服務暫時無法使用，請稍後重試。');
     return response.json();
+  };
+  return <T = any>(path: string, body?: unknown): Promise<T> => {
+    if (path !== '/check-in') return send<T>(path, body);
+    let share = sharedByRequest.get(request);
+    if (!share) sharedByRequest.set(request, share = shareInFlight(CHECK_IN_SHARE_MS));
+    return share(`${base}|${token()}`, () => send<T>(path, body));
   };
 }
 

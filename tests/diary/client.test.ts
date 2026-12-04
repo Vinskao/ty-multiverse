@@ -44,3 +44,14 @@ describe('isoDate', () => {
     expect(isoDate([2025, 11])).toBeNull();
   });
 });
+
+it('shares one check-in request between the reminder, the bell and the panel', async () => {
+  const request = vi.fn(async () => new Response(JSON.stringify({ pending: false }), { status: 200 })) as unknown as typeof fetch;
+  const a = createDiaryClient('/tymb', () => 'token', request);
+  const b = createDiaryClient('/tymb', () => 'token', request);
+  await Promise.all([a('/check-in', {}), b('/check-in', {}), a('/check-in', {})]);
+  expect(request).toHaveBeenCalledTimes(1);
+  await a('/entries');
+  await a('/entries');
+  expect(request).toHaveBeenCalledTimes(3);
+});

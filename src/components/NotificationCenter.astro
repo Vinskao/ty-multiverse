@@ -65,17 +65,24 @@
     cleanup?.();
     cleanup = mountNotifications(root, username || 'owner', collected.items, lang, emptyNotice(collected.empty, lang), receipts);
   }
+  // Page load, language, auth and storage events often arrive together; run one refresh for the burst.
+  let scheduled: ReturnType<typeof setTimeout> | undefined;
+  let lastRun = 0;
+  function refresh(minGapMs = 0) {
+    if (scheduled || Date.now() - lastRun < minGapMs) return;
+    scheduled = setTimeout(() => { scheduled = undefined; lastRun = Date.now(); void check(); }, 80);
+  }
   let languageCleanup: (() => void) | undefined;
   function init() {
     languageCleanup?.();
-    languageCleanup = (window as any).AppLang?.onChange?.(() => void check());
-    void check();
+    languageCleanup = (window as any).AppLang?.onChange?.(() => refresh());
+    refresh();
   }
   document.addEventListener('astro:page-load', init);
-  document.addEventListener('tym:auth-changed', check);
+  document.addEventListener('tym:auth-changed', () => refresh());
   document.addEventListener('astro:before-swap', () => { ++version; cleanup?.(); languageCleanup?.(); });
-  window.addEventListener('storage', e => { if (e.key === 'token' || e.key === 'username' || e.key?.startsWith('tym:notifications:') || e.key === null) void check(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) void check(); });
+  window.addEventListener('storage', e => { if (e.key === 'token' || e.key === 'username' || e.key?.startsWith('tym:notifications:') || e.key === null) refresh(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(30_000); });
 </script>
 <style>
   .notification-center { position: relative; }

@@ -1,3 +1,4 @@
+import { sharedFetch } from './net/sharedFetch';
 import { removeOpportunity, removeWatched } from './market/removeOpportunity';
 import { stockDeepLink } from './market/stockDeepLink';
 import { prioritizeMacroGroups, type MacroCountry } from './market/macroCountry';
@@ -1576,7 +1577,7 @@ let stockDeepLinkDone = false;
 async function fetchMarketDashboard() {
     const sequence = ++marketDashboardSequence;
     try {
-        const response = await fetch(astroApiPath('/api/market/dashboard'));
+        const response = await sharedFetch(astroApiPath('/api/market/dashboard'));
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json() as MarketDashboardPayload;
         marketAutoInstruments = data.automatic?.positions ?? [];
@@ -1628,7 +1629,7 @@ async function fetchMarketCompanyEvents() {
     const updated = document.getElementById('market-company-events-updated');
     if (!body) return;
     try {
-        const response = await fetch(astroApiPath('/api/market/dashboard/events'));
+        const response = await sharedFetch(astroApiPath('/api/market/dashboard/events'));
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const payload = await response.json() as { events?: MarketCompanyEvent[]; checkedAt?: string };
         const events = payload.events || [];
