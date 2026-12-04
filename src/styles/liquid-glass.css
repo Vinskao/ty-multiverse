@@ -1,0 +1,96 @@
+/* Liquid glass: every floating window (chat, notifications, cookie settings, search, contact, custom list) shares one
+   translucent look: blurred + saturated backdrop, a bright inner rim and a soft specular highlight on top.
+   Loaded after the component styles, so the background rules use !important to win over their per-theme colours. */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.5);
+  --glass-bg-strong: rgba(255, 255, 255, 0.68);
+  --glass-solid: #f6f1e4;
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 18px 48px rgba(40, 30, 10, 0.22), 0 2px 8px rgba(40, 30, 10, 0.1);
+  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 60%);
+  --glass-blur: blur(22px) saturate(180%);
+}
+:root.theme-dark {
+  --glass-bg: rgba(24, 24, 30, 0.42);
+  --glass-bg-strong: rgba(30, 30, 38, 0.6);
+  --glass-solid: #17171c;
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 20px 56px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+  --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 36%, rgba(255, 255, 255, 0) 58%);
+}
+
+/* The windows themselves */
+:root .qa-bot-container,
+:root .notification-panel,
+:root .cookie-settings-menu,
+:root .cookie-notice,
+:root .cookie-dialog,
+:root .contact-dialog,
+:root .market-custom-dialog,
+:root .site-search-panel {
+  background: var(--glass-sheen), var(--glass-bg) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-rim) !important;
+}
+:root .qa-bot-container { border-radius: 20px; }
+
+/* Layers inside the chat window must not paint a solid colour over the glass */
+:root .qa-bot-container .chat-header,
+:root .qa-bot-container .chat-messages,
+:root .qa-bot-container .chat-input-container {
+  background: transparent !important;
+  border-color: var(--glass-border) !important;
+}
+:root .qa-bot-container .chat-header { color: inherit; text-shadow: none; }
+:root .qa-bot-container .bot-message .message-content {
+  background: var(--glass-bg-strong) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-rim) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+:root .qa-bot-container .user-message .message-content {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.55), rgba(255, 165, 0, 0.45)) !important;
+  border: 1px solid rgba(255, 235, 160, 0.6) !important;
+  box-shadow: var(--glass-rim) !important;
+}
+:root .qa-bot-container .chat-input {
+  background: var(--glass-bg-strong) !important;
+  border: 1px solid var(--glass-border) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+:root .qa-bot-container .header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .page-analysis-button, .close-button),
+:root .qa-bot-container :is(.send-button, .suggestion-btn) {
+  background: var(--glass-bg-strong) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-rim) !important;
+}
+
+/* Dim layer behind modal dialogs becomes a light frosted veil instead of a black wall */
+:root :is(.cookie-dialog, .contact-dialog, .market-custom-dialog)::backdrop {
+  background: rgba(10, 10, 16, 0.28);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+:root .site-search { background: rgba(10, 10, 16, 0.28) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* No blur support, or the visitor asked for less transparency: solid, readable surfaces */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root .qa-bot-container, :root .notification-panel, :root .cookie-settings-menu, :root .cookie-notice,
+  :root .cookie-dialog, :root .contact-dialog, :root .market-custom-dialog, :root .site-search-panel {
+    background: var(--glass-solid) !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .qa-bot-container, :root .notification-panel, :root .cookie-settings-menu, :root .cookie-notice,
+  :root .cookie-dialog, :root .contact-dialog, :root .market-custom-dialog, :root .site-search-panel {
+    background: var(--glass-solid) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

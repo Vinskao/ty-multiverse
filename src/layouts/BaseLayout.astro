@@ -9,6 +9,7 @@ import callToActionCssUrl from '../styles/call-to-action.css?url';
 import contactCtaCssUrl from '../styles/contact-cta.css?url';
 import footerCssUrl from '../styles/footer.css?url';
 import globalCssUrl from '../styles/global.css?url';
+import liquidGlassCssUrl from '../styles/liquid-glass.css?url';
 import gridCssUrl from '../styles/grid.css?url';
 import heroCssUrl from '../styles/hero.css?url';
 import navCssUrl from '../styles/nav.css?url';
@@ -215,6 +216,7 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 		<link rel="stylesheet" href={knowledgeCssUrl} />
 		<link rel="stylesheet" href={learnCssUrl} />
 		<link rel="stylesheet" href={marketMacroCssUrl} />
+		<link rel="stylesheet" href={liquidGlassCssUrl} />
 		<slot name="head" />
 		<MainHead title={title} description={description} canonical={pageMetadata.canonical} robots={pageMetadata.robots} lang={lang} />
 		{websiteStructuredData && <script type="application/ld+json" set:html={JSON.stringify(websiteStructuredData).replace(/</g, '\\u003c')} />}
