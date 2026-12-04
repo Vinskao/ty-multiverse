@@ -626,7 +626,6 @@
         const token = localStorage.getItem('token');
         const response = await fetch(url, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
-          cache: 'no-store',
         });
         if (!response.ok) throw new Error(`Avatar request failed (${response.status})`);
         // A blob URL hands the bytes to the image decoder directly; building a base64 string byte by byte blocked the page.

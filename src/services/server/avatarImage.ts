@@ -22,13 +22,13 @@ function normalizedImageContentType(declaredType: string, bytes: Uint8Array): st
   return null;
 }
 
-const imageResponse = (bytes: Uint8Array, contentType: string) => new Response(
+const imageResponse = (bytes: Uint8Array, contentType: string, cacheControl = 'private, no-store, no-cache, max-age=0') => new Response(
   bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
   {
   status: 200,
   headers: {
     'Content-Type': contentType,
-    'Cache-Control': 'private, no-store, no-cache, max-age=0',
+    'Cache-Control': cacheControl,
     'Vary': 'Authorization',
     'X-Content-Type-Options': 'nosniff',
   },
@@ -78,5 +78,6 @@ export async function createAvatarImageResponse(
 }
 
 function imageResponseFromSource(bytes: Uint8Array, contentType: string) {
-  return imageResponse(bytes, contentType);
+  // The original only reaches a verified token; let that browser (and only it) keep it so repeat views cost nothing.
+  return imageResponse(bytes, contentType, 'private, max-age=3600');
 }

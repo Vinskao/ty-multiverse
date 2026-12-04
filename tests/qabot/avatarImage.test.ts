@@ -93,3 +93,15 @@ it('turns the avatar into a blob URL instead of a byte-by-byte base64 string', (
   expect(component).toContain('URL.createObjectURL');
   expect(component).not.toContain('String.fromCharCode(byte)');
 });
+
+it('lets only the signed-in browser reuse the original avatar for an hour, and never caches the blurred one', async () => {
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(new Response('', { status: 200 }))
+    .mockResolvedValueOnce(new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'image/png' } }));
+  const deps = { imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/user', blur: async () => new Uint8Array([2]) };
+  const signedIn = await createAvatarImageResponse('Maya', 'Bearer valid-token', { ...deps, fetcher });
+  expect(signedIn.headers.get('cache-control')).toBe('private, max-age=3600');
+  expect(signedIn.headers.get('vary')).toBe('Authorization');
+  const anonymous = await createAvatarImageResponse('Maya', null, { ...deps, fetcher: vi.fn().mockResolvedValue(new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'image/png' } })) });
+  expect(anonymous.headers.get('cache-control')).toContain('no-store');
+});
