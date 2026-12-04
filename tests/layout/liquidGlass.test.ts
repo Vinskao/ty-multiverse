@@ -42,3 +42,10 @@ it('every fixed or dialog window in the components is covered', () => {
   expect(read('src/styles/cookieConsent.css')).toContain('.cookie-notice');
   expect(read('src/components/NotificationCenter.astro')).toContain('.notification-panel');
 });
+
+it('quote rows reflow by their column width and never cut words in the data-time cell', () => {
+  const index = read('src/styles/index.css');
+  expect(index).toMatch(/\.market-watchlist \{ container-type: inline-size/);
+  expect(index).toMatch(/@container watchlist \(max-width: 34rem\)[\s\S]*?\.market-watch-row > \.market-updated \{ grid-column: 1 \/ -1/);
+  expect(index).toMatch(/\.market-watch-row > \.market-updated \{ overflow-wrap: break-word; word-break: normal/);
+});

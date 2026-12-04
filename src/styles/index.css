@@ -2397,3 +2397,15 @@
 @media (prefers-reduced-motion: reduce) {
   [data-topic-technical-loading]:not([hidden])::before { animation: none; }
 }
+
+/* Quote rows follow the width of their own column, not the screen: in a narrow column the three-column grid squeezed
+   the data-time cell until words were cut mid-word and ran under the status badge. */
+.market-watchlist { container-type: inline-size; container-name: watchlist; }
+.market-watch-row > .market-updated { overflow-wrap: break-word; word-break: normal; hyphens: none; }
+@container watchlist (max-width: 34rem) {
+  .market-watchlist-heading { display: none; }
+  .market-watch-row { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .65rem; padding: .8rem; }
+  .market-watch-row:has(.market-status) { padding-top: 1.5rem; }
+  .market-watch-price { text-align: right; white-space: nowrap; }
+  .market-watch-row > .market-updated { grid-column: 1 / -1; font-size: .7rem; }
+}
