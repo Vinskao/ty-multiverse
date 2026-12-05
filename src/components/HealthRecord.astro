@@ -30,6 +30,15 @@
   .health-running-day { padding: .45rem 0; border-top: 1px solid var(--gray-700); text-align: center; }
   .health-running-day dt { color: var(--gray-400); font-size: .7rem; }
   .health-running-day dd { margin: .2rem 0 0; color: var(--gray-0); font-size: .78rem; font-variant-numeric: tabular-nums; }
+  .health-running-bubble-slot {
+    display: grid; place-items: center; inline-size: min(100%, 4.5rem); aspect-ratio: 1;
+    margin: .3rem auto;
+  }
+  .health-running-bubble {
+    inline-size: var(--bubble-size); aspect-ratio: 1; border-radius: 50%;
+    background: var(--btn-br-success); border: 1px solid color-mix(in srgb, var(--gray-0) 25%, transparent);
+    box-sizing: border-box;
+  }
   .health-month-plot {
     --axis-width: 2.75rem;
     --month-label-height: 1rem;

@@ -467,9 +467,19 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
       const week = weeklyRunningGoal(data.workouts, today);
       const weekdays = t('一 二 三 四 五 六 日', 'Mon Tue Wed Thu Fri Sat Sun').split(' ');
       const daily = element('dl', 'health-running-days');
+      const maxDistance = Math.max(...week.days.map(distance => distance ?? 0));
       for (const [i, distance] of week.days.entries()) {
         const cell = element('div', 'health-running-day');
-        cell.append(element('dt', '', weekdays[i]), element('dd', '', distance === null ? '—' : formatNumber(distance, 'decimal')));
+        const readout = element('dd', '');
+        const plot = element('span', 'health-running-bubble-slot');
+        plot.setAttribute('aria-hidden', 'true');
+        if (distance !== null && distance > 0) {
+          const bubble = element('span', 'health-running-bubble');
+          bubble.style.setProperty('--bubble-size', `${Math.sqrt(distance / maxDistance) * 100}%`);
+          plot.append(bubble);
+        }
+        readout.append(plot, distance === null ? '—' : formatNumber(distance, 'decimal'));
+        cell.append(element('dt', '', weekdays[i]), readout);
         daily.append(cell);
       }
       const goalPace = formatPace(MARATHON_GOAL_SECONDS / MARATHON_KM);

@@ -96,6 +96,27 @@ describe('health record', () => {
   it('credits Apple Health and WorkOutDoors', () => {
     expect(readFileSync('src/components/HealthRecord.astro', 'utf8')).toContain('Powered by Apple Health and WorkOutDoors');
   });
+  it('sizes daily running circles by distance and keeps the exact readout', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-05T09:00:00+08:00'));
+    try {
+      const workouts = [
+        { activity: 'Running', day: '2026-12-01', km: 2.5, seconds: 900, ascentM: null },
+        { activity: 'Running', day: '2026-12-05', km: 10, seconds: 3600, ascentM: null },
+      ];
+      const page = setup(vi.fn(async () => ({ ok: true, json: async () => ({ data: { ...summary, workouts } }) })));
+      page.details.open = true;
+      await vi.waitFor(() => expect(page.root.querySelectorAll('.health-running-bubble')).toHaveLength(2));
+      const days = page.root.querySelectorAll('.health-running-day');
+      expect(days[1].querySelector<HTMLElement>('.health-running-bubble')?.style.getPropertyValue('--bubble-size')).toBe('50%');
+      expect(days[5].querySelector<HTMLElement>('.health-running-bubble')?.style.getPropertyValue('--bubble-size')).toBe('100%');
+      expect(days[1].querySelector('dd')?.textContent).toBe('2.50');
+      expect(days[0].querySelector('.health-running-bubble')).toBeNull();
+      expect(days[6].querySelector('dd')?.textContent).toBe('—');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('caps the block width at a size that fills a wide page', () => {
     expect(readFileSync('src/components/HealthRecord.astro', 'utf8')).toMatch(/\.health-record \{[^}]*max-width: 1400px/);
   });
