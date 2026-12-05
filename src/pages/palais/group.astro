@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Hero from "../../components/Hero.astro";
 import palaisCssUrl from "../../styles/palais.css?url";
 import peopleGalleryCssUrl from "../../styles/people-gallery.css?url";
+import profilePanelCssUrl from "../../styles/profile-panel.css?url";
 
 const url = new URL(Astro.request.url);
 const username = url.searchParams.get('username');
@@ -16,6 +17,7 @@ if (!isLoggedIn) {
   <Fragment slot="head">
     <link rel="stylesheet" href={palaisCssUrl} />
     <link rel="stylesheet" href={peopleGalleryCssUrl} />
+    <link rel="stylesheet" href={profilePanelCssUrl} />
   </Fragment>
   <div class="stack gap-20">
     <main class="wrapper stack gap-8 group-page">
@@ -691,6 +693,8 @@ if (!isLoggedIn) {
   import { layoutSingleRow, singleRowExportScale } from '../../scripts/palais/singleRow';
   import { peopleImageUrl, resolveImageUrl, type ImageVariant } from '../../scripts/palais/businessImage';
   import { enableTouchDrag } from '../../scripts/palais/touchDrag';
+  import { openProfilePanel } from '../../scripts/palais/profilePanel';
+  import { API_BASE } from '../../common/constants/api';
   import { cartFit, clampCartTop, navBottom } from '../../scripts/palais/cartPosition';
   import {
     buildIndex,
@@ -1967,7 +1971,15 @@ if (!isLoggedIn) {
     };
     img.src = originalUrl;
 
-    characterContainer.addEventListener('click', () => openLightbox(img.src, character.nameOriginal));
+    // 點角色開人物檔案面板（基本資料＋與所有人的關係）；面板內的「查看圖片」才開原本的放大圖。
+    characterContainer.addEventListener('click', () => openProfilePanel({
+      person: character,
+      people: allPeopleData.length ? allPeopleData : currentFilteredData,
+      apiBase: API_BASE,
+      imageBase: PEOPLE_IMAGE_URL,
+      timestamp,
+      onViewImage: (src: string, title: string) => openLightbox(src, title),
+    }));
     characterContainer.addEventListener('mouseover', () => { img.style.zIndex = '3'; });
     characterContainer.addEventListener('mouseout', () => { img.style.zIndex = '2'; });
 
@@ -2111,6 +2123,8 @@ if (!isLoggedIn) {
   }
 
   let currentFilteredData: any[] = [];
+  /** 未過濾的全部人物：關係面板要能跳到被 group 頁隱藏的人。 */
+  let allPeopleData: any[] = [];
   let characterService: any = null;
 
   async function mapWithConcurrency<T>(
@@ -2296,6 +2310,7 @@ if (!isLoggedIn) {
         data = await characterService.getCharacters();
       }
 
+      allPeopleData = data;
       currentFilteredData = data.filter((char: any) => {
         const name = (char.name || '').toLowerCase();
         const army = (char.armyName || '').toLowerCase();

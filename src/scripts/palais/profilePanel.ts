@@ -1,0 +1,228 @@
+/**
+ * 人物檔案面板：點角色開啟，顯示基本資料與「他和資料庫裡所有人的關係」。
+ * 任何頁面都能用：import { openProfilePanel } 並傳入人物、全部人物與圖片位址。
+ * 關係資料見 relationships.ts（後端 GET /people/relationships/{name}）。
+ */
+import type { Person } from '../../services/api/peopleService';
+import {
+  barsOf, fetchRelationships, labelFor, toneOf, visibleRelationships, type Lang, type Relationship, type StatKey,
+} from './relationships';
+
+const copy = {
+  age: ['Age', '年齡'],
+  height: ['Height', '身高'],
+  job: ['Job', '職業'],
+  faction: ['Faction', '陣營'],
+  relationships: ['Relationships', '人物關係'],
+  viewImage: ['View image', '查看圖片'],
+  showAll: ['Show everyone', '顯示全部'],
+  showTies: ['Only known ties', '只看有往來'],
+  loading: ['Loading relationships…', '載入關係中…'],
+  error: ['Could not load relationships.', '無法載入關係。'],
+  retry: ['Try again', '重試'],
+  empty: ['No known ties yet.', '目前沒有任何往來。'],
+  close: ['Close', '關閉'],
+  back: ['Back', '返回'],
+  cm: ['cm', '公分'],
+  friendship: ['Friendship', '友誼'],
+  love: ['Love', '愛'],
+  lust: ['Lust', '慾望'],
+} as const;
+type Key = keyof typeof copy;
+
+export type ProfileOptions = {
+  person: Person;
+  people: Person[];
+  apiBase: string;
+  imageBase: string;
+  /** 圖片快取參數，與 group 頁一致 */
+  timestamp?: string;
+  /** 按「查看圖片」時呼叫（group 頁用來開原本的放大圖） */
+  onViewImage?: (src: string, title: string) => void;
+  fetcher?: typeof fetch;
+};
+
+const ID = 'profile-panel';
+
+function lang(): Lang {
+  const l = document.documentElement.lang || localStorage.getItem('site_language') || 'en';
+  return l.startsWith('zh') ? 'zh' : 'en';
+}
+const t = (k: Key) => copy[k][lang() === 'zh' ? 1 : 0];
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+export function closeProfilePanel(): void {
+  document.getElementById(ID)?.remove();
+  document.body.classList.remove('profile-open');
+}
+
+export function openProfilePanel(opts: ProfileOptions): void {
+  closeProfilePanel();
+  const fetcher = opts.fetcher ?? fetch;
+  const byName = new Map(opts.people.map((p) => [p.name, p]));
+  const history: Person[] = [];
+  const abort = new AbortController();
+  let showAll = false;
+  let current = opts.person;
+  let relationships: Relationship[] | null = null;
+  let failed = false;
+  let requestId = 0;
+
+  const root = el('div');
+  root.id = ID;
+  root.className = 'profile-backdrop';
+  const dialog = el('aside', 'profile-panel');
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  root.append(dialog);
+  document.body.append(root);
+  document.body.classList.add('profile-open');
+
+  const imageUrl = (name: string) =>
+    `${opts.imageBase}/${encodeURIComponent(name)}.png${opts.timestamp ? `?t=${opts.timestamp}` : ''}`;
+
+  function close() {
+    abort.abort();
+    document.removeEventListener('keydown', onKey);
+    closeProfilePanel();
+  }
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape') close();
+  }
+  document.addEventListener('keydown', onKey);
+  root.addEventListener('click', (e) => { if (e.target === root) close(); });
+
+  function go(person: Person) {
+    history.push(current);
+    current = person;
+    load();
+    render();
+  }
+
+  function load() {
+    relationships = null;
+    failed = false;
+    const mine = ++requestId;
+    fetchRelationships(current.name, opts.apiBase, fetcher, abort.signal)
+      .then((list) => { if (mine === requestId) { relationships = list; render(); } })
+      .catch(() => { if (mine === requestId && !abort.signal.aborted) { failed = true; render(); } });
+  }
+
+  function infoRow(label: string, value: string): HTMLElement {
+    const row = el('div', 'profile-row');
+    row.append(el('span', 'profile-key', label), el('span', 'profile-value', value));
+    return row;
+  }
+
+  function relationshipsSection(): HTMLElement {
+    const section = el('section', 'profile-rel');
+    const head = el('div', 'profile-rel-head');
+    head.append(el('h3', 'profile-rel-title', t('relationships')));
+    const toggle = el('button', 'profile-toggle', showAll ? t('showTies') : t('showAll'));
+    toggle.type = 'button';
+    toggle.addEventListener('click', () => { showAll = !showAll; render(); });
+    head.append(toggle);
+    section.append(head);
+
+    if (failed) {
+      const box = el('div', 'profile-state');
+      box.append(el('span', undefined, t('error')));
+      const retry = el('button', 'profile-toggle', t('retry'));
+      retry.type = 'button';
+      retry.addEventListener('click', () => { load(); render(); });
+      box.append(retry);
+      section.append(box);
+      return section;
+    }
+    if (!relationships) {
+      const box = el('div', 'profile-state');
+      box.setAttribute('aria-busy', 'true');
+      box.append(el('span', 'profile-spinner'), el('span', undefined, t('loading')));
+      section.append(box);
+      return section;
+    }
+    const shown = visibleRelationships(relationships, showAll);
+    if (!shown.length) {
+      section.append(el('div', 'profile-state', t('empty')));
+      return section;
+    }
+    const strip = el('div', 'profile-strip');
+    for (const r of shown) {
+      const target = byName.get(r.name);
+      const card = el('button', `profile-rel-card tone-${toneOf(r)}`);
+      card.type = 'button';
+      card.dataset.name = r.name;
+      card.disabled = !target;
+      const img = el('img', 'profile-avatar');
+      img.alt = r.codeName || r.name;
+      img.loading = 'lazy';
+      img.src = imageUrl(r.name);
+      img.addEventListener('error', () => img.classList.add('is-missing'));
+      card.append(img, el('span', 'profile-rel-name', target?.name ?? r.name), el('span', 'profile-rel-label', labelFor(r, lang())));
+      const bars = barsOf(r);
+      if (bars.length) {
+        const meter = el('span', 'profile-bars');
+        for (const b of bars) {
+          const bar = el('span', 'profile-bar');
+          bar.dataset.key = b.key;
+          bar.style.setProperty('--v', String(b.value));
+          bar.title = `${t(b.key as StatKey)} ${b.value}`;
+          meter.append(bar);
+        }
+        card.append(meter);
+      }
+      if (target) card.addEventListener('click', () => go(target));
+      strip.append(card);
+    }
+    section.append(strip);
+    return section;
+  }
+
+  function render() {
+    dialog.replaceChildren();
+    const top = el('div', 'profile-top');
+    if (history.length) {
+      const back = el('button', 'profile-icon', '←');
+      back.type = 'button';
+      back.setAttribute('aria-label', t('back'));
+      back.addEventListener('click', () => { current = history.pop()!; load(); render(); });
+      top.append(back);
+    }
+    const closeBtn = el('button', 'profile-icon profile-close', '×');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', t('close'));
+    closeBtn.addEventListener('click', close);
+    top.append(closeBtn);
+
+    const title = el('h2', 'profile-name', current.nameOriginal || current.name);
+    dialog.setAttribute('aria-label', current.nameOriginal || current.name);
+    const subtitle = [current.job, current.profession].filter(Boolean).join(' | ');
+
+    const rows = el('div', 'profile-rows');
+    if (current.age != null) rows.append(infoRow(t('age'), String(current.age)));
+    if (current.heightCm != null) rows.append(infoRow(t('height'), `${current.heightCm} ${t('cm')}`));
+    if (current.job) rows.append(infoRow(t('job'), current.job));
+    const group = current.faction || current.armyName || current.deptName;
+    if (group) rows.append(infoRow(t('faction'), group));
+
+    const view = el('button', 'profile-view', `${t('viewImage')} ›`);
+    view.type = 'button';
+    view.addEventListener('click', () => opts.onViewImage?.(imageUrl(current.name), current.nameOriginal || current.name));
+
+    dialog.append(top, title);
+    if (subtitle) dialog.append(el('p', 'profile-subtitle', subtitle));
+    dialog.append(rows);
+    if (current.personality) dialog.append(el('p', 'profile-desc', current.personality));
+    dialog.append(view, relationshipsSection());
+  }
+
+  load();
+  render();
+  dialog.querySelector<HTMLElement>('.profile-close')?.focus();
+}

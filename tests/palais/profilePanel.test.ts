@@ -1,0 +1,125 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { closeProfilePanel, openProfilePanel } from '../../src/scripts/palais/profilePanel';
+
+const people = [
+  { name: 'Wavo', nameOriginal: 'Wavo Yuropha', job: 'Chef', profession: 'King', age: 32, heightCm: 177 },
+  { name: 'Xica', nameOriginal: 'Xica Yuropha', job: 'Enforcer', age: 31 },
+  { name: 'Stranger', nameOriginal: 'Stranger' },
+] as any[];
+
+const body = [
+  { name: 'Xica', codeName: 'Xica', kind: 'lover', label: '戀人', labelEn: 'Lover', lust: 10, love: 90, friendship: 20, source: 'manual' },
+  { name: 'Stranger', codeName: 'S', kind: 'none', label: '尚無往來', labelEn: 'No known ties', lust: 0, love: 0, friendship: 0, source: 'none' },
+];
+const ok = (data: unknown) => new Response(JSON.stringify({ data }), { status: 200 });
+const flush = () => new Promise((r) => setTimeout(r, 0));
+
+function open(fetcher: any, extra: object = {}) {
+  openProfilePanel({ person: people[0], people, apiBase: '/tymb', imageBase: '/img', timestamp: '1', fetcher, ...extra });
+}
+
+beforeEach(() => { document.documentElement.lang = 'en'; });
+afterEach(() => { closeProfilePanel(); document.body.innerHTML = ''; });
+
+describe('profile panel', () => {
+  it('shows basics immediately and a loading state while relationships load', () => {
+    open(vi.fn(() => new Promise(() => {})));
+    const text = document.getElementById('profile-panel')!.textContent!;
+    expect(text).toContain('Wavo Yuropha');
+    expect(text).toContain('Chef | King');
+    expect(text).toContain('177 cm');
+    expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+  });
+
+  it('lists known ties with English labels and hides strangers until asked', async () => {
+    open(vi.fn().mockResolvedValue(ok(body)));
+    await flush();
+    const cards = () => [...document.querySelectorAll<HTMLElement>('.profile-rel-card')];
+    expect(cards().map((c) => c.dataset.name)).toEqual(['Xica']);
+    expect(cards()[0].textContent).toContain('Lover');
+    expect(cards()[0].className).toContain('tone-love');
+    expect(cards()[0].querySelector('.profile-bar[data-key="love"]')?.getAttribute('title')).toContain('90');
+    document.querySelector<HTMLElement>('.profile-toggle')!.click();
+    expect(cards().map((c) => c.dataset.name)).toEqual(['Xica', 'Stranger']);
+  });
+
+  it('draws one bar per value with its width, and none for strangers', async () => {
+    open(vi.fn().mockResolvedValue(ok(body)));
+    await flush();
+    document.querySelector<HTMLElement>('.profile-toggle')!.click();
+    const bars = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-name="${name}"] .profile-bar`)]
+      .map((b) => `${b.dataset.key}:${b.style.getPropertyValue('--v')}`);
+    expect(bars('Xica')).toEqual(['friendship:20', 'love:90', 'lust:10']);
+    expect(bars('Stranger')).toEqual([]);
+  });
+
+  it('uses Chinese labels in zh mode', async () => {
+    document.documentElement.lang = 'zh-TW';
+    open(vi.fn().mockResolvedValue(ok(body)));
+    await flush();
+    expect(document.querySelector('.profile-rel-label')!.textContent).toBe('戀人');
+  });
+
+  it('opens another person when a relationship card is clicked, and can go back', async () => {
+    const fetcher = vi.fn().mockResolvedValue(ok(body));
+    open(fetcher);
+    await flush();
+    document.querySelector<HTMLElement>('.profile-rel-card')!.click();
+    expect(document.querySelector('.profile-name')!.textContent).toBe('Xica Yuropha');
+    expect(fetcher.mock.calls[1][0]).toBe('/tymb/people/relationships/Xica');
+    document.querySelector<HTMLElement>('[aria-label="Back"]')!.click();
+    expect(document.querySelector('.profile-name')!.textContent).toBe('Wavo Yuropha');
+  });
+
+  it('ignores a slow response that arrives after navigating to someone else', async () => {
+    let release!: (r: Response) => void;
+    const slow = new Promise<Response>((r) => { release = r; });
+    const fetcher = vi.fn().mockReturnValueOnce(Promise.resolve(ok(body))).mockReturnValueOnce(slow);
+    open(fetcher);
+    await flush();
+    document.querySelector<HTMLElement>('.profile-rel-card')!.click(); // → Xica (slow)
+    document.querySelector<HTMLElement>('[aria-label="Back"]')!.click(); // → Wavo again (stale Xica pending)
+    release(ok([{ name: 'Stranger', kind: 'friend', label: 'late', lust: 0, love: 0, friendship: 5, source: 'manual' }]));
+    await flush();
+    expect(document.querySelector('.profile-name')!.textContent).toBe('Wavo Yuropha');
+    expect(document.body.textContent).not.toContain('late');
+  });
+
+  it('shows an error with retry when the request fails', async () => {
+    const fetcher = vi.fn().mockRejectedValueOnce(new Error('x')).mockResolvedValueOnce(ok(body));
+    open(fetcher);
+    await flush();
+    expect(document.getElementById('profile-panel')!.textContent).toContain('Could not load relationships.');
+    document.querySelector<HTMLElement>('.profile-state .profile-toggle')!.click();
+    await flush();
+    expect(document.querySelectorAll('.profile-rel-card')).toHaveLength(1);
+  });
+
+  it('says so when there are no ties', async () => {
+    open(vi.fn().mockResolvedValue(ok([])));
+    await flush();
+    expect(document.getElementById('profile-panel')!.textContent).toContain('No known ties yet.');
+  });
+
+  it('calls onViewImage with the portrait url', async () => {
+    const onViewImage = vi.fn();
+    open(vi.fn().mockResolvedValue(ok([])), { onViewImage });
+    document.querySelector<HTMLElement>('.profile-view')!.click();
+    expect(onViewImage).toHaveBeenCalledWith('/img/Wavo.png?t=1', 'Wavo Yuropha');
+  });
+
+  it('closes on Escape, the close button and the backdrop, and keeps only one panel', async () => {
+    open(vi.fn().mockResolvedValue(ok([])));
+    open(vi.fn().mockResolvedValue(ok([])));
+    expect(document.querySelectorAll('#profile-panel')).toHaveLength(1);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(document.getElementById('profile-panel')).toBeNull();
+    open(vi.fn().mockResolvedValue(ok([])));
+    document.querySelector<HTMLElement>('.profile-close')!.click();
+    expect(document.getElementById('profile-panel')).toBeNull();
+    open(vi.fn().mockResolvedValue(ok([])));
+    document.getElementById('profile-panel')!.click();
+    expect(document.getElementById('profile-panel')).toBeNull();
+    expect(document.body.classList.contains('profile-open')).toBe(false);
+  });
+});
