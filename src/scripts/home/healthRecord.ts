@@ -453,12 +453,13 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
       const prediction = predictRaceTimes(data.workouts, today);
       const raceTitle = t('完賽預測', 'Race predictions');
       if (prediction) {
-        const { reference, races } = prediction;
         const labels = [t('10 公里', '10 km'), t('半馬', 'Half marathon'), t('全馬', 'Full marathon')];
         blocks.push(block(raceTitle,
-          t('依近 90 天最佳等效跑步成績推算，全馬為粗估。', 'Based on the best equivalent run in the past 90 days. The full marathon estimate is approximate.'),
-          tiles(races.map((race, i) => ({ label: labels[i], value: clock(race.seconds), note: formatPace(race.secondsPerKm) }))),
-          element('p', 'health-note', `${t('參考跑步', 'Reference run')} · ${reference.day} · ${km(reference.km)} · ${clock(reference.seconds!)}`)));
+          t('優先使用近期相近距離的跑步紀錄。半馬與全馬也會參考較早的長跑，全馬為粗估。', 'Estimates favor recent runs of a similar distance. Half and full marathon estimates also consider older long runs. The full marathon estimate is approximate.'),
+          tiles(prediction.races.map((race, i) => ({
+            label: labels[i], value: clock(race.seconds), note: formatPace(race.secondsPerKm),
+            detail: `${t('參考跑步', 'Reference run')} · ${race.reference.day} · ${km(race.reference.km)} · ${clock(race.reference.seconds)}`,
+          })))));
       } else {
         blocks.push(block(raceTitle, t('近 90 天需要一筆至少 5 公里且有時間的跑步紀錄。', 'A timed run of at least 5 km in the past 90 days is needed.')));
       }
