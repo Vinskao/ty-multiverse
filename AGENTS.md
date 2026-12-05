@@ -1,5 +1,7 @@
 # TY Multiverse Development Guidelines (AGENTS.md)
 
+首頁完賽預測、每週跑量與校準排程：[流程與開發方法](docs/RUNNING_PREDICTIONS.md)。
+
 LinkedIn 職缺審核面板：[流程與開發方法](docs/LINKEDIN_JOBS.md)。
 
 Benchmark 產業強弱與持股研究圖：[流程與開發方法](docs/BENCHMARK_MONITOR.md)。

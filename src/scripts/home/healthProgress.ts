@@ -31,6 +31,19 @@ export function sportsIn(workouts: Workout[]): Sport[] {
   return SPORTS.filter(s => s === 'all' || workouts.some(w => w.activity === s));
 }
 
+export function weeklyRunningGoal(workouts: Workout[], today: string) {
+  const targetKm = 25;
+  const start = monday(parse(today));
+  const runs = workouts.filter(w => w.activity === 'Running' && Number.isFinite(w.km) && w.km > 0);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = iso(start + i * DAY);
+    if (date > today) return null;
+    return totals(runs.filter(w => w.day === date)).km;
+  });
+  const totalKm = totals(runs.filter(w => w.day >= iso(start) && w.day <= today)).km;
+  return { days, totalKm, targetKm, remainingKm: round(Math.max(0, targetKm - totalKm)) };
+}
+
 export function progress(workouts: Workout[], sport: Sport, today: string): Progress {
   const now = parse(today);
   const thisWeek = monday(now);

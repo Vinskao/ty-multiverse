@@ -71,6 +71,28 @@ describe('health record', () => {
     await vi.waitFor(() => expect(page.root.querySelector('[aria-busy]')).toBeNull());
     await vi.waitFor(() => expect(page.section.hidden).toBe(true));
   });
+  it('shows race estimates from the existing request and redraws them in English', async () => {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+    const workouts = [{ activity: 'Running', day: today, km: 10, seconds: 3600, ascentM: null }];
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ data: { ...summary, workouts } }) }));
+    const page = setup(fetcher);
+    page.details.open = true;
+    await vi.waitFor(() => expect(page.section.textContent).toContain('完賽預測'));
+    expect(page.section.textContent).toContain('1:00:00');
+    expect(page.section.textContent).toContain('6:00 /km');
+    expect(page.section.textContent).toContain('半馬');
+    expect(page.section.textContent).toContain('全馬');
+    expect(page.section.textContent).toContain('本週跑步訓練');
+    expect(page.section.textContent).toContain('15.00 km');
+    expect(page.section.textContent).toContain('8:32 /km');
+    expect(page.root.querySelectorAll('.health-running-day')).toHaveLength(7);
+    page.english();
+    expect(page.section.textContent).toContain('Race predictions');
+    expect(page.section.textContent).toContain('Half marathon');
+    expect(page.section.textContent).toContain('Full marathon');
+    expect(page.section.textContent).toContain('Left to weekly goal');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it('credits Apple Health and WorkOutDoors', () => {
     expect(readFileSync('src/components/HealthRecord.astro', 'utf8')).toContain('Powered by Apple Health and WorkOutDoors');
   });

@@ -1,5 +1,6 @@
 import { formatNumber } from '../format/numbers';
-import { formatDuration, progress, sportsIn, SPORT_LABELS, type Sport, type Workout } from './healthProgress';
+import { formatDuration, progress, sportsIn, SPORT_LABELS, weeklyRunningGoal, type Sport, type Workout } from './healthProgress';
+import { MARATHON_GOAL_SECONDS, MARATHON_KM, predictRaceTimes } from './racePrediction';
 
 type Lang = 'zh' | 'en';
 type Week = { start: string; km: number };
@@ -446,6 +447,40 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     } else if (data.running.runs || data.running.weeks.some(w => w.km > 0)) {
       pair.push(block(t('本週', 'This week'), t('跑步加健行，週一起算，和上週比較', 'Running plus hiking from Monday, compared with last week'),
         hero(data, lang), chart(data.running.weeks, lang)));
+    }
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+    if (data.workouts) {
+      const prediction = predictRaceTimes(data.workouts, today);
+      const raceTitle = t('完賽預測', 'Race predictions');
+      if (prediction) {
+        const { reference, races } = prediction;
+        const labels = [t('10 公里', '10 km'), t('半馬', 'Half marathon'), t('全馬', 'Full marathon')];
+        blocks.push(block(raceTitle,
+          t('依近 90 天最佳等效跑步成績推算，全馬為粗估。', 'Based on the best equivalent run in the past 90 days. The full marathon estimate is approximate.'),
+          tiles(races.map((race, i) => ({ label: labels[i], value: clock(race.seconds), note: formatPace(race.secondsPerKm) }))),
+          element('p', 'health-note', `${t('參考跑步', 'Reference run')} · ${reference.day} · ${km(reference.km)} · ${clock(reference.seconds!)}`)));
+      } else {
+        blocks.push(block(raceTitle, t('近 90 天需要一筆至少 5 公里且有時間的跑步紀錄。', 'A timed run of at least 5 km in the past 90 days is needed.')));
+      }
+    }
+    if (data.workouts) {
+      const week = weeklyRunningGoal(data.workouts, today);
+      const weekdays = t('一 二 三 四 五 六 日', 'Mon Tue Wed Thu Fri Sat Sun').split(' ');
+      const daily = element('dl', 'health-running-days');
+      for (const [i, distance] of week.days.entries()) {
+        const cell = element('div', 'health-running-day');
+        cell.append(element('dt', '', weekdays[i]), element('dd', '', distance === null ? '—' : formatNumber(distance, 'decimal')));
+        daily.append(cell);
+      }
+      const goalPace = formatPace(MARATHON_GOAL_SECONDS / MARATHON_KM);
+      blocks.push(block(t('本週跑步訓練', 'Running this week'),
+        t(`全馬 6 小時平均配速約 ${goalPace}。週跑量為訓練參考。`, `A six-hour marathon averages about ${goalPace}. Weekly mileage is a training benchmark.`),
+        tiles([
+          { label: t('已累積', 'Run so far'), value: km(week.totalKm), note: t('週一起算，只計跑步', 'From Monday, running only') },
+          { label: t('週跑量目標', 'Weekly mileage goal'), value: km(week.targetKm), note: t('訓練參考', 'Training benchmark') },
+          { label: t('距週目標還差', 'Left to weekly goal'), value: km(week.remainingKm), note: week.remainingKm === 0 ? t('已達週目標', 'Weekly goal reached') : '' },
+        ]),
+        element('p', 'health-caption', t('每日跑量（公里）', 'Daily running distance (km)')), daily));
     }
     if (hasMonths) {
       pair.push(block(t('每月距離', 'Distance by month'), t('近 12 個月，跑步與健行分開看', 'The last 12 months, running and hiking apart'),
