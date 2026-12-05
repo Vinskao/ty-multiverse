@@ -24,6 +24,12 @@ describe('Telegram bot button lives in the notification bell', () => {
     expect(bell.indexOf('data-telegram-tip')).toBeGreaterThan(bell.indexOf('data-list'));
   });
 
+  it('keeps the Telegram row outside the site-wide footer styles', () => {
+    const bell = read('src/components/NotificationCenter.astro');
+    expect(bell).toMatch(/<div class="notification-telegram">\s*<a class="notification-telegram-link"/);
+    expect(bell).not.toMatch(/<footer[^>]+notification-telegram/);
+  });
+
   it('says what the bot does: scheduled-run highlights, send-only', () => {
     const zh = telegramCopy('zh');
     expect(zh.label).toBe('在 Telegram 收通知');
