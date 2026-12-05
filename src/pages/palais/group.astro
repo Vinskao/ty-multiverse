@@ -37,14 +37,6 @@ if (!isLoggedIn) {
   </div>
 </BaseLayout>
 
-<div id="pg-lightbox">
-  <button id="pg-lightbox-close">&times;</button>
-  <div style="display:flex;flex-direction:column;align-items:center;">
-    <img id="pg-lightbox-img" src="" alt="" />
-    <div id="pg-lightbox-name"></div>
-  </div>
-</div>
-
 <div id="palais-cart" data-palais-media-zoom data-palais-media-zoom-controls="keyboard" data-palais-media-zoom-group="group-page">
   <div class="cart-header">
     <span class="cart-title">菜籃<span class="cart-count" id="cart-count">0</span></span>
@@ -1164,22 +1156,6 @@ if (!isLoggedIn) {
 
   // --- Lightbox ---
 
-  function openLightbox(src: string, name: string) {
-    (document.getElementById('pg-lightbox-img') as HTMLImageElement).src = src;
-    document.getElementById('pg-lightbox-name')!.textContent = name;
-    document.getElementById('pg-lightbox')!.classList.add('show');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeLightbox() {
-    document.getElementById('pg-lightbox')!.classList.remove('show');
-    document.body.style.overflow = '';
-  }
-
-  document.getElementById('pg-lightbox-close')?.addEventListener('click', closeLightbox);
-  document.getElementById('pg-lightbox')?.addEventListener('click', (e) => {
-    if (e.target === document.getElementById('pg-lightbox')) closeLightbox();
-  });
 
   // --- 自動播放互動影片 ---
   // 檔名規則：A_B.mp4 / A_B_C.mp4…（成員以底線相接，角色名不含底線），與 <name>.png 同位置。
@@ -1978,7 +1954,6 @@ if (!isLoggedIn) {
       apiBase: API_BASE,
       imageBase: PEOPLE_IMAGE_URL,
       timestamp,
-      onViewImage: (src: string, title: string) => openLightbox(src, title),
     }));
     characterContainer.addEventListener('mouseover', () => { img.style.zIndex = '3'; });
     characterContainer.addEventListener('mouseout', () => { img.style.zIndex = '2'; });

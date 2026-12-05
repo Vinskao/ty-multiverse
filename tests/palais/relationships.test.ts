@@ -5,13 +5,13 @@ import {
   parseRelationships,
   toneOf,
   barsOf,
-  visibleRelationships,
+  strongestRelationships,
   type Relationship,
 } from '../../src/scripts/palais/relationships';
 
 const rel = (over: Partial<Relationship> = {}): Relationship => ({
   name: 'Chiaki', codeName: 'Chiaki Yoshikuni', kind: 'friend', label: '好友', labelEn: 'Close friend',
-  lust: 0, love: 0, friendship: 50, source: 'manual', ...over,
+  lust: 0, love: 0, friendship: 50, hatred: 0, source: 'manual', ...over,
 });
 
 describe('toneOf', () => {
@@ -32,13 +32,15 @@ describe('toneOf', () => {
 });
 
 describe('barsOf', () => {
-  it('returns the three values in a fixed order', () => {
+  it('returns the four values in a fixed order', () => {
     expect(barsOf(rel({ lust: 1, love: 2, friendship: 3 }))).toEqual([
-      { key: 'friendship', value: 3 }, { key: 'love', value: 2 }, { key: 'lust', value: 1 },
+      { key: 'friendship', value: 3 }, { key: 'love', value: 2 }, { key: 'lust', value: 1 }, { key: 'hatred', value: 0 },
     ]);
   });
-  it('returns nothing to draw when all three are zero', () => {
-    expect(barsOf(rel({ lust: 0, love: 0, friendship: 0 }))).toEqual([]);
+  it('keeps all four zero values visible', () => {
+    expect(barsOf(rel({ lust: 0, love: 0, friendship: 0 }))).toEqual([
+      { key: 'friendship', value: 0 }, { key: 'love', value: 0 }, { key: 'lust', value: 0 }, { key: 'hatred', value: 0 },
+    ]);
   });
 });
 
@@ -54,18 +56,17 @@ describe('labelFor', () => {
   });
 });
 
-describe('visibleRelationships', () => {
+describe('strongestRelationships', () => {
   const list = [
     rel({ name: 'A', source: 'manual' }),
     rel({ name: 'B', source: 'manual-reverse' }),
     rel({ name: 'C', source: 'derived', kind: 'same-dept' }),
     rel({ name: 'D', source: 'none', kind: 'none' }),
   ];
-  it('hides strangers by default', () => {
-    expect(visibleRelationships(list, false).map((r) => r.name)).toEqual(['A', 'B', 'C']);
-  });
-  it('shows everyone when asked', () => {
-    expect(visibleRelationships(list, true).map((r) => r.name)).toEqual(['A', 'B', 'C', 'D']);
+  it('ranks by all four values, limits the output and keeps tie ordering', () => {
+    list[3] = { ...list[3], hatred: 80, friendship: 0 };
+    expect(strongestRelationships(list, 3).map(r => r.name)).toEqual(['D', 'A', 'B']);
+    expect(strongestRelationships(list, 10).map(r => r.name)).toEqual(['D', 'A', 'B', 'C']);
   });
 });
 
@@ -80,7 +81,7 @@ describe('parseRelationships', () => {
   });
   it('treats missing or non-numeric values as 0', () => {
     const parsed = parseRelationships({ data: [{ name: 'A', label: 'x', lust: 'a', love: null }] });
-    expect(parsed[0]).toMatchObject({ lust: 0, love: 0, friendship: 0 });
+    expect(parsed[0]).toMatchObject({ lust: 0, love: 0, friendship: 0, hatred: 0 });
   });
   it('returns an empty list for garbage', () => {
     expect(parseRelationships(null)).toEqual([]);

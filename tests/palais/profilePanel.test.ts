@@ -31,26 +31,26 @@ describe('profile panel', () => {
     expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
-  it('lists known ties with English labels and hides strangers until asked', async () => {
-    open(vi.fn().mockResolvedValue(ok(body)));
+  it('shows the strongest six then appends ten at a time', async () => {
+    const rows = Array.from({ length: 19 }, (_, i) => ({ ...body[1], name: `P${i}`, hatred: i }));
+    open(vi.fn().mockResolvedValue(ok(rows)));
     await flush();
     const cards = () => [...document.querySelectorAll<HTMLElement>('.profile-rel-card')];
-    expect(cards().map((c) => c.dataset.name)).toEqual(['Xica']);
-    expect(cards()[0].textContent).toContain('Lover');
-    expect(cards()[0].className).toContain('tone-love');
-    expect(cards()[0].querySelector('.profile-bar[data-key="love"]')?.getAttribute('title')).toContain('90');
-    document.querySelector<HTMLElement>('.profile-toggle')!.click();
-    expect(cards().map((c) => c.dataset.name)).toEqual(['Xica', 'Stranger']);
+    expect(cards().map(c => c.dataset.name)).toEqual(['P18', 'P17', 'P16', 'P15', 'P14', 'P13']);
+    document.querySelector<HTMLButtonElement>('.profile-more')!.click();
+    expect(cards()).toHaveLength(16);
+    document.querySelector<HTMLButtonElement>('.profile-more')!.click();
+    expect(cards()).toHaveLength(19);
+    expect(document.querySelector('.profile-more')).toBeNull();
   });
 
-  it('draws one bar per value with its width, and none for strangers', async () => {
+  it('shows all four values, including zero for a stranger', async () => {
     open(vi.fn().mockResolvedValue(ok(body)));
     await flush();
-    document.querySelector<HTMLElement>('.profile-toggle')!.click();
     const bars = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-name="${name}"] .profile-bar`)]
-      .map((b) => `${b.dataset.key}:${b.style.getPropertyValue('--v')}`);
-    expect(bars('Xica')).toEqual(['friendship:20', 'love:90', 'lust:10']);
-    expect(bars('Stranger')).toEqual([]);
+      .map(b => `${b.dataset.key}:${b.style.getPropertyValue('--v')}`);
+    expect(bars('Xica')).toEqual(['friendship:20', 'love:90', 'lust:10', 'hatred:0']);
+    expect(bars('Stranger')).toEqual(['friendship:0', 'love:0', 'lust:0', 'hatred:0']);
   });
 
   it('uses Chinese labels in zh mode', async () => {
@@ -92,7 +92,7 @@ describe('profile panel', () => {
     expect(document.getElementById('profile-panel')!.textContent).toContain('Could not load relationships.');
     document.querySelector<HTMLElement>('.profile-state .profile-toggle')!.click();
     await flush();
-    expect(document.querySelectorAll('.profile-rel-card')).toHaveLength(1);
+    expect(document.querySelectorAll('.profile-rel-card')).toHaveLength(2);
   });
 
   it('says so when there are no ties', async () => {
@@ -101,11 +101,21 @@ describe('profile panel', () => {
     expect(document.getElementById('profile-panel')!.textContent).toContain('No known ties yet.');
   });
 
-  it('calls onViewImage with the portrait url', async () => {
-    const onViewImage = vi.fn();
-    open(vi.fn().mockResolvedValue(ok([])), { onViewImage });
-    document.querySelector<HTMLElement>('.profile-view')!.click();
-    expect(onViewImage).toHaveBeenCalledWith('/img/Wavo.png?t=1', 'Wavo Yuropha');
+  it('renders the portrait inline while loading', () => {
+    open(vi.fn(() => new Promise(() => {})));
+    expect(document.querySelector('.profile-portrait')?.getAttribute('src')).toBe('/img/Wavo.png?t=1');
+    expect(document.querySelector('.profile-view')).toBeNull();
+  });
+
+  it('aborts the replaced panel without affecting the new panel', () => {
+    const fetcher = vi.fn((_url: string, _options: RequestInit) => new Promise<Response>(() => {}));
+    open(fetcher);
+    const firstSignal = fetcher.mock.calls[0][1].signal!;
+    open(fetcher);
+    expect(firstSignal.aborted).toBe(true);
+    expect(fetcher.mock.calls[1][1].signal!.aborted).toBe(false);
+    document.querySelector<HTMLButtonElement>('.profile-close')!.click();
+    expect(fetcher.mock.calls[1][1].signal!.aborted).toBe(true);
   });
 
   it('closes on Escape, the close button and the backdrop, and keeps only one panel', async () => {

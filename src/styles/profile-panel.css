@@ -1,8 +1,10 @@
 /* 人物檔案面板（scripts/palais/profilePanel.ts）。桌面為右側抽屜，手機為底部面板。 */
-.profile-backdrop {
+.profile-backdrop[open] {
   position: fixed;
   inset: 0;
-  z-index: 10050; /* 高於 group 頁的菜籃(9999) */
+  box-sizing: border-box;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
   display: flex;
   justify-content: flex-end;
   background: rgba(0, 0, 0, 0.45);
@@ -17,6 +19,7 @@
   --c-love: #d6336c;
   --c-lust: #7c4dff;
   --c-friendship: #1f9d62;
+  --c-hatred: #b45309;
   box-sizing: border-box;
   width: min(420px, 100%);
   height: 100%;
@@ -36,11 +39,12 @@
   --c-love: #ff6f9c;
   --c-lust: #b58cff;
   --c-friendship: #6fd6a0;
+  --c-hatred: #f9ad63;
 }
 
 body.profile-open { overflow: hidden; }
 
-.profile-top { display: flex; justify-content: flex-end; gap: 8px; }
+.profile-top { position: sticky; top: 0; z-index: 1; background: var(--profile-bg); display: flex; justify-content: flex-end; gap: 8px; }
 .profile-icon {
   min-width: 40px; min-height: 40px;
   font-size: 22px; line-height: 1;
@@ -61,11 +65,11 @@ body.profile-open { overflow: hidden; }
   margin: 0 0 14px; font-size: 0.9rem; line-height: 1.5; color: var(--profile-muted);
   display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
 }
-.profile-view {
-  width: 100%; min-height: 44px; margin-bottom: 18px;
-  color: var(--profile-fg); background: transparent;
-  border: 1px solid var(--profile-line); border-radius: 10px; cursor: pointer;
+.profile-portrait {
+  display: block; width: 100%; height: clamp(120px, 26vh, 240px);
+  object-fit: contain; margin-bottom: 12px;
 }
+.profile-portrait[hidden] { display: none; }
 
 .profile-rel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .profile-rel-title { margin: 0; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--profile-muted); }
@@ -83,11 +87,12 @@ body.profile-open { overflow: hidden; }
 @keyframes profile-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .profile-spinner { animation: none; } }
 
-/* 關係：橫向可捲動的頭像列（與截圖一致）；寬度有上限，不會隨螢幕放大。 */
-.profile-strip { display: flex; gap: 12px; padding: 12px 2px 6px; overflow-x: auto; scroll-snap-type: x proximity; }
+/* 關係卡片維持可讀寬度，窄螢幕自動換行。 */
+.profile-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr)); gap: 16px 10px; padding: 12px 2px; }
+.profile-more { display: block; margin: 8px auto 0; }
 .profile-rel-card {
-  flex: 0 0 96px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 0; color: var(--profile-fg); background: transparent; border: 0; cursor: pointer; scroll-snap-align: start;
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 0; color: var(--profile-fg); background: transparent; border: 0; cursor: pointer;
 }
 .profile-rel-card:disabled { cursor: default; opacity: 0.6; }
 .profile-avatar {
@@ -101,20 +106,21 @@ body.profile-open { overflow: hidden; }
 .tone-love { --tone: var(--c-love); }
 .tone-lust { --tone: var(--c-lust); }
 .tone-friendship { --tone: var(--c-friendship); }
+.tone-hatred { --tone: var(--c-hatred); }
 .tone-neutral { --tone: var(--profile-muted); }
 
-/* 慾望／愛／友誼三條細條：寬度 = 值 / 100（--v 由腳本寫入）。 */
-.profile-bars { display: flex; flex-direction: column; gap: 3px; width: 72px; margin-top: 2px; }
-.profile-bar { position: relative; height: 4px; border-radius: 2px; background: var(--profile-line); overflow: hidden; }
+/* 四項數值的進度條由 --v 控制，旁邊保留標籤和確切分數。 */
+.profile-bars { display: flex; flex-direction: column; gap: 3px; width: min(100%, 88px); margin-top: 2px; }
+.profile-stat { display: grid; grid-template-columns: 1fr auto; gap: 2px 4px; text-align: start; font-size: .7rem; }
+.profile-bar { grid-column: 1 / -1; position: relative; height: 4px; border-radius: 2px; background: var(--profile-line); overflow: hidden; }
 .profile-bar::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 1%); background: var(--bar); }
 .profile-bar[data-key="friendship"] { --bar: var(--c-friendship); }
 .profile-bar[data-key="love"] { --bar: var(--c-love); }
 .profile-bar[data-key="lust"] { --bar: var(--c-lust); }
 
+.profile-bar[data-key="hatred"] { --bar: var(--c-hatred); }
+
 @media (max-width: 767px) {
-  .profile-backdrop { align-items: flex-end; }
+  .profile-backdrop[open] { align-items: flex-end; }
   .profile-panel { width: 100%; height: auto; max-height: 85vh; border-left: 0; border-top: 1px solid var(--profile-line); border-radius: 16px 16px 0 0; }
 }
-
-/* 面板內按「查看圖片」會開 group 頁的放大圖，必須疊在面板之上。 */
-#pg-lightbox { z-index: 10100; }

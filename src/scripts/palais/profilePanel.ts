@@ -5,7 +5,7 @@
  */
 import type { Person } from '../../services/api/peopleService';
 import {
-  barsOf, fetchRelationships, labelFor, toneOf, visibleRelationships, type Lang, type Relationship, type StatKey,
+  barsOf, fetchRelationships, labelFor, toneOf, strongestRelationships, type Lang, type Relationship, type StatKey,
 } from './relationships';
 
 const copy = {
@@ -14,9 +14,7 @@ const copy = {
   job: ['Job', '職業'],
   faction: ['Faction', '陣營'],
   relationships: ['Relationships', '人物關係'],
-  viewImage: ['View image', '查看圖片'],
-  showAll: ['Show everyone', '顯示全部'],
-  showTies: ['Only known ties', '只看有往來'],
+  loadMore: ['Load more', '載入更多'],
   loading: ['Loading relationships…', '載入關係中…'],
   error: ['Could not load relationships.', '無法載入關係。'],
   retry: ['Try again', '重試'],
@@ -27,6 +25,7 @@ const copy = {
   friendship: ['Friendship', '友誼'],
   love: ['Love', '愛'],
   lust: ['Lust', '慾望'],
+  hatred: ['Hatred', '反感'],
 } as const;
 type Key = keyof typeof copy;
 
@@ -37,8 +36,6 @@ export type ProfileOptions = {
   imageBase: string;
   /** 圖片快取參數，與 group 頁一致 */
   timestamp?: string;
-  /** 按「查看圖片」時呼叫（group 頁用來開原本的放大圖） */
-  onViewImage?: (src: string, title: string) => void;
   fetcher?: typeof fetch;
 };
 
@@ -57,9 +54,10 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return node;
 }
 
+let disposeProfile: (() => void) | undefined;
+
 export function closeProfilePanel(): void {
-  document.getElementById(ID)?.remove();
-  document.body.classList.remove('profile-open');
+  disposeProfile?.();
 }
 
 export function openProfilePanel(opts: ProfileOptions): void {
@@ -68,18 +66,18 @@ export function openProfilePanel(opts: ProfileOptions): void {
   const byName = new Map(opts.people.map((p) => [p.name, p]));
   const history: Person[] = [];
   const abort = new AbortController();
-  let showAll = false;
+  const initialLimit = 6;
+  let limit = initialLimit;
   let current = opts.person;
   let relationships: Relationship[] | null = null;
   let failed = false;
   let requestId = 0;
 
-  const root = el('div');
+  const root = el('dialog');
   root.id = ID;
   root.className = 'profile-backdrop';
   const dialog = el('aside', 'profile-panel');
-  dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-modal', 'true');
   root.append(dialog);
   document.body.append(root);
   document.body.classList.add('profile-open');
@@ -90,11 +88,16 @@ export function openProfilePanel(opts: ProfileOptions): void {
   function close() {
     abort.abort();
     document.removeEventListener('keydown', onKey);
-    closeProfilePanel();
+    if (typeof root.close === 'function') root.close();
+    root.remove();
+    document.body.classList.remove('profile-open');
+    disposeProfile = undefined;
   }
   function onKey(e: KeyboardEvent) {
     if (e.key === 'Escape') close();
   }
+  disposeProfile = close;
+  root.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
   document.addEventListener('keydown', onKey);
   root.addEventListener('click', (e) => { if (e.target === root) close(); });
 
@@ -106,11 +109,12 @@ export function openProfilePanel(opts: ProfileOptions): void {
   }
 
   function load() {
+    limit = initialLimit;
     relationships = null;
     failed = false;
     const mine = ++requestId;
     fetchRelationships(current.name, opts.apiBase, fetcher, abort.signal)
-      .then((list) => { if (mine === requestId) { relationships = list; render(); } })
+      .then((list) => { if (mine === requestId && !abort.signal.aborted) { relationships = list; render(); } })
       .catch(() => { if (mine === requestId && !abort.signal.aborted) { failed = true; render(); } });
   }
 
@@ -124,10 +128,6 @@ export function openProfilePanel(opts: ProfileOptions): void {
     const section = el('section', 'profile-rel');
     const head = el('div', 'profile-rel-head');
     head.append(el('h3', 'profile-rel-title', t('relationships')));
-    const toggle = el('button', 'profile-toggle', showAll ? t('showTies') : t('showAll'));
-    toggle.type = 'button';
-    toggle.addEventListener('click', () => { showAll = !showAll; render(); });
-    head.append(toggle);
     section.append(head);
 
     if (failed) {
@@ -147,7 +147,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
       section.append(box);
       return section;
     }
-    const shown = visibleRelationships(relationships, showAll);
+    const shown = strongestRelationships(relationships, limit);
     if (!shown.length) {
       section.append(el('div', 'profile-state', t('empty')));
       return section;
@@ -166,25 +166,38 @@ export function openProfilePanel(opts: ProfileOptions): void {
       img.addEventListener('error', () => img.classList.add('is-missing'));
       card.append(img, el('span', 'profile-rel-name', target?.name ?? r.name), el('span', 'profile-rel-label', labelFor(r, lang())));
       const bars = barsOf(r);
-      if (bars.length) {
-        const meter = el('span', 'profile-bars');
-        for (const b of bars) {
-          const bar = el('span', 'profile-bar');
-          bar.dataset.key = b.key;
-          bar.style.setProperty('--v', String(b.value));
-          bar.title = `${t(b.key as StatKey)} ${b.value}`;
-          meter.append(bar);
-        }
-        card.append(meter);
+      const meter = el('span', 'profile-bars');
+      for (const b of bars) {
+        const line = el('span', 'profile-stat');
+        const bar = el('span', 'profile-bar');
+        bar.dataset.key = b.key;
+        bar.style.setProperty('--v', String(b.value));
+        bar.title = `${t(b.key as StatKey)} ${b.value}`;
+        line.append(el('span', undefined, t(b.key)), el('span', undefined, String(b.value)), bar);
+        meter.append(line);
       }
+      card.append(meter);
       if (target) card.addEventListener('click', () => go(target));
       strip.append(card);
     }
     section.append(strip);
+    if (relationships.length > limit) {
+      const more = el('button', 'profile-toggle profile-more', t('loadMore'));
+      more.type = 'button';
+      more.addEventListener('click', () => {
+        const firstAdded = limit;
+        limit += 10;
+        render();
+        const cards = dialog.querySelectorAll<HTMLButtonElement>('.profile-rel-card');
+        (cards[firstAdded]?.disabled ? dialog.querySelector<HTMLButtonElement>('.profile-more') : cards[firstAdded])?.focus();
+      });
+      section.append(more);
+    }
     return section;
   }
 
   function render() {
+    const wasClosing = document.activeElement?.classList.contains('profile-close');
     dialog.replaceChildren();
     const top = el('div', 'profile-top');
     if (history.length) {
@@ -201,7 +214,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
     top.append(closeBtn);
 
     const title = el('h2', 'profile-name', current.nameOriginal || current.name);
-    dialog.setAttribute('aria-label', current.nameOriginal || current.name);
+    root.setAttribute('aria-label', current.nameOriginal || current.name);
     const subtitle = [current.job, current.profession].filter(Boolean).join(' | ');
 
     const rows = el('div', 'profile-rows');
@@ -211,18 +224,22 @@ export function openProfilePanel(opts: ProfileOptions): void {
     const group = current.faction || current.armyName || current.deptName;
     if (group) rows.append(infoRow(t('faction'), group));
 
-    const view = el('button', 'profile-view', `${t('viewImage')} ›`);
-    view.type = 'button';
-    view.addEventListener('click', () => opts.onViewImage?.(imageUrl(current.name), current.nameOriginal || current.name));
+    const portrait = el('img', 'profile-portrait');
+    portrait.alt = current.nameOriginal || current.name;
+    portrait.src = imageUrl(current.name);
+    portrait.addEventListener('error', () => { portrait.hidden = true; });
 
-    dialog.append(top, title);
+    dialog.append(top, portrait, title);
     if (subtitle) dialog.append(el('p', 'profile-subtitle', subtitle));
     dialog.append(rows);
     if (current.personality) dialog.append(el('p', 'profile-desc', current.personality));
-    dialog.append(view, relationshipsSection());
+    dialog.append(relationshipsSection());
+    if (wasClosing) closeBtn.focus();
   }
 
   load();
   render();
+  if (typeof root.showModal === 'function') root.showModal();
+  else root.setAttribute('open', '');
   dialog.querySelector<HTMLElement>('.profile-close')?.focus();
 }

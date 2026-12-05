@@ -3,15 +3,16 @@ import { describe, expect, it } from 'vitest';
 
 const group = readFileSync('src/pages/palais/group.astro', 'utf8');
 const css = readFileSync('src/styles/profile-panel.css', 'utf8');
-const z = (re: RegExp, source: string) => Number(re.exec(source)?.[1]);
+const panelScript = readFileSync("src/scripts/palais/profilePanel.ts", "utf8");
 
 describe('group page opens the profile panel', () => {
   it('clicking a character opens the panel instead of the bare lightbox', () => {
     expect(group).toContain('openProfilePanel({');
     expect(group).not.toMatch(/characterContainer\.addEventListener\('click', \(\) => openLightbox/);
   });
-  it('keeps the old enlarged image reachable from the panel', () => {
-    expect(group).toMatch(/onViewImage:[^\n]*openLightbox/);
+  it('uses one panel with an inline image', () => {
+    expect(group).not.toMatch(/pg-lightbox|onViewImage/);
+    expect(panelScript).toContain('profile-portrait');
   });
   it('passes the unfiltered people list so hidden people can still be reached', () => {
     expect(group).toContain('allPeopleData = data;');
@@ -22,11 +23,9 @@ describe('group page opens the profile panel', () => {
 });
 
 describe('profile panel layering and layout', () => {
-  it('sits above the basket and under the lightbox it can open', () => {
-    const panel = z(/\.profile-backdrop\s*{[^}]*z-index:\s*(\d+)/, css);
-    const lightbox = z(/#pg-lightbox\s*{\s*z-index:\s*(\d+)/, css);
-    expect(panel).toBeGreaterThan(9999);
-    expect(lightbox).toBeGreaterThan(panel);
+  it('opens the profile as a native modal above the page overlays', () => {
+    expect(panelScript).toContain('root.showModal()');
+    expect(panelScript).toContain("root.addEventListener('cancel'");
   });
   it('caps the desktop width and becomes a bottom sheet on phones', () => {
     expect(css).toMatch(/width:\s*min\(420px,\s*100%\)/);
