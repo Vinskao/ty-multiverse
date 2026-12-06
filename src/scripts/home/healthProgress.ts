@@ -1,5 +1,6 @@
 /** Strava-style "progress" panel: per-sport this-week totals, a 12-week distance line, the weekly streak and this month's active days. */
-export type Workout = { activity: string; day: string; km: number; seconds: number | null; ascentM: number | null };
+// best5kSeconds: the fastest consecutive 5 km inside the run (TCX uploads only), so a stop-and-go start does not hide the effort.
+export type Workout = { activity: string; day: string; km: number; seconds: number | null; ascentM: number | null; best5kSeconds?: number | null };
 export type Sport = 'all' | 'Running' | 'Hiking' | 'Walking' | 'Cycling';
 export type DayCell = { day: string; active: boolean; today: boolean; future: boolean; km: number } | null;
 export type Progress = {
