@@ -11,6 +11,7 @@ import {
 const copy = {
   age: ['Age', '年齡'],
   height: ['Height', '身高'],
+  weight: ['Weight', '體重'],
   job: ['Job', '職業'],
   faction: ['Faction', '陣營'],
   relationships: ['Relationships', '人物關係'],
@@ -79,7 +80,8 @@ export function openProfilePanel(opts: ProfileOptions): void {
   const dialog = el('aside', 'profile-panel');
   const top = el('div', 'profile-top');
   const content = el('div', 'profile-content');
-  dialog.append(top, content);
+  const picture = el('div', 'profile-picture');
+  dialog.append(top, picture, content);
   root.setAttribute('aria-modal', 'true');
   root.append(dialog);
   document.body.append(root);
@@ -231,7 +233,10 @@ export function openProfilePanel(opts: ProfileOptions): void {
 
     const rows = el('div', 'profile-rows');
     if (current.age != null) rows.append(infoRow(t('age'), String(current.age)));
-    if (current.heightCm != null) rows.append(infoRow(t('height'), `${current.heightCm} ${t('cm')}`));
+    const measurements = el('div', 'profile-measurements');
+    if (current.heightCm != null) measurements.append(infoRow(t('height'), `${current.heightCm} ${t('cm')}`));
+    if (current.weightKg != null) measurements.append(infoRow(t('weight'), `${current.weightKg} ${lang() === 'zh' ? '公斤' : 'kg'}`));
+    if (measurements.childElementCount) rows.append(measurements);
     if (current.job) rows.append(infoRow(t('job'), current.job));
     const group = current.faction || current.armyName || current.deptName;
     if (group) rows.append(infoRow(t('faction'), group));
@@ -241,7 +246,8 @@ export function openProfilePanel(opts: ProfileOptions): void {
     portrait.src = imageUrl(current.name);
     portrait.addEventListener('error', () => { portrait.hidden = true; });
 
-    content.append(portrait, title);
+    picture.replaceChildren(portrait);
+    content.append(title);
     if (subtitle) content.append(el('p', 'profile-subtitle', subtitle));
     content.append(rows);
     if (current.personality) content.append(el('p', 'profile-desc', current.personality));

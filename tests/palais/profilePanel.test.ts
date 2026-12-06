@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeProfilePanel, openProfilePanel } from '../../src/scripts/palais/profilePanel';
 
 const people = [
-  { name: 'Wavo', nameOriginal: 'Wavo Yuropha', job: 'Chef', profession: 'King', age: 32, heightCm: 177 },
+  { name: 'Wavo', nameOriginal: 'Wavo Yuropha', job: 'Chef', profession: 'King', age: 32, heightCm: 177, weightKg: 72 },
   { name: 'Xica', nameOriginal: 'Xica Yuropha', job: 'Enforcer', age: 31 },
   { name: 'Stranger', nameOriginal: 'Stranger' },
 ] as any[];
@@ -28,6 +28,7 @@ describe('profile panel', () => {
     expect(text).toContain('Wavo Yuropha');
     expect(text).toContain('Chef | King');
     expect(text).toContain('177 cm');
+    expect(document.querySelector('.profile-measurements')?.textContent).toContain('Weight72 kg');
     expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
@@ -120,7 +121,7 @@ describe('profile panel', () => {
   it('renders the portrait inline while loading', () => {
     open(vi.fn(() => new Promise(() => {})));
     expect(document.querySelector('.profile-portrait')?.getAttribute('src')).toBe('/img/Wavo.png?t=1');
-    expect(document.querySelector('.profile-panel > .profile-content > .profile-portrait')).not.toBeNull();
+    expect(document.querySelector('.profile-panel > .profile-picture > .profile-portrait')).not.toBeNull();
     expect(document.querySelector('.profile-panel > .profile-top > .profile-close')).not.toBeNull();
     expect(document.querySelector('.profile-view')).toBeNull();
   });
