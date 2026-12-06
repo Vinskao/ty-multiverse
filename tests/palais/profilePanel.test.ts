@@ -104,6 +104,8 @@ describe('profile panel', () => {
   it('renders the portrait inline while loading', () => {
     open(vi.fn(() => new Promise(() => {})));
     expect(document.querySelector('.profile-portrait')?.getAttribute('src')).toBe('/img/Wavo.png?t=1');
+    expect(document.querySelector('.profile-panel > .profile-content > .profile-portrait')).not.toBeNull();
+    expect(document.querySelector('.profile-panel > .profile-top > .profile-close')).not.toBeNull();
     expect(document.querySelector('.profile-view')).toBeNull();
   });
 

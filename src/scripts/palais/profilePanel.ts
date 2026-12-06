@@ -77,6 +77,9 @@ export function openProfilePanel(opts: ProfileOptions): void {
   root.id = ID;
   root.className = 'profile-backdrop';
   const dialog = el('aside', 'profile-panel');
+  const top = el('div', 'profile-top');
+  const content = el('div', 'profile-content');
+  dialog.append(top, content);
   root.setAttribute('aria-modal', 'true');
   root.append(dialog);
   document.body.append(root);
@@ -198,8 +201,10 @@ export function openProfilePanel(opts: ProfileOptions): void {
 
   function render() {
     const wasClosing = document.activeElement?.classList.contains('profile-close');
-    dialog.replaceChildren();
-    const top = el('div', 'profile-top');
+    const scroll = content.dataset.person === current.name ? content.scrollTop : 0;
+    top.replaceChildren();
+    content.replaceChildren();
+    content.dataset.person = current.name;
     if (history.length) {
       const back = el('button', 'profile-icon', '←');
       back.type = 'button';
@@ -229,17 +234,18 @@ export function openProfilePanel(opts: ProfileOptions): void {
     portrait.src = imageUrl(current.name);
     portrait.addEventListener('error', () => { portrait.hidden = true; });
 
-    dialog.append(top, portrait, title);
-    if (subtitle) dialog.append(el('p', 'profile-subtitle', subtitle));
-    dialog.append(rows);
-    if (current.personality) dialog.append(el('p', 'profile-desc', current.personality));
-    dialog.append(relationshipsSection());
-    if (wasClosing) closeBtn.focus();
+    content.append(portrait, title);
+    if (subtitle) content.append(el('p', 'profile-subtitle', subtitle));
+    content.append(rows);
+    if (current.personality) content.append(el('p', 'profile-desc', current.personality));
+    content.append(relationshipsSection());
+    content.scrollTop = scroll;
+    if (wasClosing) closeBtn.focus({ preventScroll: true });
   }
 
   load();
   render();
   if (typeof root.showModal === 'function') root.showModal();
   else root.setAttribute('open', '');
-  dialog.querySelector<HTMLElement>('.profile-close')?.focus();
+  dialog.querySelector<HTMLElement>('.profile-close')?.focus({ preventScroll: true });
 }
