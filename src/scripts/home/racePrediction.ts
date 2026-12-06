@@ -1,5 +1,6 @@
 import type { Workout } from './healthProgress';
 import model from '../../storages/raceModel.json';
+import { personalExponent, type RunDetail } from './runDetail';
 
 export const MARATHON_KM = 42.195;
 export const MARATHON_GOAL_SECONDS = 6 * 3600;
@@ -9,7 +10,13 @@ const MIN_BEST_5K = 900;
 const MAX_BEST_5K = 3600;
 export type Reference = Workout & { seconds: number; segment?: true };
 
-export function predictRaceTimes(workouts: Workout[] | undefined, today: string, exponent = model.exponent) {
+/**
+ * `details` (kilometre splits of recent long runs) tune the exponent to how this runner actually fades: it is averaged with the
+ * population model, so the half and full marathon are not projected as if pace held steady.
+ */
+export function predictRaceTimes(workouts: Workout[] | undefined, today: string, baseExponent = model.exponent, details?: RunDetail[]) {
+  const fit = personalExponent(details, today, baseExponent);
+  const exponent = fit.exponent;
   const first = new Date(Date.parse(today + 'T00:00:00Z') - 89 * 86400000).toISOString().slice(0, 10);
   const historyStart = new Date(Date.parse(today + 'T00:00:00Z') - 371 * 86400000).toISOString().slice(0, 10);
   const runs = (workouts ?? []).filter((run): run is Workout & { seconds: number } =>
@@ -41,6 +48,7 @@ export function predictRaceTimes(workouts: Workout[] | undefined, today: string,
   const references: Reference[] = [reference10k, referenceHalf, referenceFull];
 
   return {
+    exponent: { used: exponent, personal: fit.personal, runs: fit.runs },
     races: DISTANCES.map((km, index) => {
       const reference = references[index];
       const seconds = reference.seconds * (km / reference.km) ** exponent;

@@ -1,6 +1,7 @@
 import { formatNumber } from '../format/numbers';
 import { formatDuration, progress, sportsIn, SPORT_LABELS, weeklyRunningGoal, type Sport, type Workout } from './healthProgress';
 import { MARATHON_GOAL_SECONDS, MARATHON_KM, predictRaceTimes } from './racePrediction';
+import { formatSplitPace, smooth, splitRows, type RunDetail } from './runDetail';
 
 type Lang = 'zh' | 'en';
 type Week = { start: string; km: number };
@@ -11,6 +12,8 @@ export type HealthSummary = {
   records?: HealthRecords;
   other?: HealthOther;
   workouts?: Workout[];
+  /** The newest runs with kilometre splits and 100 m curves (TCX uploads only). */
+  runDetails?: RunDetail[];
 };
 type Effort = { value: number; day: string };
 export type HealthRecords = {
@@ -166,6 +169,54 @@ export function activityBars({ activities }: HealthOther, lang: Lang): ActivityB
     text: [t(`${formatNumber(a.sessions, 'count')} 次`, `${formatNumber(a.sessions, 'count')} sessions`), a.km > 0 ? km(a.km) : '',
       `${formatNumber(a.hours, 'decimal')} h`].filter(Boolean).join(' · '),
     h: (a.hours / max) * 100 }));
+}
+
+type AreaChart = { values: (number | null)[]; background: (number | null)[]; yMin: number; yMax: number; step: number; invert?: boolean;
+  format: (value: number) => string; unit: string; kmUnit: string; cls: string; label: string };
+
+/** Filled line chart over distance with the altitude as a grey backdrop, like the watch app's pace and heart rate charts. */
+function areaChart(o: AreaChart): SVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const [left, right, top, bottom] = [40, 332, 8, 120];
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 340 146');
+  svg.setAttribute('class', `hr-svg ${o.cls}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', o.label);
+  const add = (tag: string, attrs: Record<string, string | number>, text?: string) => {
+    const el = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    if (text) el.textContent = text;
+    svg.append(el);
+    return el;
+  };
+  const n = o.values.length;
+  const x = (i: number) => left + (n > 1 ? (i / (n - 1)) * (right - left) : 0);
+  const fraction = (v: number) => Math.min(1, Math.max(0, (v - o.yMin) / (o.yMax - o.yMin)));
+  const y = (v: number) => (o.invert ? top + fraction(v) * (bottom - top) : bottom - fraction(v) * (bottom - top));
+  for (let v = o.yMin; v <= o.yMax; v += o.step) {
+    add('line', { x1: left, x2: right, y1: y(v), y2: y(v), class: 'hr-grid' });
+    add('text', { x: left - 4, y: y(v) + 3, class: 'hr-axis', 'text-anchor': 'end' }, o.format(v));
+  }
+  add('text', { x: left - 4, y: bottom + 14, class: 'hr-axis', 'text-anchor': 'end' }, o.unit);
+  const km = n / 10;
+  for (let k = 2; k < km; k += 2) {
+    add('text', { x: x(k * 10), y: bottom + 14, class: 'hr-axis', 'text-anchor': 'middle' }, `${k} ${o.kmUnit}`);
+    add('line', { x1: x(k * 10), x2: x(k * 10), y1: top, y2: bottom, class: 'hr-grid' });
+  }
+  const area = (series: (number | null)[], place: (v: number) => number, cls: string) => {
+    const pts = series.flatMap((v, i) => (v === null ? [] : [`${x(i).toFixed(1)},${place(v).toFixed(1)}`]));
+    if (pts.length < 2) return;
+    add('polygon', { points: `${pts[0].split(',')[0]},${bottom} ${pts.join(' ')} ${pts[pts.length - 1].split(',')[0]},${bottom}`, class: cls });
+  };
+  const known = o.background.filter((v): v is number => v !== null);
+  if (known.length) {
+    const lo = Math.min(...known);
+    const span = Math.max(Math.max(...known) - lo, 10); // flat ground stays a low strip
+    area(o.background, v => bottom - ((v - lo) / span) * (bottom - top) * 0.45, 'hr-backdrop');
+  }
+  area(o.values, y, 'hr-area');
+  return svg;
 }
 
 type Deps = { fetch: typeof fetch; lang: () => Lang; onLang: (callback: () => void) => void };
@@ -460,6 +511,73 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     wrap.append(card, streak);
     return wrap;
   };
+  let runIndex = 0;
+  const runPanel = (details: RunDetail[], lang: Lang) => {
+    const t = (zh: string, en: string) => (lang === 'zh' ? zh : en);
+    if (runIndex >= details.length) runIndex = 0;
+    const run = details[runIndex];
+    const profile = run.profile!;
+    const wrap = element('section', 'health-block hr-panel');
+    wrap.append(element('h4', 'health-block-title hr-title', t('最近的跑步', 'Recent runs')));
+    const chips = element('div', 'hp-chips hr-chips');
+    details.forEach((d, i) => {
+      const chip = element('button', i === runIndex ? 'hp-chip hr-chip is-active' : 'hp-chip hr-chip', `${d.day} · ${formatNumber(d.km, 'decimal')} km`) as HTMLButtonElement;
+      chip.type = 'button';
+      chip.addEventListener('click', () => { runIndex = i; render(); });
+      chips.append(chip);
+    });
+    wrap.append(chips);
+
+    wrap.append(element('h5', 'health-group-title', t('分段', 'Splits')));
+    const table = element('div', 'hr-splits');
+    const head = element('div', 'hr-split hr-split-head');
+    head.append(element('span', '', 'Km'), element('span', '', t('配速', 'Pace')), element('span', ''), element('span', '', t('海拔', 'Elev')), element('span', '', t('心率', 'HR')));
+    table.append(head);
+    for (const row of splitRows(profile.splits)) {
+      const line = element('div', 'hr-split');
+      const bar = element('span', 'hr-split-bar');
+      const fill = element('span', 'hr-split-fill');
+      fill.style.width = `${row.width}%`;
+      bar.append(fill);
+      line.append(element('span', '', row.label), element('span', '', row.pace), bar, element('span', '', row.altitude), element('span', '', row.hr));
+      table.append(line);
+    }
+    wrap.append(table);
+
+    const unit = t('公里', 'km');
+    const paces = smooth(profile.paceS, 2);
+    const sortedPaces = profile.paceS.filter(p => p > 0).sort((a, b) => a - b);
+    const lo = sortedPaces[Math.floor(sortedPaces.length * 0.05)] ?? 240;
+    const hi = sortedPaces[Math.floor(sortedPaces.length * 0.95)] ?? 600;
+    const paceMin = Math.floor(lo / 120) * 120;
+    const paceMax = Math.max(Math.ceil(hi / 120) * 120, paceMin + 240);
+    const paceBox = element('div', 'hr-chart');
+    paceBox.append(element('h5', 'health-group-title', t('配速', 'Pace')),
+      areaChart({ values: paces, background: profile.altM, yMin: paceMin, yMax: paceMax, step: 120, invert: true, format: formatSplitPace, unit: '/km',
+        kmUnit: unit, cls: 'hr-pace', label: t('每 100 公尺的配速', 'Pace every 100 m') }));
+    const hrs = profile.hr.filter((v): v is number => v !== null);
+    const charts: HTMLElement[] = [paceBox];
+    if (hrs.length) {
+      const hrMin = Math.max(0, Math.floor((Math.min(...hrs) - 5) / 20) * 20);
+      const hrMax = Math.ceil((Math.max(...hrs, run.maxHr ?? 0) + 5) / 20) * 20;
+      const hrBox = element('div', 'hr-chart');
+      const stats = element('dl', 'hr-hr-stats');
+      for (const [label, value] of [[t('平均心率', 'Average heart rate'), run.avgHr], [t('最大心率', 'Maximum heart rate'), run.maxHr]] as const) {
+        if (value === null) continue;
+        const item = element('div', 'hr-hr-stat');
+        item.append(element('dt', '', label), element('dd', '', `${Math.round(value)} ${t('每分鐘心跳', 'bpm')}`));
+        stats.append(item);
+      }
+      hrBox.append(element('h5', 'health-group-title', t('心率', 'Heart rate')),
+        areaChart({ values: smooth(profile.hr, 1), background: profile.altM, yMin: hrMin, yMax: hrMax, step: 20, format: v => String(v), unit: t('每分鐘心跳', 'bpm'),
+          kmUnit: unit, cls: 'hr-heart', label: t('每 100 公尺的心率', 'Heart rate every 100 m') }), stats);
+      charts.push(hrBox);
+    }
+    const grid = element('div', 'hr-charts');
+    grid.append(...charts);
+    wrap.append(grid);
+    return wrap;
+  };
   const render = () => {
     if (state === 'loading') status.textContent = deps.lang() === 'zh' ? '載入中…' : 'Loading…';
     if (!data) return;
@@ -473,13 +591,15 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     const pair: HTMLElement[] = []; // the weekly and monthly charts sit side by side
     if (data.workouts?.length) {
       blocks.push(progressPanel(data.workouts, lang));
+      const details = (data.runDetails ?? []).filter(d => d.profile?.splits.length);
+      if (details.length) blocks.push(runPanel(details, lang));
     } else if (data.running.runs || data.running.weeks.some(w => w.km > 0)) {
       pair.push(block(t('本週', 'This week'), t('跑步加健行，週一起算，和上週比較', 'Running plus hiking from Monday, compared with last week'),
         hero(data, lang), chart(data.running.weeks, lang)));
     }
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
     if (data.workouts) {
-      const prediction = predictRaceTimes(data.workouts, today);
+      const prediction = predictRaceTimes(data.workouts, today, undefined, data.runDetails);
       const raceTitle = t('完賽預測', 'Race predictions');
       if (prediction) {
         const labels = [t('10 公里', '10 km'), t('半馬', 'Half marathon'), t('全馬', 'Full marathon')];
@@ -488,7 +608,10 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
           tiles(prediction.races.map((race, i) => ({
             label: labels[i], value: clock(race.seconds), note: formatPace(race.secondsPerKm),
             detail: `${race.reference.segment ? t('參考：最快連續 5 公里', 'Reference: fastest 5 km') : t('參考跑步', 'Reference run')} · ${race.reference.day} · ${km(race.reference.km)} · ${clock(race.reference.seconds)}`,
-          })))));
+          }))), element('p', 'health-note hr-fade-note', prediction.exponent.personal === null
+            ? t('沒有帶分段的近期長跑，使用一般模型（指數 ', 'No recent long run with splits, so the general model is used (exponent ') + formatNumber(prediction.exponent.used, 'decimal') + ')'
+            : t(`已用最近 ${prediction.exponent.runs} 次跑步的每公里分段量出你的配速衰退（你的指數 ${formatNumber(prediction.exponent.personal, 'decimal')}，與一般模型平均後 ${formatNumber(prediction.exponent.used, 'decimal')}）`,
+              `Pace fade measured from the kilometre splits of your last ${prediction.exponent.runs} run(s): your exponent ${formatNumber(prediction.exponent.personal, 'decimal')}, ${formatNumber(prediction.exponent.used, 'decimal')} after averaging with the general model`))));
       } else {
         blocks.push(block(raceTitle, t('近 90 天需要一筆至少 5 公里且有時間的跑步紀錄。', 'A timed run of at least 5 km in the past 90 days is needed.')));
       }

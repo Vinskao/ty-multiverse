@@ -146,6 +146,27 @@
   button.hp-cal-day { cursor: pointer; padding: 0; font: inherit; }
   button.hp-cal-day:focus-visible { outline: 2px solid var(--gray-0); outline-offset: 2px; }
   .hp-day-readout { margin: .5rem 0 0; color: var(--gray-300); font-size: .75rem; }
+  .hr-panel { margin-top: 1.4rem; }
+  .hr-chips { margin-bottom: .6rem; }
+  .hr-split { display: grid; grid-template-columns: 2.4rem 3.4rem minmax(0, 1fr) 2.6rem 2.8rem; gap: .5rem; align-items: center; padding: .28rem 0;
+    font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .hr-split > :nth-child(1), .hr-split > :nth-child(2) { color: var(--gray-0); }
+  .hr-split > :nth-child(4), .hr-split > :nth-child(5) { text-align: end; color: var(--gray-300); }
+  .hr-split-head { color: var(--gray-400); border-bottom: 1px solid var(--gray-700); padding-bottom: .4rem; margin-bottom: .2rem; font-size: .75rem; }
+  .hr-split-head > * { color: var(--gray-400) !important; }
+  .hr-split-bar { display: block; height: 1rem; }
+  .hr-split-fill { display: block; height: 100%; border-radius: .3rem; background: #4a7bd0; }
+  .hr-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.4rem; margin-top: .6rem; }
+  .hr-svg { width: 100%; height: auto; display: block; }
+  .hr-grid { stroke: var(--gray-700); stroke-width: .6; }
+  .hr-axis { fill: var(--gray-400); font-size: 8px; }
+  .hr-backdrop { fill: var(--gray-500, #888); opacity: .35; }
+  .hr-pace .hr-area { fill: #6f9be0; opacity: .85; }
+  .hr-heart .hr-area { fill: #e07b7b; opacity: .9; }
+  .hr-hr-stats { display: grid; gap: .5rem; margin: .8rem 0 0; }
+  .hr-hr-stat { display: flex; justify-content: space-between; gap: 1rem; }
+  .hr-hr-stat dt { color: var(--gray-300); }
+  .hr-hr-stat dd { margin: 0; font-weight: 700; color: var(--gray-0); }
   .health-credit { font-size: .75rem; color: var(--gray-400); }
   .health-tile dt, .health-note { font-size: .78rem; color: var(--gray-400); }
   .health-tile dd { margin: 0; }

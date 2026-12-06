@@ -5,6 +5,27 @@ import type { Workout } from '../../src/scripts/home/healthProgress';
 
 const run: Workout = { activity: 'Running', day: '2026-11-30', km: 10, seconds: 3600, ascentM: null };
 
+describe('predictRaceTimes with run details', () => {
+  const fade = (start: number, step: number) => Array.from({ length: 10 }, (_, i) => ({ km: 1, paceS: start + step * i, altDeltaM: 0, hr: null }));
+  const detail = (paces: ReturnType<typeof fade>) => ({ day: '2026-12-05', km: 10, seconds: 3600, avgHr: null, maxHr: null, ascentM: null,
+    profile: { paceS: [], hr: [], altM: [], splits: paces } });
+  const runs = [{ ...run, day: '2026-12-05', km: 10.027, seconds: 4509 }];
+
+  it('projects a longer race slower for a runner who fades than for one who holds pace', () => {
+    const base = predictRaceTimes(runs, '2026-12-06', 1.06)!;
+    const fading = predictRaceTimes(runs, '2026-12-06', 1.06, [detail(fade(360, 15))])!;
+    const steady = predictRaceTimes(runs, '2026-12-06', 1.06, [detail(fade(400, 0))])!;
+    expect(fading.exponent.used).toBeGreaterThan(1.06);
+    expect(steady.exponent.used).toBeLessThan(1.06);
+    expect(fading.races[2].seconds).toBeGreaterThan(base.races[2].seconds);
+    expect(steady.races[2].seconds).toBeLessThan(base.races[2].seconds);
+    expect(fading.races[0].seconds).toBe(base.races[0].seconds);
+  });
+  it('is unchanged without details', () => {
+    expect(predictRaceTimes(runs, '2026-12-06', 1.06)!.exponent).toEqual({ used: 1.06, personal: null, runs: 0 });
+  });
+});
+
 describe('predictRaceTimes', () => {
   it('uses a recent 10 km workout and the historical half-distance effort before a faster short run', () => {
     const result = predictRaceTimes([

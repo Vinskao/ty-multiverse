@@ -119,3 +119,40 @@ describe('progress panel on the page', () => {
     expect(root.querySelector('.hp-title')!.textContent).toBe('本週');
   });
 });
+
+describe('latest run detail on the page', () => {
+  const paces = [578, 571, 370, 383, 398, 407, 465, 455, 424, 426];
+  const detail = (day: string) => ({ day, km: 10, seconds: 4400, avgHr: 149, maxHr: 178, ascentM: 12,
+    profile: { paceS: Array.from({ length: 100 }, (_, i) => 400 + (i % 7) * 10), hr: Array.from({ length: 100 }, (_, i) => 120 + i / 3),
+      altM: Array.from({ length: 100 }, (_, i) => 20 + Math.sin(i / 9) * 4),
+      splits: paces.map((paceS, i) => ({ km: 1, paceS, altDeltaM: i % 3 - 1, hr: 104 + i * 6 })) } });
+  const mount = async (lang: 'zh' | 'en') => {
+    const root = document.createElement('div');
+    root.innerHTML = '<details open><section data-health-record hidden><p data-health-status hidden></p><div data-health-body></div></section></details>';
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+    const data = { running: { runs: 1, totalKm: 5, peakDay: null, fastest: null, thisWeekKm: 5, peakWeek: null, weeks: [], lastRun: today },
+      workouts: [w('Running', today, 10, 4400, 12)], runDetails: [detail(today), detail('2026-11-01')] };
+    initHealthRecord(root, { fetch: (async () => new Response(JSON.stringify({ data }))) as any, lang: () => lang, onLang: () => {} }, 'https://x/tymb');
+    await new Promise(r => setTimeout(r, 0));
+    return root.querySelector('[data-health-body]')!;
+  };
+
+  it('shows kilometre splits, the pace chart, and the heart rate chart with average and maximum', async () => {
+    const body = await mount('zh');
+    expect(body.querySelector('.hr-title')!.textContent).toBe('最近的跑步');
+    expect(body.querySelectorAll('.hr-split:not(.hr-split-head)')).toHaveLength(10);
+    expect([...body.querySelectorAll('.hr-split:not(.hr-split-head)')[2].children].map(c => c.textContent)).toEqual(['3', '6:10', '', '+1', '116']);
+    expect(body.querySelectorAll('.hr-chart svg')).toHaveLength(2);
+    expect([...body.querySelectorAll('.hr-hr-stat dd')].map(d => d.textContent)).toEqual(['149 每分鐘心跳', '178 每分鐘心跳']);
+  });
+
+  it('picks another run, and has an English mode', async () => {
+    const body = await mount('en');
+    expect(body.querySelector('.hr-title')!.textContent).toBe('Recent runs');
+    expect([...body.querySelectorAll('.hr-hr-stat dt')].map(d => d.textContent)).toEqual(['Average heart rate', 'Maximum heart rate']);
+    const chips = body.querySelectorAll<HTMLButtonElement>('.hr-chip');
+    expect(chips).toHaveLength(2);
+    chips[1].click();
+    expect(body.querySelector('.hr-chip.is-active')!.textContent).toContain('2026-11-01');
+  });
+});
