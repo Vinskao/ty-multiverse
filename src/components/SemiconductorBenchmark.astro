@@ -77,7 +77,23 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
     </> : <p>Benchmark 資料暫未載入。</p>}
     {current && lineupLegend(current).length ? <p class="benchmark-legend">箭頭從供應者指向客戶。{lineupLegend(current).map(item => item.label).join('；')}。</p> : null}
   </section>
-  <p>用途：龍頭年報定出各環節的成長敘事（綠＝順風、紅＝逆風、黃＝多空並存，灰＝尚無已審核主張）；持股以虛線「對照」接到它該比較的龍頭，並用同一期月營收（沒有則季營收）年增率比較：差距 ≥10 個百分點為超前（綠框）、≤−10 為落後（紅框），其餘同步；期別對不上就標資料不足。</p>
+  <div class="benchmark-icons">
+    <ul>
+      <li><i class="benchmark-icon benchmark-icon--up" aria-hidden="true">▲</i><span>順風</span></li>
+      <li><i class="benchmark-icon benchmark-icon--down" aria-hidden="true">▼</i><span>逆風</span></li>
+      <li><i class="benchmark-icon benchmark-icon--mixed" aria-hidden="true">◆</i><span>多空並存</span></li>
+      <li><i class="benchmark-icon benchmark-icon--neutral" aria-hidden="true">●</i><span>中性</span></li>
+      <li><i class="benchmark-icon" aria-hidden="true">○</i><span>待審／缺資料</span></li>
+    </ul>
+    <ul>
+      <li><i class="benchmark-icon benchmark-icon--compare" aria-hidden="true"></i><span>持股對照龍頭</span></li>
+      <li><i class="benchmark-icon benchmark-icon--up" aria-hidden="true">□</i><span>超前 ≥10</span></li>
+      <li><i class="benchmark-icon benchmark-icon--down" aria-hidden="true">□</i><span>落後 ≤−10</span></li>
+      <li><i class="benchmark-icon benchmark-icon--mixed" aria-hidden="true">□</i><span>同步</span></li>
+      <li><i class="benchmark-icon" aria-hidden="true">—</i><span>資料不足</span></li>
+    </ul>
+    <small>同一期營收年增率差距（百分點，月營收優先）</small>
+  </div>
   {coverage && <p class="benchmark-coverage">目前 {coverage.total} 家龍頭中 {coverage.withClaims.length} 家已有審核過的年報主張、{coverage.withChecks} 家有驗證條件；{coverage.withClaims.length === 0 ? '主張由每日美股與總經 Opus 排程逐批從年報萃取（每次最多 6 家），經 20:30 審核後才上色，所以現在全是灰色、也沒有紅色。' : '其餘仍待排程萃取。'}</p>}
   {coverage?.aging ? <p class="benchmark-coverage">其中 {coverage.aging} 家的年報已開始折減（財年結束滿一年後逐步降到 25%，顏色變淡但方向保留）；先確認這片顏色有多少是去年的。</p> : null}
   {conflicts.length ? <ul class="benchmark-coverage" aria-label="年報與驗證分歧">{conflicts.map(item => <li>⚠ {companyNames.get(item.code) ?? item.code}（{item.code}）：{conflictLabel(item.kind, item.direction)}</li>)}</ul> : null}
@@ -114,6 +130,15 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
   .benchmark-coverage { color: var(--gray-400); font-size: .85rem; }
   .overview :global(.is-search-target) :is(rect, polygon, path) { stroke: #58a6ff !important; stroke-width: 6px !important; }
   .benchmark-outlook-note, .benchmark-legend { color: var(--gray-400); font-size: .85rem; }
+  .benchmark-icons { color: var(--gray-300); font-size: .82rem; margin-block: .75rem; }
+  .benchmark-icons ul { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin: 0 0 .4rem; padding: 0; list-style: none; }
+  .benchmark-icons li { display: inline-flex; align-items: center; gap: .35rem; }
+  .benchmark-icon { inline-size: 1rem; text-align: center; font-style: normal; color: var(--gray-400); }
+  .benchmark-icon--up { color: #3fb950; }
+  .benchmark-icon--down { color: #f47067; }
+  .benchmark-icon--mixed { color: #d4a72c; }
+  .benchmark-icon--neutral { color: #58a6ff; }
+  .benchmark-icon--compare { border-block-start: 2px dashed currentColor; }
   h4 { margin: 0 0 .5rem; font-size: 1.1rem; }
   table { font-size: .9rem; }
   .benchmark-method { margin: .5rem 0; padding-inline-start: 1.4rem; line-height: 1.7; }
