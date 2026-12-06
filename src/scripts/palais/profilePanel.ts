@@ -85,8 +85,11 @@ export function openProfilePanel(opts: ProfileOptions): void {
   document.body.append(root);
   document.body.classList.add('profile-open');
 
-  const imageUrl = (name: string) =>
-    `${opts.imageBase}/${encodeURIComponent(name)}.png${opts.timestamp ? `?t=${opts.timestamp}` : ''}`;
+  const stamp = opts.timestamp ? `?t=${opts.timestamp}` : '';
+  const imageUrl = (name: string) => `${opts.imageBase}/${encodeURIComponent(name)}.png${stamp}`;
+  // The cards are ~150 px wide, but the originals are 2+ MB PNGs. A 320 px WebP (about 20 KB) lives in thumbs/ and is cached by
+  // the browser (the stamp in the URL is stable); a person without one falls back to the original.
+  const thumbUrl = (name: string) => `${opts.imageBase}/thumbs/${encodeURIComponent(name)}.webp${stamp}`;
 
   function close() {
     abort.abort();
@@ -165,8 +168,12 @@ export function openProfilePanel(opts: ProfileOptions): void {
       const img = el('img', 'profile-avatar');
       img.alt = r.codeName || r.name;
       img.loading = 'lazy';
-      img.src = imageUrl(r.name);
-      img.addEventListener('error', () => img.classList.add('is-missing'));
+      img.decoding = 'async';
+      img.src = thumbUrl(r.name);
+      img.addEventListener('error', () => {
+        if (img.dataset.original) img.classList.add('is-missing');
+        else { img.dataset.original = 'true'; img.src = imageUrl(r.name); }
+      });
       card.append(img, el('span', 'profile-rel-name', target?.name ?? r.name), el('span', 'profile-rel-label', labelFor(r, lang())));
       const bars = barsOf(r);
       const meter = el('span', 'profile-bars');

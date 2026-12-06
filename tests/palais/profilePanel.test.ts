@@ -95,6 +95,22 @@ describe('profile panel', () => {
     expect(document.querySelectorAll('.profile-rel-card')).toHaveLength(2);
   });
 
+  it('loads small cached thumbnails for the relationship cards, and falls back to the original once', async () => {
+    open(vi.fn().mockResolvedValue(ok(body)));
+    await flush();
+    const avatars = [...document.querySelectorAll<HTMLImageElement>('.profile-avatar')];
+    expect(avatars.length).toBeGreaterThan(0);
+    const first = avatars[0];
+    const name = first.closest('.profile-rel-card')!.getAttribute('data-name')!;
+    expect(first.getAttribute('src')).toBe(`/img/thumbs/${name}.webp?t=1`);
+    first.dispatchEvent(new Event('error'));
+    expect(first.getAttribute('src')).toBe(`/img/${name}.png?t=1`);
+    expect(first.classList.contains('is-missing')).toBe(false);
+    first.dispatchEvent(new Event('error')); // the original is missing too
+    expect(first.classList.contains('is-missing')).toBe(true);
+    expect(first.getAttribute('src')).toBe(`/img/${name}.png?t=1`);
+  });
+
   it('says so when there are no ties', async () => {
     open(vi.fn().mockResolvedValue(ok([])));
     await flush();
