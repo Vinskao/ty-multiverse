@@ -128,15 +128,22 @@
   .hp-streak-head { display: flex; justify-content: space-between; align-items: baseline; }
   .hp-streak-head .hp-title { margin-top: 0; }
   .hp-streak-head .hp-sub { margin: 0; }
-  .hp-streak-body { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .hp-streak-body { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 1rem; }
+  .hp-streak-summary { display: flex; align-items: center; gap: .8rem; }
+  .hp-streak-stats { display: grid; gap: .55rem; margin: 0; }
+  .hp-calendar { max-width: 100%; }
+  .hp-day-readout { margin: .35rem 0 0; color: var(--gray-300); font-size: .75rem; }
   .hp-flame { display: grid; justify-items: center; color: var(--hp-accent); font-weight: 700; }
   .hp-flame-num { display: grid; place-items: center; width: 62px; height: 86px; background: var(--hp-accent); color: #1a1a1a; font-size: 1.6rem;
     clip-path: path('M33 0C38 16 54 22 60 38c6 16 4 30-8 40-8 7-20 9-30 6C8 80 0 68 2 54 4 42 12 36 16 26c2 10 6 14 10 16C24 26 26 12 33 0Z'); padding-top: 1.2rem; box-sizing: border-box; }
   .hp-flame-unit { font-size: 1.1rem; }
-  .hp-dots { display: grid; grid-template-columns: repeat(7, .75rem); gap: .55rem; }
-  .hp-day { width: .75rem; height: .75rem; border-radius: 50%; background: var(--gray-700); }
-  .hp-day.is-active { background: var(--gray-0); }
-  .hp-day.is-today:not(.is-active) { background: none; border: 1.5px solid var(--gray-500); box-sizing: border-box; }
+  .hp-dots { display: grid; grid-template-columns: repeat(7, 1.5rem); }
+  .hp-day { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; background: none; }
+  .hp-day::before { content: ''; width: .75rem; height: .75rem; border-radius: 50%; background: var(--gray-700); }
+  button.hp-day { cursor: pointer; border-radius: .25rem; }
+  button.hp-day:focus-visible { outline: 2px solid var(--gray-0); outline-offset: -2px; }
+  .hp-day.is-active::before { background: var(--gray-0); }
+  .hp-day.is-today:not(.is-active)::before { background: none; border: 1.5px solid var(--gray-500); box-sizing: border-box; }
   .hp-day.is-future { opacity: .45; }
   .hp-day.is-blank { visibility: hidden; }
   .health-credit { font-size: .75rem; color: var(--gray-400); }

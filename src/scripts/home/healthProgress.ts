@@ -1,11 +1,13 @@
 /** Strava-style "progress" panel: per-sport this-week totals, a 12-week distance line, the weekly streak and this month's active days. */
 export type Workout = { activity: string; day: string; km: number; seconds: number | null; ascentM: number | null };
 export type Sport = 'all' | 'Running' | 'Hiking' | 'Walking' | 'Cycling';
-export type DayCell = { day: string; active: boolean; today: boolean; future: boolean } | null;
+export type DayCell = { day: string; active: boolean; today: boolean; future: boolean; km: number } | null;
 export type Progress = {
   week: { km: number; seconds: number; ascentM: number };
   weeks: { start: string; km: number; seconds: number; ascentM: number }[];
   streakWeeks: number;
+  streakKm: number;
+  streakAverageKm: number;
   month: DayCell[][];
 };
 
@@ -47,7 +49,7 @@ export function weeklyRunningGoal(workouts: Workout[], today: string) {
 export function progress(workouts: Workout[], sport: Sport, today: string): Progress {
   const now = parse(today);
   const thisWeek = monday(now);
-  const mine = workouts.filter(w => sport === 'all' || w.activity === sport);
+  const mine = workouts.filter(w => parse(w.day) <= now && (sport === 'all' || w.activity === sport));
   const inWeek = mine.filter(w => monday(parse(w.day)) === thisWeek);
   const week = totals(inWeek);
   const weeks = Array.from({ length: 12 }, (_, i) => {
@@ -56,23 +58,29 @@ export function progress(workouts: Workout[], sport: Sport, today: string): Prog
   });
 
   // Like Strava, the streak counts weeks with any activity; an empty current week does not break it yet.
-  const active = new Set(workouts.map(w => monday(parse(w.day))));
+  const active = new Set(mine.map(w => monday(parse(w.day))));
   let cursor = active.has(thisWeek) ? thisWeek : thisWeek - 7 * DAY;
   let streakWeeks = 0;
   while (active.has(cursor)) { streakWeeks++; cursor -= 7 * DAY; }
+  const streakKm = totals(mine.filter(w => parse(w.day) >= cursor + 7 * DAY)).km;
+  const streakAverageKm = streakWeeks ? streakKm / streakWeeks : 0;
 
-  const activeDays = new Set(mine.map(w => w.day.slice(0, 10)));
+  const dailyKm = new Map<string, number>();
+  for (const w of mine) {
+    const day = w.day.slice(0, 10);
+    dailyKm.set(day, (dailyKm.get(day) ?? 0) + (w.km || 0));
+  }
   const date = new Date(now);
   const first = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1);
   const last = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0);
   const cells: DayCell[] = Array.from({ length: (new Date(first).getUTCDay() + 6) % 7 }, () => null);
   for (let ms = first; ms <= last; ms += DAY) {
     const day = iso(ms);
-    cells.push({ day, active: activeDays.has(day), today: ms === now, future: ms > now });
+    cells.push({ day, active: dailyKm.has(day), today: ms === now, future: ms > now, km: round(dailyKm.get(day) ?? 0) });
   }
   while (cells.length % 7) cells.push(null);
   const month = Array.from({ length: cells.length / 7 }, (_, r) => cells.slice(r * 7, r * 7 + 7));
-  return { week, weeks, streakWeeks, month };
+  return { week, weeks, streakWeeks, streakKm, streakAverageKm, month };
 }
 
 export function formatDuration(seconds: number, lang: 'zh' | 'en'): string {

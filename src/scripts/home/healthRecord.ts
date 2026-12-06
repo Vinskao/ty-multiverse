@@ -415,17 +415,45 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     const streak = element('section', 'hp-card hp-streak');
     const flame = element('div', 'hp-flame');
     flame.append(element('span', 'hp-flame-num', String(p.streakWeeks)), element('span', 'hp-flame-unit', t('週', p.streakWeeks === 1 ? 'week' : 'weeks')));
+    const distance = (km: number) => `${formatNumber(km, 'decimal')} ${t('公里', 'km')}`;
+    const streakStats = element('dl', 'hp-streak-stats');
+    for (const [label, value] of [
+      [t('連續期間累計', 'Streak distance'), distance(p.streakKm)],
+      [t('連續期間週平均', 'Weekly average'), distance(p.streakAverageKm)],
+    ]) {
+      const item = element('div', 'hp-stat');
+      item.append(element('dt', '', label), element('dd', '', value));
+      streakStats.append(item);
+    }
     const grid = element('div', 'hp-dots');
     grid.setAttribute('aria-label', t('本月有運動的日子', 'Active days this month'));
+    const readout = element('p', 'hp-day-readout', t('本月尚無紀錄', 'No workouts this month'));
+    readout.setAttribute('aria-live', 'polite');
     for (const cell of p.month.flat()) {
-      const dot = element('span', cell ? `hp-day${cell.active ? ' is-active' : ''}${cell.today ? ' is-today' : ''}${cell.future ? ' is-future' : ''}` : 'hp-day is-blank');
-      if (cell) dot.title = cell.day;
+      const classes = cell ? `hp-day${cell.active ? ' is-active' : ''}${cell.today ? ' is-today' : ''}${cell.future ? ' is-future' : ''}` : 'hp-day is-blank';
+      if (!cell?.active) {
+        grid.append(element('span', classes));
+        continue;
+      }
+      const dot = document.createElement('button');
+      dot.className = classes;
+      dot.type = 'button';
+      const label = `${cell.day} · ${distance(cell.km)}`;
+      dot.setAttribute('aria-label', label);
+      readout.textContent = label;
+      for (const event of ['click', 'focus', 'mouseenter']) {
+        dot.addEventListener(event, () => { readout.textContent = label; });
+      }
       grid.append(dot);
     }
     const head = element('div', 'hp-streak-head');
     head.append(element('h4', 'hp-title', t('連續紀錄', 'Streak')), element('span', 'hp-sub', t('本月', 'This month')));
+    const summary = element('div', 'hp-streak-summary');
+    summary.append(flame, streakStats);
+    const calendar = element('div', 'hp-calendar');
+    calendar.append(grid, readout);
     const bodyRow = element('div', 'hp-streak-body');
-    bodyRow.append(flame, grid);
+    bodyRow.append(summary, calendar);
     streak.append(head, bodyRow);
     const wrap = element('div', 'hp-progress');
     wrap.append(card, streak);

@@ -26,16 +26,26 @@ describe('health progress (Strava-style)', () => {
     expect(weeks.at(-4)).toMatchObject({ start: '2026-11-02', km: 6 });
   });
 
-  it('counts consecutive active weeks, all sports, still alive when this week is empty', () => {
+  it('counts consecutive active weeks and retains the streak when this week is empty', () => {
     expect(progress(workouts, 'Running', today).streakWeeks).toBe(2); // 11-23 and 11-16; 11-09 empty
     expect(progress([w('Running', '2026-11-17', 3, 1000)], 'all', today).streakWeeks).toBe(1);
     expect(progress([], 'all', today).streakWeeks).toBe(0);
   });
 
+  it('totals only the selected sport in consecutive weeks and combines workouts on the same day', () => {
+    const rows = [...workouts, w('Running', '2026-11-24', 1.25, 350), w('Running', '2026-11-29', 15, 3600)];
+    const running = progress(rows, 'Running', today);
+    expect(running).toMatchObject({ streakWeeks: 2, streakKm: 9.25, streakAverageKm: 4.625 });
+    expect(running.month.flat().find(cell => cell?.day === '2026-11-24')).toMatchObject({ active: true, km: 6.25 });
+    expect(running.month.flat().find(cell => cell?.day === '2026-11-29')).toMatchObject({ future: true, active: false, km: 0 });
+    expect(progress(rows, 'Hiking', today)).toMatchObject({ streakWeeks: 1, streakKm: 8.6 });
+    expect(progress(rows, 'all', today)).toMatchObject({ streakWeeks: 2, streakKm: 17.85 });
+  });
+
   it('marks active days of this month on a Monday-first grid', () => {
     const { month } = progress(workouts, 'all', today);
     expect(month[0][0]).toBeNull(); // 11-01 is a Sunday, so the first row starts with six blanks
-    expect(month[0][6]).toEqual({ day: '2026-11-01', active: false, today: false, future: false });
+    expect(month[0][6]).toEqual({ day: '2026-11-01', active: false, today: false, future: false, km: 0 });
     const cells = month.flat().filter(Boolean);
     expect(cells.filter(c => c!.active).map(c => c!.day)).toEqual(['2026-11-03', '2026-11-17', '2026-11-24', '2026-11-25']);
     expect(cells.find(c => c!.today)!.day).toBe(today);
@@ -66,11 +76,14 @@ describe('progress panel on the page', () => {
     await new Promise(r => setTimeout(r, 0));
     const body = root.querySelector('[data-health-body]')!;
     expect([...body.querySelectorAll('.hp-chip')].map(c => c.textContent)).toEqual(['◎ 所有運動', '👟 跑步', '🥾 健行']);
-    expect([...body.querySelectorAll('.hp-stat dd')].map(d => d.textContent)).toEqual(['13.60 公里', '1小時 34分', '32 公尺']);
+    expect([...body.querySelectorAll('.hp-stats dd')].map(d => d.textContent)).toEqual(['13.60 公里', '1小時 34分', '32 公尺']);
     expect(body.querySelectorAll('.hp-dot')).toHaveLength(12);
     expect(body.querySelector('.hp-flame-num')!.textContent).toBe('1');
+    expect(body.querySelector('.hp-streak-stats')!.textContent).toContain('13.60 公里');
     (body.querySelectorAll<HTMLButtonElement>('.hp-chip')[1]).click();
     expect(root.querySelector('.hp-stat dd')!.textContent).toBe('5.00 公里');
+    root.querySelector<HTMLButtonElement>('button.hp-day.is-active')!.click();
+    expect(root.querySelector('.hp-day-readout')!.textContent).toBe(`${today} · 5.00 公里`);
     // any point can be picked (hover, tap or keyboard): the line moves there and the numbers show that week
     const hits = root.querySelectorAll<SVGRectElement>('.hp-hit');
     expect(hits).toHaveLength(12);
