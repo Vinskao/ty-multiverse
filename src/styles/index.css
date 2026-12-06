@@ -2420,3 +2420,12 @@
 a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration:underline; }
 .market-size-stale { font-size:.72rem; color:#f59e0b; }
 .market-size-empty { margin:0; font-size:.78rem; color:var(--gray-400, #94a3b8); }
+
+/* Foreign investors' cash-market flow, one line above the hero. */
+.foreign-flow-strip { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem; padding:.55rem .9rem; border-radius:.75rem; border:1px solid color-mix(in srgb, var(--gray-500) 45%, transparent); background:color-mix(in srgb, var(--gray-800) 45%, transparent); color:var(--gray-100); font-size:.9rem; line-height:1.5; }
+.foreign-flow-strip[hidden] { display:none; }
+.foreign-flow-badge { flex:none; padding:.1rem .6rem; border-radius:999px; font-weight:700; background:var(--gray-600); color:var(--gray-50); }
+.foreign-flow-strip[data-tone="buy"] .foreign-flow-badge { background:#c8453f; color:#fff; }
+.foreign-flow-strip[data-tone="sell"] .foreign-flow-badge { background:#2f8f6b; color:#fff; }
+.foreign-flow-strip[data-big="true"] { border-color:currentColor; font-weight:600; }
+.foreign-flow-text { min-width:0; overflow-wrap:anywhere; }

@@ -37,6 +37,7 @@ import { MACRO_SPEED_HEADINGS, isMacroPopulationCode, macroSpeedOf, splitMacroBy
 import macroLogicGraph from '../storages/macroLogicGraph.json';
 import { chartCodes, type MacroChainNode, type MacroGraph } from './market/macroChains';
 import { renderMacroChains, type MacroNodeAnalysis } from './market/macroChainView';
+import { initForeignFlowStrip } from './home/foreignFlowStrip';
 import { foreignPositionSummary, OPEN_INTEREST_FIELDS, OPEN_INTEREST_SOURCE } from './market/futuresPositions';
 import { MACRO_GROWTH_CHARTS, macroGrowthMode, macroGrowthModes, setMacroGrowthMode, macroMoneyStock, type MacroGrowthMode } from './market/macroGrowth';
 import { automationNotice, type AutomationStatus } from './market/automationStatus';
@@ -4215,6 +4216,9 @@ function refreshMarketLanguage() {
 
 // 監聽 View Transitions 事件
 document.addEventListener('astro:page-load', initIndexPage);
+document.addEventListener('astro:page-load', () => {
+    void initForeignFlowStrip(astroApiPath('/api/market/dashboard/institutional-total'), marketLocale() === 'zh-TW' ? 'zh' : 'en');
+});
 // Initialize the market as soon as its DOM exists; slow third-party images or
 // iframes must not keep the watchlist/editor waiting for the page-load event.
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initIndexPage, { once: true });
