@@ -617,14 +617,18 @@ nav:has(> .menu-header) {
     background-color: transparent;
   }
 
+  /* Row 1: share at the left, language / notifications / settings pushed to the right. Row 2: the sign-in button across the full
+     width, with the Google row under it. The fixed Maya chat and theme buttons float over the bottom ~6rem of the screen, so the
+     last row keeps clear of them. */
   .menu-footer {
     flex: 0 0 auto;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 0.625rem 0.5rem;
     padding: 0.625rem max(0.75rem, env(safe-area-inset-right)) 0.625rem max(0.75rem, env(safe-area-inset-left));
-    padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
 
   .socials {
@@ -639,10 +643,24 @@ nav:has(> .menu-header) {
     right: 0;
   }
 
+  /* Its children join the footer's own rows instead of wrapping inside a shrink-to-fit box (which left the login button as a
+     narrow, right-aligned island next to the share button). */
   .nav-controls-footer {
-    min-width: 0;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    display: contents;
+  }
+
+  .lang-toggle-btn {
+    margin-inline-start: auto;
+  }
+
+  .nav-auth {
+    flex: 1 0 100%;
+  }
+
+  .nav-auth .nav-auth-trigger.link {
+    flex: 1 1 100%;
+    width: 100%;
+    height: 2.75rem;
   }
 
   .theme-toggle {
