@@ -2,14 +2,18 @@
 // best5kSeconds: the fastest consecutive 5 km inside the run (TCX uploads only), so a stop-and-go start does not hide the effort.
 export type Workout = { activity: string; day: string; km: number; seconds: number | null; ascentM: number | null; best5kSeconds?: number | null };
 export type Sport = 'all' | 'Running' | 'Hiking' | 'Walking' | 'Cycling';
-export type DayCell = { day: string; active: boolean; today: boolean; future: boolean; km: number } | null;
+export type DayCell = { day: string; active: boolean; today: boolean; future: boolean; km: number; sport: Sport | null } | null;
 export type Progress = {
   week: { km: number; seconds: number; ascentM: number };
   weeks: { start: string; km: number; seconds: number; ascentM: number }[];
   streakWeeks: number;
   streakKm: number;
   streakAverageKm: number;
+  /** Activities done inside the streak weeks (for the chosen sport). */
+  streakActivities: number;
   month: DayCell[][];
+  /** One flag per calendar row: that week had any activity (all sports), shown as the flame column. */
+  monthWeeks: boolean[];
 };
 
 export const SPORTS: Sport[] = ['all', 'Running', 'Hiking', 'Walking', 'Cycling'];
@@ -62,26 +66,34 @@ export function progress(workouts: Workout[], sport: Sport, today: string): Prog
   const active = new Set(mine.map(w => monday(parse(w.day))));
   let cursor = active.has(thisWeek) ? thisWeek : thisWeek - 7 * DAY;
   let streakWeeks = 0;
-  while (active.has(cursor)) { streakWeeks++; cursor -= 7 * DAY; }
+  const streakStarts = new Set<number>();
+  while (active.has(cursor)) { streakWeeks++; streakStarts.add(cursor); cursor -= 7 * DAY; }
   const streakKm = totals(mine.filter(w => parse(w.day) >= cursor + 7 * DAY)).km;
   const streakAverageKm = streakWeeks ? streakKm / streakWeeks : 0;
+  const streakActivities = mine.filter(w => streakStarts.has(monday(parse(w.day)))).length;
 
   const dailyKm = new Map<string, number>();
+  // The icon of a day is its longest outing, so a hike beats a short jog.
+  const sportOfDay = new Map<string, Workout>();
   for (const w of mine) {
     const day = w.day.slice(0, 10);
     dailyKm.set(day, (dailyKm.get(day) ?? 0) + (w.km || 0));
+    const best = sportOfDay.get(day);
+    if (!best || w.km > best.km) sportOfDay.set(day, w);
   }
+  const known = (activity: string): Sport | null => (SPORTS.includes(activity as Sport) && activity !== 'all' ? (activity as Sport) : null);
   const date = new Date(now);
   const first = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1);
   const last = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0);
   const cells: DayCell[] = Array.from({ length: (new Date(first).getUTCDay() + 6) % 7 }, () => null);
   for (let ms = first; ms <= last; ms += DAY) {
     const day = iso(ms);
-    cells.push({ day, active: dailyKm.has(day), today: ms === now, future: ms > now, km: round(dailyKm.get(day) ?? 0) });
+    cells.push({ day, active: dailyKm.has(day), today: ms === now, future: ms > now, km: round(dailyKm.get(day) ?? 0), sport: known(sportOfDay.get(day)?.activity ?? '') });
   }
   while (cells.length % 7) cells.push(null);
   const month = Array.from({ length: cells.length / 7 }, (_, r) => cells.slice(r * 7, r * 7 + 7));
-  return { week, weeks, streakWeeks, streakKm, streakAverageKm, month };
+  const monthWeeks = month.map(row => active.has(monday(parse(row.find(Boolean)!.day))));
+  return { week, weeks, streakWeeks, streakKm, streakAverageKm, streakActivities, month, monthWeeks };
 }
 
 export function formatDuration(seconds: number, lang: 'zh' | 'en'): string {

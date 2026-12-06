@@ -45,11 +45,30 @@ describe('health progress (Strava-style)', () => {
   it('marks active days of this month on a Monday-first grid', () => {
     const { month } = progress(workouts, 'all', today);
     expect(month[0][0]).toBeNull(); // 11-01 is a Sunday, so the first row starts with six blanks
-    expect(month[0][6]).toEqual({ day: '2026-11-01', active: false, today: false, future: false, km: 0 });
+    expect(month[0][6]).toEqual({ day: '2026-11-01', active: false, today: false, future: false, km: 0, sport: null });
     const cells = month.flat().filter(Boolean);
     expect(cells.filter(c => c!.active).map(c => c!.day)).toEqual(['2026-11-03', '2026-11-17', '2026-11-24', '2026-11-25']);
     expect(cells.find(c => c!.today)!.day).toBe(today);
     expect(cells.find(c => c!.day === '2026-11-30')!.future).toBe(true);
+  });
+
+  it('names the sport of each active day (the longest outing wins) so the calendar can show its icon', () => {
+    const { month } = progress([w('Running', '2026-11-24', 5, 1800), w('Hiking', '2026-11-24', 8.6, 3840), w('Cycling', '2026-11-26', 20, 3600)], 'all', today);
+    const sportOf = (day: string) => month.flat().find(c => c?.day === day)!.sport;
+    expect(sportOf('2026-11-24')).toBe('Hiking');
+    expect(sportOf('2026-11-26')).toBe('Cycling');
+    expect(sportOf('2026-11-27')).toBeNull();
+  });
+
+  it('marks, per calendar row, whether that week had activity of the chosen sport (the flame column)', () => {
+    // November 2026 rows: 11-01 | 11-02..08 | 11-09..15 | 11-16..22 | 11-23..29 | 11-30
+    expect(progress(workouts, 'all', today).monthWeeks).toEqual([false, true, false, true, true, false]);
+    expect(progress(workouts, 'Hiking', today).monthWeeks).toEqual([false, false, false, false, true, false]);
+  });
+
+  it('counts the activities inside the streak weeks', () => {
+    expect(progress(workouts, 'all', today).streakActivities).toBe(3); // 11-24, 11-25 and 11-17; 11-03 is past the gap
+    expect(progress([], 'all', today).streakActivities).toBe(0);
   });
 
   it('offers only the sports that appear, in a fixed order', () => {
@@ -78,11 +97,16 @@ describe('progress panel on the page', () => {
     expect([...body.querySelectorAll('.hp-chip')].map(c => c.textContent)).toEqual(['◎ 所有運動', '👟 跑步', '🥾 健行']);
     expect([...body.querySelectorAll('.hp-stats dd')].map(d => d.textContent)).toEqual(['13.60 公里', '1小時 34分', '32 公尺']);
     expect(body.querySelectorAll('.hp-dot')).toHaveLength(12);
-    expect(body.querySelector('.hp-flame-num')!.textContent).toBe('1');
-    expect(body.querySelector('.hp-streak-stats')!.textContent).toContain('13.60 公里');
+    // the Strava-style month sheet: stats, one icon per active day, one flame per achieved week
+    expect(body.querySelector('.hp-cal-title')!.textContent).toBe(today.slice(0, 4) + ' 年 ' + Number(today.slice(5, 7)) + ' 月');
+    expect([...body.querySelectorAll('.hp-cal-stat dd')].map(d => d.textContent)).toEqual(['1 週', '2', '13.60 公里', '13.60 公里']);
+    expect(body.querySelectorAll('.hp-cal-day.is-active')).toHaveLength(1);
+    expect(body.querySelector('.hp-cal-day.is-active')!.textContent).toBe('🥾');
+    expect(body.querySelector('.hp-cal-day.is-today')).not.toBeNull();
+    expect(body.querySelectorAll('.hp-cal-week.is-done')).toHaveLength(1);
     (body.querySelectorAll<HTMLButtonElement>('.hp-chip')[1]).click();
     expect(root.querySelector('.hp-stat dd')!.textContent).toBe('5.00 公里');
-    root.querySelector<HTMLButtonElement>('button.hp-day.is-active')!.click();
+    root.querySelector<HTMLButtonElement>('button.hp-cal-day.is-active')!.click();
     expect(root.querySelector('.hp-day-readout')!.textContent).toBe(`${today} · 5.00 公里`);
     // any point can be picked (hover, tap or keyboard): the line moves there and the numbers show that week
     const hits = root.querySelectorAll<SVGRectElement>('.hp-hit');

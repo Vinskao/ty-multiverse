@@ -412,49 +412,50 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     show(11);
     card.append(chips, heading, stats, element('p', 'hp-sub', t('過去 12 週', 'Past 12 weeks')), svg);
 
+    // Month sheet like Strava's: streak stats, one icon per active day, one flame per week that had activity.
     const streak = element('section', 'hp-card hp-streak');
-    const flame = element('div', 'hp-flame');
-    flame.append(element('span', 'hp-flame-num', String(p.streakWeeks)), element('span', 'hp-flame-unit', t('週', p.streakWeeks === 1 ? 'week' : 'weeks')));
+    const [year, monthNo] = today.split('-').map(Number);
+    const monthTitle = element('h4', 'hp-title hp-cal-title', t(`${year} 年 ${monthNo} 月`, new Date(Date.UTC(year, monthNo - 1, 1)).toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })));
     const distance = (km: number) => `${formatNumber(km, 'decimal')} ${t('公里', 'km')}`;
-    const streakStats = element('dl', 'hp-streak-stats');
+    const calStats = element('dl', 'hp-cal-stats hp-streak-stats');
     for (const [label, value] of [
+      [t('你的連續紀錄', 'Your streak'), t(`${p.streakWeeks} 週`, `${p.streakWeeks} ${p.streakWeeks === 1 ? 'week' : 'weeks'}`)],
+      [t('連續紀錄的活動', 'Streak activities'), String(p.streakActivities)],
       [t('連續期間累計', 'Streak distance'), distance(p.streakKm)],
       [t('連續期間週平均', 'Weekly average'), distance(p.streakAverageKm)],
     ]) {
-      const item = element('div', 'hp-stat');
+      const item = element('div', 'hp-cal-stat');
       item.append(element('dt', '', label), element('dd', '', value));
-      streakStats.append(item);
+      calStats.append(item);
     }
-    const grid = element('div', 'hp-dots');
-    grid.setAttribute('aria-label', t('本月有運動的日子', 'Active days this month'));
     const readout = element('p', 'hp-day-readout', t('本月尚無紀錄', 'No workouts this month'));
     readout.setAttribute('aria-live', 'polite');
-    for (const cell of p.month.flat()) {
-      const classes = cell ? `hp-day${cell.active ? ' is-active' : ''}${cell.today ? ' is-today' : ''}${cell.future ? ' is-future' : ''}` : 'hp-day is-blank';
-      if (!cell?.active) {
-        grid.append(element('span', classes));
-        continue;
+    const cal = element('div', 'hp-cal');
+    cal.setAttribute('aria-label', t('本月有運動的日子', 'Active days this month'));
+    for (const name of t('一 二 三 四 五 六 日', 'M T W T F S S').split(' ')) cal.append(element('span', 'hp-cal-head', name));
+    cal.append(element('span', 'hp-cal-head'));
+    p.month.forEach((row, r) => {
+      for (const cell of row) {
+        if (!cell) { cal.append(element('span', 'hp-cal-day is-blank')); continue; }
+        const icon = cell.sport ? SPORT_LABELS[cell.sport][2] : '✓';
+        const classes = `hp-cal-day${cell.active ? ' is-active' : ''}${cell.today ? ' is-today' : ''}${cell.future ? ' is-future' : ''}`;
+        if (!cell.active) { cal.append(element('span', classes, String(Number(cell.day.slice(8))))); continue; }
+        const dayEl = element('button', classes, icon) as HTMLButtonElement;
+        dayEl.type = 'button';
+        const label = `${cell.day} · ${distance(cell.km)}`;
+        dayEl.setAttribute('aria-label', label);
+        readout.textContent = label;
+        for (const event of ['click', 'focus', 'mouseenter']) dayEl.addEventListener(event, () => { readout.textContent = label; });
+        cal.append(dayEl);
       }
-      const dot = document.createElement('button');
-      dot.className = classes;
-      dot.type = 'button';
-      const label = `${cell.day} · ${distance(cell.km)}`;
-      dot.setAttribute('aria-label', label);
-      readout.textContent = label;
-      for (const event of ['click', 'focus', 'mouseenter']) {
-        dot.addEventListener(event, () => { readout.textContent = label; });
-      }
-      grid.append(dot);
-    }
+      const done = p.monthWeeks[r];
+      const flameEl = element('span', done ? 'hp-cal-week is-done' : 'hp-cal-week');
+      flameEl.setAttribute('aria-label', done ? t('這週有運動', 'Active week') : t('這週還沒運動', 'No activity this week'));
+      cal.append(flameEl);
+    });
     const head = element('div', 'hp-streak-head');
     head.append(element('h4', 'hp-title', t('連續紀錄', 'Streak')), element('span', 'hp-sub', t('本月', 'This month')));
-    const summary = element('div', 'hp-streak-summary');
-    summary.append(flame, streakStats);
-    const calendar = element('div', 'hp-calendar');
-    calendar.append(grid, readout);
-    const bodyRow = element('div', 'hp-streak-body');
-    bodyRow.append(summary, calendar);
-    streak.append(head, bodyRow);
+    streak.append(head, monthTitle, calStats, cal, readout);
     const wrap = element('div', 'hp-progress');
     wrap.append(card, streak);
     return wrap;
