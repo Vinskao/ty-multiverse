@@ -454,5 +454,9 @@
   "其中 {n} 家的年報已開始折減（財年結束滿一年後逐步降到 25%，顏色變淡但方向保留）；先確認這片顏色有多少是去年的。": "Of these, {n} annual reports have started to fade (from a year after the fiscal year ends, their weight falls to 25%; the colour pales but the direction stays). Check how much of this colour is last year's.",
   "⚠ {name}（{code}）：年報順風但驗證反駁占多數，敘事正在破": "⚠ {name} ({code}): the annual report reads tailwind but most checks refute it; the narrative is breaking",
   "⚠ {name}（{code}）：年報逆風但驗證支持占多數，敘事正在破": "⚠ {name} ({code}): the annual report reads headwind but most checks support it; the narrative is breaking",
-  "⚠ {name}（{code}）：年報已折減且驗證幾乎都是未知，不能當結論": "⚠ {name} ({code}): the annual report has faded and the checks are almost all unknown; do not treat this as a conclusion"
+  "⚠ {name}（{code}）：年報已折減且驗證幾乎都是未知，不能當結論": "⚠ {name} ({code}): the annual report has faded and the checks are almost all unknown; do not treat this as a conclusion",
+  "人員登入帳號": "Sign-in accounts for people",
+  "替有 email 的人員建立帳號。新帳號沒有任何角色，第一次登入時自行設定密碼與 TOTP。": "Create accounts for people who have an email. New accounts have no roles; the person sets a password and TOTP at first sign-in.",
+  "重新核對": "Check again",
+  "建立帳號": "Create accounts"
 }
