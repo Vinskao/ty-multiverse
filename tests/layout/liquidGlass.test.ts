@@ -51,8 +51,17 @@ it('quote rows reflow by their column width and never cut words in the data-time
 });
 
 it('covers menus, dropdowns and overlays, and floats the phone drawer over the page so the glass has something to blur', () => {
-  for (const selector of ['.menu-content', '.social-popover', '.nav-auth-popover a', '.character-info', '#cache-manager',
+  for (const selector of ['.menu-content', '.social-popover', '.nav-auth-popover a', '.character-info.show', '#cache-manager',
     '#pg-lightbox', '.image-modal', '.login-overlay']) expect(glass, selector).toContain(`:root ${selector}`);
   expect(glass).toMatch(/@media \(max-width: 49\.99em\)[\s\S]*?:root \.menu-content \{[^}]*position: absolute;[^}]*top: 100%/);
   expect(glass).toMatch(/nav:has\(> #menu-content:not\(\[hidden\]\)\) \{[^}]*height: var\(--nav-height\)/);
+});
+
+it('keeps the group page name labels bare and makes the character profile menu real glass', () => {
+  expect(glass).toContain(':root .character-info.show');
+  expect(glass).not.toMatch(/:root \.character-info\s*[,{]/);
+  const profile = read('src/styles/profile-panel.css');
+  expect(profile).toMatch(/--profile-bg: rgba\(255, 255, 255, 0\.6\)/);
+  expect(profile).toMatch(/--profile-bg: rgba\(14, 16, 24, 0\.55\)/);
+  expect(profile).toContain('prefers-reduced-transparency');
 });

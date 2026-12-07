@@ -109,7 +109,7 @@
 }
 
 /* Panels with white text stay dark glass in both themes */
-:root .character-info,
+:root .character-info.show,
 :root #cache-manager {
   background: var(--glass-sheen), rgba(18, 18, 26, 0.58) !important;
   -webkit-backdrop-filter: var(--glass-blur);
