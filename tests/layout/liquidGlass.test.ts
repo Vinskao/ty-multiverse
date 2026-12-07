@@ -49,3 +49,10 @@ it('quote rows reflow by their column width and never cut words in the data-time
   expect(index).toMatch(/@container watchlist \(max-width: 34rem\)[\s\S]*?\.market-watch-row > \.market-updated \{ grid-column: 1 \/ -1/);
   expect(index).toMatch(/\.market-watch-row > \.market-updated \{ overflow-wrap: break-word; word-break: normal/);
 });
+
+it('covers menus, dropdowns and overlays, and floats the phone drawer over the page so the glass has something to blur', () => {
+  for (const selector of ['.menu-content', '.social-popover', '.nav-auth-popover a', '.character-info', '#cache-manager',
+    '#pg-lightbox', '.image-modal', '.login-overlay']) expect(glass, selector).toContain(`:root ${selector}`);
+  expect(glass).toMatch(/@media \(max-width: 49\.99em\)[\s\S]*?:root \.menu-content \{[^}]*position: absolute;[^}]*top: 100%/);
+  expect(glass).toMatch(/nav:has\(> #menu-content:not\(\[hidden\]\)\) \{[^}]*height: var\(--nav-height\)/);
+});

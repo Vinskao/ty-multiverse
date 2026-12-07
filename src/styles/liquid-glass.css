@@ -79,6 +79,52 @@
 }
 :root .site-search { background: rgba(10, 10, 16, 0.28) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
+/* Menus and dropdowns. They sit over page text, so they use the stronger tint to stay readable. */
+:root .social-popover,
+:root .nav-auth-popover a {
+  background: var(--glass-sheen), var(--glass-bg-strong) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-rim) !important;
+}
+/* Phone drawer: it floats over the page (instead of pushing it down) so there is something behind the glass. */
+@media (max-width: 49.99em) {
+  :root nav:has(> #menu-content:not([hidden])) { height: var(--nav-height); max-height: var(--nav-height); }
+  :root .menu-content {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - var(--nav-height));
+    overflow-y: auto;
+    background: var(--glass-sheen), var(--glass-bg-strong) !important;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-border);
+    border-radius: 0 0 20px 20px;
+    box-shadow: var(--glass-shadow), var(--glass-rim) !important;
+  }
+  :root .menu-content :is(ul, .menu-footer) { background: transparent !important; border-color: var(--glass-border); }
+}
+
+/* Panels with white text stay dark glass in both themes */
+:root .character-info,
+:root #cache-manager {
+  background: var(--glass-sheen), rgba(18, 18, 26, 0.58) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+/* Full-screen covers (picture viewers, editor sign-in) */
+:root #pg-lightbox,
+:root .image-modal,
+:root .login-overlay {
+  background: rgba(10, 10, 16, 0.55) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
 /* No blur support, or the visitor asked for less transparency: solid, readable surfaces */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root .qa-bot-container, :root .notification-panel, :root .cookie-settings-menu, :root .cookie-notice,
@@ -89,6 +135,16 @@
 @media (prefers-reduced-transparency: reduce) {
   :root .qa-bot-container, :root .notification-panel, :root .cookie-settings-menu, :root .cookie-notice,
   :root .cookie-dialog, :root .contact-dialog, :root .market-custom-dialog, :root .site-search-panel {
+    background: var(--glass-solid) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root .menu-content, :root .social-popover, :root .nav-auth-popover a { background: var(--glass-solid) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .menu-content, :root .social-popover, :root .nav-auth-popover a {
     background: var(--glass-solid) !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
