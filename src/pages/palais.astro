@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import DiaryPanel from "../components/DiaryPanel.astro";
+import SsoSyncPanel from "../components/SsoSyncPanel.astro";
 import AiVisibilityPanel from "../components/AiVisibilityPanel.astro";
 import Clutches from "../components/Clutches.html";
 import { palaisModules, palaisTools } from "../scripts/palais/modules";
@@ -70,6 +71,8 @@ if (!isLoggedIn) {
         <summary><span data-i18n="palaisTools.fileSummary">本機檔案轉換</span><span data-i18n="palaisTools.fileHint">批次轉換圖片與文字檔</span></summary>
         <Clutches />
       </details>
+
+      <SsoSyncPanel />
 
       <script>
         const bindPalaisToolLinks = () => {

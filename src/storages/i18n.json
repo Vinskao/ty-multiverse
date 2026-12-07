@@ -100,6 +100,12 @@
     "palais": { "en": "Palais", "zh": "皇宮" },
     "socials": { "en": "Social media", "zh": "社群連結" }
   },
+  "ssoSync": {
+    "title": { "en": "Sign-in accounts for people", "zh": "人員登入帳號" },
+    "hint": { "en": "Create accounts for people who have an email. New accounts have no roles; the person sets a password and TOTP at first sign-in.", "zh": "替有 email 的人員建立帳號。新帳號沒有任何角色，第一次登入時自行設定密碼與 TOTP。" },
+    "check": { "en": "Check again", "zh": "重新核對" },
+    "apply": { "en": "Create accounts", "zh": "建立帳號" }
+  },
   "palaisTools": {
     "admin": { "en": "Administration", "zh": "管理後台" },
     "clutches": { "en": "File tools", "zh": "檔案轉換" },

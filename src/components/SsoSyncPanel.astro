@@ -1,0 +1,38 @@
+---
+---
+<section class="sso-sync" data-sso-sync aria-labelledby="sso-sync-heading" hidden>
+  <h3 id="sso-sync-heading" data-i18n="ssoSync.title">人員登入帳號</h3>
+  <p data-i18n="ssoSync.hint">替有 email 的人員建立帳號。新帳號沒有任何角色，第一次登入時自行設定密碼與 TOTP。</p>
+  <p data-sso-message role="status"></p>
+  <ul data-sso-list></ul>
+  <div class="sso-sync-actions">
+    <button type="button" class="btn is-outline is-sm" data-sso-check data-i18n="ssoSync.check">重新核對</button>
+    <button type="button" class="btn is-primary is-sm" data-sso-apply disabled data-i18n="ssoSync.apply">建立帳號</button>
+  </div>
+</section>
+
+<style is:global>
+  .sso-sync { min-width: 0; margin-block-end: var(--gap-l); }
+  .sso-sync h3, .sso-sync p { margin: 0 0 .5rem; }
+  .sso-sync ul { max-height: 16rem; overflow-y: auto; margin: 0 0 .65rem; padding-inline-start: 1.2rem; overflow-wrap: anywhere; }
+  .sso-sync-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .sso-sync[aria-busy="true"] [data-sso-message]::before {
+    content: ''; display: inline-block; width: .8em; height: .8em; margin-inline-end: .5em; border: 2px solid #8886;
+    border-top-color: currentColor; border-radius: 50%; animation: sso-spin .7s linear infinite;
+  }
+  @keyframes sso-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .sso-sync[aria-busy="true"] [data-sso-message]::before { animation: none; } }
+</style>
+
+<script>
+  import { initSsoSync } from '../scripts/palais/ssoSync';
+  import { GATEWAY_API_BASE } from '../common/constants/api';
+  const start = () => initSsoSync(document, {
+    fetch: window.fetch.bind(window),
+    token: () => localStorage.getItem('token') || localStorage.getItem('accessToken'),
+    lang: () => (document.documentElement.lang.startsWith('zh') ? 'zh' : 'en'),
+    base: GATEWAY_API_BASE,
+  });
+  document.addEventListener('astro:page-load', start);
+  start();
+</script>
