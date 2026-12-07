@@ -30,6 +30,11 @@ ENV PUBLIC_TYMG_URL=${PUBLIC_TYMG_URL}
 # Therefore, the `-deps` steps will be skipped if only the source code changes.
 COPY package.json package-lock.json ./
 
+# Builds run on small shared nodes; retry dropped downloads instead of failing the build (ECONNRESET).
+ENV NPM_CONFIG_FETCH_RETRIES=5 \
+    NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=20000 \
+    NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=120000
+
 FROM base AS prod-deps
 RUN npm ci --omit=dev --prefer-offline --no-audit --legacy-peer-deps && \
     npm cache clean --force
