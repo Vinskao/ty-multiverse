@@ -59,6 +59,14 @@ body.profile-open { overflow: hidden; }
 .profile-top .profile-icon:first-child:not(.profile-close) { margin-right: auto; }
 
 .profile-name { margin: 6px 0 0; text-align: center; font-size: 1.7rem; letter-spacing: 0.03em; }
+.profile-title {
+  margin: 4px 0 8px;
+  color: var(--profile-muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .profile-subtitle {
   margin: 6px auto 14px; padding-bottom: 8px; width: fit-content;
   color: var(--profile-muted); border-bottom: 1px solid var(--profile-line);

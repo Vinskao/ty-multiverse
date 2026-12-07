@@ -4,7 +4,7 @@
  * 關係資料見 relationships.ts（後端 GET /people/relationships/{name}）。
  */
 import type { Person } from '../../services/api/peopleService';
-import { displayName, setPersonName } from './personName';
+import { setPersonName } from './personName';
 import {
   barsOf, fetchRelationships, labelFor, toneOf, strongestRelationships, type Lang, type Relationship, type StatKey,
 } from './relationships';
@@ -228,9 +228,11 @@ export function openProfilePanel(opts: ProfileOptions): void {
     closeBtn.addEventListener('click', close);
     top.append(closeBtn);
 
-    const title = el('h2', 'profile-name');
-    setPersonName(title, current);
-    root.setAttribute('aria-label', displayName(current));
+    const heading = el('h2', 'profile-name');
+    heading.id = `${ID}-name`;
+    setPersonName(heading, { ...current, title: null });
+    root.setAttribute('aria-labelledby', heading.id);
+    const title = current.title?.trim();
     const subtitle = [current.job, current.profession].filter(Boolean).join(' | ');
 
     const rows = el('div', 'profile-rows');
@@ -249,7 +251,8 @@ export function openProfilePanel(opts: ProfileOptions): void {
     portrait.addEventListener('error', () => { portrait.hidden = true; });
 
     picture.replaceChildren(portrait);
-    content.append(title);
+    content.append(heading);
+    if (title) content.append(el('p', 'profile-title', title));
     if (subtitle) content.append(el('p', 'profile-subtitle', subtitle));
     content.append(rows);
     if (current.personality) content.append(el('p', 'profile-desc', current.personality));

@@ -45,6 +45,19 @@ describe('profile panel', () => {
     expect(document.querySelector('.profile-more')).toBeNull();
   });
 
+  it('puts the title beneath the standalone name and above the job', () => {
+    const person = {
+      name: 'Findy', firstName: 'Findy', lastName: 'Yehno',
+      title: 'Findy the Yielder', job: 'Executive Assistant', profession: 'Wife',
+    };
+    open(vi.fn(() => new Promise(() => {})), { person });
+    const heading = document.querySelector('.profile-name');
+    expect(heading?.textContent).toBe('Findy Yehno');
+    expect(heading?.nextElementSibling?.matches('.profile-title')).toBe(true);
+    expect(heading?.nextElementSibling?.textContent).toBe('Findy the Yielder');
+    expect(heading?.nextElementSibling?.nextElementSibling?.textContent).toBe('Executive Assistant | Wife');
+  });
+
   it('shows all four values, including zero for a stranger', async () => {
     open(vi.fn().mockResolvedValue(ok(body)));
     await flush();
