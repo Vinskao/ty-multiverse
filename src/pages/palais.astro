@@ -8,6 +8,7 @@ import { palaisModules, palaisTools } from "../scripts/palais/modules";
 import i18n from "../storages/i18n.json";
 
 const moduleText = i18n.palaisModules as Record<string, { en: string; zh: string }>;
+const toolText = i18n.palaisTools as Record<string, { en: string; zh: string }>;
 import diaryCssUrl from "../styles/diary.css?url";
 import palaisCssUrl from "../styles/palais.css?url";
 
@@ -36,42 +37,6 @@ if (!isLoggedIn) {
       <AiVisibilityPanel />
       <Hero title="皇宮" tagline="你的工作台：角色、社群與管理工具。" align="start" />
 
-      <nav class="palais-toolbar" aria-label="皇宮工具列">
-        {
-          palaisTools().map(({ key, href }) => key === 'admin' ? (
-            <a class="palais-tool-link" data-palais-admin hidden href={href} target="_blank" rel="noopener noreferrer">
-              <span class="palais-tool-kicker">01 · ADMIN</span><strong data-i18n="palaisTools.admin">管理後台</strong><span aria-hidden="true">↗</span>
-            </a>
-          ) : (
-              <a class="palais-tool-link" href={href} data-palais-open-tools>
-              <span class="palais-tool-kicker">02 · LOCAL</span><strong data-i18n="palaisTools.clutches">檔案轉換</strong><span aria-hidden="true">↓</span>
-            </a>
-          ))
-        }
-      </nav>
-
-      <div class="gang-video-container" data-palais-media-zoom>
-        {
-          [
-            "https://tymultiverse.cc/images/people/gangHagisun.mp4",
-            "https://tymultiverse.cc/images/people/gangHagishi.mp4",
-            "https://tymultiverse.cc/images/people/gangPhoenix.mp4",
-            "https://tymultiverse.cc/images/people/gangRegalos.mp4",
-            "https://tymultiverse.cc/images/people/gangRapeum.mp4",
-          ].map((src) => (
-            <video
-              src={src}
-              autoplay
-              muted
-              loop
-              playsinline
-              class="gang-video"
-              onerror="this.style.display='none'"
-            />
-          ))
-        }
-      </div>
-
       <div class="system-container module-buttons" role="navigation" aria-label="Palais modules">
         {
           palaisModules(username!).map(({ key, href }, index) => (
@@ -80,6 +45,22 @@ if (!isLoggedIn) {
               <span class="module-button-title" data-i18n={`palaisModules.${key}`}>{moduleText[key].en}</span>
               <span class="module-button-desc" data-i18n={`palaisModules.${key}Desc`}>{moduleText[`${key}Desc`].en}</span>
               <span class="module-button-arrow" aria-hidden="true">→</span>
+            </a>
+          ))
+        }
+        {
+          [...palaisTools()].reverse().map(({ key, href }, index) => (
+            <a
+              href={href}
+              class={`module-button module-button--${key}`}
+              {...(key === "admin"
+                ? { "data-palais-admin": true, hidden: true, target: "_blank", rel: "noopener noreferrer" }
+                : { "data-palais-open-tools": true })}
+            >
+              <span class="module-button-index" aria-hidden="true">{String(palaisModules(username!).length + index + 1).padStart(2, "0")}</span>
+              <span class="module-button-title" data-i18n={`palaisTools.${key}`}>{toolText[key].en}</span>
+              <span class="module-button-desc" data-i18n={`palaisTools.${key}Desc`}>{toolText[`${key}Desc`].en}</span>
+              <span class="module-button-arrow" aria-hidden="true">{key === "admin" ? "↗" : "↓"}</span>
             </a>
           ))
         }
@@ -104,6 +85,28 @@ if (!isLoggedIn) {
         document.addEventListener("astro:page-load", bindPalaisToolLinks);
         bindPalaisToolLinks();
       </script>
+
+      <div class="gang-video-container" data-palais-media-zoom>
+        {
+          [
+            "https://tymultiverse.cc/images/people/gangHagisun.mp4",
+            "https://tymultiverse.cc/images/people/gangHagishi.mp4",
+            "https://tymultiverse.cc/images/people/gangPhoenix.mp4",
+            "https://tymultiverse.cc/images/people/gangRegalos.mp4",
+            "https://tymultiverse.cc/images/people/gangRapeum.mp4",
+          ].map((src) => (
+            <video
+              src={src}
+              autoplay
+              muted
+              loop
+              playsinline
+              class="gang-video"
+              onerror="this.style.display='none'"
+            />
+          ))
+        }
+      </div>
 
       <DiaryPanel />
     </main>

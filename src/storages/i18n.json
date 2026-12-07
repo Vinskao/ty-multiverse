@@ -103,6 +103,8 @@
   "palaisTools": {
     "admin": { "en": "Administration", "zh": "管理後台" },
     "clutches": { "en": "File tools", "zh": "檔案轉換" },
+    "adminDesc": { "en": "Accounts, roles and sign-in settings", "zh": "帳號、角色與登入設定" },
+    "clutchesDesc": { "en": "Batch convert images and text files", "zh": "批次轉換圖片與文字檔" },
     "fileSummary": { "en": "Local file tools", "zh": "本機檔案轉換" },
     "fileHint": { "en": "Batch encode and restore image files", "zh": "批次轉換圖片與文字檔" }
   },

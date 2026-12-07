@@ -52,3 +52,17 @@ describe('palais tools', () => {
     ]);
   });
 });
+
+describe('palais landing layout', () => {
+  it('puts the tools in the card grid and the looping videos right above the diary', async () => {
+    const { readFileSync } = await import('node:fs');
+    const page = readFileSync('src/pages/palais.astro', 'utf8');
+    const at = (text: string) => page.indexOf(text);
+    expect(page).not.toContain('palais-toolbar');
+    expect(at('[...palaisTools()]')).toBeGreaterThan(at('palaisModules(username!)'));
+    expect(at('[...palaisTools()]')).toBeLessThan(at('<details id="palais-file-tools"'));
+    expect(at('class="gang-video-container"')).toBeGreaterThan(at('<Clutches />'));
+    expect(at('class="gang-video-container"')).toBeLessThan(at('<DiaryPanel />'));
+    expect(readFileSync('src/styles/palais.css', 'utf8')).toMatch(/\.module-button\[hidden\]\s*\{\s*display:\s*none/);
+  });
+});
