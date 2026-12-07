@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { displayName, setPersonName } from '../../src/scripts/palais/personName';
 
-const maya = { name: 'Maya', nameOriginal: '佐和 真夜', codeName: 'Maya Sawa' };
+const maya = { name: 'Maya', firstName: '真夜', lastName: '佐和', codeFirstName: 'Maya', codeLastName: 'Sawa' };
 
 function fakeAppLang(initial: string) {
   let code = initial;
@@ -12,14 +12,20 @@ function fakeAppLang(initial: string) {
 afterEach(() => { delete (window as any).AppLang; document.body.innerHTML = ''; });
 
 describe('person display name', () => {
-  it('uses the original name in Chinese and the code name in English', () => {
-    expect(displayName(maya, 'zh')).toBe('佐和 真夜');
+  it('puts the family name first for Chinese and Japanese names, and uses the romanised parts in English', () => {
+    expect(displayName(maya, 'zh')).toBe('佐和真夜');
     expect(displayName(maya, 'en')).toBe('Maya Sawa');
+    expect(displayName({ name: 'Wavo', firstName: 'Wavo', lastName: 'Yuropha' }, 'zh')).toBe('Wavo Yuropha');
+  });
+
+  it('puts "the …" and "from …" titles after the name and other titles before it', () => {
+    expect(displayName({ firstName: 'Aela', codeFirstName: 'Aela', title: 'the Huntress' }, 'en')).toBe('Aela the Huntress');
+    expect(displayName({ firstName: 'Mai', title: 'Sister' }, 'zh')).toBe('Sister Mai');
   });
 
   it('falls back when a name is missing', () => {
-    expect(displayName({ name: 'Wavo', nameOriginal: 'Wavo Yuropha' }, 'en')).toBe('Wavo Yuropha');
-    expect(displayName({ name: 'Wavo', codeName: '  ' }, 'en')).toBe('Wavo');
+    expect(displayName({ name: 'Ann', firstName: '婷安', lastName: '張' }, 'en')).toBe('張婷安');
+    expect(displayName({ name: 'Wavo', codeFirstName: '  ' }, 'en')).toBe('Wavo');
     expect(displayName({ name: 'Wavo' }, 'zh')).toBe('Wavo');
   });
 
@@ -30,7 +36,7 @@ describe('person display name', () => {
     document.body.append(text, img);
     setPersonName(text, maya);
     setPersonName(img, maya);
-    expect([text.textContent, img.alt]).toEqual(['佐和 真夜', '佐和 真夜']);
+    expect([text.textContent, img.alt]).toEqual(['佐和真夜', '佐和真夜']);
     switchTo('en');
     expect([text.textContent, img.alt]).toEqual(['Maya Sawa', 'Maya Sawa']);
   });

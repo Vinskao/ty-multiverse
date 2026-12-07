@@ -2,7 +2,6 @@
 
 export type Relationship = {
   name: string;
-  codeName?: string | null;
   kind: string;
   label: string;
   labelEn?: string | null;

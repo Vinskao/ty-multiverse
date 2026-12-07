@@ -169,7 +169,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
       card.dataset.name = r.name;
       card.disabled = !target;
       const img = el('img', 'profile-avatar');
-      img.alt = r.codeName || r.name;
+      img.alt = r.name;
       img.loading = 'lazy';
       img.decoding = 'async';
       img.src = thumbUrl(r.name);

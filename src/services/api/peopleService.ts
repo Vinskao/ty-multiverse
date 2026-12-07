@@ -13,8 +13,11 @@ export interface Person {
   name: string;
 
   // Basic info
-  nameOriginal?: string;
-  codeName?: string;
+  firstName?: string;
+  lastName?: string;
+  codeFirstName?: string;
+  codeLastName?: string;
+  title?: string;
 
   // Powers
   physicPower?: number;

@@ -10,7 +10,7 @@ import {
 } from '../../src/scripts/palais/relationships';
 
 const rel = (over: Partial<Relationship> = {}): Relationship => ({
-  name: 'Chiaki', codeName: 'Chiaki Yoshikuni', kind: 'friend', label: '好友', labelEn: 'Close friend',
+  name: 'Chiaki', kind: 'friend', label: '好友', labelEn: 'Close friend',
   lust: 0, love: 0, friendship: 50, hatred: 0, source: 'manual', ...over,
 });
 

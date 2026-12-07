@@ -15,7 +15,6 @@ export interface Character {
   magicPower?: number | string;
   attributes?: string;
   name?: string;
-  nameOriginal?: string;
   [key: string]: any; // Allow other properties
 }
 
@@ -133,7 +132,7 @@ export function calculateWeaponDamage(character: Character, weapons: Weapon | We
 export async function applyWeaponDamage(character: Character, weapons: Weapon | Weapon[]): Promise<DamageResult> {
   try {
     // 使用 damageService 取得總攻擊力（會自動調用 Gateway）
-    const characterName = character?.name || character?.nameOriginal || "";
+    const characterName = character?.name || "";
     if (!characterName) throw new Error("Character name is missing");
 
     // 動態導入 damageService

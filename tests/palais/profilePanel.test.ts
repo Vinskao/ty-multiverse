@@ -2,14 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeProfilePanel, openProfilePanel } from '../../src/scripts/palais/profilePanel';
 
 const people = [
-  { name: 'Wavo', nameOriginal: 'Wavo Yuropha', job: 'Chef', profession: 'King', age: 32, heightCm: 177, weightKg: 72 },
-  { name: 'Xica', nameOriginal: 'Xica Yuropha', job: 'Enforcer', age: 31 },
-  { name: 'Stranger', nameOriginal: 'Stranger' },
+  { name: 'Wavo', firstName: 'Wavo', lastName: 'Yuropha', job: 'Chef', profession: 'King', age: 32, heightCm: 177, weightKg: 72 },
+  { name: 'Xica', firstName: 'Xica', lastName: 'Yuropha', job: 'Enforcer', age: 31 },
+  { name: 'Stranger', firstName: 'Stranger' },
 ] as any[];
 
 const body = [
-  { name: 'Xica', codeName: 'Xica', kind: 'lover', label: '戀人', labelEn: 'Lover', lust: 10, love: 90, friendship: 20, source: 'manual' },
-  { name: 'Stranger', codeName: 'S', kind: 'none', label: '尚無往來', labelEn: 'No known ties', lust: 0, love: 0, friendship: 0, source: 'none' },
+  { name: 'Xica', kind: 'lover', label: '戀人', labelEn: 'Lover', lust: 10, love: 90, friendship: 20, source: 'manual' },
+  { name: 'Stranger', kind: 'none', label: '尚無往來', labelEn: 'No known ties', lust: 0, love: 0, friendship: 0, source: 'none' },
 ];
 const ok = (data: unknown) => new Response(JSON.stringify({ data }), { status: 200 });
 const flush = () => new Promise((r) => setTimeout(r, 0));

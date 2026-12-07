@@ -1,5 +1,12 @@
-// 人物顯示名稱：中文模式用原名（nameOriginal），英文模式用羅馬字名稱（codeName）。
-export type NamedPerson = { name?: string | null; nameOriginal?: string | null; codeName?: string | null };
+// 人物顯示名稱：中文模式用 firstName／lastName（中日文姓在前），英文模式用 codeFirstName／codeLastName；稱號另存 title。
+export type NamedPerson = {
+  name?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  codeFirstName?: string | null;
+  codeLastName?: string | null;
+  title?: string | null;
+};
 type NameLang = 'zh' | 'en';
 type AppLangApi = { get: () => string; onChange: (callback: () => void) => unknown };
 
@@ -10,9 +17,20 @@ export function nameLang(): NameLang {
   return code.startsWith('zh') ? 'zh' : 'en';
 }
 
+const CJK = /[぀-ヿ㐀-鿿]/;
+
+function fullName(first?: string | null, last?: string | null): string {
+  const parts = [first?.trim(), last?.trim()];
+  if (CJK.test(parts.join(''))) return parts.reverse().filter(Boolean).join('');
+  return parts.filter(Boolean).join(' ');
+}
+
 export function displayName(person: NamedPerson, lang: NameLang = nameLang()): string {
-  const order = lang === 'en' ? [person.codeName, person.nameOriginal, person.name] : [person.nameOriginal, person.name];
-  return order.map((value) => value?.trim()).find(Boolean) ?? '';
+  const own = fullName(person.firstName, person.lastName);
+  const base = (lang === 'en' && fullName(person.codeFirstName, person.codeLastName)) || own || person.name?.trim() || '';
+  const title = person.title?.trim();
+  if (!title) return base;
+  return /^(the|from) /.test(title) ? `${base} ${title}` : `${title} ${base}`;
 }
 
 function paint(element: HTMLElement, lang: NameLang) {
