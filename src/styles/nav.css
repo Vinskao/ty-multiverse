@@ -640,7 +640,8 @@ nav:has(> .menu-header) {
   .social-popover {
     top: auto;
     bottom: calc(100% + 0.5rem);
-    right: 0;
+    left: 0;
+    right: auto;
   }
 
   /* Its children join the footer's own rows instead of wrapping inside a shrink-to-fit box (which left the login button as a
@@ -655,6 +656,20 @@ nav:has(> .menu-header) {
 
   .nav-auth {
     flex: 1 0 100%;
+  }
+
+  /* Signed in there is no sign-in popover to make room for: name and sign-out join the first row. */
+  .nav-auth[data-auth-logged-in="true"] {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .nav-auth[data-auth-logged-in="true"] .nav-user-name {
+    display: block;
+    min-width: 0;
+    line-height: var(--nav-control-size);
+    padding: 0 .65rem;
   }
 
   .nav-auth .nav-auth-trigger.link {

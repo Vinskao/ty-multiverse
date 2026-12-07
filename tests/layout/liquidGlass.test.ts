@@ -65,3 +65,8 @@ it('keeps the group page name labels bare and makes the character profile menu r
   expect(profile).toMatch(/--profile-bg: rgba\(14, 16, 24, 0\.55\)/);
   expect(profile).toContain('prefers-reduced-transparency');
 });
+
+it('makes the header bar glass on a pseudo-element, so the drawer inside it can still blur the page', () => {
+  expect(glass).toMatch(/:root nav:has\(> \.menu-header\)::before \{[^}]*z-index: -1;[^}]*backdrop-filter: var\(--glass-blur\)/);
+  expect(glass).toMatch(/:root nav:has\(> \.menu-header\) \{[^}]*background: transparent !important;[^}]*backdrop-filter: none !important/);
+});

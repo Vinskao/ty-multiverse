@@ -12,6 +12,10 @@ describe('mobile navigation layout', () => {
     expect(glass).toMatch(/\.menu-content\s*\{[^}]*position:\s*absolute;[^}]*max-height:\s*calc\(100dvh - var\(--nav-height\)\);[^}]*overflow-y:\s*auto/);
   });
 
+  it('keeps the signed-in name and sign-out button on the same row as the other controls', () => {
+    expect(navCss).toMatch(/\.nav-auth\[data-auth-logged-in="true"\]\s*\{[^}]*flex:\s*0 1 auto;[^}]*flex-wrap:\s*nowrap;[^}]*min-width:\s*0/);
+  });
+
   it('anchors the cookie notice above the mobile safe area', () => {
     expect(cookieCss).toContain('bottom:max(.5rem,env(safe-area-inset-bottom))');
   });

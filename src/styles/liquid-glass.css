@@ -88,6 +88,29 @@
   border: 1px solid var(--glass-border) !important;
   box-shadow: var(--glass-shadow), var(--glass-rim) !important;
 }
+/* Header bar. The blur lives on a pseudo-element: a backdrop-filter on <nav> itself would stop the drawer and dropdowns
+   inside it from blurring the page. */
+:root nav:has(> .menu-header) {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-bottom-color: var(--glass-border);
+}
+:root nav:has(> .menu-header)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-rim);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root nav:has(> .menu-header)::before { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
 /* Phone drawer: it floats over the page (instead of pushing it down) so there is something behind the glass. */
 @media (max-width: 49.99em) {
   :root nav:has(> #menu-content:not([hidden])) { height: var(--nav-height); max-height: var(--nav-height); }
