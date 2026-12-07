@@ -4,6 +4,7 @@
  * 關係資料見 relationships.ts（後端 GET /people/relationships/{name}）。
  */
 import type { Person } from '../../services/api/peopleService';
+import { displayName, setPersonName } from './personName';
 import {
   barsOf, fetchRelationships, labelFor, toneOf, strongestRelationships, type Lang, type Relationship, type StatKey,
 } from './relationships';
@@ -227,8 +228,9 @@ export function openProfilePanel(opts: ProfileOptions): void {
     closeBtn.addEventListener('click', close);
     top.append(closeBtn);
 
-    const title = el('h2', 'profile-name', current.nameOriginal || current.name);
-    root.setAttribute('aria-label', current.nameOriginal || current.name);
+    const title = el('h2', 'profile-name');
+    setPersonName(title, current);
+    root.setAttribute('aria-label', displayName(current));
     const subtitle = [current.job, current.profession].filter(Boolean).join(' | ');
 
     const rows = el('div', 'profile-rows');
@@ -242,7 +244,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
     if (group) rows.append(infoRow(t('faction'), group));
 
     const portrait = el('img', 'profile-portrait');
-    portrait.alt = current.nameOriginal || current.name;
+    setPersonName(portrait, current);
     portrait.src = imageUrl(current.name);
     portrait.addEventListener('error', () => { portrait.hidden = true; });
 

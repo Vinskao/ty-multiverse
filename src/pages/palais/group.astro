@@ -681,6 +681,7 @@ if (!isLoggedIn) {
 
 <script>
   import '../../scripts/palaisMediaZoom';
+  import { setPersonName } from '../../scripts/palais/personName';
   import { reversePlay, type ReversePlayHandle } from '../../scripts/videoRewind';
   import { layoutSingleRow, singleRowExportScale } from '../../scripts/palais/singleRow';
   import { peopleImageUrl, resolveImageUrl, type ImageVariant } from '../../scripts/palais/businessImage';
@@ -1930,7 +1931,7 @@ if (!isLoggedIn) {
 
     const img = document.createElement('img');
     img.style.cssText = 'width:auto;max-width:200px;height:300px;display:block;margin:0 auto;padding:0;border:none;z-index:2;object-fit:contain;opacity:0;transition:opacity 160ms ease;';
-    img.alt = character.nameOriginal;
+    setPersonName(img, character);
     img.decoding = 'async';
     img.loading = priority ? 'eager' : 'lazy';
     img.fetchPriority = priority ? 'high' : 'auto';
@@ -1980,7 +1981,7 @@ if (!isLoggedIn) {
 
     const nameText = document.createElement('p');
     nameText.className = 'character-name';
-    nameText.textContent = character.nameOriginal;
+    setPersonName(nameText, character);
     nameText.style.cssText = 'margin:0;font-weight:bold;font-size:clamp(8px,1.2vw,10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
 
     const attributesText = document.createElement('p');

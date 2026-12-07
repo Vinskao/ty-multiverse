@@ -94,6 +94,7 @@ const username = url.searchParams.get('username');
 </html>
 
 <script>
+  import { displayName, setPersonName } from '../scripts/palais/personName';
   if (!import.meta.env.PUBLIC_TYMB_URL) {
     throw new Error('PUBLIC_TYMB_URL 環境變量未設置');
   }
@@ -130,7 +131,7 @@ const username = url.searchParams.get('username');
 
     const img = document.createElement('img');
     img.style.cssText = 'width:auto;height:300px;display:block;margin:0 auto;padding:0;border:none;z-index:2;object-fit:contain;';
-    img.alt = character.nameOriginal;
+    setPersonName(img, character);
 
     const originalUrl = `${PEOPLE_IMAGE_URL}/${encodeURIComponent(character.name || 'default')}.png?t=${timestamp}`;
 
@@ -138,7 +139,7 @@ const username = url.searchParams.get('username');
     img.onerror = () => { characterContainer.remove(); };
     img.src = originalUrl;
 
-    characterContainer.addEventListener('click', () => openLightbox(originalUrl, character.nameOriginal));
+    characterContainer.addEventListener('click', () => openLightbox(originalUrl, displayName(character)));
     characterContainer.addEventListener('mouseover', () => { img.style.zIndex = '3'; });
     characterContainer.addEventListener('mouseout', () => { img.style.zIndex = '2'; });
 
@@ -146,7 +147,7 @@ const username = url.searchParams.get('username');
     infoContainer.style.cssText = 'color:#fff;text-shadow:0 0 2px rgba(0,0,0,0.5);width:200px;position:absolute;bottom:-40px;left:0;overflow:hidden;font-size:12px;z-index:4;background-color:transparent;padding:5px;border-radius:5px;';
 
     const nameText = document.createElement('p');
-    nameText.textContent = character.nameOriginal;
+    setPersonName(nameText, character);
     nameText.style.cssText = 'margin:0;font-weight:bold;font-size:clamp(8px,1.2vw,10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
 
     const attributesText = document.createElement('p');

@@ -131,6 +131,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <script>
+  import { displayName, setPersonName } from '../scripts/palais/personName';
   // 檢查環境變量
   if (!import.meta.env.PUBLIC_TYMB_URL) {
     throw new Error('PUBLIC_TYMB_URL 環境變量未設置');
@@ -223,7 +224,7 @@
 
     const img = document.createElement('img');
     img.src = cachedUrl ?? `${PEOPLE_IMAGE_URL}/default.png`;
-    img.alt = character.nameOriginal;
+    setPersonName(img, character);
 
     // 圖片加載完成後設置容器寬度
     img.onload = function() {
@@ -253,7 +254,7 @@
         const fUrl = `${PEOPLE_IMAGE_URL}/${character.name || 'default'}Fighting.png`;
         const cfUrl = await imageCacheService.getImageObjectUrl(fUrl);
         fightingImg.src = cfUrl ?? `${PEOPLE_IMAGE_URL}/default.png`;
-        fightingImg.alt = `${character.nameOriginal} Fighting`;
+        fightingImg.alt = `${displayName(character)} Fighting`;
         fightingImg.style.opacity = '0';
         
         // 戰鬥圖片加載完成後也設置容器寬度
@@ -280,7 +281,7 @@
         const rUrl = `${PEOPLE_IMAGE_URL}/${character.name || 'default'}Ruined.png`;
         const crUrl = await imageCacheService.getImageObjectUrl(rUrl);
         ruinedImg.src = crUrl ?? `${PEOPLE_IMAGE_URL}/default.png`;
-        ruinedImg.alt = `${character.nameOriginal} Ruined`;
+        ruinedImg.alt = `${displayName(character)} Ruined`;
         ruinedImg.style.opacity = '0';
         
         // 毀壞圖片加載完成後也設置容器寬度
@@ -343,7 +344,7 @@
 
     // 添加名稱
     const nameText = document.createElement('p');
-    nameText.textContent = character.nameOriginal;
+    setPersonName(nameText, character);
     nameText.style.cssText = 'margin:0;font-weight:bold;font-size:clamp(12px,1.2vw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
     const armyName = character.armyName || "Default";
     nameText.style.color = ARMY_COLORS[armyName] || ARMY_COLORS["Default"];
@@ -705,7 +706,7 @@
       
       // 角色名稱
       const nameCell = document.createElement('td');
-      nameCell.textContent = character.nameOriginal || character.name || 'Unknown';
+      setPersonName(nameCell, { ...character, name: character.name || 'Unknown' });
       nameCell.style.padding = '4px'; // 上下間距密集一點
       nameCell.style.border = '1px solid #ddd';
       nameCell.style.whiteSpace = 'nowrap'; // 防止文字換行
@@ -1520,6 +1521,7 @@
               return {
                 name: name,
                 nameOriginal: cachedData.nameOriginal || name,
+                codeName: cachedData.codeName || '',
                 totalPower: cachedData.totalPower,
                 physicPower: cachedData.physicPower,
                 magicPower: cachedData.magicPower,
