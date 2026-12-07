@@ -338,7 +338,7 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 - 完成寫入後重新讀取目標範圍驗證值是否落在正確列欄；不要只依賴批次更新成功回應。
 
 ### 內容設計基準
-- 人物描述應從既有的 `race`、`profession`、`combat`、`physics`、`knownAs` 延伸，避免與角色能力或陣營矛盾。
+- 人物描述應從既有的 `race`、`profession`、`combat`、`physics`、`title` 延伸，避免與角色能力或陣營矛盾。
 - `interest` 使用簡短英文標籤；`likes`／`dislikes` 使用逗號或頓號分隔的短語，與相鄰資料列一致。
 - 武器的 `attributes` 與 `bonusAttributes` 應呼應人物的屬性／職業；`stateAttributes` 描述可在遊戲或劇情中觸發的效果，不要加入無關欄位。
 

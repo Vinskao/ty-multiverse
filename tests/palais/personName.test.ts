@@ -29,6 +29,13 @@ describe('person display name', () => {
     expect(displayName({ name: 'Wavo' }, 'zh')).toBe('Wavo');
   });
 
+  it('shows a title that already includes the name without duplicating it', () => {
+    expect(displayName({ name: 'Valmet', firstName: 'Valmet', title: 'Valmet the Silent' }, 'en'))
+      .toBe('Valmet the Silent');
+    expect(displayName({ ...maya, title: 'Sawa Maya' }, 'en')).toBe('Sawa Maya');
+    expect(displayName({ ...maya, title: 'Sawa Maya' }, 'zh')).toBe('佐和真夜 · Sawa Maya');
+  });
+
   it('rewrites text and image alt when the language is switched', () => {
     const switchTo = fakeAppLang('zh');
     const text = document.createElement('p');

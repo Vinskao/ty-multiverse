@@ -19,8 +19,11 @@ The request body should contain a JSON object with the following structure:
 
 ```json
 {
-  "nameOriginal": "string",
-  "codeName": "string", 
+  "firstName": "string",
+  "lastName": "string",
+  "codeFirstName": "string",
+  "codeLastName": "string",
+  "title": "string",
   "name": "string",
   "physicPower": 0,
   "magicPower": 0,
@@ -38,7 +41,6 @@ The request body should contain a JSON object with the following structure:
   "favoriteFoods": "string",
   "job": "string",
   "physics": "string",
-  "knownAs": "string",
   "personality": "string",
   "interest": "string",
   "likes": "string",
@@ -74,8 +76,11 @@ curl -X 'POST' \
   -H 'accept: */*' \
   -H 'Content-Type: application/json' \
   -d '{
-  "nameOriginal": "string",
-  "codeName": "string",
+  "firstName": "string",
+  "lastName": "string",
+  "codeFirstName": "string",
+  "codeLastName": "string",
+  "title": "string",
   "name": "string",
   "physicPower": 0,
   "magicPower": 0,
@@ -93,7 +98,6 @@ curl -X 'POST' \
   "favoriteFoods": "string",
   "job": "string",
   "physics": "string",
-  "knownAs": "string",
   "personality": "string",
   "interest": "string",
   "likes": "string",
@@ -176,4 +180,4 @@ You can test the endpoint using the provided test script:
 2. Open browser console
 3. Run `testPeopleUpdate()`
 
-Or use the cURL command provided above with your actual data. 
+Or use the cURL command provided above with your actual data.

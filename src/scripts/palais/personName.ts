@@ -25,11 +25,22 @@ function fullName(first?: string | null, last?: string | null): string {
   return parts.filter(Boolean).join(' ');
 }
 
+function includesName(title: string, name?: string | null): boolean {
+  const normalized = name?.trim().toLowerCase();
+  if (!normalized) return false;
+  const words = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
+  return ` ${words} `.includes(` ${normalized} `);
+}
+
 export function displayName(person: NamedPerson, lang: NameLang = nameLang()): string {
   const own = fullName(person.firstName, person.lastName);
   const base = (lang === 'en' && fullName(person.codeFirstName, person.codeLastName)) || own || person.name?.trim() || '';
   const title = person.title?.trim();
   if (!title) return base;
+  if (!base || includesName(title, base)) return title;
+  if ([person.name, person.firstName, person.codeFirstName].some((name) => includesName(title, name))) {
+    return lang === 'zh' && CJK.test(base) ? `${base} · ${title}` : title;
+  }
   return /^(the|from) /.test(title) ? `${base} ${title}` : `${title} ${base}`;
 }
 

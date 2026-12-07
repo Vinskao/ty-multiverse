@@ -40,7 +40,6 @@ export interface Person {
   favoriteFoods?: string;
   job?: string;
   physics?: string;
-  knownAs?: string;
   personality?: string;
 
   // Interests

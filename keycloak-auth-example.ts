@@ -224,8 +224,10 @@ function syncPeopleWithAuth() {
       });
 
       return {
-        nameOriginal: obj["nameOriginal"] || "",
-        codeName: obj["codeName"] || "",
+        firstName: obj["firstName"] || "",
+        lastName: obj["lastName"] || "",
+        codeFirstName: obj["codeFirstName"] || "",
+        codeLastName: obj["codeLastName"] || "",
         name: obj["name"] || "",
         physicPower: parseInt(obj["physicPower"] || 0),
         magicPower: parseInt(obj["magicPower"] || 0),
@@ -243,7 +245,7 @@ function syncPeopleWithAuth() {
         favoriteFoods: obj["favoriteFoods"] || "",
         job: obj["job"] || "",
         physics: obj["physics"] || "",
-        knownAs: obj["knownAs"] || "",
+        title: obj["title"] || "",
         personality: obj["personality"] || "",
         interest: obj["interest"] || "",
         likes: obj["likes"] || "",
