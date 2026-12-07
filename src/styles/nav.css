@@ -659,10 +659,12 @@ nav:has(> .menu-header) {
   }
 
   /* Signed in there is no sign-in popover to make room for: name and sign-out join the first row. */
+  /* Basis 0: it takes what is left of the first row and the name is cut short, so a long name cannot push it to a second row. */
   .nav-auth[data-auth-logged-in="true"] {
-    flex: 0 1 auto;
+    flex: 1 1 0;
     flex-wrap: nowrap;
-    min-width: 0;
+    justify-content: flex-end;
+    min-width: 5.5rem;
   }
 
   .nav-auth[data-auth-logged-in="true"] .nav-user-name {
@@ -670,6 +672,9 @@ nav:has(> .menu-header) {
     min-width: 0;
     line-height: var(--nav-control-size);
     padding: 0 .65rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .nav-auth .nav-auth-trigger.link {

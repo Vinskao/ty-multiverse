@@ -13,7 +13,7 @@ describe('mobile navigation layout', () => {
   });
 
   it('keeps the signed-in name and sign-out button on the same row as the other controls', () => {
-    expect(navCss).toMatch(/\.nav-auth\[data-auth-logged-in="true"\]\s*\{[^}]*flex:\s*0 1 auto;[^}]*flex-wrap:\s*nowrap;[^}]*min-width:\s*0/);
+    expect(navCss).toMatch(/\.nav-auth\[data-auth-logged-in="true"\]\s*\{[^}]*flex:\s*1 1 0;[^}]*flex-wrap:\s*nowrap;[^}]*min-width:\s*5\.5rem/);
   });
 
   it('anchors the cookie notice above the mobile safe area', () => {
