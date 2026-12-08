@@ -9,13 +9,14 @@ export function dailyReadingTitle(item: { title?: string | null } | null | undef
 
 // Mirrors maya-sawa config/market-presenters.json, Monday first. A duo day is voiced by Uiobbeci
 // (the Maya half is not implemented yet), and the audio greets with that name, so the card does too.
-const WEEKDAY_PRESENTERS = ['Maya', 'Uiobbeci', 'Maya', 'Uiobbeci', 'Maya', 'Uiobbeci', 'Uiobbeci'] as const;
+// 陳子晴 reads the former Maya days since 2026-12-08.
+const WEEKDAY_PRESENTERS = ['陳子晴', 'Uiobbeci', '陳子晴', 'Uiobbeci', '陳子晴', 'Uiobbeci', 'Uiobbeci'] as const;
 
 export function dailyPresenterName(day: string | null | undefined): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day ?? '');
-  if (!match) return 'Maya';
+  if (!match) return '陳子晴';
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  if (Number.isNaN(date.getTime())) return 'Maya';
+  if (Number.isNaN(date.getTime())) return '陳子晴';
   return WEEKDAY_PRESENTERS[(date.getUTCDay() + 6) % 7];
 }
 

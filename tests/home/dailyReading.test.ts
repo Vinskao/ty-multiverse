@@ -27,15 +27,15 @@ describe('homepage daily reading title', () => {
 });
 
 describe('presenter named on the homepage card', () => {
-  // Mirrors maya-sawa config/market-presenters.json (Mon..Sun): maya, duo, maya, uiobbeci, maya, uiobbeci, duo.
+  // Mirrors maya-sawa config/market-presenters.json (Mon..Sun): chin, duo, chin, uiobbeci, chin, uiobbeci, duo.
   // A duo day is voiced by Uiobbeci, and the audio opens with "早安，我是主播Uiobbeci".
   it('follows the weekday of the reading, not a fixed name', () => {
     const days = ['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15'];
-    expect(days.map(dailyPresenterName)).toEqual(['Maya', 'Uiobbeci', 'Maya', 'Uiobbeci', 'Maya', 'Uiobbeci', 'Uiobbeci']);
+    expect(days.map(dailyPresenterName)).toEqual(['陳子晴', 'Uiobbeci', '陳子晴', 'Uiobbeci', '陳子晴', 'Uiobbeci', 'Uiobbeci']);
   });
-  it('falls back to Maya for a missing or malformed day', () => {
-    expect(dailyPresenterName(undefined)).toBe('Maya');
-    expect(dailyPresenterName('not-a-day')).toBe('Maya');
+  it('falls back to 陳子晴 for a missing or malformed day', () => {
+    expect(dailyPresenterName(undefined)).toBe('陳子晴');
+    expect(dailyPresenterName('not-a-day')).toBe('陳子晴');
   });
   it('is used for the card heading instead of a hardcoded name', async () => {
     const { readFileSync } = await import('node:fs');

@@ -1,4 +1,4 @@
-export type PresenterId = 'maya' | 'uiobbeci' | 'duo';
+export type PresenterId = 'maya' | 'chin' | 'uiobbeci' | 'duo';
 
 export function dailyReadingTitle(presenterNames: string[], language: 'zh' | 'en' = 'en'): string {
   const names = presenterNames.filter(Boolean).join(language === 'zh' ? '與' : ' & ');
@@ -9,9 +9,11 @@ export function dailyReadingTitle(presenterNames: string[], language: 'zh' | 'en
 export function presenterForAudio(createdAt?: string, voice?: string): PresenterId {
   if (voice === 'duo:maya+uiobbeci' || voice === 'test:duo' || voice === 'duo:uiobbeci:maya-pending') return 'duo';
   if (voice === 'zh-CN-XiaoyiNeural' || voice === 'zh-CN-Xiaoxiao2:DragonHDFlashLatestNeural' || voice === 'test:uiobbeci') return 'uiobbeci';
-  if (typeof voice === 'string' && voice) return 'maya';
+  // Since 2026-12-08 the Xiaoqi voice belongs to 陳子晴 (Chin); Maya only reads the Japanese version.
+  if (voice === 'test:maya') return 'maya';
+  if (typeof voice === 'string' && voice) return 'chin';
   const date = createdAt ? new Date(createdAt) : new Date(NaN);
-  if (Number.isNaN(date.getTime())) return 'maya';
+  if (Number.isNaN(date.getTime())) return 'chin';
   const day = new Date(date.getTime() + 8 * 60 * 60 * 1000).getUTCDay();
-  return (['duo', 'maya', 'duo', 'maya', 'uiobbeci', 'maya', 'uiobbeci'] as const)[day];
+  return (['duo', 'chin', 'duo', 'chin', 'uiobbeci', 'chin', 'uiobbeci'] as const)[day];
 }
