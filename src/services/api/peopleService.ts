@@ -58,9 +58,7 @@ export interface Person {
   originArmyName?: string;
 
   // Other
-  gaveBirth?: boolean;
   email?: string;
-  age?: number;
   proxy?: string;
 
   // Attributes (JSON strings)

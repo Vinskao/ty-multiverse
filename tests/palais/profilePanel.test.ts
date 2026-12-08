@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeProfilePanel, openProfilePanel } from '../../src/scripts/palais/profilePanel';
 
 const people = [
-  { name: 'Wavo', firstName: 'Wavo', lastName: 'Yuropha', job: 'Chef', profession: 'King', age: 32, heightCm: 177, weightKg: 72 },
-  { name: 'Xica', firstName: 'Xica', lastName: 'Yuropha', job: 'Enforcer', age: 31 },
+  { name: 'Wavo', firstName: 'Wavo', lastName: 'Yuropha', job: 'Chef', profession: 'King', heightCm: 177, weightKg: 72 },
+  { name: 'Xica', firstName: 'Xica', lastName: 'Yuropha', job: 'Enforcer' },
   { name: 'Stranger', firstName: 'Stranger' },
 ] as any[];
 

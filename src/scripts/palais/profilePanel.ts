@@ -10,7 +10,6 @@ import {
 } from './relationships';
 
 const copy = {
-  age: ['Age', '年齡'],
   height: ['Height', '身高'],
   weight: ['Weight', '體重'],
   job: ['Job', '職業'],
@@ -236,7 +235,6 @@ export function openProfilePanel(opts: ProfileOptions): void {
     const subtitle = [current.job, current.profession].filter(Boolean).join(' | ');
 
     const rows = el('div', 'profile-rows');
-    if (current.age != null) rows.append(infoRow(t('age'), String(current.age)));
     const measurements = el('div', 'profile-measurements');
     if (current.heightCm != null) measurements.append(infoRow(t('height'), `${current.heightCm} ${t('cm')}`));
     if (current.weightKg != null) measurements.append(infoRow(t('weight'), `${current.weightKg} ${lang() === 'zh' ? '公斤' : 'kg'}`));
