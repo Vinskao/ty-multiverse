@@ -163,7 +163,7 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 ## 5. Astro CSS Loading / Astro CSS 載入規則
 
 ### SSR CSS Rule / SSR 模式現象
-- **Current project context**: `astro.config.ts` uses `output: 'server'`, `base: '/'` (site root of https://tymultiverse.cc since 2026-10-31), and `ClientRouter` view transitions
+- **Current project context**: `astro.config.mjs` uses `output: 'server'`, `base: '/'` (site root of https://tymultiverse.cc since 2026-10-31), and `ClientRouter` view transitions
 - **Observed behavior in this repo**: under Astro v5 SSR dev mode, CSS imported only inside sub-components or page scripts, and even scoped inline `<style>` blocks inside sub-components, may not be collected into the server-rendered `<head>` on hard reload
 - **Symptom**: HTML renders, but the page looks unstyled or partially styled. Some styles may appear only after HMR, while hard reload loses them
 

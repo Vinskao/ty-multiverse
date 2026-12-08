@@ -181,7 +181,7 @@ interface MarketDashboardPayload {
     custom: DashboardInstrument[];
 }
 
-type MarketHistoryValues = Record<string, number>;
+type MarketHistoryValues = Record<string, number | boolean>;
 interface MarketHistoryPoint { date: string; code: string; name: string; sources: Record<string, MarketHistoryValues> }
 interface MarketHistoryPayload { code: string; points: MarketHistoryPoint[] }
 
@@ -620,7 +620,7 @@ async function loadOverseasPanel(instrument: DashboardInstrument, selectedTab: s
         renderMarketFundamentals(overseasFundamentalsPayload(payload), { fetchedAt: fetched, refreshing: false });
         return;
     }
-    const points = overseasHistoryPoints(payload.daily);
+    const points: MarketHistoryPoint[] = overseasHistoryPoints(payload.daily);
     const currency = { US: 'USD', JP: 'JPY', KR: 'KRW' }[instrument.market || ''] || '';
     const peByDate = new Map(overseasPePoints(payload.daily ?? [], payload.datasets?.financials?.payload, currency).map(point => [point.date, point]));
     for (const point of points) {

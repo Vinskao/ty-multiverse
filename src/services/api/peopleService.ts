@@ -280,7 +280,7 @@ class PeopleService {
    * 根據名稱查詢角色
    */
   async getPersonByName(name: string): Promise<ProducerResponse> {
-    const response = await apiService.makeRequest<BackendApiResponse<any>>('/people/get-by-name', 'POST', { name });
+    const response = await apiService.makeRequest<BackendApiResponse<any>>(this.baseUrl, '/people/get-by-name', 'POST', { name }, { serviceKey: SERVICE_KEYS.BACKEND });
     const backendResponse = response.data;
     
     // Map BackendApiResponse (202) to ProducerResponse format
@@ -295,7 +295,7 @@ class PeopleService {
    * 刪除所有角色
    */
   async deleteAllPeople(): Promise<ProducerResponse> {
-    const response = await apiService.makeRequest<BackendApiResponse<any>>('/people/delete-all', 'POST');
+    const response = await apiService.makeRequest<BackendApiResponse<any>>(this.baseUrl, '/people/delete-all', 'POST', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
     const backendResponse = response.data;
     
     // Map BackendApiResponse (202) to ProducerResponse format
@@ -312,7 +312,7 @@ class PeopleService {
    * 獲取所有武器
    */
   async getAllWeapons(): Promise<ProducerResponse> {
-    const response = await apiService.makeRequest<BackendApiResponse<any>>('/weapons');
+    const response = await apiService.makeRequest<BackendApiResponse<any>>(this.baseUrl, '/weapons', 'GET', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
     const backendResponse = response.data;
     
     // Map BackendApiResponse (202) to ProducerResponse format
@@ -327,7 +327,7 @@ class PeopleService {
    * 保存武器
    */
   async saveWeapon(weapon: Weapon): Promise<ProducerResponse> {
-    const response = await apiService.makeRequest<BackendApiResponse<any>>('/weapons', 'POST', weapon);
+    const response = await apiService.makeRequest<BackendApiResponse<any>>(this.baseUrl, '/weapons', 'POST', weapon, { serviceKey: SERVICE_KEYS.BACKEND });
     const backendResponse = response.data;
     
     // Map BackendApiResponse (202) to ProducerResponse format
@@ -344,7 +344,7 @@ class PeopleService {
    * 計算角色武器傷害
    */
   async calculateDamage(personName: string): Promise<ProducerResponse> {
-    const response = await apiService.makeRequest<BackendApiResponse<any>>(`/people/damageWithWeapon?name=${encodeURIComponent(personName)}`);
+    const response = await apiService.makeRequest<BackendApiResponse<any>>(this.baseUrl, `/people/damageWithWeapon?name=${encodeURIComponent(personName)}`, 'GET', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
     const backendResponse = response.data;
     
     // Map BackendApiResponse (202) to ProducerResponse format
@@ -397,7 +397,7 @@ class PeopleService {
    * 查詢異步處理結果
    */
   async getPeopleResult<T = any>(requestId: string): Promise<ResultResponse<T>> {
-    const response = await apiService.makeRequest<ResultResponse<T>>(`/async/result/${requestId}`);
+    const response = await apiService.makeRequest<ResultResponse<T>>(this.baseUrl, `/async/result/${requestId}`, 'GET', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
     return response.data;
   }
 
@@ -447,15 +447,15 @@ class PeopleService {
    * 獲取所有武器並等待結果
    */
   async getAllWeaponsAndWait(): Promise<Weapon[]> {
-    const response = await apiService.makeRequest<Weapon[]>(this.baseUrl, '/people/weapons', 'GET', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
+    const response = await apiService.makeRequest<Weapon[]>(this.baseUrl, '/weapons', 'GET', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
     return response.data;
   }
 
   /**
    * 計算傷害並等待結果
    */
-  async calculateDamageAndWait(personName: string): Promise<DamageCalculation> {
-    const response = await apiService.makeRequest<DamageCalculation>(this.baseUrl, '/people/damage', 'GET', null, { name: personName });
+  async calculateDamageAndWait(personName: string): Promise<number> {
+    const response = await apiService.makeRequest<number>(this.baseUrl, `/people/damageWithWeapon?name=${encodeURIComponent(personName)}`, 'GET', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
     return response.data;
   }
 
@@ -483,7 +483,7 @@ class PeopleService {
    * 刪除所有角色並等待結果
    */
   async deleteAllPeopleAndWait(): Promise<void> {
-    await this.makeRequest('/people/delete-all', 'POST');
+    await apiService.makeRequest(this.baseUrl, '/people/delete-all', 'POST', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
   }
 }
 

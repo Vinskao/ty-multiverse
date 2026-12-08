@@ -43,8 +43,8 @@ export const POST: APIRoute = async ({ request }) => {
     
     return new Response(JSON.stringify({
       success: false,
-      message: `同步失敗: ${error.message}`,
-      error: error.toString()
+      message: `同步失敗: ${error instanceof Error ? error.message : String(error)}`,
+      error: String(error)
     }), {
       status: 500,
       headers: {

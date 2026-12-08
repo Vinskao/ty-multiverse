@@ -51,8 +51,8 @@ describe('technical SEO metadata', () => {
     expect(read('src/pages/sitemap.xml.ts')).toContain('buildSitemapXml');
     expect(read('src/pages/sitemap.xml.ts')).toContain("readBlog()");
     expect(read('public/robots.txt')).toContain('Sitemap: https://tymultiverse.cc/sitemap.xml');
-    expect(read('astro.config.ts')).toContain("site: 'https://tymultiverse.cc'");
-    expect(read('astro.config.ts')).not.toContain('sitemap()');
+    expect(read('astro.config.mjs')).toContain("site: 'https://tymultiverse.cc'");
+    expect(read('astro.config.mjs')).not.toContain('sitemap()');
   });
 
   it('marks account, admin, redirect, and error pages as non-indexable', () => {

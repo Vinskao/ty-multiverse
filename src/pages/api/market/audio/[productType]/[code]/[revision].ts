@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 const MAYA_SAWA_URL = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
 
 /** Phones treat a response without Content-Length / byte ranges as a live stream ("現場直播"), so serve a fixed-length body. */
-function ranged(bytes: Uint8Array, contentType: string, range: string | null): Response {
+function ranged(bytes: Uint8Array<ArrayBuffer>, contentType: string, range: string | null): Response {
   const base = { 'Content-Type': contentType, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600' };
   const total = bytes.byteLength;
   const match = range ? /^bytes=(\d*)-(\d*)$/.exec(range.trim()) : null;

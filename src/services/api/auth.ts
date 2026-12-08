@@ -23,8 +23,8 @@ abstract class BaseAPI {
   protected abstract getRequiredRole(): string | null;
 
   // 通用請求方法
-  protected async makeRequest(method: string = 'GET', body?: any): Promise<any> {
-    const url = `${this.baseUrl}${this.getEndpoint()}`;
+  protected async makeRequest(method: string = 'GET', body?: any, endpoint = this.getEndpoint()): Promise<any> {
+    const url = `${this.baseUrl}${endpoint}`;
     const headers: Record<string, string> = {
       ...config.api.headers
     };
@@ -41,7 +41,8 @@ abstract class BaseAPI {
     };
 
     if (body && method !== 'GET') {
-      requestOptions.body = JSON.stringify(body);
+      requestOptions.body = body instanceof FormData ? body : JSON.stringify(body);
+      if (body instanceof FormData) delete headers['Content-Type'];
     }
 
     try {
@@ -149,14 +150,14 @@ export class VisitorAPI extends BaseAPI {
 
   // 增加訪客計數
   public async incrementVisitorCount(): Promise<any> {
-    return this.call('/maya-sawa/voyeur/increment/', 'POST');
+    return this.makeRequest('POST', undefined, '/maya-sawa/voyeur/increment/');
   }
 
   // 推送訪客數據到隊列
   public async pushVisitorData(value: number = 1): Promise<any> {
     const formData = new FormData();
     formData.append('value', value.toString());
-    return this.call('/maya-sawa/voyeur/push/', 'POST', formData);
+    return this.makeRequest('POST', formData, '/maya-sawa/voyeur/push/');
   }
 
   // 保持向後兼容的方法
@@ -527,18 +528,20 @@ function adoptTokensFromAnotherTab(rejected: string) {
 }
 let verificationTimer: number | null = null; // Token refresh/verification timeout
 
+export interface AuthResult {
+  valid: boolean;
+  tokenRefreshed: boolean;
+  accessToken?: string | null;
+  refreshToken?: string | null;
+}
+
 /**
  * 驗證 token 是否有效
  * @param {string} token - 訪問令牌
  * @param {string} refreshToken - 刷新令牌
  * @returns {Promise<{valid: boolean, tokenRefreshed: boolean, accessToken: string|null, refreshToken: string|null}>}
  */
-async function verifyToken(token: string, refreshToken: string): Promise<{
-  valid: boolean;
-  tokenRefreshed: boolean;
-  accessToken?: string;
-  refreshToken?: string;
-}> {
+async function verifyToken(token: string | null, refreshToken: string | null): Promise<AuthResult> {
   // 如果沒有提供 token，嘗試從 storageService 獲取
   if (!token) {
     token = storageService.get(storageService.KEYS.TOKEN);
@@ -723,7 +726,7 @@ function startTokenVerification(
     if (result.tokenRefreshed && result.accessToken) {
       currentToken = result.accessToken;
       currentRefreshToken = result.refreshToken ?? currentRefreshToken;
-      onTokenRefreshed(result.accessToken, result.refreshToken);
+      onTokenRefreshed(result.accessToken, result.refreshToken ?? undefined);
     }
 
     verificationTimer = window.setTimeout(

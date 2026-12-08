@@ -2,9 +2,10 @@
  * React Hook for People Service
  */
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, type Dispatch, type SetStateAction } from 'react';
 import { peopleService } from '../api/peopleService';
-import type { Person, Weapon, DamageCalculation } from '../api/peopleService';
+import { weaponService } from '../api/weaponService';
+import type { Person, Weapon } from '../api/peopleService';
 
 export interface UsePeopleServiceState<T = any> {
   data: T | null;
@@ -19,7 +20,7 @@ export interface UsePeopleServiceActions {
 }
 
 // 基本 Hook 狀態管理
-function usePeopleServiceState<T = any>(): [UsePeopleServiceState<T>, UsePeopleServiceActions] {
+function usePeopleServiceState<T = any>(): [UsePeopleServiceState<T>, UsePeopleServiceActions, Dispatch<SetStateAction<UsePeopleServiceState<T>>>] {
   const [state, setState] = useState<UsePeopleServiceState<T>>({
     data: null,
     loading: false,
@@ -40,13 +41,13 @@ function usePeopleServiceState<T = any>(): [UsePeopleServiceState<T>, UsePeopleS
     setState(prev => ({ ...prev, error: null }));
   }, []);
 
-  return [state, { reset, clearError }];
+  return [state, { reset, clearError }, setState];
 }
 
 // 1. 角色管理 Hooks
 
 export function useInsertPerson() {
-  const [state, actions] = usePeopleServiceState<Person>();
+  const [state, actions, setState] = usePeopleServiceState<Person>();
 
   const insertPerson = useCallback(async (person: Person) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -69,7 +70,7 @@ export function useInsertPerson() {
 }
 
 export function useUpdatePerson() {
-  const [state, actions] = usePeopleServiceState<Person>();
+  const [state, actions, setState] = usePeopleServiceState<Person>();
 
   const updatePerson = useCallback(async (person: Person) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -92,7 +93,7 @@ export function useUpdatePerson() {
 }
 
 export function useGetAllPeople() {
-  const [state, actions] = usePeopleServiceState<Person[]>();
+  const [state, actions, setState] = usePeopleServiceState<Person[]>();
 
   const getAllPeople = useCallback(async () => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -115,7 +116,7 @@ export function useGetAllPeople() {
 }
 
 export function useGetPersonByName() {
-  const [state, actions] = usePeopleServiceState<Person>();
+  const [state, actions, setState] = usePeopleServiceState<Person>();
 
   const getPersonByName = useCallback(async (name: string) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -138,7 +139,7 @@ export function useGetPersonByName() {
 }
 
 export function useDeleteAllPeople() {
-  const [state, actions] = usePeopleServiceState<void>();
+  const [state, actions, setState] = usePeopleServiceState<void>();
 
   const deleteAllPeople = useCallback(async () => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -162,7 +163,7 @@ export function useDeleteAllPeople() {
 // 2. 武器管理 Hooks
 
 export function useGetAllWeapons() {
-  const [state, actions] = usePeopleServiceState<Weapon[]>();
+  const [state, actions, setState] = usePeopleServiceState<Weapon[]>();
 
   const getAllWeapons = useCallback(async () => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -185,15 +186,15 @@ export function useGetAllWeapons() {
 }
 
 export function useSaveWeapon() {
-  const [state, actions] = usePeopleServiceState<Weapon>();
+  const [state, actions, setState] = usePeopleServiceState<Weapon>();
 
   const saveWeapon = useCallback(async (weapon: Weapon) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
     
     try {
-      const producerResponse = await peopleService.saveWeapon(weapon);
-      setState(prev => ({ ...prev, requestId: producerResponse.requestId, loading: false }));
-      return producerResponse;
+      const result = await weaponService.saveWeapon(weapon);
+      setState(prev => ({ ...prev, data: result, loading: false }));
+      return result;
     } catch (error) {
       setState(prev => ({ 
         ...prev, 
@@ -210,7 +211,7 @@ export function useSaveWeapon() {
 // 3. 傷害計算 Hook
 
 export function useCalculateDamage() {
-  const [state, actions] = usePeopleServiceState<DamageCalculation>();
+  const [state, actions, setState] = usePeopleServiceState<number>();
 
   const calculateDamage = useCallback(async (personName: string) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -235,7 +236,7 @@ export function useCalculateDamage() {
 // 4. 批量操作 Hook
 
 export function useInsertMultiplePeople() {
-  const [state, actions] = usePeopleServiceState<Person[]>();
+  const [state, actions, setState] = usePeopleServiceState<Person[]>();
 
   const insertMultiplePeople = useCallback(async (people: Person[]) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -260,7 +261,7 @@ export function useInsertMultiplePeople() {
 // 5. 通用狀態查詢 Hook
 
 export function useRequestStatus() {
-  const [state, actions] = usePeopleServiceState<any>();
+  const [state, actions, setState] = usePeopleServiceState<any>();
 
   const checkStatus = useCallback(async (requestId: string) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -295,31 +296,33 @@ export function usePeopleServiceCleanup() {
 // 7. 組合 Hook - 角色管理面板
 
 export function usePeopleManagement() {
-  const [people, peopleActions] = useGetAllPeople();
-  const [weapons, weaponsActions] = useGetAllWeapons();
+  const { getAllPeople, ...people } = useGetAllPeople();
+  const { getAllWeapons, ...weapons } = useGetAllWeapons();
   const insertPerson = useInsertPerson();
   const saveWeapon = useSaveWeapon();
   const calculateDamage = useCalculateDamage();
 
   // 自動載入數據
   useEffect(() => {
-    peopleActions.getAllPeople();
-    weaponsActions.getAllWeapons();
-  }, []);
+    void Promise.allSettled([getAllPeople(), getAllWeapons()]);
+  }, [getAllPeople, getAllWeapons]);
 
   return {
     people: people.data || [],
     weapons: weapons.data || [],
-    loading: people.loading || weapons.loading,
-    error: people.error || weapons.error,
+    loading: people.loading || weapons.loading || insertPerson.loading || saveWeapon.loading || calculateDamage.loading,
+    error: people.error || weapons.error || insertPerson.error || saveWeapon.error || calculateDamage.error,
     insertPerson: insertPerson.insertPerson,
     saveWeapon: saveWeapon.saveWeapon,
     calculateDamage: calculateDamage.calculateDamage,
-    refreshPeople: peopleActions.getAllPeople,
-    refreshWeapons: weaponsActions.getAllWeapons,
+    refreshPeople: getAllPeople,
+    refreshWeapons: getAllWeapons,
     clearError: () => {
-      peopleActions.clearError();
-      weaponsActions.clearError();
+      people.clearError();
+      weapons.clearError();
+      insertPerson.clearError();
+      saveWeapon.clearError();
+      calculateDamage.clearError();
     },
   };
 }

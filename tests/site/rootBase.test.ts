@@ -17,7 +17,7 @@ function sourceFiles(dir: string): string[] {
 
 describe('site served at the domain root', () => {
   it('builds with base "/"', () => {
-    const config = readFileSync(join(root, 'astro.config.ts'), 'utf8');
+    const config = readFileSync(join(root, 'astro.config.mjs'), 'utf8');
     expect(config).not.toMatch(/base:\s*['"]\/tymultiverse/);
   });
 

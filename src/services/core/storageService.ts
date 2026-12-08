@@ -144,14 +144,14 @@ export const storageService = {
 
   // 保存角色戰力數據
   saveCharacterPower(characterName: string, data: any): void {
-    const currentData = this.get(this.KEYS.CHARACTER_POWER_CACHE, {});
+    const currentData = this.get<Record<string, unknown>>(this.KEYS.CHARACTER_POWER_CACHE) ?? {};
     currentData[characterName] = data;
     this.set(this.KEYS.CHARACTER_POWER_CACHE, currentData);
   },
 
   // 獲取角色戰力數據
   getCharacterPower(characterName: string): any {
-    const currentData = this.get(this.KEYS.CHARACTER_POWER_CACHE, {});
+    const currentData = this.get<Record<string, unknown>>(this.KEYS.CHARACTER_POWER_CACHE) ?? {};
     return currentData[characterName] || null;
   }
 }; 

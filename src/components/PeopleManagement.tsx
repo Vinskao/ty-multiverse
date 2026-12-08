@@ -16,12 +16,11 @@ export default function PeopleManagement() {
     clearError,
   } = usePeopleManagement();
 
-  const { insertMultiplePeople } = useInsertMultiplePeople();
-  const { deleteAllPeople } = useDeleteAllPeople();
+  const { insertMultiplePeople, loading: insertingMultiple } = useInsertMultiplePeople();
+  const { deleteAllPeople, loading: deletingAll } = useDeleteAllPeople();
 
   const [newPerson, setNewPerson] = useState<Partial<Person>>({
     name: '',
-    age: 25,
     level: 1,
     attributes: '',
   });
@@ -34,7 +33,7 @@ export default function PeopleManagement() {
   });
 
   const [selectedPerson, setSelectedPerson] = useState<string>('');
-  const [damageResult, setDamageResult] = useState<any>(null);
+  const [damageResult, setDamageResult] = useState<number | null>(null);
 
   const handleInsertPerson = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,8 +41,8 @@ export default function PeopleManagement() {
 
     try {
       await insertPerson(newPerson as Person);
-      setNewPerson({ name: '', age: 25, level: 1, attributes: '' });
-      refreshPeople();
+      setNewPerson({ name: '', level: 1, attributes: '' });
+      await refreshPeople();
     } catch (error) {
       console.error('插入角色失敗:', error);
     }
@@ -56,7 +55,7 @@ export default function PeopleManagement() {
     try {
       await saveWeapon(newWeapon as Weapon);
       setNewWeapon({ name: '', owner: '', attributes: '', baseDamage: 100 });
-      refreshWeapons();
+      await refreshWeapons();
     } catch (error) {
       console.error('保存武器失敗:', error);
     }
@@ -75,14 +74,14 @@ export default function PeopleManagement() {
 
   const handleInsertMultiplePeople = async () => {
     const samplePeople: Person[] = [
-      { name: '戰士', age: 30, level: 15, attributes: '力量型角色' },
-      { name: '法師', age: 25, level: 12, attributes: '智力型角色' },
-      { name: '盜賊', age: 28, level: 10, attributes: '敏捷型角色' },
+      { name: '戰士', level: 15, attributes: '力量型角色' },
+      { name: '法師', level: 12, attributes: '智力型角色' },
+      { name: '盜賊', level: 10, attributes: '敏捷型角色' },
     ];
 
     try {
       await insertMultiplePeople(samplePeople);
-      refreshPeople();
+      await refreshPeople();
     } catch (error) {
       console.error('批量插入失敗:', error);
     }
@@ -93,11 +92,13 @@ export default function PeopleManagement() {
 
     try {
       await deleteAllPeople();
-      refreshPeople();
+      await refreshPeople();
     } catch (error) {
       console.error('刪除所有角色失敗:', error);
     }
   };
+
+  const busy = loading || insertingMultiple || deletingAll;
 
   if (error) {
     return (
@@ -110,11 +111,11 @@ export default function PeopleManagement() {
   }
 
   return (
-    <div className="people-management">
+    <div className="people-management" aria-busy={busy}>
       <h2>角色管理系統</h2>
 
       {/* 載入狀態 */}
-      {loading && <div className="loading">載入中...</div>}
+      {busy && <div className="loading" role="status">載入中...</div>}
 
       {/* 插入角色表單 */}
       <div className="section">
@@ -126,15 +127,6 @@ export default function PeopleManagement() {
               type="text"
               value={newPerson.name}
               onChange={(e) => setNewPerson({ ...newPerson, name: e.target.value })}
-              required
-            />
-          </div>
-          <div className="form-group">
-            <label>年齡:</label>
-            <input
-              type="number"
-              value={newPerson.age}
-              onChange={(e) => setNewPerson({ ...newPerson, age: parseInt(e.target.value) })}
               required
             />
           </div>
@@ -154,7 +146,7 @@ export default function PeopleManagement() {
               onChange={(e) => setNewPerson({ ...newPerson, attributes: e.target.value })}
             />
           </div>
-          <button type="submit" className="btn is-success">新增角色</button>
+          <button type="submit" disabled={busy} className="btn is-success">新增角色</button>
         </form>
       </div>
 
@@ -197,7 +189,7 @@ export default function PeopleManagement() {
               required
             />
           </div>
-          <button type="submit" className="btn is-success">保存武器</button>
+          <button type="submit" disabled={busy} className="btn is-success">保存武器</button>
         </form>
       </div>
 
@@ -205,8 +197,8 @@ export default function PeopleManagement() {
       <div className="section">
         <h3>批量操作</h3>
         <div className="button-group">
-          <button onClick={handleInsertMultiplePeople} className="btn is-success">批量插入示例角色</button>
-          <button onClick={handleDeleteAllPeople} className="btn is-warning">刪除所有角色</button>
+          <button onClick={handleInsertMultiplePeople} disabled={busy} className="btn is-success">批量插入示例角色</button>
+          <button onClick={handleDeleteAllPeople} disabled={busy} className="btn is-warning">刪除所有角色</button>
         </div>
       </div>
 
@@ -227,16 +219,13 @@ export default function PeopleManagement() {
             ))}
           </select>
         </div>
-        <button onClick={handleCalculateDamage} className="btn" disabled={!selectedPerson}>
+        <button onClick={handleCalculateDamage} className="btn" disabled={busy || !selectedPerson}>
           計算傷害
         </button>
-        {damageResult && (
+        {damageResult !== null && (
           <div className="damage-result">
             <h4>傷害計算結果</h4>
-            <p>角色: {damageResult.personName}</p>
-            <p>武器: {damageResult.weaponName}</p>
-            <p>基礎傷害: {damageResult.baseDamage}</p>
-            <p>最終傷害: {damageResult.finalDamage}</p>
+            <p><span>最終傷害:</span> {damageResult}</p>
           </div>
         )}
       </div>
@@ -249,7 +238,6 @@ export default function PeopleManagement() {
           {people.map((person) => (
             <div key={person.name} className="person-card">
               <h4>{person.name}</h4>
-              <p>年齡: {person.age}</p>
               <p>等級: {person.level}</p>
               {person.attributes && <p>屬性: {person.attributes}</p>}
             </div>

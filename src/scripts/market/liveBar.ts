@@ -1,7 +1,7 @@
 // Today's bar for the stock price chart (2026-11-18). The official daily price (TWSE / TPEx) is collected after the close,
 // so the chart ended a day behind. When the stock's own quote is stamped today (Taipei), it stands in as today's bar until
 // the official row arrives, and the official row always wins.
-type Values = Record<string, number>;
+type Values = Record<string, number | boolean>;
 export type HistoryPoint = { date: string; code: string; name: string; sources: Record<string, Values> };
 export type LiveQuote = { close: number; open: number; high: number; low: number; volumeShares?: number | null; timestamp?: string } | null | undefined;
 
