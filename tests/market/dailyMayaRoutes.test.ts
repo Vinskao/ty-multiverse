@@ -35,6 +35,19 @@ describe('market audio proxy', () => {
     );
   });
 
+  it('serves Japanese Podcast audio with byte ranges', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(new Uint8Array([7, 8, 9]), { headers: { 'Content-Type': 'audio/mpeg' } }),
+    );
+    const response = await getAudio({
+      params: { productType: 'daily-ja', code: '16d80368-5fdd-40f9-a7e5-5e69e3ad49eb', revision: '1' },
+      request: new Request('https://example.com/audio', { headers: { Range: 'bytes=1-' } }),
+    } as never);
+    expect(response.status).toBe(206);
+    expect(response.headers.get('Content-Range')).toBe('bytes 1-2/3');
+    expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/market/audio/daily-ja/'), expect.anything());
+  });
+
   it('declares length and byte-range support so phones do not treat the audio as a live stream', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), { headers: { 'Content-Type': 'audio/mpeg' } }));
     const full = await getAudio({ params: { productType: 'stock', code: '2330', revision: '4' }, request: new Request('https://x/a') } as never);

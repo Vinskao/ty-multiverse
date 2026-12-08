@@ -21,7 +21,7 @@ function ranged(bytes: Uint8Array, contentType: string, range: string | null): R
 
 export const GET: APIRoute = async ({ params, request }) => {
   const { productType, code, revision } = params;
-  const validCode = productType === 'daily'
+  const validCode = productType === 'daily' || productType === 'daily-ja'
     ? /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(code || '')
     : ['macro', 'stock'].includes(productType || '') && /^[A-Z0-9-]{1,24}$/.test(code || '');
   if (!validCode || !/^\d+$/.test(revision || '')) return new Response(null, { status: 404 });
