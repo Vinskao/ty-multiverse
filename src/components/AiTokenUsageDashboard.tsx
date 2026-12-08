@@ -7,6 +7,7 @@ import {
 } from '../services/api/aiUsageService';
 import { groupUsage } from '../scripts/aiUsage/modelGroups';
 import { formatTokens } from '../scripts/aiUsage/formatTokens';
+import OperationsTimelineChart from './OperationsTimelineChart';
 
 const PROVIDER_COLORS: Record<string, string> = {
   codex: '#00D084',    // OpenAI - 亮綠
@@ -586,16 +587,14 @@ export default function AiTokenUsageDashboard() {
   const trailingMom = trailingGrowthFromDaily(daily, 30);
   const trailingYoy = trailingGrowthFromDaily(daily, 365);
 
-  if (loading) {
-    return (
-      <div style={{ padding: '1.5rem', color: 'var(--accent-light)', opacity: 0.6, fontSize: '0.85rem', letterSpacing: '0.06em' }}>
-        載入中…
-      </div>
-    );
-  }
-
   return (
     <div style={styles.wrapper}>
+      <OperationsTimelineChart usage={daily} usageLoading={loading} />
+      {loading ? (
+        <div style={{ padding: '1.5rem', color: 'var(--accent-light)', opacity: 0.6, fontSize: '0.85rem', letterSpacing: '0.06em' }}>
+          載入中…
+        </div>
+      ) : <>
       {/* Top bar: title + KPIs */}
       <div style={styles.topBar}>
         <h2 style={styles.title}>
@@ -760,6 +759,7 @@ export default function AiTokenUsageDashboard() {
           }
         </div>
       </div>
+      </>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 # build output
 dist/
+public/operations-commit-counts.json
 # generated types
 .astro/
 

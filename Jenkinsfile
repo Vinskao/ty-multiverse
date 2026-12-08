@@ -120,6 +120,9 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
+                container('node') {
+                    sh 'node scripts/generate-commit-counts.mjs'
+                }
                 container('docker') {
                     script {
                         withCredentials([
