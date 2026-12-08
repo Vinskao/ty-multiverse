@@ -11,7 +11,7 @@ export function buildOperationsTimeline(
   usage: ReadonlyArray<Pick<AiTokenUsageSummary, 'period' | 'totalEstimatedCostUsd'>>,
   snapshot: CommitSnapshot | null,
   through: string,
-  days = 90,
+  days?: number,
 ) {
   const costByDay = new Map<string, number>();
   for (const { period, totalEstimatedCostUsd } of usage) {
@@ -21,7 +21,9 @@ export function buildOperationsTimeline(
   const costFrom = costDates[0];
   const costThrough = costDates.at(-1);
   const end = utcDay.offset(new Date(through), 1);
-  return utcDay.range(utcDay.offset(end, -days), end).map((date) => {
+  const firstAvailableDate = [snapshot?.from, costFrom].filter((date): date is string => Boolean(date)).sort()[0] ?? through;
+  const start = days === undefined ? new Date(firstAvailableDate) : utcDay.offset(end, -days);
+  return utcDay.range(start, end).map((date) => {
     const day = date.toISOString().slice(0, 10);
     return {
       day,

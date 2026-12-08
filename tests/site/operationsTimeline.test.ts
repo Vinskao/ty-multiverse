@@ -26,4 +26,15 @@ describe('operations timeline', () => {
       { day: '2026-12-08', commits: null, costUsd: 1 },
     ]);
   });
+
+  it('shows the full available history by default instead of trimming it to 90 days', () => {
+    const timeline = buildOperationsTimeline([
+      { period: '2025-01-02', totalEstimatedCostUsd: 1 },
+      { period: '2026-12-08', totalEstimatedCostUsd: 2 },
+    ], { from: '2024-12-31', through: '2026-12-07', counts: { '2024-12-31': 1 } }, '2026-12-08');
+
+    expect(timeline[0]).toEqual({ day: '2024-12-31', commits: 1, costUsd: null });
+    expect(timeline).toHaveLength(708);
+    expect(timeline.at(-1)).toEqual({ day: '2026-12-08', commits: null, costUsd: 2 });
+  });
 });

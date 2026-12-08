@@ -17,6 +17,8 @@ it('renders the commit bars and estimated cost line on the same daily timeline',
   try {
     await act(async () => root.render(createElement(OperationsTimelineChart, { usage, usageLoading: false })));
     const svg = host.querySelector('svg');
+    expect(host.textContent).toContain('Full available history');
+    expect(host.textContent).toContain(`${today} – ${today}`);
     expect(Number(svg?.querySelector('rect[fill="#458be0"]')?.getAttribute('height'))).toBeGreaterThan(0);
     expect(svg?.querySelector('path')?.getAttribute('d')).toMatch(/^M/);
     expect(svg?.querySelector('circle[fill="#c86a24"]')).not.toBeNull();

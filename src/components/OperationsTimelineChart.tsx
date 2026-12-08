@@ -81,7 +81,8 @@ export default function OperationsTimelineChart({ usage, usageLoading }: { usage
         <span><span style={{ color: costColor }} aria-hidden="true">━</span> {costLabel}</span>
       </div>
       <div style={{ color: 'var(--gray-300)', fontSize: '.75rem', marginTop: '.35rem' }}>
-        {zh ? '近 90 日 · UTC · Git 僅計前端部署分支' : 'Last 90 days · UTC · Git covers the deployed frontend branch'}
+        {zh ? '完整可取得期間 · UTC · Git 僅計前端部署分支' : 'Full available history · UTC · Git covers the deployed frontend branch'}
+        {data.length > 0 && <> · {data[0].day} – {data[data.length - 1].day}</>}
         {snapshot?.from && <> · {zh ? 'Git 截至' : 'Git through'} {snapshot.through}</>}
       </div>
       {snapshot === undefined && <p role="status" aria-busy="true">{zh ? '載入 Git 紀錄…' : 'Loading Git history…'}</p>}
