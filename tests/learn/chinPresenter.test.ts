@@ -14,8 +14,8 @@ describe('Chin presenter', () => {
   });
 
   it('plays his own clip and shows his picture until the clip exists', () => {
-    expect(marketClipUrl(3, 'chin')).toBe('https://tymultiverse.cc/images/people/reporterChin.mp4');
-    expect(marketPresenterPoster('chin')).toBe('https://tymultiverse.cc/images/people/%E9%99%B3%E5%AD%90%E6%99%B4.png');
+    expect(marketClipUrl(3, 'chin')).toBe('https://tymultiverse.cc/images/people/reporter%E9%99%B3%E5%AD%90%E6%99%B4.mp4');
+    expect(marketPresenterPoster('chin')).toBe('https://tymultiverse.cc/images/people/reporter%E9%99%B3%E5%AD%90%E6%99%B4.png');
   });
 
   it('labels the Learn card with his name', () => {

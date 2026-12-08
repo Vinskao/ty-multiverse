@@ -11,7 +11,7 @@ export function marketClipOrder(sequenceIndex: number): number {
 
 /** Numbered clips belong to the same presenter; clip 1 has no numeric suffix. */
 export function marketClipUrl(sequenceIndex: number, presenter: PresenterId = 'maya'): string {
-  if (presenter === 'chin') return 'https://tymultiverse.cc/images/people/reporterChin.mp4';
+  if (presenter === 'chin') return `https://tymultiverse.cc/images/people/reporter${encodeURIComponent('陳子晴')}.mp4`;
   if (presenter !== 'maya') return `https://tymultiverse.cc/images/people/reporter${presenter === 'duo' ? 'DuoUiobbeci' : 'Uiobbeci'}.mp4`;
   const clip = marketClipOrder(sequenceIndex) + 1;
   return `https://tymultiverse.cc/images/people/reporter${clip === 1 ? '' : clip}.mp4`;
@@ -20,7 +20,7 @@ export function marketClipUrl(sequenceIndex: number, presenter: PresenterId = 'm
 /** Still picture shown before the clip plays, or instead of it when the clip does not exist yet. */
 export function marketPresenterPoster(presenter: PresenterId): string | null {
   if (presenter === 'maya') return 'https://tymultiverse.cc/images/people/reporter.png';
-  if (presenter === 'chin') return `https://tymultiverse.cc/images/people/${encodeURIComponent('陳子晴')}.png`;
+  if (presenter === 'chin') return `https://tymultiverse.cc/images/people/reporter${encodeURIComponent('陳子晴')}.png`;
   return null;
 }
 
