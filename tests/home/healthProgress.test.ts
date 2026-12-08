@@ -1,8 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { formatDuration, progress, sportsIn, type Workout } from '../../src/scripts/home/healthProgress';
 
 const w = (activity: string, day: string, km: number, seconds: number, ascentM: number | null = null): Workout => ({ activity, day, km, seconds, ascentM });
 const today = '2026-11-28'; // a Saturday; the week started Monday 11-23
+
+it('scales the whole active-week flame to fit its calendar cell', () => {
+  const component = readFileSync('src/components/HealthRecord.astro', 'utf8');
+  const activeWeek = component.match(/\.hp-cal-week\.is-done\s*\{[^}]+\}/)?.[0];
+
+  expect(activeWeek).toMatch(/mask:\s*url\([^)]*viewBox[^)]*\) center \/ contain no-repeat/);
+  expect(activeWeek).not.toContain('clip-path: path(');
+});
 
 describe('health progress (Strava-style)', () => {
   const workouts = [
