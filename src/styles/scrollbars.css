@@ -1,0 +1,10 @@
+/* Hide the scrollbar chrome while preserving each container's overflow behavior.
+   Override legacy page and component scrollbar styles. */
+* {
+  scrollbar-width: none !important;
+  scrollbar-gutter: auto !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+}

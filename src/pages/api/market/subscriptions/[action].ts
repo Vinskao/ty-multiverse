@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import scrollbarsCssUrl from '../../../../styles/scrollbars.css?url';
 
 const MAYA_SAWA_URL = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
 
@@ -9,7 +10,7 @@ const COPY: Record<string, { done: string; title: string }> = {
 };
 
 function page(title: string, body: string, status: number): Response {
-  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}｜TY 市場研究室</title><style>body{margin:0;padding:3rem 1.25rem;background:#0b0d12;color:#e6e8ee;font:16px/1.7 system-ui,sans-serif}main{max-width:34rem;margin:0 auto}a{color:#9ecbff}</style></head><body><main><h1>${title}</h1><p>${body}</p><p><a href="/">回到 TY 市場研究室</a></p></main></body></html>`;
+  const html = `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}｜TY 市場研究室</title><link rel="stylesheet" href="${scrollbarsCssUrl}"><style>body{margin:0;padding:3rem 1.25rem;background:#0b0d12;color:#e6e8ee;font:16px/1.7 system-ui,sans-serif}main{max-width:34rem;margin:0 auto}a{color:#9ecbff}</style></head><body><main><h1>${title}</h1><p>${body}</p><p><a href="/">回到 TY 市場研究室</a></p></main></body></html>`;
   return new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
 }
 
