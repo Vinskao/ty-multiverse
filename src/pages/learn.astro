@@ -167,6 +167,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
   import { marketAudioCardTitle, marketAudioDateTime, marketAudioDay, latestTestAudioRevisions, newestMarketAudioFirst } from '../scripts/learn/marketAudioPresentation';
   import { presenterForAudio, dailyReadingTitle } from '../scripts/learn/presenterSchedule';
   import { bindMarketAudioPlayback } from '../scripts/learn/marketAudioPlayback';
+  import { bindTrioPlayback } from '../scripts/learn/trioPlayback';
   import { applyMarketPresenterSettings } from '../scripts/learn/marketPresenterConfig';
   import { canShowFullPresenter, createPresenterAccess } from '../scripts/learn/presenterAccess';
   import { GATEWAY_API_BASE } from '../common/constants/api';
@@ -234,7 +235,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
         title.dataset.episodeTitle = item.title ?? '';
         const presenter = presenterForAudio(item.createdAt, item.voice);
         title.dataset.presenterName = item.productType === 'daily'
-          ? ({ maya: 'Maya', chin: '陳子晴', uiobbeci: 'Uiobbeci', duo: 'Maya & Uiobbeci' }[presenter])
+          ? ({ maya: 'Maya', chin: '陳子晴', uiobbeci: 'Uiobbeci', duo: 'Maya & Uiobbeci', trio: 'Maya & 陳子晴 & Uiobbeci' }[presenter])
           : '';
         const date = document.createElement('p');
         date.className = 'market-audio-date';
@@ -256,7 +257,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
         frame.dataset.full = 'false';
         frame.dataset.presenter = presenter;
         frame.append(video);
-        if (presenter !== 'maya' && presenter !== 'chin') {  // Chin shows his picture until his clip exists
+        if (presenter !== 'maya' && presenter !== 'chin' && presenter !== 'trio') {  // Chin shows his picture until his clip exists
           const unavailable = document.createElement('span');
           unavailable.className = 'presenter-unavailable';
           unavailable.hidden = true;
@@ -268,7 +269,8 @@ import { learnCatalog } from "../scripts/learn/catalog";
         }
         const player = document.createElement('audio'); player.controls = true; player.preload = 'none';
         player.src = `${import.meta.env.BASE_URL}api/market/audio/${encodeURIComponent(item.productType)}/${encodeURIComponent(item.code)}/${item.revision}`;
-        bindMarketAudioPlayback(list, player, video, presenter);
+        if (presenter === 'trio') bindTrioPlayback(list, player, video, item.voice ?? '');
+        else bindMarketAudioPlayback(list, player, video, presenter);
         media.append(frame, player);
         card.append(details, media); list.append(card);
       }

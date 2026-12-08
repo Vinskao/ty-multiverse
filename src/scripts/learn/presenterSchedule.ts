@@ -1,4 +1,4 @@
-export type PresenterId = 'maya' | 'chin' | 'uiobbeci' | 'duo';
+export type PresenterId = 'maya' | 'chin' | 'uiobbeci' | 'duo' | 'trio';
 
 export function dailyReadingTitle(presenterNames: string[], language: 'zh' | 'en' = 'en'): string {
   const names = presenterNames.filter(Boolean).join(language === 'zh' ? '與' : ' & ');
@@ -7,6 +7,7 @@ export function dailyReadingTitle(presenterNames: string[], language: 'zh' | 'en
 
 // Date is the audio record creation time, interpreted in Taipei.
 export function presenterForAudio(createdAt?: string, voice?: string): PresenterId {
+  if (typeof voice === 'string' && voice.startsWith('trio:')) return 'trio';
   if (voice === 'duo:maya+uiobbeci' || voice === 'test:duo' || voice === 'duo:uiobbeci:maya-pending') return 'duo';
   if (voice === 'zh-CN-XiaoyiNeural' || voice === 'zh-CN-Xiaoxiao2:DragonHDFlashLatestNeural' || voice === 'test:uiobbeci') return 'uiobbeci';
   // Since 2026-12-08 the Xiaoqi voice belongs to 陳子晴 (Chin); Maya only reads the Japanese version.
