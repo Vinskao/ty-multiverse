@@ -54,16 +54,19 @@ it('toggles individual macro lines, their points, and readout through chart redr
     { indicator: indicator('CSP_OPERATING_CASH_FLOW', '8'), format: 'raw', label: 'Cash flow' },
   ], { hiddenSeries: new Set() }));
   const toggle = (label: string) => [...document.querySelectorAll<HTMLButtonElement>('.macro-trend-legend button')]
-    .find(button => button.textContent === label)!;
+    .find(button => button.getAttribute('aria-label') === label)!;
+  expect(toggle('Capex').closest('.macro-trend-readout')).not.toBeNull();
   toggle('Capex').click();
   expect(toggle('Capex').getAttribute('aria-pressed')).toBe('false');
   expect(document.querySelector<SVGElement>('.macro-trend-line--base')?.style.display).toBe('none');
-  expect(document.querySelector('.macro-trend-readout')?.textContent).not.toContain('Capex');
+  expect(toggle('Capex').querySelector('.macro-trend-readout-item')?.hasAttribute('hidden')).toBe(true);
   expect(document.querySelector('.macro-trend-readout')?.textContent).toContain('Cash flow');
   document.querySelector<HTMLButtonElement>('.market-chart-controls button:last-of-type')!.click();
   expect(toggle('Capex').getAttribute('aria-pressed')).toBe('false');
+  expect(toggle('Capex').closest('.macro-trend-readout')).not.toBeNull();
   toggle('Capex').click();
-  expect(document.querySelector('.macro-trend-readout')?.textContent).toContain('Capex');
+  expect(toggle('Capex').querySelector('.macro-trend-readout-item')?.textContent).toContain('4.00%');
+  expect(document.querySelector('.macro-trend-readout')?.textContent?.match(/Capex/g)).toHaveLength(1);
 });
 
 it('uses the Taiwan positioning legend to hide several lines and their unused axes independently', () => {
@@ -85,7 +88,7 @@ it('uses the Taiwan positioning legend to hide several lines and their unused ax
   toggles[3].click();
   expect(lines.map(line => line.style.display)).toEqual(['none', '', '', 'none']);
   expect(chart.querySelector('.macro-trend-readout')?.textContent).toContain('Turnover');
-  expect(chart.querySelector('.macro-trend-readout')?.textContent).not.toContain('Maintenance ratio');
+  expect(toggles[3].querySelector('.macro-trend-readout-item')?.hasAttribute('hidden')).toBe(true);
   expect(axis(0)).toHaveLength(5);
   expect(axis(0).every(node => node.style.display === '')).toBe(true);
   expect(axis(2)).toHaveLength(4);
@@ -123,11 +126,11 @@ it('allows legend toggles on ordinary multi-series macro charts', () => {
     history: [{ period: '2026-11-19', value: '3' }, { period: '2026-11-20', value: '4' }] });
   document.body.append(buildMacroTrendChart(indicator('A') as any, 'raw', 'First',
     [{ indicator: indicator('B') as any, format: 'raw', label: 'Second' }]));
-  const button = [...document.querySelectorAll<HTMLButtonElement>('.macro-trend-legend button')].find(item => item.textContent === 'Second')!;
+  const button = [...document.querySelectorAll<HTMLButtonElement>('.macro-trend-legend button')].find(item => item.getAttribute('aria-label') === 'Second')!;
   button.click();
   expect(button.getAttribute('aria-pressed')).toBe('false');
   expect(document.querySelector<SVGElement>('.macro-trend-line--series-1')?.style.display).toBe('none');
-  expect(document.querySelector('.macro-trend-readout')?.textContent).not.toContain('Second');
+  expect(button.querySelector('.macro-trend-readout-item')?.hasAttribute('hidden')).toBe(true);
   button.click();
   expect(document.querySelector<SVGElement>('.macro-trend-line--series-1')?.style.display).toBe('');
 });
@@ -166,10 +169,10 @@ it('toggles every plotted series in the Taiwan valuation and margin cards', () =
     expect(buttons).toHaveLength(count);
     for (const button of buttons) button.click();
     expect(lines.map(line => line.style.display)).toEqual(Array(count).fill('none'));
-    expect(card.querySelectorAll('.macro-trend-readout-item')).toHaveLength(0);
+    expect(card.querySelectorAll('.macro-trend-readout-item:not([hidden])')).toHaveLength(0);
     for (const button of buttons) button.click();
     expect(lines.map(line => line.style.display)).toEqual(Array(count).fill(''));
-    expect(card.querySelectorAll('.macro-trend-readout-item')).toHaveLength(count);
+    expect(card.querySelectorAll('.macro-trend-readout-item:not([hidden])')).toHaveLength(count);
   }
 });
 

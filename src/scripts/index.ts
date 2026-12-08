@@ -1957,28 +1957,25 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
     const guide = add('line', { y1: String(top), y2: String(top + plotHeight), class: 'macro-trend-guide' });
     const markers = series.map((item) => add('circle', { r: '4.5', class: 'macro-trend-marker', style: `--tone:${toneColor(item.tone)}` }));
     let active = periods.length - 1;
+    const date = document.createElement('strong');
+    const readoutValues = series.map(() => document.createElement('span'));
+    readout.append(date);
     showPoint = (index: number, hovering: boolean) => {
         active = index;
         const period = periods[index];
-        // One colored entry per series (same color as its line, marker and axis) so each value matches its line.
-        readout.replaceChildren();
-        const date = document.createElement('strong'); date.textContent = macroPeriodLabel(period, indicator.frequency); readout.append(date);
+        date.textContent = macroPeriodLabel(period, indicator.frequency);
         series.forEach((item, index) => {
             const value = macroValueAtOrBefore(item.values, period);
             const marker = markers[index];
-            if (hiddenSeries.has(item.code ?? item.tone)) {
-                marker.style.display = 'none';
-                return;
+            const hidden = hiddenSeries.has(item.code ?? item.tone);
+            const entry = readoutValues[index];
+            entry.hidden = hidden || !value;
+            entry.textContent = !hidden && value ? ` ${describeMacroPoint(value, item.format, item.unit, item.code)}${value.period === period ? '' : ` (${value.period.slice(5)})`}` : '';
+            marker.style.display = !hidden && hovering && value ? '' : 'none';
+            if (!hidden && value) {
+                marker.setAttribute('cx', String(x(value.period)));
+                marker.setAttribute('cy', String(yOn(item.axis, value.value)));
             }
-            marker.style.display = hovering && value ? '' : 'none';
-            if (!value) return;
-            marker.setAttribute('cx', String(x(value.period))); marker.setAttribute('cy', String(yOn(item.axis, value.value)));
-            const entry = document.createElement('span'); entry.className = 'macro-trend-readout-item';
-            entry.style.setProperty('--tone', toneColor(item.tone));
-            const name = item.label;
-            // A carried-forward close (another market's calendar) shows its own date.
-            entry.textContent = `${name} ${describeMacroPoint(value, item.format, item.unit, item.code)}${value.period === period ? '' : ` (${value.period.slice(5)})`}`;
-            readout.append(entry);
         });
         guide.setAttribute('x1', String(x(period))); guide.setAttribute('x2', String(x(period)));
         guide.style.display = hovering ? '' : 'none';
@@ -2020,13 +2017,17 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
             if (tone && separate) node.style.fill = toneColor(tone);
         });
     };
-    for (const item of series) {
+    for (const [index, item] of series.entries()) {
         const key = item.code ?? item.tone;
         const entry = document.createElement('button');
         entry.type = 'button';
         entry.className = `macro-trend-legend-item macro-trend-legend-item--${item.tone}`;
         entry.style.setProperty('--tone', toneColor(item.tone));
         entry.textContent = item.label;
+        entry.setAttribute('aria-label', item.label);
+        const value = readoutValues[index];
+        value.className = 'macro-trend-readout-item';
+        entry.append(value);
         const update = () => {
             const hidden = hiddenSeries.has(key);
             entry.setAttribute('aria-pressed', String(!hidden));
@@ -2044,7 +2045,7 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
         legend.append(entry);
     }
     updateAxes();
-    wrap.append(legend);
+    readout.append(legend);
     // The Michigan expectation and the release consensus are annual rates: only the YoY CPI chart cites them.
     if (indicator.code === 'CUUR0000SA0') {
         const michiganLink = document.createElement('a'); michiganLink.href = 'https://www.sca.isr.umich.edu/tables.html'; michiganLink.target = '_blank'; michiganLink.rel = 'noopener noreferrer';
