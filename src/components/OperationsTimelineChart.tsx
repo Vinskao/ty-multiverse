@@ -7,7 +7,9 @@ const commitColor = '#458be0';
 const costColor = '#c86a24';
 const dateTick = utcFormat('%m/%d');
 
-export default function OperationsTimelineChart({ usage, usageLoading }: { usage: AiTokenUsageSummary[]; usageLoading: boolean }) {
+type UsageCost = Pick<AiTokenUsageSummary, 'period' | 'totalEstimatedCostUsd'>;
+
+export default function OperationsTimelineChart({ usage, usageLoading }: { usage: ReadonlyArray<UsageCost>; usageLoading: boolean }) {
   const [lang, setLang] = useState<'zh' | 'en'>('en');
   const [snapshot, setSnapshot] = useState<CommitSnapshot | null | undefined>(undefined);
   const [width, setWidth] = useState(400);
@@ -53,7 +55,8 @@ export default function OperationsTimelineChart({ usage, usageLoading }: { usage
   const costLabel = zh ? 'AI Token 估算費用（右軸，USD）' : 'Estimated AI token cost (right, USD)';
   const today = new Date().toISOString().slice(0, 10);
   const data = buildOperationsTimeline(usage, snapshot ?? null, today);
-  const hasData = data.some(point => point.commits !== null || point.costUsd !== null);
+  const hasCommits = data.some(point => point.commits !== null);
+  const hasCost = data.some(point => point.costUsd !== null);
   const chartHeight = 238;
   const bottom = 207;
   const top = 10;
@@ -86,15 +89,15 @@ export default function OperationsTimelineChart({ usage, usageLoading }: { usage
       {usageLoading && <p role="status" aria-busy="true">{zh ? '載入 AI 費用…' : 'Loading AI cost…'}</p>}
       {!usageLoading && usage.length === 0 && <p role="status">{zh ? 'AI 費用暫無資料' : 'AI cost data is unavailable'}</p>}
       <div ref={plot}>
-        {hasData && <svg role="img" aria-label={title} width="100%" height={chartHeight} viewBox={`0 0 ${width} ${chartHeight}`} style={{ display: 'block', color: 'var(--gray-200)' }}>
+        {(hasCommits || hasCost) && <svg role="img" aria-label={title} width="100%" height={chartHeight} viewBox={`0 0 ${width} ${chartHeight}`} style={{ display: 'block', color: 'var(--gray-200)' }}>
           {[0, 0.25, 0.5, 0.75, 1].map(fraction => {
             const y = bottom - fraction * (bottom - top);
             return <g key={fraction} fontSize="10" fill="currentColor">
               <line x1={left} x2={right} y1={y} y2={y} stroke="var(--gray-800)" />
-              <text x={right + 5} y={y} dy=".32em">{dollars.format(costY.invert(y))}</text>
+              {hasCost && <text x={right + 5} y={y} dy=".32em">{dollars.format(costY.invert(y))}</text>}
             </g>;
           })}
-          {commitY.ticks(4).filter(Number.isInteger).map(tick => (
+          {hasCommits && commitY.ticks(4).filter(Number.isInteger).map(tick => (
             <text key={tick} x={left - 5} y={commitY(tick)} dy=".32em" textAnchor="end" fill="currentColor" fontSize="10">{tick}</text>
           ))}
           {x.ticks(width < 480 ? 3 : 6).map(date => (
@@ -104,6 +107,9 @@ export default function OperationsTimelineChart({ usage, usageLoading }: { usage
             <rect key={day} x={cx(day) - slot * .35} y={commitY(commits)} width={slot * .7} height={bottom - commitY(commits)} fill={commitColor} />
           ))}
           <path d={costLine ?? undefined} fill="none" stroke={costColor} strokeWidth={2} />
+          {data.map(({ day, costUsd }) => costUsd === null ? null : (
+            <circle key={day} cx={cx(day)} cy={costY(costUsd)} r={1.5} fill={costColor} />
+          ))}
           {data.map(({ day, commits, costUsd }) => (
             <rect key={day} x={x(new Date(day))} y={top} width={slot} height={bottom - top} fill="transparent">
               <title>{day} · {commitLabel} {commits ?? '—'} · {costLabel} {costUsd === null ? '—' : dollars.format(costUsd)}</title>
