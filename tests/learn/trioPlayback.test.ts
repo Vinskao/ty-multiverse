@@ -24,3 +24,11 @@ describe('trio playback', () => {
     expect(decodeURIComponent(trioClipUrl(turns, 3))).toMatch(/reporterTrio陳子晴2\.mp4$/);
   });
 });
+
+describe('recorded presenter', () => {
+  it('uses who read the episode, not the voice', () => {
+    expect(presenterForAudio(undefined, 'zh-CN-Xiaoqi:DragonHDFlashLatestNeural', 'maya')).toBe('maya');
+    expect(presenterForAudio(undefined, 'zh-CN-Xiaoqi:DragonHDFlashLatestNeural', 'chin')).toBe('chin');
+    expect(presenterForAudio(undefined, 'zh-CN-Xiaoqi:DragonHDFlashLatestNeural', null)).toBe('chin');
+  });
+});

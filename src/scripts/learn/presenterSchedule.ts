@@ -6,7 +6,10 @@ export function dailyReadingTitle(presenterNames: string[], language: 'zh' | 'en
 }
 
 // Date is the audio record creation time, interpreted in Taipei.
-export function presenterForAudio(createdAt?: string, voice?: string): PresenterId {
+// `presenter` is who actually read it, stored at recording time (2026-12-09); it always wins over guessing from the voice.
+const RECORDED: readonly string[] = ['maya', 'chin', 'uiobbeci', 'duo', 'trio'];
+export function presenterForAudio(createdAt?: string, voice?: string, presenter?: string | null): PresenterId {
+  if (typeof presenter === 'string' && RECORDED.includes(presenter)) return presenter as PresenterId;
   if (typeof voice === 'string' && voice.startsWith('trio:')) return 'trio';
   if (voice === 'duo:maya+uiobbeci' || voice === 'test:duo' || voice === 'duo:uiobbeci:maya-pending') return 'duo';
   if (voice === 'zh-CN-XiaoyiNeural' || voice === 'zh-CN-Xiaoxiao2:DragonHDFlashLatestNeural' || voice === 'test:uiobbeci') return 'uiobbeci';

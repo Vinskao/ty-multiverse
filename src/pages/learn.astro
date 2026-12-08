@@ -171,7 +171,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
   import { applyMarketPresenterSettings } from '../scripts/learn/marketPresenterConfig';
   import { canShowFullPresenter, createPresenterAccess } from '../scripts/learn/presenterAccess';
   import { GATEWAY_API_BASE } from '../common/constants/api';
-  type AudioItem = { productType: 'macro' | 'stock' | 'daily'; code: string; revision: number; createdAt?: string; day?: string; voice?: string; presenterName?: string; title?: string | null };
+  type AudioItem = { productType: 'macro' | 'stock' | 'daily'; code: string; revision: number; createdAt?: string; day?: string; voice?: string; presenter?: string | null; presenterName?: string; title?: string | null };
   const language = () => window.AppLang?.get?.() === 'zh' ? 'zh' : 'en';
   const syncPresenterAccess = createPresenterAccess(token => canShowFullPresenter(token, fetch, GATEWAY_API_BASE));
   function updatePresenterAccess(refresh = true) {
@@ -233,7 +233,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
         title.dataset.test = String(item.voice?.startsWith('test:') || false);
         title.dataset.mayaPending = String(item.voice === 'duo:uiobbeci:maya-pending');
         title.dataset.episodeTitle = item.title ?? '';
-        const presenter = presenterForAudio(item.createdAt, item.voice);
+        const presenter = presenterForAudio(item.createdAt, item.voice, item.presenter);
         title.dataset.presenterName = item.productType === 'daily'
           ? ({ maya: 'Maya', chin: '陳子晴', uiobbeci: 'Uiobbeci', duo: 'Maya & Uiobbeci', trio: 'Maya & 陳子晴 & Uiobbeci' }[presenter])
           : '';
