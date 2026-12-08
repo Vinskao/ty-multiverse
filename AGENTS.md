@@ -409,6 +409,20 @@ npm run dev
 
 ## Docker 建置
 
+正式映像由 GitHub Actions（`.github/workflows/image.yml`，push 到 `dev` 觸發）建置，推到 `ghcr.io/vinskao/ty-multiverse-frontend:sha-<12 碼>`。Jenkins 只等它成功（`scripts/deploy_wait.py`）再部署同一個 commit，不在叢集上建置。建置用的 `PUBLIC_*` 值放在 GitHub repository variables。
+
+```mermaid
+flowchart LR
+  P[push dev] --> A[GitHub Actions 建置 arm64 映像]
+  P --> J[Jenkins 等待該 commit]
+  A --> R[ghcr.io]
+  J --> D[kubectl set image]
+  R --> D
+```
+
+本機試建：
+
+
 ```bash
 # 建置
 docker build --no-cache -t papakao/ty-multiverse-frontend .
