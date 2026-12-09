@@ -3,11 +3,12 @@ import { readFileSync } from 'node:fs';
 import { learnCatalog, groupLearnTopics } from '../../src/scripts/learn/catalog';
 
 describe('learning catalog', () => {
-  it('places TOEIC under English and plans economics and software subjects without creating quizzes', () => {
-    expect(learnCatalog.map(x => x.id)).toEqual(['english', 'macroeconomics', 'microeconomics', 'object-oriented']);
-    expect(learnCatalog[0].courses[0]).toMatchObject({ id: 'toeic', status: 'available' });
-    expect(learnCatalog.slice(1).flatMap(x => x.courses).every(x => x.status === 'planned')).toBe(true);
-    expect(learnCatalog.slice(1).every(x => x.courses.length >= 3)).toBe(true);
+  it('prioritizes economics in the catalog and keeps TOEIC under English', () => {
+    expect(learnCatalog.map(x => x.id)).toEqual(['macroeconomics', 'microeconomics', 'english', 'object-oriented']);
+    expect(learnCatalog.find(subject => subject.id === 'english')?.courses[0]).toMatchObject({ id: 'toeic', status: 'available' });
+    const planned = learnCatalog.filter(subject => subject.id !== 'english');
+    expect(planned.flatMap(x => x.courses).every(x => x.status === 'planned')).toBe(true);
+    expect(planned.every(x => x.courses.length >= 3)).toBe(true);
   });
   it('keeps every existing TOEIC quiz, including unknown future topic IDs', () => {
     const topics = [{id:'toeic-01-grammar'}, {id:'toeic-02-reading'}, {id:'future-topic'}];

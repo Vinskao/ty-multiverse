@@ -11,9 +11,6 @@ const semiconductorOutline = [
 
 /** Planned subjects describe future exams only; they never create quiz records. */
 export const learnCatalog: LearnSubject[] = [
-  { id: 'english', title: '英文', subtitle: '閱讀、語法與職場溝通', courses: [
-    { id: 'toeic', title: '多益 TOEIC', status: 'available', topics: ['句子文法', '短文填空', '閱讀理解'], source: '#learn-topics' },
-  ] },
   { id: 'macroeconomics', title: '總體經濟', subtitle: '從數據理解經濟循環', courses: [
     { id: 'inflation', title: '通膨與物價', status: 'planned', topics: ['CPI、PPI', '年增率與月增率'], source: '/#zone-macro' },
     { id: 'rates', title: '利率與貨幣政策', status: 'planned', topics: ['政策利率', '債券殖利率'], source: '/#zone-macro' },
@@ -25,6 +22,9 @@ export const learnCatalog: LearnSubject[] = [
     { id: 'supply-demand', title: '供需與價格', status: 'planned', topics: ['供需變動', '價格彈性'], source: '/#zone-stocks' },
     { id: 'firm', title: '企業營運與財報', status: 'planned', topics: ['營收與獲利', '成本與毛利'], source: '/#zone-stocks' },
     { id: 'industry', title: '產業與競爭', status: 'planned', topics: ['供應鏈', '市場競爭'], source: '/#zone-reports' },
+  ] },
+  { id: 'english', title: '英文', subtitle: '閱讀、語法與職場溝通', courses: [
+    { id: 'toeic', title: '多益 TOEIC', status: 'available', topics: ['句子文法', '短文填空', '閱讀理解'], source: '#learn-topics' },
   ] },
   { id: 'object-oriented', title: '物件導向', subtitle: '以工程知識庫建立程式設計基礎', courses: [
     { id: 'inheritance', title: '繼承與多型', status: 'planned', topics: ['繼承', '多型'], source: '/work/inheritance-polymorphism' },

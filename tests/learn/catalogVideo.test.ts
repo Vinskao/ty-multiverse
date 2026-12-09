@@ -9,7 +9,7 @@ describe('learn catalog looping video', () => {
   it('loops walking.mp4 above the 探索學習領域 heading with no play button', () => {
     const video = page.indexOf('walking.mp4');
     expect(video).toBeGreaterThan(-1);
-    expect(video).toBeLessThan(page.indexOf('<h2>探索學習領域</h2>'));
+    expect(video).toBeLessThan(page.indexOf('id="learn-catalog-title"'));
     const tag = page.slice(page.lastIndexOf('<video', video), page.indexOf('</video>', video));
     expect(tag).toContain('autoplay');
     expect(tag).not.toContain(' loop');

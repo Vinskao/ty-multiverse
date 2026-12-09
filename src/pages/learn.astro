@@ -30,27 +30,48 @@ import { learnCatalog } from "../scripts/learn/catalog";
         <header class="learn-overview-header">
           <p class="learn-eyebrow">TY MULTIVERSE / LEARNING</p>
           <h1>學習中心</h1>
-          <p>從英文到經濟與工程，依主題建立知識。多益練習已開放，其餘先規劃考試範圍。</p>
+          <p>從經濟指標讀懂市場，再沿著財報與供應鏈追蹤產業變化。</p>
+          <div class="learn-research-links" aria-label="市場研究入口">
+            <button type="button" class="learn-research-link" id="learn-catalog-maya">
+              <strong>每日市場精讀</strong><span>聽主播解讀最新市場變化</span>
+            </button>
+            <a class="learn-research-link" href="/#zone-macro">
+              <strong>總經儀表板</strong><span>追蹤物價、利率與就業</span>
+            </a>
+            <a class="learn-research-link" href="/reports#benchmark">
+              <strong>半導體供應鏈研究圖</strong><span>從年報看產業與企業的關係</span>
+            </a>
+          </div>
         </header>
         <div class="learn-catalog-video" data-full="false" aria-hidden="true">
           <video src="https://tymultiverse.cc/images/people/walking.mp4" poster="/assets/learn-poster-walking.jpg" autoplay muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
           <video src="https://tymultiverse.cc/images/people/hiking.mp4" poster="/assets/learn-poster-walking.jpg" muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
         </div>
-        <div class="learn-catalog-heading"><h2>探索學習領域</h2><span>課程與考試主題</span></div>
-        <div class="learn-catalog">
-          {learnCatalog.map((subject, index) => <section class="learn-subject" data-catalog-subject={subject.id} aria-labelledby={`subject-${subject.id}`}>
-            <div class="learn-subject-head"><span class="learn-subject-number">0{index + 1}</span><span class="learn-subject-state">{subject.id === 'english' ? '可練習' : '規劃中'}</span></div>
-            <h3 id={`subject-${subject.id}`}>{subject.title}</h3><p class="learn-subject-intro">{subject.subtitle}</p>
+        <div class="learn-catalog-heading"><h2 id="learn-catalog-title" tabindex="-1">探索學習領域</h2></div>
+        <div class="learn-catalog-filters" role="group" aria-label="篩選課程領域">
+          <button type="button" data-catalog-filter="" aria-pressed="true" aria-controls="learn-catalog-results">全部領域</button>
+          {learnCatalog.map(subject => <button type="button" data-catalog-filter={subject.id} aria-pressed="false" aria-controls="learn-catalog-results">{subject.title}</button>)}
+        </div>
+        <div id="learn-catalog-results" class="learn-catalog learn-catalog-results" aria-labelledby="learn-catalog-title">
+          {learnCatalog.map(subject => <section class="learn-subject" data-catalog-subject={subject.id} aria-labelledby={`subject-${subject.id}`}>
+            <header class="learn-subject-head">
+              <h3 id={`subject-${subject.id}`}>{subject.title}</h3>
+              {subject.courses.every(course => course.status === 'planned') && <span class="learn-subject-state">課程規劃中</span>}
+            </header>
+            <p class="learn-subject-intro">{subject.subtitle}</p>
             <ul class="learn-course-list">
               {subject.courses.map(course => <li class="learn-course" data-catalog-course={course.id}>
-                <div>
-                  {course.outline ? <h4>{course.title}</h4> : <strong>{course.title}</strong>}
-                  {course.outline ? course.outline.map(chapter => <section>
+                <h4>{course.title}</h4>
+                {course.outline ? <details class="learn-course-outline">
+                  <summary>查看課程大綱</summary>
+                  {course.outline.map(chapter => <section>
                     <h5>{chapter.title}</h5>
                     <ul>{chapter.titles.map(title => <li>{title}</li>)}</ul>
-                  </section>) : <p>{course.topics.join(' · ')}</p>}
+                  </section>)}
+                </details> : <p>{course.topics.join(' · ')}</p>}
+                <div class="learn-course-footer">
+                  {course.status === 'available' ? <a href={course.source} data-learn-toeic>開始練習 <span aria-hidden="true">→</span></a> : <a href={course.source}>參考資料 <span aria-hidden="true">→</span></a>}
                 </div>
-                {course.status === 'available' ? <a href={course.source} data-learn-toeic>開始練習 <span aria-hidden="true">↗</span></a> : <a href={course.source}>參考資料 <span aria-hidden="true">↗</span></a>}
               </li>)}
             </ul>
           </section>)}
@@ -60,10 +81,10 @@ import { learnCatalog } from "../scripts/learn/catalog";
 
       <!-- 作答階段：只有題目，沒有任何答案或歷史數據 -->
       <section id="learn-audio" class="learn-phase learn-audio-view" hidden>
-        <header class="learn-header market-audio-header"><div><p class="learn-eyebrow">MARKET BRIEFING</p><h1 id="market-audio-heading">每日市場精讀</h1><p class="learn-meta" id="market-audio-description">每日市場分析語音</p></div></header>
+        <header class="learn-header market-audio-header"><div><p class="learn-eyebrow">MARKET BRIEFING</p><h1 id="market-audio-heading" tabindex="-1">每日市場精讀</h1><p class="learn-meta" id="market-audio-description">每日市場分析語音</p></div><button id="learn-audio-back" class="learn-home-link" type="button">← 學習中心</button></header>
         <section class="learn-catalog" aria-labelledby="market-audio-title">
           <div class="learn-catalog-heading"><h2 id="market-audio-title">市場快報｜主播精讀</h2><span>完整語音</span></div>
-          <div id="market-audio-list" aria-live="polite"><p>載入已完成的市場快報…</p></div>
+          <div id="market-audio-list" aria-live="polite"><p class="learn-catalog-loading">載入已完成的市場快報…</p></div>
         </section>
       </section>
 
@@ -217,7 +238,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
     const list = document.querySelector<HTMLElement>('#market-audio-list');
     if (!list) return;
     localizeMarketAudio();
-    fetch(`${import.meta.env.BASE_URL}api/market/audio`, { headers: { Accept: 'application/json' } })
+    fetch(`${import.meta.env.BASE_URL}api/market/audio`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(25000) })
     .then(response => response.ok ? response.json() : Promise.reject())
     .then(({ items, presenterSettings }) => {
       applyMarketPresenterSettings(presenterSettings);
@@ -863,6 +884,22 @@ import { learnCatalog } from "../scripts/learn/catalog";
     node.addEventListener(type, handler);
   }
 
+  function setCatalogFilters(subjectId: string, courseId?: string) {
+    document.querySelectorAll<HTMLElement>("[data-catalog-filter]").forEach(node => {
+      node.setAttribute("aria-pressed", String(node.dataset.catalogFilter === subjectId));
+    });
+    document.querySelectorAll<HTMLElement>("[data-submenu]").forEach(node => { node.hidden = node.dataset.submenu !== subjectId; });
+    document.querySelectorAll<HTMLElement>(".learn-subject-button").forEach(node => {
+      node.setAttribute("aria-current", node.dataset.subjectId === subjectId ? "true" : "false");
+    });
+    document.querySelectorAll<HTMLElement>("[data-catalog-subject]").forEach(node => {
+      node.hidden = Boolean(subjectId) && node.dataset.catalogSubject !== subjectId;
+    });
+    document.querySelectorAll<HTMLElement>("[data-catalog-course]").forEach(node => {
+      node.hidden = Boolean(courseId) && node.dataset.catalogCourse !== courseId;
+    });
+  }
+
   async function initLearn() {
     const shell = document.querySelector(".learn-shell");
     if (!shell) {
@@ -875,20 +912,30 @@ import { learnCatalog } from "../scripts/learn/catalog";
     });
     bindOnce(query("#learn-home"), "bound", "click", () => {
       stopTimer(); showPhase("overview"); renderTopics();
-      document.querySelectorAll<HTMLElement>("[data-catalog-subject], [data-catalog-course]").forEach(node => { node.hidden = false; });
-      document.querySelectorAll<HTMLElement>("[data-submenu]").forEach(node => { node.hidden = true; });
-      document.querySelectorAll<HTMLElement>(".learn-subject-button").forEach(node => node.removeAttribute("aria-current"));
+      setCatalogFilters("");
     });
     bindOnce(query(".learn-subject-menu"), "bound", "click", event => {
       const button = (event.target as HTMLElement).closest<HTMLElement>("[data-subject-id]");
       if (!button?.dataset.subjectId) return;
       stopTimer(); showPhase("overview");
-      document.querySelectorAll<HTMLElement>("[data-submenu]").forEach(node => { node.hidden = node.dataset.submenu !== button.dataset.subjectId; });
-      document.querySelectorAll<HTMLElement>(".learn-subject-button").forEach(node => { node.setAttribute("aria-current", node.dataset.subjectId === button.dataset.subjectId ? "page" : "false"); });
-      document.querySelectorAll<HTMLElement>("[data-catalog-subject]").forEach(node => { node.hidden = node.dataset.catalogSubject !== button.dataset.subjectId; });
-      document.querySelectorAll<HTMLElement>("[data-catalog-course]").forEach(node => { node.hidden = !!button.dataset.courseId && node.dataset.catalogCourse !== button.dataset.courseId; });
+      setCatalogFilters(button.dataset.subjectId, button.dataset.courseId);
+      query("#learn-catalog-title")?.focus();
+    });
+    bindOnce(query(".learn-catalog-filters"), "bound", "click", event => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>("[data-catalog-filter]");
+      if (button?.dataset.catalogFilter !== undefined) setCatalogFilters(button.dataset.catalogFilter);
     });
     bindOnce(query("#learn-maya-open"), "bound", "click", () => { stopTimer(); showPhase("audio"); });
+    bindOnce(query("#learn-catalog-maya"), "bound", "click", () => {
+      setCatalogFilters("macroeconomics");
+      stopTimer(); showPhase("audio");
+      query("#market-audio-heading")?.focus();
+    });
+    bindOnce(query("#learn-audio-back"), "bound", "click", () => {
+      showPhase("overview");
+      setCatalogFilters("");
+      query("#learn-catalog-maya")?.focus();
+    });
     bindOnce(query("#learn-overview"), "toeicBound", "click", event => {
       const target = (event.target as HTMLElement).closest("[data-learn-toeic]");
       if (!target) return;

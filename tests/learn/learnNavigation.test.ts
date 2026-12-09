@@ -28,10 +28,20 @@ it('offers each catalog subject and nests Maya and semiconductors under their su
   const page = readFileSync(resolve(__dirname, '../../src/pages/learn.astro'), 'utf8');
   expect(page).toContain('learnCatalog.map(subject =>');
   expect(page).toContain("subject.id === 'macroeconomics' && <button id=\"learn-maya-open\"");
-  expect(page).toContain('node.dataset.catalogSubject !== button.dataset.subjectId');
-  expect(page).toContain('node.dataset.catalogCourse !== button.dataset.courseId');
+  expect(page).toContain('node.dataset.catalogSubject !== subjectId');
+  expect(page).toContain('node.dataset.catalogCourse !== courseId');
   const css = readFileSync(resolve(__dirname, '../../src/styles/learn.css'), 'utf8');
   expect(css).toMatch(/\.learn-course\[hidden\],\s*\.learn-subject\[hidden\]\s*\{\s*display:\s*none/);
+});
+
+it('offers linked market research, accessible filters and a collapsible catalog outline', () => {
+  const page = readFileSync(resolve(__dirname, '../../src/pages/learn.astro'), 'utf8');
+  expect(page).toContain('id="learn-catalog-maya"');
+  expect(page).toContain('href="/#zone-macro"');
+  expect(page).toContain('href="/reports#benchmark"');
+  expect(page).toContain('node.dataset.catalogFilter === subjectId');
+  expect(page).toContain('aria-controls="learn-catalog-results"');
+  expect(page).toContain('<details class="learn-course-outline">');
 });
 
 it('opens every subject into same-level sub-items generated from the catalog, with 市場快報 beside the macro courses', () => {
