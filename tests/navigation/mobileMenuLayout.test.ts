@@ -16,6 +16,12 @@ describe('mobile navigation layout', () => {
     expect(navCss).toMatch(/\.nav-auth\[data-auth-logged-in="true"\]\s*\{[^}]*flex:\s*1 1 0;[^}]*flex-wrap:\s*nowrap;[^}]*min-width:\s*5\.5rem/);
   });
 
+  it('uses two columns for mobile links without a large empty footer', () => {
+    const mobile = navCss.split('/* 手機版 RWD 樣式 */')[1].split('/* 小螢幕手機版 RWD 樣式 */')[0];
+    expect(mobile).toMatch(/\.nav-items\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+    expect(mobile).not.toMatch(/padding-bottom:\s*calc\(6\.5rem/);
+  });
+
   it('anchors the cookie notice above the mobile safe area', () => {
     expect(cookieCss).toContain('bottom:max(.5rem,env(safe-area-inset-bottom))');
   });

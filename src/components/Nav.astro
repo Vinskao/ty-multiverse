@@ -228,7 +228,7 @@ const pageLabel = textLinks.find((link) => link.i18nKey === pageKey)?.label ?? (
             <Icon icon="sign-out" size="1.15em" />
           </button>
           <div class="nav-auth-popover">
-            <a data-google-login data-astro-reload href={`/login?provider=google&redirect=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`}><span class="nav-google-mark" aria-hidden="true">G</span><span>使用 Google 登入</span></a>
+            <a data-google-login data-astro-reload href={`/login?provider=google&redirect=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`}><span class="nav-google-mark" aria-hidden="true">G</span><span class="nav-google-label">使用 Google 登入</span></a>
           </div>
         </div>
       </div>

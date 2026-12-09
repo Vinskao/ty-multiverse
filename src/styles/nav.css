@@ -584,15 +584,17 @@ nav:has(> .menu-header) {
 
   /* The drawer clips overflow, so the Google sign-in row sits inside it. It is always shown while signed out: opening it on
      :hover / :focus-within reflowed the drawer under the finger on a tap (the button jumped, iOS needed a second tap). */
-  .nav-auth { flex-wrap: wrap; }
-  .nav-auth-popover { position: static; display: block; visibility: visible; opacity: 1; pointer-events: auto; flex: 1 0 100%; padding-top: .4rem; }
+  .nav-auth { flex-wrap: nowrap; }
+  .nav-auth-popover { position: static; display: block; visibility: visible; opacity: 1; pointer-events: auto; flex: 0 0 auto; min-width: 0; padding-top: 0; }
+  .nav-auth-popover a { box-sizing: border-box; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding: .5rem; }
+  .nav-google-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .nav-auth[data-auth-logged-in="true"] .nav-auth-popover { display: none; }
 
   .nav-items {
     flex: 1 1 auto;
     min-height: 0;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow-y: auto;
     overscroll-behavior: contain;
     white-space: normal;
@@ -617,9 +619,7 @@ nav:has(> .menu-header) {
     background-color: transparent;
   }
 
-  /* Row 1: share at the left, language / notifications / settings pushed to the right. Row 2: the sign-in button across the full
-     width, with the Google row under it. The fixed Maya chat and theme buttons float over the bottom ~6rem of the screen, so the
-     last row keeps clear of them. */
+  /* Share and controls occupy the first row; sign-in and Google occupy the second. */
   .menu-footer {
     flex: 0 0 auto;
     flex-direction: row;
@@ -628,7 +628,6 @@ nav:has(> .menu-header) {
     justify-content: flex-start;
     gap: 0.625rem 0.5rem;
     padding: 0.625rem max(0.75rem, env(safe-area-inset-right)) 0.625rem max(0.75rem, env(safe-area-inset-left));
-    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
 
   .socials {
@@ -678,8 +677,8 @@ nav:has(> .menu-header) {
   }
 
   .nav-auth .nav-auth-trigger.link {
-    flex: 1 1 100%;
-    width: 100%;
+    flex: 1 1 0;
+    width: auto;
     height: 2.75rem;
   }
 

@@ -19,6 +19,13 @@ describe('mobile sign-in layout', () => {
     expect(mobile).toMatch(/\.nav-auth\[data-auth-logged-in="true"\]\s+\.nav-auth-popover\s*\{[^}]*display:\s*none/);
   });
 
+  it('shows a compact, accessible Google icon beside the mobile sign-in button', () => {
+    const nav = readFileSync('src/components/Nav.astro', 'utf8');
+    expect(nav).toContain('class="nav-google-label"');
+    expect(mobile).toMatch(/\.nav-google-label\s*\{[^}]*position:\s*absolute/);
+    expect(mobile).toMatch(/\.nav-auth-popover a\s*\{[^}]*min-width:\s*2\.75rem;[^}]*min-height:\s*2\.75rem/);
+  });
+
   it('lifts the sign-in button on hover only where a real pointer exists, not on a sticky touch hover', () => {
     expect(css).toMatch(/@media\s*\(hover:\s*hover\)\s*\{[^}]*\.nav-auth \.nav-auth-trigger\.link:hover\s*\{[^}]*transform:\s*translateY\(-1px\)/);
     const base = css.slice(0, css.indexOf('@media (hover: hover)'));
