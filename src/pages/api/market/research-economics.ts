@@ -11,7 +11,11 @@ export const GET: APIRoute = async () => {
       headers: { 'X-Internal-Secret': INTERNAL_SECRET, Accept: 'application/json' },
     });
     if (!response.ok) return Response.json({ error: 'Portfolio return history unavailable' }, { status: response.status });
-    const payload = await response.json() as { history?: Array<{ date?: string; totalAssets?: number }> };
+    const payload = await response.json() as { history?: Array<{ date?: string; totalAssets?: number }>; returnHistory?: Array<{ date: string; returnPercent: number }> | null };
+    // Deposit-adjusted Taiwan + Schwab series; adding an account is not a return.
+    if (Array.isArray(payload.returnHistory) && payload.returnHistory.length) {
+      return Response.json({ history: payload.returnHistory.map(({ date, returnPercent }) => ({ date, returnPercent })) });
+    }
     const rows = (payload.history ?? []).filter(row => typeof row.date === 'string' && Number.isFinite(row.totalAssets) && row.totalAssets! > 0)
       .sort((a, b) => a.date!.localeCompare(b.date!));
     const baseline = rows[0]?.totalAssets;
