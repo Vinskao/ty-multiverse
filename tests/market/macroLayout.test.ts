@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MACRO_LEVERAGE_CHART, MACRO_TOP_CHARTS, MACRO_VALUATION_CHART, MACRO_MERGED_CHARTS, macroAxisPlan, macroChartNeedsSeparateAxes, macroChartTitle } from '../../src/scripts/market/macroLayout';
+import { MACRO_LEVERAGE_CHART, MACRO_US_LEVERAGE_CHART, MACRO_TOP_CHARTS, MACRO_VALUATION_CHART, MACRO_MERGED_CHARTS, macroAxisPlan, macroChartNeedsSeparateAxes, macroChartTitle } from '../../src/scripts/market/macroLayout';
 import { MACRO_GROWTH_CHARTS } from '../../src/scripts/market/macroGrowth';
 import i18n from '../../src/storages/i18n.json';
 
@@ -142,11 +142,28 @@ describe('margin leverage chart', () => {
     });
 });
 
+// 2026-12-09: U.S. margin leverage (FINRA) is a headline chart, beside the Taiwan leverage chart in the first row.
+describe('U.S. margin leverage chart', () => {
+    it('draws FINRA margin debt and the debt-to-free-credit ratio on two axes, labelled in both languages', () => {
+        expect(MACRO_US_LEVERAGE_CHART.codes).toEqual(['US_MARGIN_DEBT', 'US_MARGIN_DEBT_CREDIT_RATIO']);
+        for (const code of MACRO_US_LEVERAGE_CHART.codes) {
+            expect(MACRO_US_LEVERAGE_CHART.labels[code].zh).toBeTruthy();
+            expect(MACRO_US_LEVERAGE_CHART.labels[code].en).toBeTruthy();
+        }
+        expect(macroChartNeedsSeparateAxes([{ format: 'raw', unit: 'USD billion' }, { format: 'raw', unit: 'times' }])).toBe(true);
+    });
+
+    it('sits right next to the Taiwan leverage chart in the first row', () => {
+        const ids = MACRO_TOP_CHARTS.map((chart) => chart.id);
+        expect(ids.slice(0, 2)).toEqual(['tw-leverage', 'us-leverage']);
+    });
+});
+
 // 2026-11-17: the market P/E opens the macro page, above the leverage chart.
 describe('market valuation chart', () => {
     it('draws the market P/E alone, opens the macro page and is not drawn again inside a card', () => {
         expect(MACRO_VALUATION_CHART.codes).toEqual(['TW_MARKET_PE']);
-        expect(MACRO_TOP_CHARTS.map((chart) => chart.id)).toEqual(['csp-capex', 'tw-bias', 'tw-valuation', 'tw-leverage']);
+        expect(MACRO_TOP_CHARTS.map((chart) => chart.id)).toEqual(['tw-leverage', 'us-leverage', 'csp-capex', 'tw-bias', 'tw-valuation']);
         const inCards = Object.values(MACRO_MERGED_CHARTS).flatMap(chartCodes);
         expect(inCards).not.toContain('TW_MARKET_PE');
     });
@@ -155,18 +172,18 @@ describe('market valuation chart', () => {
 
 // 2026-11-18: the cloud providers' capital spending and operating cash flow open the macro page, above the P/E.
 describe('cloud provider capital spending chart', () => {
-    it('is first, draws spending against operating cash flow and names its own lines', async () => {
+    it('opens the second row (after the two leverage charts), draws spending against operating cash flow and names its own lines', async () => {
         const { MACRO_CSP_CHART } = await import('../../src/scripts/market/macroLayout');
-        expect(MACRO_TOP_CHARTS[0]).toBe(MACRO_CSP_CHART);
+        expect(MACRO_TOP_CHARTS[2]).toBe(MACRO_CSP_CHART);
         expect(MACRO_CSP_CHART.codes).toEqual(['CSP_CAPEX', 'CSP_OPERATING_CASH_FLOW']);
         for (const code of MACRO_CSP_CHART.codes) expect(MACRO_CSP_CHART.labels[code].zh && MACRO_CSP_CHART.labels[code].en).toBeTruthy();
     });
 });
 
 describe('TAIEX bias chart', () => {
-    it('is second and names every Taiwan and US series', async () => {
+    it('sits beside cloud spending in the second row and names every Taiwan and US series', async () => {
         const { MACRO_BIAS_CHART } = await import('../../src/scripts/market/macroLayout');
-        expect(MACRO_TOP_CHARTS[1]).toBe(MACRO_BIAS_CHART);
+        expect(MACRO_TOP_CHARTS[3]).toBe(MACRO_BIAS_CHART);
         expect(MACRO_BIAS_CHART.codes).toEqual(expect.arrayContaining(['TW_TAIEX_BIAS_20', 'TW_TAIEX_BIAS_60', 'TW_TAIEX_BIAS_120', 'TW_TAIEX_BIAS_240']));
         expect(MACRO_BIAS_CHART.codes).toHaveLength(12);
         for (const code of MACRO_BIAS_CHART.codes) expect(MACRO_BIAS_CHART.labels[code].zh && MACRO_BIAS_CHART.labels[code].en).toBeTruthy();

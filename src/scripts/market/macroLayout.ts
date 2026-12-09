@@ -22,6 +22,20 @@ export const MACRO_LEVERAGE_CHART = {
         en: 'TWSE margin loan balance (NT$ 100m, left) and the market-wide maintenance ratio (%, right; collateral value over margin loans). Brokers start margin calls near 130%; margin-call accounts are those below 130% (TWSE dashboard, outer right).' },
 } as const;
 
+/** 2026-12-09: U.S. margin leverage, beside the Taiwan leverage chart. FINRA monthly margin statistics: the debit balance
+ *  (USD billions, left axis) and the owner's 融資負債比 = debit ÷ (free credit in cash + margin accounts), in times (right
+ *  axis). maya-sawa sends the whole history (margin-account credit, and so the ratio, starts 2010-02). */
+export const MACRO_US_LEVERAGE_CHART = {
+    id: 'us-leverage', codes: ['US_MARGIN_DEBT', 'US_MARGIN_DEBT_CREDIT_RATIO'] as readonly string[],
+    labels: {
+        US_MARGIN_DEBT: { zh: '融資餘額（十億美元）', en: 'Margin debt (USD billions)' },
+        US_MARGIN_DEBT_CREDIT_RATIO: { zh: '融資負債比（倍）', en: 'Margin debt ÷ free credit (times)' },
+    } as Record<string, { zh: string; en: string }>,
+    title: { zh: '美股融資餘額與融資負債比', en: 'U.S. margin debt and margin-debt-to-free-credit ratio' },
+    note: { zh: 'FINRA 每月公布（約每月中旬公布上個月）。融資餘額為客戶融資帳戶借方餘額（左軸）；融資負債比 = 融資餘額 ÷（現金帳戶 + 融資帳戶的可用現金），右軸，數字越高代表手上現金相對借款越少、槓桿越密。比值自 2010 年 2 月起才有資料。',
+        en: 'Published monthly by FINRA (mid-month, for the prior month). Margin debt is the debit balance in customers’ margin accounts (left axis); the ratio is margin debt ÷ free credit balances in cash and margin accounts (right axis). Higher means less spare cash against borrowing. The ratio starts in February 2010.' },
+} as const;
+
 /** 2026-11-18: the very top of the macro page, the five big cloud providers' capital spending against their operating cash
  *  flow (SEC filings, USD billions per quarter). When the spending line passes the cash-flow line, the build-out is being paid
  *  for with borrowed or reserved money rather than the year's cash. Not part of any card, so it carries its own labels. */
@@ -61,7 +75,8 @@ export const MACRO_BIAS_CHART = {
 } as const;
 
 /** The charts that open the macro page, top to bottom. */
-export const MACRO_TOP_CHARTS = [MACRO_CSP_CHART, MACRO_BIAS_CHART, MACRO_VALUATION_CHART, MACRO_LEVERAGE_CHART] as const;
+/** 2026-12-09: the two leverage charts share the first row (the page grid has two columns), then the rest. */
+export const MACRO_TOP_CHARTS = [MACRO_LEVERAGE_CHART, MACRO_US_LEVERAGE_CHART, MACRO_CSP_CHART, MACRO_BIAS_CHART, MACRO_VALUATION_CHART] as const;
 
 /** 2026-11-16: above the borrowing charts, the two volatility indexes, Taiwan left and U.S. right. Each draws its stored
  *  daily closes with the live reading as today's last point (macroLive.ts), refreshed every minute. */

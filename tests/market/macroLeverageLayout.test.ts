@@ -25,11 +25,15 @@ it('falls back to one column on a phone', () => {
   expect(css).toMatch(/@media \(max-width: 760px\)[^\n]*\.macro-borrowing\s*\{\s*grid-template-columns:1fr/);
 });
 
-it('puts cloud spending and index bias in adjacent grid cells', () => {
+it('puts cloud spending and index bias in adjacent grid cells of one row', async () => {
   const script = readFileSync('src/scripts/index.ts', 'utf8');
   expect(script).not.toContain('macro-wide-card');
-  const layout = readFileSync('src/scripts/market/macroLayout.ts', 'utf8');
-  expect(layout).toContain('[MACRO_CSP_CHART, MACRO_BIAS_CHART,');
+  // 2026-12-09: the Taiwan and U.S. leverage charts take the first row; cloud spending and bias share the second.
+  const { MACRO_TOP_CHARTS } = await import('../../src/scripts/market/macroLayout');
+  const ids = MACRO_TOP_CHARTS.map((chart) => chart.id);
+  const at = ids.indexOf('csp-capex');
+  expect(at % 2).toBe(0);
+  expect(ids[at + 1]).toBe('tw-bias');
 });
 
 it('pairs Taiwan and US bias series by the selected moving-average window', async () => {

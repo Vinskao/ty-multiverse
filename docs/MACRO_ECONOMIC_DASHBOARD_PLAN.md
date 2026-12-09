@@ -669,3 +669,21 @@ flowchart LR
 - 股數用最新一份，所以回補的歷史日期有輕微誤差（增資、減資、新上市）；這是估計值，不等於證交所或其他網站的大盤本益比。
 - 啟用時往回補約 90 天，每次最多補 6 個交易日（最新的先補），假日回「無資料」後本程序不再重問；之後每個交易日自動累積。
 - 前端 `MACRO_VALUATION_CHART`（單線）排在 `MACRO_TOP_CHARTS` 第一張，其次是融資槓桿圖。
+
+## 美股融資餘額與融資負債比（2026-12-09）
+
+總經頁第一排改成兩張槓桿圖並排：左邊「台股融資餘額、融資維持率與追繳戶數」，右邊新增的「美股融資餘額與融資負債比」（`MACRO_US_LEVERAGE_CHART`）。雲端大廠資本支出和乖離率接著放第二排，最後是台股大盤本益比。
+
+- **融資負債比**＝FINRA 融資帳戶借方餘額 ÷（現金帳戶可用現金 ＋ 融資帳戶可用現金），單位是倍。2026-10 為 1,448,360 ÷（210,290 ＋ 212,890）≈ **3.42**。數字越高，代表手上現金相對借款越少、槓桿越密。
+- 來源是 FINRA 公開的 `margin-statistics.xlsx`，每月中旬公布上個月，一個檔案就有 1997 年至今的資料。融資帳戶可用現金要到 **2010-02** 才有，所以比值從那時開始畫；融資餘額本身從 1997 年就有。
+- 兩個序列（`US_MARGIN_DEBT` 十億美元、`US_MARGIN_DEBT_CREDIT_RATIO` 倍）列在 `FULL_HISTORY_CODES`，快照會送出完整歷史，不受一般 24–60 個月的視窗限制，才看得到 2021 年和 2026-06 兩次高峰。
+
+```mermaid
+flowchart LR
+  A[FINRA margin-statistics.xlsx<br/>每月] -->|maya-sawa _fetch_finra_margin 每日最多 1 次| B[parse_finra_margin_xlsx<br/>標準函式庫讀 xlsx]
+  B --> C[(記憶體快取 + 重啟副本<br/>US_MARGIN_DEBT / US_MARGIN_DEBT_CREDIT_RATIO)]
+  C -->|FULL_HISTORY_CODES 完整歷史| D[macro snapshot API]
+  D --> E[MACRO_TOP_CHARTS 第一排右側<br/>左軸十億美元、右軸倍]
+```
+
+開發方法：maya-sawa `tests/market/macro/test_market_macro_finra_margin.py` 用 FINRA 原檔 fixture（`tests/fixtures/macro/finra_margin_statistics.xlsx`）測比值 3.42、2010-02 之前只有餘額、只發一次請求、快照送完整歷史；前端 `tests/market/macroLayout.test.ts` 測兩條線、兩個軸、中英標籤，以及這張圖排在台股槓桿圖旁邊。檔案網址（`/sites/default/files/2021-03/...`）是 FINRA 從 2021 年用到現在的固定路徑；如果改版，收集會報 `finra_margin_response_incomplete`，圖上會保留快取 40 天。
