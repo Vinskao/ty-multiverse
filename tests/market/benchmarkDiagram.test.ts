@@ -36,6 +36,14 @@ describe('Taiwan semiconductor benchmark diagram', () => {
     expect(source).not.toContain('<details class="overview"');
   });
 
+  it('lets the diagram viewport shrink to its content while retaining its height limit', () => {
+    const source = readFileSync(resolve(process.cwd(), 'src/components/SemiconductorBenchmark.astro'), 'utf8');
+    const viewport = source.match(/\.overview :global\(\.market-research-diagram-viewport\)\s*\{([^}]+)\}/)?.[1] ?? '';
+    expect(viewport).not.toMatch(/(?:^|;)\s*height\s*:/);
+    const styles = readFileSync(resolve(process.cwd(), 'src/styles/index.css'), 'utf8');
+    expect(styles).toMatch(/\.market-research-diagram-viewport\s*\{[^}]*max-height:\s*70vh/);
+  });
+
   it('adds readable zoom controls after rendering the dense benchmark graph', async () => {
     const run = vi.fn(async ({ nodes }: { nodes: HTMLElement[] }) => {
       nodes[0].innerHTML = '<svg width="1800"></svg>';
