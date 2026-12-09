@@ -549,7 +549,7 @@ nav:has(> .menu-header) {
   .site-title {
     min-width: 0;
     flex: 1 1 auto;
-    font-size: clamp(1rem, 5vw, 1.35rem);
+    font-size: 1rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -714,9 +714,6 @@ nav:has(> .menu-header) {
     gap: 0.375rem;
   }
 
-  .lang-toggle-btn {
-    height: 1.9rem;
-  }
 }
 
 /* Admin-only items hidden by default */

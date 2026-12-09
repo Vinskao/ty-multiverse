@@ -29,3 +29,9 @@ it('keeps the account control a monochrome pill in both login states', () => {
     expect(css).toMatch(/\.nav-auth-trigger\s*\{[^}]*background:\s*var\(--gray-100\)/s);
     expect(css).toMatch(/\.nav-auth-trigger\s*\{[^}]*color:\s*var\(--gray-999\)/s);
 });
+
+it('keeps mobile brand and language control dimensions consistent across the 30em breakpoint', () => {
+    expect(css).toMatch(/\.site-title\s*\{[^}]*font-size:\s*1rem;/s);
+    expect(css).not.toMatch(/font-size:\s*clamp\(1rem,\s*5vw,\s*1\.35rem\)/);
+    expect(css).not.toMatch(/\.lang-toggle-btn\s*\{[^}]*height:\s*1\.9rem/s);
+});
