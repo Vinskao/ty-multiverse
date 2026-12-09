@@ -36,6 +36,21 @@ export function summaryLines(s: Snapshot, lang: 'zh' | 'en') {
   return lines;
 }
 
+/** Oldest-first polyline points for total and cash, scaled to a w×h box (shared y axis from 0). */
+export function chartPaths(snapshots: Snapshot[], w = 300, h = 80) {
+  const rows = [...snapshots].reverse();
+  if (rows.length < 2) return null;
+  const times = rows.map((s) => Date.parse(s.valuedAt));
+  const t0 = times[0], span = Math.max(times[times.length - 1] - t0, 1);
+  const max = Math.max(...rows.map((s) => s.totalValue), 1);
+  const pt = (t: number, v: number) => `${((t - t0) / span * w).toFixed(1)},${(h - v / max * h).toFixed(1)}`;
+  return {
+    total: rows.map((s, i) => pt(times[i], s.totalValue)).join(' '),
+    cash: rows.every((s) => s.cash !== null) ? rows.map((s, i) => pt(times[i], s.cash!)).join(' ') : null,
+    max,
+  };
+}
+
 export function parseAmount(raw: string): number | null {
   const cleaned = raw.replace(/[$,\s]/g, '');
   if (!cleaned) return null;
@@ -62,8 +77,22 @@ export function initBrokerAccount(root: Document, deps: Deps) {
     if (on) message.textContent = label;
   };
 
+  const chart = panel.querySelector<SVGSVGElement>('[data-broker-chart]');
+  let history: Snapshot[] = [];
+  const drawChart = () => {
+    if (!chart) return;
+    const paths = chartPaths(history);
+    chart.toggleAttribute('hidden', !paths);
+    if (!paths) return;
+    chart.querySelector('[data-line="total"]')!.setAttribute('points', paths.total);
+    chart.querySelector('[data-line="cash"]')!.setAttribute('points', paths.cash ?? '');
+    chart.querySelector('title')!.textContent = `${text[deps.lang()].total} / ${text[deps.lang()].cash} · max ${usd(paths.max)}`;
+  };
+
   const render = (latest: Snapshot | null) => {
     const t = text[deps.lang()];
+    if (latest && history[0]?.valuedAt !== latest.valuedAt) history = [latest, ...history];
+    drawChart();
     summary.replaceChildren();
     if (!latest) { message.textContent = t.empty; return; }
     for (const { label, value } of summaryLines(latest, deps.lang())) {
@@ -82,7 +111,9 @@ export function initBrokerAccount(root: Document, deps: Deps) {
       if (!response.ok) throw new Error();
       panel!.hidden = false;
       message.textContent = '';
-      render((await response.json()).latest);
+      const body = await response.json();
+      history = body.snapshots || [];
+      render(body.latest);
     } catch {
       panel!.hidden = false;
       message.textContent = t.error;

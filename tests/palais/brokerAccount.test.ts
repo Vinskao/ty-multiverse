@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAmount, summaryLines } from '../../src/scripts/palais/brokerAccount';
+import { chartPaths, parseAmount, summaryLines } from '../../src/scripts/palais/brokerAccount';
 
 describe('brokerAccount', () => {
   it('parses amounts copied from the app', () => {
@@ -18,6 +18,14 @@ describe('brokerAccount', () => {
     expect(lines[1].value).toBe('$10,000.00');
     expect(lines[2].value).toBe('$7,500.00 (75.0%)');
     expect(lines[3].value).toBe('$2,500.00 (25.0%)');
+  });
+
+  it('draws oldest-first lines on a shared axis, none for a single point', () => {
+    const snap = (valuedAt: string, totalValue: number, cash: number) =>
+      ({ accountMask: '', valuedAt, totalValue, cash, holdings: totalValue - cash, source: 'manual' });
+    const newestFirst = [snap('2026-12-10T00:00:00Z', 200, 100), snap('2026-12-09T00:00:00Z', 100, 50)];
+    expect(chartPaths(newestFirst, 100, 10)).toEqual({ total: '0.0,5.0 100.0,0.0', cash: '0.0,7.5 100.0,5.0', max: 200 });
+    expect(chartPaths(newestFirst.slice(0, 1))).toBeNull();
   });
 
   it('omits cash and holdings when cash is unknown', () => {

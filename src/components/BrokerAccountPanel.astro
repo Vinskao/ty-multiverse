@@ -4,6 +4,12 @@
   <h3 id="broker-account-heading" data-i18n="brokerAccount.title">嘉信 Schwab 帳戶</h3>
   <p data-broker-message role="status"></p>
   <dl class="broker-account-summary" data-broker-summary></dl>
+  <svg class="broker-account-chart" data-broker-chart viewBox="0 0 300 80" preserveAspectRatio="none" role="img" hidden>
+    <title></title>
+    <polyline data-line="total" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+    <polyline data-line="cash" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" />
+  </svg>
+  <p class="broker-account-legend"><span data-i18n="brokerAccount.legendTotal">— 總值</span>　<span class="is-cash" data-i18n="brokerAccount.legendCash">‑ ‑ 現金</span></p>
   <form class="broker-account-form" data-broker-form>
     <label><span data-i18n="brokerAccount.total">總值（淨清倉價值）</span>
       <input name="totalValue" inputmode="decimal" autocomplete="off" required placeholder="0.00" /></label>
@@ -21,6 +27,10 @@
   .broker-account-summary { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 .75rem; }
   .broker-account-summary dt { opacity: .7; }
   .broker-account-summary dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .broker-account-chart { display: block; width: 100%; height: 5rem; margin: 0 0 .25rem; overflow: visible; }
+  .broker-account-chart[hidden], .broker-account-chart[hidden] + .broker-account-legend { display: none; }
+  .broker-account-legend { font-size: .8em; opacity: .75; }
+  .broker-account-legend .is-cash { color: #3b82f6; }
   .broker-account-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
   .broker-account-form label { display: grid; gap: .2rem; flex: 1 1 10rem; font-size: .85em; }
   .broker-account-form input { min-width: 0; padding: .35rem .5rem; border: 1px solid #8886; border-radius: 6px; background: transparent; color: inherit; }
