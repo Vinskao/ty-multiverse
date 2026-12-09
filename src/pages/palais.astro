@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import DiaryPanel from "../components/DiaryPanel.astro";
+import BrokerAccountPanel from "../components/BrokerAccountPanel.astro";
 import SsoSyncPanel from "../components/SsoSyncPanel.astro";
 import AiVisibilityPanel from "../components/AiVisibilityPanel.astro";
 import Clutches from "../components/Clutches.html";
@@ -72,6 +73,7 @@ if (!isLoggedIn) {
         <Clutches />
       </details>
 
+      <BrokerAccountPanel />
       <SsoSyncPanel />
 
       <script>

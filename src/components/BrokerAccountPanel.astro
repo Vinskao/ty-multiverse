@@ -1,0 +1,45 @@
+---
+---
+<section class="broker-account" data-broker-account="schwab" aria-labelledby="broker-account-heading" hidden>
+  <h3 id="broker-account-heading" data-i18n="brokerAccount.title">嘉信 Schwab 帳戶</h3>
+  <p data-broker-message role="status"></p>
+  <dl class="broker-account-summary" data-broker-summary></dl>
+  <form class="broker-account-form" data-broker-form>
+    <label><span data-i18n="brokerAccount.total">總值（淨清倉價值）</span>
+      <input name="totalValue" inputmode="decimal" autocomplete="off" required placeholder="0.00" /></label>
+    <label><span data-i18n="brokerAccount.cash">現金（現金轉存計劃賬戶）</span>
+      <input name="cash" inputmode="decimal" autocomplete="off" placeholder="0.00" /></label>
+    <label><span data-i18n="brokerAccount.mask">帳號末 4 碼</span>
+      <input name="accountMask" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="off" /></label>
+    <button type="submit" class="btn is-primary is-sm" data-i18n="brokerAccount.sync">同步</button>
+  </form>
+</section>
+
+<style is:global>
+  .broker-account { min-width: 0; margin-block-end: var(--gap-l); }
+  .broker-account h3, .broker-account p { margin: 0 0 .5rem; }
+  .broker-account-summary { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 .75rem; }
+  .broker-account-summary dt { opacity: .7; }
+  .broker-account-summary dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .broker-account-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+  .broker-account-form label { display: grid; gap: .2rem; flex: 1 1 10rem; font-size: .85em; }
+  .broker-account-form input { min-width: 0; padding: .35rem .5rem; border: 1px solid #8886; border-radius: 6px; background: transparent; color: inherit; }
+  .broker-account[aria-busy="true"] [data-broker-message]::before {
+    content: ''; display: inline-block; width: .8em; height: .8em; margin-inline-end: .5em; border: 2px solid #8886;
+    border-top-color: currentColor; border-radius: 50%; animation: broker-spin .7s linear infinite;
+  }
+  @keyframes broker-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .broker-account[aria-busy="true"] [data-broker-message]::before { animation: none; } }
+</style>
+
+<script>
+  import { initBrokerAccount } from '../scripts/palais/brokerAccount';
+  const start = () => initBrokerAccount(document, {
+    fetch: window.fetch.bind(window),
+    token: () => localStorage.getItem('token') || localStorage.getItem('accessToken'),
+    lang: () => (document.documentElement.lang.startsWith('zh') ? 'zh' : 'en'),
+    base: (import.meta.env.BASE_URL || '/').replace(/\/$/, ''),
+  });
+  document.addEventListener('astro:page-load', start);
+  start();
+</script>

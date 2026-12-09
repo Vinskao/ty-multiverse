@@ -100,6 +100,13 @@
     "palais": { "en": "Palais", "zh": "皇宮" },
     "socials": { "en": "Social media", "zh": "社群連結" }
   },
+  "brokerAccount": {
+    "title": { "en": "Schwab account", "zh": "嘉信 Schwab 帳戶" },
+    "total": { "en": "Total (liquidation value)", "zh": "總值（淨清倉價值）" },
+    "cash": { "en": "Cash (cash sweep)", "zh": "現金（現金轉存計劃賬戶）" },
+    "mask": { "en": "Account last 4 digits", "zh": "帳號末 4 碼" },
+    "sync": { "en": "Sync", "zh": "同步" }
+  },
   "ssoSync": {
     "title": { "en": "Sign-in accounts for people", "zh": "人員登入帳號" },
     "hint": { "en": "Create accounts for people who have an email. New accounts have no roles; the person sets a password and TOTP at first sign-in.", "zh": "替有 email 的人員建立帳號。新帳號沒有任何角色，第一次登入時自行設定密碼與 TOTP。" },
