@@ -104,6 +104,7 @@
     "title": { "en": "Schwab account", "zh": "嘉信 Schwab 帳戶" },
     "total": { "en": "Total (liquidation value)", "zh": "總值（淨清倉價值）" },
     "cash": { "en": "Cash (cash sweep)", "zh": "現金（現金轉存計劃賬戶）" },
+    "valuedAt": { "en": "As of (time on the screenshot; blank = now)", "zh": "資料時間（截圖上的時間，留空＝現在）" },
     "mask": { "en": "Account last 4 digits", "zh": "帳號末 4 碼" },
     "sync": { "en": "Sync", "zh": "同步" },
     "legendTotal": { "en": "— Total", "zh": "— 總值" },

@@ -58,6 +58,12 @@ export function parseAmount(raw: string): number | null {
   return Number.isFinite(n) && n >= 0 ? n : NaN;
 }
 
+/** The datetime-local box gives "2026-12-10T23:59" (no zone); the backend reads that as Taipei time. Blank means "now". */
+export function valuedAtFromInput(raw: string): string | undefined {
+  const value = raw.trim();
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value) ? value : undefined;
+}
+
 export function initBrokerAccount(root: Document, deps: Deps) {
   const panel = root.querySelector<HTMLElement>('[data-broker-account]');
   const token = deps.token();
@@ -134,7 +140,7 @@ export function initBrokerAccount(root: Document, deps: Deps) {
     try {
       const response = await deps.fetch(`${url}`, {
         method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ totalValue, cash, accountMask: String(data.get('accountMask') || '') }),
+        body: JSON.stringify({ totalValue, cash, accountMask: String(data.get('accountMask') || ''), valuedAt: valuedAtFromInput(String(data.get('valuedAt') || '')) }),
         signal: AbortSignal.timeout(30000),
       });
       const body = await response.json().catch(() => ({}));
