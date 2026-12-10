@@ -503,11 +503,12 @@
   "圖片規格": "Image spec",
   "畫布": "Canvas",
   "腳底": "Feet",
-  "頭頂": "Head top",
-  "臉寬": "Face width",
   "位置": "Position",
-  "臉置中，武器與道具不算身高": "Face centred; weapons and props do not count towards height",
   "給 AI 的指令": "Prompt for the AI",
   "複製指令": "Copy prompt",
-  "透明背景 PNG": "Transparent PNG"
+  "透明背景 PNG": "Transparent PNG",
+  "眼睛": "Eyes",
+  "頭部": "Head",
+  "眼睛到下巴，誤差 0": "eye line to chin, zero tolerance",
+  "臉置中，頭髮、帽子、武器與道具都不算": "Face centred; hair, hats, weapons and props do not count"
 }

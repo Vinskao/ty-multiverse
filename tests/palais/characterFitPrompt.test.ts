@@ -6,7 +6,7 @@ describe('character fit prompt', () => {
   const prompt = characterFitPrompt();
 
   it('carries the measured spec numbers', () => {
-    expect(CHARACTER_SPEC).toMatchObject({ canvasW: 3478, canvasH: 6423, feetY: 6328, faceW: 412, pxPerCm: 22.67, pxOffset: 259 });
+    expect(CHARACTER_SPEC).toMatchObject({ canvasW: 3478, canvasH: 6423, feetY: 6328, eyeFeetPerCm: 21.17, eyeFeetOffset: 189, headPerCm: 0.513, headOffset: 168 });
     expect(prompt).toContain('3478');
     expect(prompt).toContain('6328');
   });
@@ -15,7 +15,8 @@ describe('character fit prompt', () => {
     expect(prompt).toContain('memberMain');            // read/write the sheet row
     expect(prompt).toContain('heightCm');
     expect(prompt).toContain('fit_character.py');      // normalise with the script
-    expect(prompt).toContain('--allow-off-spec');      // only after checking the preview
+    expect(prompt).not.toContain('--allow-off-spec');  // zero tolerance: the script fixes the head itself
+    expect(prompt).toContain('head_resized');
     expect(prompt).toContain('_fit-preview');          // owner reviews the preview
     expect(prompt).toMatch(/不要執行\s*push-people/);   // owner pushes after review
     expect(prompt).toContain('Lily Palais');
@@ -31,8 +32,8 @@ describe('character fit prompt', () => {
   it.runIf(existsSync(py))('matches fit_character.py constants', () => {
     const src = readFileSync(py, 'utf8');
     expect(src).toContain(`FEET_Y = ${CHARACTER_SPEC.feetY}`);
-    expect(src).toContain(`FACE_W = ${CHARACTER_SPEC.faceW}`);
-    expect(src).toContain(`PX_PER_CM, PX_OFFSET = ${CHARACTER_SPEC.pxPerCm}, ${CHARACTER_SPEC.pxOffset}`);
+    expect(src).toContain(`PX_PER_CM, PX_OFFSET = ${CHARACTER_SPEC.eyeFeetPerCm}, ${CHARACTER_SPEC.eyeFeetOffset}`);
+    expect(src).toContain(`HEAD_PER_CM, HEAD_OFFSET = ${CHARACTER_SPEC.headPerCm}, ${CHARACTER_SPEC.headOffset}`);
     expect(src).toContain(`CANVAS_W, CANVAS_H = ${CHARACTER_SPEC.canvasW}, ${CHARACTER_SPEC.canvasH}`);
   });
 });

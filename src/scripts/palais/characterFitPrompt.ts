@@ -4,10 +4,10 @@ export const CHARACTER_SPEC = {
   canvasW: 3478,
   canvasH: 6423,
   feetY: 6328,
-  faceW: 412,
-  headTolerance: 0.15,
-  pxPerCm: 22.67,
-  pxOffset: 259,
+  eyeFeetPerCm: 21.17,
+  eyeFeetOffset: 189,
+  headPerCm: 0.513,
+  headOffset: 168,
   sheetId: '1c2qmd31ploQ4cX-2FtuJ3oimw3Q_h43ktksjxfHbW1k',
   charactersDir: 'C:\\Users\\VinsKao\\Pictures\\images\\characters',
   script: 'F:\\002-workspace\\ty-multiverse\\peoplesystem-terraform-oke\\scripts\\fit_character.py',
@@ -29,22 +29,20 @@ export function characterFitPrompt(): string {
    - 存到暫存位置，不要直接放進角色資料夾。
 
 3. 對齊規格（用腳本，不要自己縮放）
-   第一次使用先安裝：python -m pip install pillow numpy opencv-python
+   第一次使用先安裝：python -m pip install pillow numpy opencv-python mediapipe
    執行：
    python "${s.script}" <去背後的圖> --name <name> --height <heightCm>
-   腳本會依 sheet 身高縮放，把腳底放在 y=${s.feetY}、臉置中，輸出 ${s.canvasW}×${s.canvasH} 透明 PNG 到
+   腳本會依 sheet 身高縮放（眼睛到腳底），頭部大小也依身高精確調整（眼睛到下巴，誤差 0），把腳底放在 y=${s.feetY}、臉置中，輸出 ${s.canvasW}×${s.canvasH} 透明 PNG 到
    ${s.charactersDir}\\<name>.png，並把預覽圖放到 ${s.charactersDir}\\_fit-preview\\<name>.jpg。
 
 4. 看腳本回報（JSON）
-   - exit 0：完成。
-   - exit 2：head_ratio 超出 ±${Math.round(s.headTolerance * 100)}%，代表頭和身體的比例不合。先打開 _fit-preview 預覽圖：
-     - 頭明顯太大或太小：照 fix 欄位的說明，保持頭部大小，把身體（脖子到腳）拉長或縮短後重跑。
-     - 預覽看起來正常（常見原因是臉部偵測框到頭髮）：加上 --allow-off-spec 重跑，並在回報裡說明。
-   - exit 3：輸入有問題（找不到正面的臉、背景不是透明或單色、已有同名檔）。依 error 修正；已有同名檔時先問使用者，同意後才加 --force（舊檔會自動備份到 _fit-backup）。
+   - exit 0：完成。head_px_before 是原圖頭部大小，head_resized 是腳本自動縮放頭部的倍率，不需要你再改頭。
+   - exit 3：依 error 修正後重跑。常見原因：找不到正面的臉、背景不是透明或單色、頭部差太多無法自動修正（超過 ±25%，請重新生成頭部比例較正常的圖）、已有同名檔（先問使用者，同意後才加 --force，舊檔會自動備份到 _fit-backup）。
+   - 打開 _fit-preview 預覽圖確認：黃線是眼睛、紅線是下巴、藍線是腳底；臉和服裝沒有變形。
 
 5. 回報給使用者
-   列出每個角色：name、寫入的 sheet 列號、heightCm／weightKg、head_ratio、是否用了 --allow-off-spec、輸出檔與預覽圖的路徑。
+   列出每個角色：name、寫入的 sheet 列號、heightCm／weightKg、head_px_before → head_px、head_resized、輸出檔與預覽圖的路徑。
    不要執行 push-people；使用者檢核通過後會自己上傳。
 
-規格（${s.canvasW}×${s.canvasH} 透明 PNG）：腳底 y=${s.feetY}；頭頂 y = ${s.feetY} − (${s.pxPerCm} × 身高cm + ${s.pxOffset})；臉寬約 ${s.faceW} px；武器與道具不算身高。`;
+規格（${s.canvasW}×${s.canvasH} 透明 PNG）：腳底 y=${s.feetY}；眼睛 y = ${s.feetY} − (${s.eyeFeetPerCm} × 身高cm + ${s.eyeFeetOffset})；頭部（眼睛到下巴）= ${s.headPerCm} × 身高cm + ${s.headOffset} px；頭髮、帽子、武器與道具都不算。`;
 }
