@@ -244,6 +244,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
     if (group) rows.append(infoRow(t('faction'), group));
 
     const portrait = el('img', 'profile-portrait');
+    portrait.dataset.person = current.name;
     setPersonName(portrait, current);
     portrait.src = imageUrl(current.name);
     portrait.addEventListener('error', () => { portrait.hidden = true; });

@@ -23,6 +23,12 @@ describe('group page opens the profile panel', () => {
 });
 
 describe('profile panel layering and layout', () => {
+  it('gives the portrait more space and trims the transparent padding in Sora’s asset', () => {
+    expect(panelScript).toContain('portrait.dataset.person = current.name');
+    expect(css).toMatch(/\.profile-portrait\s*\{[^}]*height: min\(36dvh, 320px\)/);
+    expect(css).toMatch(/\.profile-picture:has\(\.profile-portrait\[data-person="Sora"\]:not\(\[hidden\]\)\)\s*\{[^}]*overflow: hidden/);
+    expect(css).toMatch(/\.profile-portrait\[data-person="Sora"\]\s*\{[^}]*height: 164%/);
+  });
   it('opens the profile as a native modal above the page overlays', () => {
     expect(panelScript).toContain('root.showModal()');
     expect(panelScript).toContain("root.addEventListener('cancel'");

@@ -80,10 +80,17 @@ body.profile-open { overflow: hidden; }
   margin: 0 0 14px; font-size: 0.9rem; line-height: 1.5; color: var(--profile-muted);
   display: -webkit-box; -webkit-line-clamp: 5; line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
 }
-.profile-picture { flex: none; padding-inline: 20px; }
+.profile-picture { flex: none; padding-inline: 12px; }
 .profile-portrait {
-  display: block; width: 100%; height: min(24dvh, 240px);
-  object-fit: contain; object-position: center; margin-bottom: 12px;
+  display: block; width: 100%; height: min(36dvh, 320px);
+  object-fit: contain; object-position: center; margin-bottom: 4px;
+}
+/* Sora.png has a tall transparent area above the character. Frame its visible bounds. */
+.profile-picture:has(.profile-portrait[data-person="Sora"]:not([hidden])) {
+  position: relative; height: min(34dvh, 300px); overflow: hidden;
+}
+.profile-portrait[data-person="Sora"] {
+  position: absolute; inset: auto 0 -4%; height: 164%; margin: 0;
 }
 .profile-portrait[hidden] { display: none; }
 
