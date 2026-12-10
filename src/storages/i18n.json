@@ -118,6 +118,8 @@
   "palaisTools": {
     "admin": { "en": "Administration", "zh": "管理後台" },
     "clutches": { "en": "File tools", "zh": "檔案轉換" },
+    "characterFit": { "en": "New character", "zh": "新角色建檔" },
+    "characterFitDesc": { "en": "Image spec and AI prompt to add a character", "zh": "角色圖規格與 AI 指令，交給 AI 建角色" },
     "adminDesc": { "en": "Accounts, roles and sign-in settings", "zh": "帳號、角色與登入設定" },
     "clutchesDesc": { "en": "Batch convert images and text files", "zh": "批次轉換圖片與文字檔" },
     "fileSummary": { "en": "Local file tools", "zh": "本機檔案轉換" },

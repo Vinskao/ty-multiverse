@@ -57,12 +57,14 @@ if (!isLoggedIn) {
               class={`module-button module-button--${key}`}
               {...(key === "admin"
                 ? { "data-palais-admin": true, hidden: true, target: "_blank", rel: "noopener noreferrer" }
-                : { "data-palais-open-tools": true })}
+                : key === "characterFit"
+                  ? { "data-palais-character-fit": true }
+                  : { "data-palais-open-tools": true })}
             >
               <span class="module-button-index" aria-hidden="true">{String(palaisModules(username!).length + index + 1).padStart(2, "0")}</span>
               <span class="module-button-title" data-i18n={`palaisTools.${key}`}>{toolText[key].en}</span>
               <span class="module-button-desc" data-i18n={`palaisTools.${key}Desc`}>{toolText[`${key}Desc`].en}</span>
-              <span class="module-button-arrow" aria-hidden="true">{key === "admin" ? "↗" : "↓"}</span>
+              <span class="module-button-arrow" aria-hidden="true">{key === "admin" ? "↗" : key === "characterFit" ? "→" : "↓"}</span>
             </a>
           ))
         }

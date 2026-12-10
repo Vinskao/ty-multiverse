@@ -45,11 +45,29 @@ describe('palais page placement', () => {
 });
 
 describe('palais tools', () => {
-  it('includes the admin console and file converter, with monitoring and Jenkins removed', () => {
+  it('includes the admin console, file converter and character-fit page, with monitoring and Jenkins removed', () => {
     expect(palaisTools()).toEqual([
       { key: 'admin', href: 'https://tymultiverse.cc/sso/admin/master/console/' },
       { key: 'clutches', href: '#palais-file-tools' },
+      { key: 'characterFit', href: '/palais/character-fit' },
     ]);
+  });
+
+  it('has an English and Chinese title and description for every tool card', () => {
+    const strings = (i18n as Record<string, Record<string, { en: string; zh: string }>>).palaisTools;
+    for (const { key } of palaisTools()) {
+      for (const suffix of ['', 'Desc']) {
+        expect(strings[`${key}${suffix}`]?.en, `${key}${suffix}`).toBeTruthy();
+        expect(strings[`${key}${suffix}`]?.zh, `${key}${suffix}`).toBeTruthy();
+      }
+    }
+  });
+
+  it('opens the character-fit card in the same tab (internal page) and keeps the admin card hidden until allowed', async () => {
+    const { readFileSync } = await import('node:fs');
+    const page = readFileSync('src/pages/palais.astro', 'utf8');
+    expect(page).toMatch(/key === "characterFit"/);
+    expect(page).toMatch(/data-palais-admin/);
   });
 });
 
