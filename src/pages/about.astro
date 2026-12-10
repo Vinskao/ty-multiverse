@@ -209,6 +209,8 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
             <h2>{lang === "zh" ? "創辦人的話" : "A message from the founder"}</h2>
             <div class="founder-video"><video autoplay preload="auto" playsinline aria-label={lang === "zh" ? "創辦人高天逸的話" : "A message from founder Tianyi Kao"}>
               <source src="/assets/media/founder-message.mp4" type="video/mp4" />
+              <track kind="subtitles" src="/assets/media/founder-message.en.vtt" srclang="en" label="English" default={lang !== "zh"} />
+              <track kind="subtitles" src="/assets/media/founder-message.zh-Hant.vtt" srclang="zh-Hant" label="中文" default={lang === "zh"} />
               {lang === "zh" ? "您的瀏覽器不支援影片播放。" : "Your browser does not support video playback."}
             </video>
             </div>
@@ -913,10 +915,17 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
     </main>
     <!-- Global language manager -->
     <script>
+      import { showCaptions } from "../scripts/about/founderCaptions";
+
       function initFounderVideo() {
         const video = document.querySelector<HTMLVideoElement>(".founder-video video");
         if (!video || video.dataset.bound) return;
         video.dataset.bound = "true";
+        // Captions follow the page language, also when it is switched without a reload.
+        const sync = () => showCaptions(video, document.documentElement.lang);
+        sync();
+        video.textTracks.addEventListener?.("addtrack", sync);
+        new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
         // Autoplay once, no controls. Browsers block unmuted autoplay, so retry muted.
         video.play().catch(() => { video.muted = true; void video.play().catch(() => {}); });
       }

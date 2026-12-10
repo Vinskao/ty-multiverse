@@ -2520,3 +2520,4 @@ main.about.about-mono > * {
 }
 
 .about-mono .founder-video { position:relative; width:min(100%, 22rem); }
+.founder-video video::cue { font-size:.8rem; line-height:1.35; color:#fff; background:rgb(0 0 0 / .72); }
