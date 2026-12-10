@@ -40,9 +40,16 @@ export function characterFitPrompt(): string {
    - exit 3：依 error 修正後重跑。常見原因：找不到正面的臉、背景不是透明或單色、頭部差太多無法自動修正（超過 ±25%，請重新生成頭部比例較正常的圖）、已有同名檔（先問使用者，同意後才加 --force，舊檔會自動備份到 _fit-backup）。
    - 打開 _fit-preview 預覽圖確認：黃線是眼睛、紅線是下巴、藍線是腳底；臉和服裝沒有變形。
 
-5. 回報給使用者
+5. 回報給使用者，等檢核
    列出每個角色：name、寫入的 sheet 列號、heightCm／weightKg、head_px_before → head_px、head_resized、輸出檔與預覽圖的路徑。
-   不要執行 push-people；使用者檢核通過後會自己上傳。
+   sheet 不用手動同步：Apps Script 每 10 分鐘會把 memberMain 的變動寫進資料庫。
+
+6. 使用者說 OK（或「上傳」）之後才上傳
+   push-people 需要使用者手機的 6 位數驗證碼，你無法輸入，所以不要在自己的終端機直接執行（會卡在驗證碼提示）。
+   改成開一個新的 PowerShell 視窗讓使用者輸入驗證碼：
+   Start-Process pwsh -ArgumentList '-NoExit','-Command','push-people'
+   （找不到 pwsh 就把 pwsh 換成 powershell。）告訴使用者在新視窗輸入驗證碼，並提醒上傳後到 /palais/group 按「刷新圖片」。
+   每次使用者說 OK 都是一次新的上傳；使用者沒說 OK 之前絕對不要上傳。
 
 規格（${s.canvasW}×${s.canvasH} 透明 PNG）：腳底 y=${s.feetY}；眼睛 y = ${s.feetY} − (${s.eyeFeetPerCm} × 身高cm + ${s.eyeFeetOffset})；頭部（眼睛到下巴）= ${s.headPerCm} × 身高cm + ${s.headOffset} px；頭髮、帽子、武器與道具都不算。`;
 }

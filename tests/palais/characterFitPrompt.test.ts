@@ -18,7 +18,9 @@ describe('character fit prompt', () => {
     expect(prompt).not.toContain('--allow-off-spec');  // zero tolerance: the script fixes the head itself
     expect(prompt).toContain('head_resized');
     expect(prompt).toContain('_fit-preview');          // owner reviews the preview
-    expect(prompt).toMatch(/不要執行\s*push-people/);   // owner pushes after review
+    // upload only after the owner says OK, in a new window where the owner types the TOTP code
+    expect(prompt).toContain("Start-Process pwsh -ArgumentList '-NoExit','-Command','push-people'");
+    expect(prompt).toContain('使用者沒說 OK 之前絕對不要上傳');
     expect(prompt).toContain('Lily Palais');
   });
 
