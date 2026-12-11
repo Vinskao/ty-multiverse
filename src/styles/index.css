@@ -2429,3 +2429,40 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .foreign-flow-strip[data-tone="sell"] .foreign-flow-badge { background:#2f8f6b; color:#fff; }
 .foreign-flow-strip[data-big="true"] { border-color:currentColor; font-weight:600; }
 .foreign-flow-text { min-width:0; overflow-wrap:anywhere; }
+
+/* 多空轉折 card (scripts/market/trendTurn.ts). Taiwan colours: bull red, bear green. */
+.trend-turn { --tt-bull:#c8453f; --tt-bear:#2f8f6b; --tt-neutral:var(--gray-500); display:grid; gap:.8rem; padding:1rem 1.1rem; border-radius:1rem; border:2px solid var(--tt-neutral); background:color-mix(in srgb, var(--gray-800) 40%, transparent); color:var(--gray-100); }
+.trend-turn[hidden] { display:none; }
+.trend-turn[data-state="bull"] { border-color:var(--tt-bull); background:color-mix(in srgb, var(--tt-bull) 10%, var(--gray-999)); }
+.trend-turn[data-state="bear"] { border-color:var(--tt-bear); background:color-mix(in srgb, var(--tt-bear) 10%, var(--gray-999)); }
+.trend-turn[data-state="turning"] { border-color:#c9a227; background:color-mix(in srgb, #c9a227 8%, var(--gray-999)); }
+.trend-turn-loading { display:flex; align-items:center; gap:.6rem; color:var(--gray-300); font-size:.9rem; }
+.trend-turn-loading .spinner { width:1rem; height:1rem; border:2px solid var(--gray-600); border-top-color:var(--gray-200); border-radius:50%; animation:tt-spin .8s linear infinite; }
+@keyframes tt-spin { to { transform:rotate(360deg); } }
+.trend-turn-head { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .9rem; }
+.trend-turn-badge { padding:.25rem .9rem; border-radius:999px; font-size:1.15rem; font-weight:800; color:#fff; background:var(--tt-neutral); }
+.trend-turn[data-state="bull"] .trend-turn-badge { background:var(--tt-bull); }
+.trend-turn[data-state="bear"] .trend-turn-badge { background:var(--tt-bear); }
+.trend-turn[data-state="turning"] .trend-turn-badge { background:#c9a227; color:#1a1a1a; }
+.trend-turn-summary { font-weight:600; }
+.trend-turn-asof { margin-left:auto; color:var(--gray-300); font-size:.85rem; }
+.trend-turn-levels { display:flex; flex-wrap:wrap; gap:.45rem; margin:0; padding:0; list-style:none; }
+.trend-turn-levels li { display:flex; align-items:baseline; gap:.35rem; padding:.3rem .65rem; border-radius:.6rem; border:1px solid var(--gray-700); font-size:.85rem; }
+.trend-turn-levels li strong { font-size:1rem; font-variant-numeric:tabular-nums; }
+.trend-turn-levels li em { font-style:normal; font-size:.8rem; }
+.trend-turn-levels li.is-above em { color:var(--tt-bull); }
+.trend-turn-levels li.is-below em { color:var(--tt-bear); }
+.trend-turn-levels li.is-key { border-width:2px; border-color:var(--gray-300); font-weight:700; }
+.trend-turn-rows { display:grid; gap:.35rem; margin:0; padding:0; list-style:none; }
+.trend-turn-rows li { display:grid; grid-template-columns:auto 7rem 1fr; grid-template-areas:"side name detail" ". . rule"; gap:.15rem .7rem; align-items:baseline; padding:.45rem .6rem; border-radius:.6rem; background:color-mix(in srgb, var(--gray-800) 35%, transparent); font-size:.9rem; }
+.trend-turn-side { grid-area:side; min-width:3rem; text-align:center; padding:.05rem .5rem; border-radius:999px; font-size:.8rem; font-weight:700; color:#fff; background:var(--tt-neutral); }
+.trend-turn-rows li[data-side="bull"] .trend-turn-side { background:var(--tt-bull); }
+.trend-turn-rows li[data-side="bear"] .trend-turn-side { background:var(--tt-bear); }
+.trend-turn-name { grid-area:name; font-weight:700; }
+.trend-turn-detail { grid-area:detail; min-width:0; overflow-wrap:anywhere; }
+.trend-turn-rule { grid-area:rule; color:var(--gray-400); font-size:.78rem; }
+.trend-turn-missing { margin:0; color:var(--gray-400); font-size:.78rem; }
+@media (max-width:640px) {
+  .trend-turn-rows li { grid-template-columns:auto 1fr; grid-template-areas:"side name" "detail detail" "rule rule"; }
+  .trend-turn-asof { margin-left:0; }
+}

@@ -1,0 +1,100 @@
+// Home card: has the TAIEX turned bull->bear or bear->bull? The backend judges each condition (maya-sawa docs/TREND_TURN.md);
+// this module only words and lays it out. Colours follow the site's Taiwan convention: bull red, bear green.
+export type Side = 'bull' | 'bear' | 'neutral';
+export interface TrendSignal { key: string; name: string; side: Side; detail: string; detailEn?: string; bearRule: string; bullRule: string }
+export interface TrendAverage { label: string; level: number; distancePct: number; above: boolean }
+export interface TrendTurn {
+  state: 'bull' | 'bear' | 'turning' | 'unavailable';
+  levels: { date: string; close: number; averages: Record<string, TrendAverage>; high60: { date: string; level: number }; low60: { date: string; level: number } } | null;
+  signals: TrendSignal[]; counts: { bear: number; bull: number }; verdictCount?: number; missing?: string[];
+}
+
+const STATE = {
+  bull: { zh: '多頭', en: 'Bull' }, bear: { zh: '空頭', en: 'Bear' }, turning: { zh: '轉折觀察', en: 'Turning — watch' },
+} as const;
+const SIDE = { bull: { zh: '偏多', en: 'Bull' }, bear: { zh: '偏空', en: 'Bear' }, neutral: { zh: '中性', en: 'Neutral' } } as const;
+const NAME_EN: Record<string, string> = {
+  annual: '240-day line', averages: 'Moving averages', volume: 'Price & volume', foreignCash: 'Foreign cash',
+  foreignFutures: 'Foreign futures', margin: 'Margin loans',
+};
+const RULE_EN: Record<string, [string, string]> = {
+  annual: ['Close below the 240-day line', 'Close back above it'],
+  averages: ['Below the 20, 60 and 240-day lines', 'Above all three'],
+  volume: ['Rebounds on shrinking volume', 'Two up days with rising volume'],
+  foreignCash: ['Foreign investors keep selling', 'Foreign cash turns to buying'],
+  foreignFutures: ['Net short above 10,000 contracts', 'Shorts covered or turned net long'],
+  margin: ['Margin rises while the index falls', 'Margin 30%+ off its high and no longer rising'],
+};
+const AVERAGE_EN: Record<string, string> = { '5': '5-day', '20': '20-day', '60': '60-day', '120': '120-day', '240': '240-day' };
+const points = (value: number) => Math.round(value).toLocaleString('en-US');
+const day = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+
+export interface TrendTurnView {
+  state: TrendTurn['state']; badge: string; summary: string; asOf: string;
+  levels: { label: string; level: string; distance: string; above: boolean; key: boolean }[];
+  rows: { side: Side; sideLabel: string; name: string; detail: string; rule: string }[];
+  missing: string;
+}
+
+export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | 'en'): TrendTurnView | null {
+  if (!data || data.state === 'unavailable' || !data.levels) return null;
+  const zh = lang === 'zh';
+  const need = data.verdictCount ?? 4;
+  const { bear, bull } = data.counts;
+  const summary = data.state === 'turning'
+    ? (zh ? `偏空 ${bear}、偏多 ${bull}：同一邊達 ${need} 項才確認轉向` : `${bear} bear, ${bull} bull: ${need} on one side confirms a turn`)
+    : (zh ? `${data.state === 'bear' ? '偏空' : '偏多'} ${data.state === 'bear' ? bear : bull} 項（達 ${need} 項確認）` : `${data.state === 'bear' ? bear : bull} of ${data.signals.length} conditions ${data.state}ish (${need} confirm)`);
+  const lv = data.levels;
+  const levels = Object.entries(lv.averages).map(([window, a]) => ({
+    label: zh ? a.label : AVERAGE_EN[window] ?? `${window}-day`, level: points(a.level),
+    distance: `${a.distancePct > 0 ? '+' : ''}${a.distancePct.toFixed(1)}%`, above: a.above, key: window === '240',
+  }));
+  levels.push(
+    { label: zh ? `60 日高 ${day(lv.high60.date)}` : `60-day high ${day(lv.high60.date)}`, level: points(lv.high60.level), distance: '', above: lv.close >= lv.high60.level, key: false },
+    { label: zh ? `60 日低 ${day(lv.low60.date)}` : `60-day low ${day(lv.low60.date)}`, level: points(lv.low60.level), distance: '', above: lv.close >= lv.low60.level, key: false },
+  );
+  const rows = data.signals.map((s) => {
+    const [bearEn, bullEn] = RULE_EN[s.key] ?? [s.bearRule, s.bullRule];
+    const rule = zh ? `轉空：${s.bearRule}｜轉多：${s.bullRule}` : `Bear: ${bearEn} | Bull: ${bullEn}`;
+    return { side: s.side, sideLabel: SIDE[s.side][lang], name: zh ? s.name : NAME_EN[s.key] ?? s.name,
+             detail: zh ? s.detail : s.detailEn || s.detail, rule };
+  });
+  return {
+    state: data.state, badge: STATE[data.state][lang], summary,
+    asOf: zh ? `加權指數 ${points(lv.close)}（${day(lv.date)} 收盤）` : `TAIEX ${points(lv.close)} (close ${day(lv.date)})`,
+    levels, rows,
+    missing: data.missing?.length ? (zh ? `未判斷：${data.missing.join('、')}` : 'Not judged: stock breadth, candlestick patterns') : '',
+  };
+}
+
+export function renderTrendTurn(root: HTMLElement, view: TrendTurnView) {
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  root.dataset.state = view.state;
+  root.innerHTML = `
+    <div class="trend-turn-head">
+      <span class="trend-turn-badge">${esc(view.badge)}</span>
+      <span class="trend-turn-summary">${esc(view.summary)}</span>
+      <span class="trend-turn-asof">${esc(view.asOf)}</span>
+    </div>
+    <ul class="trend-turn-levels">${view.levels.map((l) => `
+      <li class="${l.above ? 'is-above' : 'is-below'}${l.key ? ' is-key' : ''}"><span>${esc(l.label)}</span><strong>${esc(l.level)}</strong>${l.distance ? `<em>${esc(l.distance)}</em>` : ''}</li>`).join('')}
+    </ul>
+    <ul class="trend-turn-rows">${view.rows.map((r) => `
+      <li data-side="${r.side}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
+    </ul>
+    ${view.missing ? `<p class="trend-turn-missing">${esc(view.missing)}</p>` : ''}`;
+}
+
+export async function initTrendTurn(url: string, lang: 'zh' | 'en'): Promise<void> {
+  const root = document.getElementById('trend-turn');
+  if (!root) return;
+  try {
+    const response = await fetch(url, { cache: 'no-store' });
+    const view = response.ok ? trendTurnView(await response.json(), lang) : null;
+    if (!view) { root.hidden = true; return; }
+    renderTrendTurn(root, view);
+    root.removeAttribute('aria-busy');
+  } catch {
+    root.hidden = true;
+  }
+}
