@@ -11,7 +11,7 @@
   "瀏覽公開內容": "Browse public content",
   "CSP 限制其他網站嵌入頁面，並停用外掛物件。瀏覽器權限政策關閉相機、麥克風與定位。": "The Content Security Policy (CSP) blocks framing by other sites and disables plug-in objects. The Permissions Policy disables camera, microphone, and location access.",
   "使用受限功能": "Use restricted features",
-  "Maya 問答須登入。人物資料寫入須通過身分驗證與權限檢查。": "Maya chat requires sign-in. Changing character data requires authentication and authorization.",
+  "帳戶與持股金額須登入並通過權限檢查。公開頁只顯示行情與研究，不含帳戶數字。": "Account and holding values require sign-in and a permission check. Public pages show only market data and research, never account figures.",
   "載入中...": "Loading…",
   "最終傷害:": "Final damage:",
   "逆風": "Headwind",
