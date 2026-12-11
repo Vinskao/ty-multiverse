@@ -392,6 +392,7 @@
             if (this.messages) this.pruneAvailableBots();
             this.state.currentBotIndex = names.indexOf("Maya");
             this.updateAvatarAndNameAsync();
+            this.warmAvatars();
             return;
           }
         }
@@ -422,6 +423,7 @@
           if (this.messages) this.pruneAvailableBots();
 
           this.state.currentBotIndex = names.indexOf("Maya");
+          this.warmAvatars();
           return; // ???????????
         } else {
           // API ???????????Sweet Alert ???????????
@@ -593,6 +595,26 @@
       }));
     }
 
+    // Load every character's avatar in the background (3 at a time, when the browser is idle), so the
+    // 在線專員 panel already has them when it opens instead of fetching on click.
+    private warmAvatars() {
+      const names = this.state.availableBots.filter((n) => n && !["default", "unknown"].includes(n.toLowerCase()));
+      const run = async () => {
+        const queue = [...names];
+        const worker = async () => {
+          for (let name = queue.shift(); name; name = queue.shift()) {
+            const url = await this.getAvatarUrl(name);
+            const img = new Image();
+            img.src = url;
+            await img.decode().catch(() => undefined);
+          }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+      };
+      const idle = (window as any).requestIdleCallback as ((cb: () => void) => void) | undefined;
+      if (idle) idle(() => void run()); else setTimeout(() => void run(), 1500);
+    }
+
     // 取得預設頭貼 URL
     private getDefaultAvatarUrl(): string {
       return `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#404040"/><circle cx="32" cy="24" r="12" fill="#aaa"/><path d="M10 60c2-14 11-22 22-22s20 8 22 22" fill="#aaa"/></svg>')}`;
@@ -734,9 +756,10 @@
         // 已 cache 的立即顯示，未 cache 的等 getThumbnail resolve
         void this.getAvatarUrl(botName).then((avatarUrl) => { avatarImg.src = avatarUrl; });
 
-        // 如果圖片載入失敗，隱藏整個選項
+        // A broken image shows the default avatar instead of the browser's broken-image icon.
         avatarImg.onerror = () => {
-          avatarItem.style.display = "none";
+          avatarImg.onerror = null;
+          avatarImg.src = this.getDefaultAvatarUrl();
         };
 
         const avatarImgWrap = document.createElement("div");
