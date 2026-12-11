@@ -3,10 +3,10 @@ import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 
 const css = readFileSync(resolve(process.cwd(), 'src/styles/qabot-flat.css'), 'utf8');
-const group = ':is(.fullscreen-button, .history-button, .page-analysis-button, .close-button)';
+const group = ':is(.messenger-icon-button, .fullscreen-button, .history-button, .page-analysis-button, .close-button)';
 
 // 2026-11-11: the four chat header buttons mixed sizes, radii and backgrounds (the page-analysis one was a leftover green circle).
-it('gives all four chat header buttons one size, one radius and a centred icon', () => {
+it('gives all five chat side buttons one size, one radius and a centred icon', () => {
   const start = css.indexOf(`.header-controls ${group} {`);
   expect(start).toBeGreaterThan(-1);
   const rule = css.slice(start, css.indexOf('}', start));
@@ -17,7 +17,7 @@ it('gives all four chat header buttons one size, one radius and a centred icon',
   expect(rule).toMatch(/padding:\s*0/);
 });
 
-it('draws the header icons at one size and keeps a visible keyboard focus ring', () => {
+it('draws the side icons at one size and keeps a visible keyboard focus ring', () => {
   expect(css).toMatch(/\.header-controls [^{]*svg \{[^}]*width:\s*18px[^}]*height:\s*18px/);
   expect(css).toMatch(/:focus-visible \{[^}]*outline:\s*2px solid var\(--accent-regular\)/);
 });

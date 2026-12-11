@@ -58,14 +58,8 @@
   border: 1px solid rgba(255, 235, 160, 0.6) !important;
   box-shadow: var(--glass-rim) !important;
 }
-:root .qa-bot-container .chat-input {
-  background: var(--glass-bg-strong) !important;
-  border: 1px solid var(--glass-border) !important;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
 :root .qa-bot-container .header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .page-analysis-button, .close-button),
-:root .qa-bot-container :is(.send-button, .suggestion-btn) {
+:root .qa-bot-container .suggestion-btn {
   background: var(--glass-bg-strong) !important;
   border: 1px solid var(--glass-border) !important;
   box-shadow: var(--glass-rim) !important;
