@@ -1026,7 +1026,6 @@
       // 先顯示 loading 效果
       const loadingDiv = this.createMessageStructure("loading");
       this.elements.chatMessages.appendChild(loadingDiv);
-      this.scrollToBottom();
 
       // 延遲 1.5 秒後顯示實際的歡迎消息
       setTimeout(() => {
@@ -1098,7 +1097,6 @@
         contentDiv.appendChild(topicSuggestions);
 
         this.elements.chatMessages.appendChild(messageDiv);
-        this.scrollToBottom();
       }, 1500);
     }
 
@@ -1636,14 +1634,12 @@
 
       const messageDiv = this.createMessageStructure("loading");
       this.elements.chatMessages.appendChild(messageDiv);
-      this.scrollToBottom();
 
       setTimeout(() => {
         const contentDiv = messageDiv.querySelector(
           ".message-content",
         ) as HTMLDivElement;
         contentDiv.innerHTML = `<p>${randomMessage}</p>`;
-        this.scrollToBottom();
       }, 1500);
     }
 
@@ -1720,7 +1716,7 @@
       this.state.saucyMessageCount = 0;
       this.addWelcomeMessage();
       this.resetInactivityTimer();
-      this.scrollToBottom();
+      this.elements.chatMessages.scrollTop = 0;
     }
 
     // 切換全屏
@@ -1737,7 +1733,7 @@
     private toggleChat() {
       this.elements.qaBotContainer.classList.toggle("show");
       if (this.elements.qaBotContainer.classList.contains("show")) {
-        (this.elements.userInput as HTMLInputElement).focus();
+        (this.elements.userInput as HTMLInputElement).focus({ preventScroll: true });
       }
     }
 
