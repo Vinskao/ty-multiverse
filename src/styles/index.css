@@ -2466,3 +2466,15 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
   .trend-turn-rows li { grid-template-columns:auto 1fr; grid-template-areas:"side name" "detail detail" "rule rule"; }
   .trend-turn-asof { margin-left:0; }
 }
+.trend-turn-subtitle { margin:.2rem 0 0; font-size:.95rem; font-weight:700; }
+.trend-turn-markets { display:grid; gap:.35rem; margin:0; padding:0; list-style:none; }
+.trend-turn-markets li { display:grid; grid-template-columns:auto 7rem auto auto 1fr; gap:.2rem .7rem; align-items:baseline; padding:.45rem .6rem; border-radius:.6rem; background:color-mix(in srgb, var(--gray-800) 35%, transparent); font-size:.88rem; }
+.trend-turn-markets li[data-side="bull"] .trend-turn-side { background:var(--tt-bull); }
+.trend-turn-markets li[data-side="bear"] .trend-turn-side { background:var(--tt-bear); }
+.trend-turn-close { font-variant-numeric:tabular-nums; }
+.trend-turn-order { color:var(--gray-300); }
+.trend-turn-lines { display:flex; flex-wrap:wrap; gap:.3rem .8rem; font-variant-numeric:tabular-nums; }
+.trend-turn-lines em { font-style:normal; }
+.trend-turn-lines .is-above em { color:var(--tt-bull); }
+.trend-turn-lines .is-below em { color:var(--tt-bear); }
+@media (max-width:640px) { .trend-turn-markets li { grid-template-columns:auto 1fr auto; } .trend-turn-lines { grid-column:1 / -1; } }

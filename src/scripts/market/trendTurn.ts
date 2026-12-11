@@ -3,9 +3,11 @@
 export type Side = 'bull' | 'bear' | 'neutral';
 export interface TrendSignal { key: string; name: string; side: Side; detail: string; detailEn?: string; bearRule: string; bullRule: string }
 export interface TrendAverage { label: string; level: number; distancePct: number; above: boolean }
+export interface TrendMarket { code: string; name: string; nameEn: string; side: Side; date: string; close: number; averages: Record<string, TrendAverage>; order: string; orderEn: string }
 export interface TrendTurn {
   state: 'bull' | 'bear' | 'turning' | 'unavailable';
   levels: { date: string; close: number; averages: Record<string, TrendAverage>; high60: { date: string; level: number }; low60: { date: string; level: number } } | null;
+  markets?: TrendMarket[];
   signals: TrendSignal[]; counts: { bear: number; bull: number }; verdictCount?: number; missing?: string[];
 }
 
@@ -34,6 +36,8 @@ export interface TrendTurnView {
   levels: { label: string; level: string; distance: string; above: boolean; key: boolean }[];
   rows: { side: Side; sideLabel: string; name: string; detail: string; rule: string }[];
   missing: string;
+  marketsTitle: string;
+  markets: { side: Side; sideLabel: string; name: string; close: string; order: string; lines: { label: string; level: string; distance: string; above: boolean }[] }[];
 }
 
 export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | 'en'): TrendTurnView | null {
@@ -63,6 +67,15 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
     state: data.state, badge: STATE[data.state][lang], summary,
     asOf: zh ? `加權指數 ${points(lv.close)}（${day(lv.date)} 收盤）` : `TAIEX ${points(lv.close)} (close ${day(lv.date)})`,
     levels, rows,
+    marketsTitle: zh ? '各市場均線排列' : 'Moving averages by market',
+    markets: (data.markets ?? []).map((m) => ({
+      side: m.side, sideLabel: SIDE[m.side][lang], name: zh ? m.name : m.nameEn, order: zh ? m.order : m.orderEn,
+      close: zh ? `${points(m.close)}（${day(m.date)}）` : `${points(m.close)} (${day(m.date)})`,
+      lines: ['20', '60', '240'].filter((w) => m.averages[w]).map((w) => {
+        const a = m.averages[w];
+        return { label: zh ? a.label : AVERAGE_EN[w], level: points(a.level), distance: `${a.distancePct > 0 ? '+' : ''}${a.distancePct.toFixed(1)}%`, above: a.above };
+      }),
+    })),
     missing: data.missing?.length ? (zh ? `未判斷：${data.missing.join('、')}` : 'Not judged: stock breadth, candlestick patterns') : '',
   };
 }
@@ -82,6 +95,10 @@ export function renderTrendTurn(root: HTMLElement, view: TrendTurnView) {
     <ul class="trend-turn-rows">${view.rows.map((r) => `
       <li data-side="${r.side}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
     </ul>
+    ${view.markets.length ? `<h4 class="trend-turn-subtitle">${esc(view.marketsTitle)}</h4>
+    <ul class="trend-turn-markets">${view.markets.map((m) => `
+      <li data-side="${m.side}"><span class="trend-turn-side">${esc(m.sideLabel)}</span><span class="trend-turn-name">${esc(m.name)}</span><span class="trend-turn-close">${esc(m.close)}</span><span class="trend-turn-order">${esc(m.order)}</span><span class="trend-turn-lines">${m.lines.map((l) => `<span class="${l.above ? 'is-above' : 'is-below'}">${esc(l.label)} ${esc(l.level)} <em>${esc(l.distance)}</em></span>`).join('')}</span></li>`).join('')}
+    </ul>` : ''}
     ${view.missing ? `<p class="trend-turn-missing">${esc(view.missing)}</p>` : ''}`;
 }
 

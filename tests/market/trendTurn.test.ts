@@ -11,6 +11,10 @@ const data: TrendTurn = {
     },
     high60: { date: '2026-10-30', level: 49822 }, low60: { date: '2026-12-11', level: 36814.3 },
   },
+  markets: [
+    { code: 'US_NASDAQ', name: '那斯達克', nameEn: 'Nasdaq', side: 'bull', date: '2026-12-11', close: 23510.4, order: '多頭排列', orderEn: 'stacked up',
+      averages: { '20': { label: '月線', level: 23000, distancePct: 2.2, above: true }, '60': { label: '季線', level: 22000, distancePct: 6.9, above: true }, '240': { label: '年線', level: 20000, distancePct: 17.6, above: true } } },
+  ],
   signals: [
     { key: 'annual', name: '年線', side: 'bear', detail: '收盤 36,814，年線 37,758（-2.5%）', detailEn: 'Close 36,814, 240-day line 37,758 (-2.5%)', bearRule: '收盤跌破年線', bullRule: '收盤站回年線之上' },
     { key: 'foreignCash', name: '外資現貨', side: 'bull', detail: '近 5 日 3 買 2 賣', detailEn: '3 buy / 2 sell days', bearRule: '外資連續賣超', bullRule: '外資現貨轉為買超' },
@@ -37,6 +41,16 @@ describe('trend turn card', () => {
     expect(v.rows[0]).toMatchObject({ name: '240-day line', detail: 'Close 36,814, 240-day line 37,758 (-2.5%)' });
     expect(v.rows[0].rule).toBe('Bear: Close below the 240-day line | Bull: Close back above it');
     expect(JSON.stringify(v)).not.toMatch(/[一-鿿]/);
+  });
+
+  it('lists each market with its 20/60/240 alignment', () => {
+    const zh = trendTurnView(data, 'zh')!.markets[0];
+    expect(zh).toMatchObject({ side: 'bull', sideLabel: '偏多', name: '那斯達克', order: '多頭排列', close: '23,510（12/11）' });
+    expect(zh.lines.map((l) => l.label)).toEqual(['月線', '季線', '年線']);
+    const en = trendTurnView(data, 'en')!;
+    expect(en.marketsTitle).toBe('Moving averages by market');
+    expect(en.markets[0]).toMatchObject({ name: 'Nasdaq', order: 'stacked up' });
+    expect(en.markets[0].lines[2]).toMatchObject({ label: '240-day', level: '20,000', distance: '+17.6%' });
   });
 
   it('turning state says how many conditions confirm, and missing data hides the card', () => {
