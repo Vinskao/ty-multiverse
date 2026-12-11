@@ -1,5 +1,5 @@
 <section class="traffic-security" aria-labelledby="traffic-security-title">
-  <h2 id="traffic-security-title">網站流量如何受到保護</h2>
+  <h2 id="traffic-security-title">網站與資料如何受到保護</h2>
   <figure aria-labelledby="traffic-security-title">
     <div class="traffic-node entry">
       <h3>你的瀏覽器</h3>
@@ -18,6 +18,22 @@
       <div class="traffic-node">
         <h3>使用受限功能</h3>
         <p>帳戶與持股金額須登入並通過權限檢查。公開頁只顯示行情與研究，不含帳戶數字。</p>
+      </div>
+    </div>
+    <div class="traffic-connector" aria-hidden="true"></div>
+    <div class="traffic-node connection">
+      <h3>伺服器與資料庫</h3>
+      <p>網站只經入口閘道對外，後端服務與資料庫都在私有網路裡。</p>
+    </div>
+    <div class="traffic-connector" aria-hidden="true"></div>
+    <div class="traffic-paths">
+      <div class="traffic-node">
+        <h3>伺服器</h3>
+        <p>管理登入只走跳板機，須同時有 SSH 金鑰與手機驗證碼。每月掃描所有執行中映像的已知弱點。</p>
+      </div>
+      <div class="traffic-node">
+        <h3>資料庫</h3>
+        <p>沒有公開位址，只有叢集內的服務連得到。密碼不寫在程式碼，部署時從憑證庫注入，並定期備份。</p>
       </div>
     </div>
   </figure>
