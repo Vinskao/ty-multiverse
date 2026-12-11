@@ -9,6 +9,7 @@ import Grid from '../components/Grid.astro';
 import { Icon } from '../components/Icon';
 
 import AiTokenUsageDashboard from '../components/AiTokenUsageDashboard';
+import HomeTrafficSecurity from '../components/HomeTrafficSecurity.astro';
 import BusinessProcessDiagram from '../components/BusinessProcessDiagram.astro';
 import ResearchZone from '../components/ResearchZone';
 import HomeMacroChain from '../components/HomeMacroChain.astro';
@@ -591,6 +592,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 				<div class="ai-usage-home-section ai-usage-home-section--fullwidth">
 					<details class="home-transparency"><summary data-i18n="home.operationsTitle">產品運作資訊 · AI 使用紀錄</summary><AiTokenUsageDashboard client:visible /></details>
 					<BusinessProcessDiagram />
+					<HomeTrafficSecurity />
 				</div>
 				</section>
 			</header>

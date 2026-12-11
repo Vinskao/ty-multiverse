@@ -1,4 +1,12 @@
 {
+  "網站流量如何受到保護": "How we protect site traffic",
+  "你的瀏覽器": "Your browser",
+  "HTTPS 加密連線": "Encrypted HTTPS connection",
+  "HTTP 會轉到 HTTPS，HSTS 讓支援的瀏覽器後續直接使用加密連線。": "HTTP redirects to HTTPS. HSTS tells supporting browsers to use an encrypted connection on future visits.",
+  "瀏覽公開內容": "Browse public content",
+  "CSP 限制其他網站嵌入頁面，並停用外掛物件。瀏覽器權限政策關閉相機、麥克風與定位。": "The Content Security Policy (CSP) blocks framing by other sites and disables plug-in objects. The Permissions Policy disables camera, microphone, and location access.",
+  "使用受限功能": "Use restricted features",
+  "Maya 問答須登入。人物資料寫入須通過身分驗證與權限檢查。": "Maya chat requires sign-in. Changing character data requires authentication and authorization.",
   "載入中...": "Loading…",
   "最終傷害:": "Final damage:",
   "逆風": "Headwind",
