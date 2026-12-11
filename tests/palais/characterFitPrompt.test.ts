@@ -16,6 +16,8 @@ describe('character fit prompt', () => {
     expect(prompt).toContain('heightCm');
     expect(prompt).toContain('fit_character.py');      // normalise with the script
     expect(prompt).not.toContain('--allow-off-spec');  // zero tolerance: the script fixes the head itself
+    // the page is public: no sheet ID, Windows account name or absolute workspace path
+    expect(prompt).not.toMatch(/1c2qmd31|VinsKao|002-workspace/);
     expect(prompt).toContain('head_resized');
     expect(prompt).toContain('_fit-preview');          // owner reviews the preview
     // upload only after the owner says OK, in a new window where the owner types the TOTP code

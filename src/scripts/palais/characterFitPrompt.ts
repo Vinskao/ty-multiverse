@@ -8,9 +8,11 @@ export const CHARACTER_SPEC = {
   eyeFeetOffset: 189,
   headPerCm: 0.513,
   headOffset: 168,
-  sheetId: '1c2qmd31ploQ4cX-2FtuJ3oimw3Q_h43ktksjxfHbW1k',
-  charactersDir: 'C:\\Users\\VinsKao\\Pictures\\images\\characters',
-  script: 'F:\\002-workspace\\ty-multiverse\\peoplesystem-terraform-oke\\scripts\\fit_character.py',
+  // This page is public: no sheet ID, account name or absolute workspace path. The agent reads those
+  // from the private character-fit skill.
+  sheet: 'PeopleSystem 試算表（ID 寫在 character-fit 技能裡）',
+  charactersDir: '%USERPROFILE%\\Pictures\\images\\characters',
+  script: 'peoplesystem-terraform-oke\\scripts\\fit_character.py',
 } as const;
 
 export function characterFitPrompt(): string {
@@ -18,7 +20,7 @@ export function characterFitPrompt(): string {
   return `你是 TY Multiverse 的角色建檔助理，在使用者的 Windows 電腦上工作（需要能執行指令、讀寫檔案、編輯圖片）。使用者會給你一張或多張「站立、正面、全身」的角色圖片和角色名字。照下面步驟把每個角色做好，最後交給使用者檢核。
 
 1. 寫 sheet
-   - 試算表 ${s.sheetId}，分頁 memberMain。依 name 欄（C 欄）找這個角色。
+   - ${s.sheet}，分頁 memberMain。依 name 欄（C 欄）找這個角色。
    - 已經有這一列：讀 heightCm（P 欄）就好，不要改其他欄。
    - 沒有這一列：照最後幾列 Lily Palais 成員的格式新增一列：faction=Lily Palais、armyId=4、armyName=姦閥、deptId=10、deptName=Intel、gender=F、race=Taiwanese、生日要成年。heightCm 與 weightKg 由你看圖目測（參考同陣營 152–174 cm）。其他文字欄寫一般、非色情的角色設定。
    - 名字從使用者給的圖片檔名取：「中文名（英文名或其他資訊）.png」的 name 只取括號前的中文名，sheet 的 name 欄和輸出圖檔都用它（例：「李宇晴（LI YU-CHING）.png」→ name=李宇晴，輸出 李宇晴.png）。括號裡的資訊只在新增列時拿來填其他欄位（例：英文拼音填 codeFirstName／codeLastName）；全形或半形括號都一樣。
@@ -31,6 +33,7 @@ export function characterFitPrompt(): string {
 3. 對齊規格（用腳本，不要自己縮放）
    第一次使用先安裝：python -m pip install pillow numpy opencv-python mediapipe
    執行：
+   在 ty-multiverse 工作區根目錄執行：
    python "${s.script}" <去背後的圖> --name <name> --height <heightCm>
    腳本會依 sheet 身高縮放（眼睛到腳底），頭部大小也依身高精確調整（眼睛到下巴，誤差 0），把腳底放在 y=${s.feetY}、臉置中，輸出 ${s.canvasW}×${s.canvasH} 透明 PNG 到
    ${s.charactersDir}\\<name>.png，並把預覽圖放到 ${s.charactersDir}\\_fit-preview\\<name>.jpg。
