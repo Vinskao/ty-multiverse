@@ -4,6 +4,7 @@
  * 關係資料見 relationships.ts（後端 GET /people/relationships/{name}）。
  */
 import type { Person } from '../../services/api/peopleService';
+import { peopleImageUrl } from './businessImage';
 import { setPersonName } from './personName';
 import {
   barsOf, fetchRelationships, labelFor, toneOf, strongestRelationships, type Lang, type Relationship, type StatKey,
@@ -21,6 +22,12 @@ const copy = {
   retry: ['Try again', '重試'],
   empty: ['No known ties yet.', '目前沒有任何往來。'],
   close: ['Close', '關閉'],
+  downloadPortrait: ['Download image', '下載圖片'],
+  businessOutfit: ['Business outfit', '商務裝'],
+  originalOutfit: ['Original outfit', '原本裝扮'],
+  missingBusiness: ['No business outfit image for this character.', '這位人物沒有商務裝圖片。'],
+  outfitError: ['Could not load the outfit. Try again.', '無法載入商務裝，請重試。'],
+  downloadError: ['Could not download the image. Try again.', '無法下載圖片，請重試。'],
   back: ['Back', '返回'],
   cm: ['cm', '公分'],
   friendship: ['Friendship', '友誼'],
@@ -73,6 +80,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
   let relationships: Relationship[] | null = null;
   let failed = false;
   let requestId = 0;
+  let portraitRequest: AbortController | undefined;
 
   const root = el('dialog');
   root.id = ID;
@@ -81,7 +89,8 @@ export function openProfilePanel(opts: ProfileOptions): void {
   const top = el('div', 'profile-top');
   const content = el('div', 'profile-content');
   const picture = el('div', 'profile-picture');
-  dialog.append(top, picture, content);
+  const imageActions = el('div', 'profile-image-actions');
+  dialog.append(top, picture, imageActions, content);
   root.setAttribute('aria-modal', 'true');
   root.append(dialog);
   document.body.append(root);
@@ -95,6 +104,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
 
   function close() {
     abort.abort();
+    portraitRequest?.abort();
     document.removeEventListener('keydown', onKey);
     if (typeof root.close === 'function') root.close();
     root.remove();
@@ -208,6 +218,90 @@ export function openProfilePanel(opts: ProfileOptions): void {
     return section;
   }
 
+  function renderPortrait() {
+    portraitRequest?.abort();
+    portraitRequest = new AbortController();
+    const signal = portraitRequest.signal;
+    const name = current.name;
+    const original = imageUrl(name);
+    const business = peopleImageUrl(opts.imageBase, name, opts.timestamp ?? '', 'business');
+    let usingBusiness = false;
+
+    const portrait = el('img', 'profile-portrait');
+    portrait.dataset.person = current.name;
+    setPersonName(portrait, current);
+    portrait.src = original;
+    portrait.addEventListener('error', () => { portrait.hidden = true; });
+
+    picture.replaceChildren(portrait);
+    const buttons = el('div', 'profile-image-buttons');
+    const outfit = el('button', 'profile-toggle profile-business', t('businessOutfit'));
+    const download = el('button', 'profile-toggle profile-download', t('downloadPortrait'));
+    const status = el('p', 'profile-image-status');
+    status.setAttribute('role', 'status');
+    outfit.type = download.type = 'button';
+    outfit.setAttribute('aria-pressed', 'false');
+
+    async function run(button: HTMLButtonElement, failure: Key, action: (signal: AbortSignal) => Promise<void>) {
+      const spinner = el('span', 'profile-spinner');
+      spinner.setAttribute('aria-hidden', 'true');
+      button.prepend(spinner);
+      button.setAttribute('aria-busy', 'true');
+      outfit.disabled = download.disabled = true;
+      status.textContent = '';
+      try {
+        await action(AbortSignal.any([signal, AbortSignal.timeout(15000)]));
+      } catch {
+        if (!signal.aborted) status.textContent = t(failure);
+      } finally {
+        spinner.remove();
+        button.removeAttribute('aria-busy');
+        outfit.disabled = download.disabled = false;
+      }
+    }
+
+    function showOutfit(useBusiness: boolean) {
+      usingBusiness = useBusiness;
+      portrait.hidden = false;
+      portrait.src = useBusiness ? business : original;
+      outfit.setAttribute('aria-pressed', String(useBusiness));
+      outfit.textContent = t(useBusiness ? 'originalOutfit' : 'businessOutfit');
+      status.textContent = '';
+    }
+
+    outfit.addEventListener('click', () => {
+      if (usingBusiness) {
+        showOutfit(false);
+        return;
+      }
+      void run(outfit, 'outfitError', async (requestSignal) => {
+        const response = await fetcher(business, { method: 'HEAD', signal: requestSignal });
+        if (requestSignal.aborted) return;
+        if (response.status === 404) status.textContent = t('missingBusiness');
+        else if (!response.ok) throw new Error('Outfit request failed');
+        else showOutfit(true);
+      });
+    });
+
+    download.addEventListener('click', () => {
+      void run(download, 'downloadError', async (requestSignal) => {
+        const response = await fetcher(usingBusiness ? business : original, { signal: requestSignal });
+        if (!response.ok) throw new Error('Portrait request failed');
+        const blob = await response.blob();
+        if (requestSignal.aborted) return;
+        const href = URL.createObjectURL(blob);
+        const link = el('a');
+        link.href = href;
+        link.download = `${name}${usingBusiness ? 'Business' : ''}.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(href), 10000);
+      });
+    });
+
+    buttons.append(download, outfit);
+    imageActions.replaceChildren(buttons, status);
+  }
+
   function render() {
     const wasClosing = document.activeElement?.classList.contains('profile-close');
     const scroll = content.dataset.person === current.name ? content.scrollTop : 0;
@@ -243,13 +337,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
     const group = current.faction || current.armyName || current.deptName;
     if (group) rows.append(infoRow(t('faction'), group));
 
-    const portrait = el('img', 'profile-portrait');
-    portrait.dataset.person = current.name;
-    setPersonName(portrait, current);
-    portrait.src = imageUrl(current.name);
-    portrait.addEventListener('error', () => { portrait.hidden = true; });
-
-    picture.replaceChildren(portrait);
+    if (picture.firstElementChild?.getAttribute('data-person') !== current.name) renderPortrait();
     content.append(heading);
     if (title) content.append(el('p', 'profile-title', title));
     if (subtitle) content.append(el('p', 'profile-subtitle', subtitle));

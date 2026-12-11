@@ -139,6 +139,39 @@ describe('profile panel', () => {
     expect(document.querySelector('.profile-view')).toBeNull();
   });
 
+  it('switches to the business portrait and downloads that exact PNG', async () => {
+    const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
+      .mockResolvedValueOnce(ok(body))
+      .mockResolvedValueOnce(new Response(null, { status: 200 }))
+      .mockResolvedValueOnce(new Response('fixture-png', { headers: { 'Content-Type': 'image/png' } }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    try {
+      open(fetcher);
+      const business = document.querySelector<HTMLButtonElement>('.profile-business')!;
+      business.click();
+      expect(business.getAttribute('aria-busy')).toBe('true');
+      await flush();
+      expect(business.getAttribute('aria-pressed')).toBe('true');
+      expect(document.querySelector('.profile-portrait')?.getAttribute('src')).toBe('/img/WavoBusiness.png?t=1');
+      document.querySelector<HTMLButtonElement>('.profile-download')!.click();
+      await flush();
+      expect(fetcher.mock.calls[2][0]).toBe('/img/WavoBusiness.png?t=1');
+      expect(click.mock.contexts[0].download).toBe('WavoBusiness.png');
+      business.click();
+      expect(document.querySelector('.profile-portrait')?.getAttribute('src')).toBe('/img/Wavo.png?t=1');
+    } finally { click.mockRestore(); }
+  });
+
+  it('keeps the original portrait and explains a missing business outfit in Chinese', async () => {
+    document.documentElement.lang = 'zh-TW';
+    open(vi.fn().mockResolvedValueOnce(ok([])).mockResolvedValueOnce(new Response(null, { status: 404 })));
+    document.querySelector<HTMLButtonElement>('.profile-business')!.click();
+    await flush();
+    expect(document.querySelector('.profile-portrait')?.getAttribute('src')).toBe('/img/Wavo.png?t=1');
+    expect(document.querySelector('.profile-image-status')?.textContent).toBe('這位人物沒有商務裝圖片。');
+    expect(document.querySelector('.profile-download')?.textContent).toBe('下載圖片');
+  });
+
   it('aborts the replaced panel without affecting the new panel', () => {
     const fetcher = vi.fn((_url: string, _options: RequestInit) => new Promise<Response>(() => {}));
     open(fetcher);

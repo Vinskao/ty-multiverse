@@ -94,6 +94,14 @@ body.profile-open { overflow: hidden; }
 }
 .profile-portrait[hidden] { display: none; }
 
+.profile-image-actions { flex: none; padding: 6px 20px 0; }
+.profile-image-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.profile-image-buttons button { display: inline-flex; align-items: center; gap: 6px; }
+.profile-image-buttons button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--profile-muted); }
+.profile-image-buttons button:disabled { cursor: wait; }
+.profile-image-status { margin: 6px 0 0; color: var(--profile-muted); font-size: 0.82rem; text-align: center; }
+.profile-image-status:empty { display: none; }
+
 .profile-rel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .profile-rel-title { margin: 0; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--profile-muted); }
 .profile-toggle {
