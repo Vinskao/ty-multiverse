@@ -2478,3 +2478,6 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .trend-turn-lines .is-above em { color:var(--tt-bull); }
 .trend-turn-lines .is-below em { color:var(--tt-bear); }
 @media (max-width:640px) { .trend-turn-markets li { grid-template-columns:auto 1fr auto; } .trend-turn-lines { grid-column:1 / -1; } }
+/* Market rows reuse .trend-turn-side/.trend-turn-name, whose named grid areas do not exist in this grid and stacked every cell. */
+.trend-turn-markets li > * { grid-area:auto; }
+.trend-turn-markets .trend-turn-side { justify-self:start; }
