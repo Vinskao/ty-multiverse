@@ -687,6 +687,7 @@ if (!isLoggedIn) {
   import { peopleImageUrl, resolveImageUrl, type ImageVariant } from '../../scripts/palais/businessImage';
   import { enableTouchDrag } from '../../scripts/palais/touchDrag';
   import { openProfilePanel } from '../../scripts/palais/profilePanel';
+  import { storageService } from '../../services/core/storageService';
   import { API_BASE } from '../../common/constants/api';
   import { cartFit, clampCartTop, navBottom } from '../../scripts/palais/cartPosition';
   import {
@@ -1955,6 +1956,17 @@ if (!isLoggedIn) {
       apiBase: API_BASE,
       imageBase: PEOPLE_IMAGE_URL,
       timestamp,
+      async assignAssistant(name, signal) {
+        const token = storageService.get<string>(storageService.KEYS.TOKEN);
+        if (!token) throw new Response(null, { status: 401 });
+        const response = await fetch('/api/people/assistant', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name }),
+          signal,
+        });
+        if (!response.ok) throw response;
+      },
     }));
     characterContainer.addEventListener('mouseover', () => { img.style.zIndex = '3'; });
     characterContainer.addEventListener('mouseout', () => { img.style.zIndex = '2'; });

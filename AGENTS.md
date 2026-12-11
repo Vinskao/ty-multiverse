@@ -1,5 +1,7 @@
 # TY Multiverse Development Guidelines (AGENTS.md)
 
+Group 人物關係的服務員圖片上傳：[流程與開發方法](docs/ASSISTANT_ASSIGNMENT.md)。
+
 首頁 Git commit 數量與 AI token 費用雙軸圖：[流程與開發方法](docs/OPERATIONS_TIMELINE.md)。
 
 首頁完賽預測、每週跑量與校準排程：[流程與開發方法](docs/RUNNING_PREDICTIONS.md)。

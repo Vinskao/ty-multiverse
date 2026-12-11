@@ -198,3 +198,38 @@ describe('profile panel', () => {
     expect(document.body.classList.contains('profile-open')).toBe(false);
   });
 });
+
+it('assigns the current relationship profile and keeps feedback while relationships load', async () => {
+  document.documentElement.lang = 'zh-TW';
+  let finish!: () => void;
+  const assignAssistant = vi.fn(() => new Promise<void>((resolve) => { finish = resolve; }));
+  const fetcher = vi.fn().mockResolvedValueOnce(ok(body)).mockResolvedValueOnce(ok([]));
+  open(fetcher, { assignAssistant });
+  await flush();
+  document.querySelector<HTMLButtonElement>('.profile-rel-card')!.click();
+  const button = () => document.querySelector<HTMLButtonElement>('.profile-assign-assistant')!;
+  expect(button().textContent).toBe('指派為服務員');
+  button().click();
+  expect(assignAssistant).toHaveBeenCalledWith('Xica', expect.any(AbortSignal));
+  await flush();
+  expect(button().disabled).toBe(true);
+  expect(button().getAttribute('aria-busy')).toBe('true');
+  finish();
+  await flush();
+  expect(document.querySelector('.profile-assignment-status')?.textContent).toBe('角色圖片已上傳到 Google Drive。');
+});
+
+it('explains a failed upload in English and lets the user retry', async () => {
+  const assignAssistant = vi.fn().mockRejectedValueOnce(new Response(null, { status: 503 })).mockResolvedValueOnce(undefined);
+  open(vi.fn().mockResolvedValue(ok([])), { assignAssistant });
+  await flush();
+  const button = document.querySelector<HTMLButtonElement>('.profile-assign-assistant')!;
+  expect(button.textContent).toBe('Assign as Assistant');
+  button.click();
+  await flush();
+  expect(document.querySelector('.profile-assignment-status')?.textContent).toBe('Google Drive upload is unavailable.');
+  expect(button.disabled).toBe(false);
+  button.click();
+  await flush();
+  expect(document.querySelector('.profile-assignment-status')?.textContent).toBe('Character image uploaded to Google Drive.');
+});

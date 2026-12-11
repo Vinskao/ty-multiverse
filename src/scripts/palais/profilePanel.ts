@@ -16,6 +16,13 @@ const copy = {
   job: ['Job', '職業'],
   faction: ['Faction', '陣營'],
   relationships: ['Relationships', '人物關係'],
+  assignAssistant: ['Assign as Assistant', '指派為服務員'],
+  assigningAssistant: ['Uploading image…', '正在上傳圖片…'],
+  assistantAssigned: ['Character image uploaded to Google Drive.', '角色圖片已上傳到 Google Drive。'],
+  assistantError: ['Could not upload the character image. Try again.', '無法上傳角色圖片，請重試。'],
+  assistantPermission: ['Only administrators can assign assistants.', '只有管理員可以指派服務員。'],
+  assistantUnavailable: ['Google Drive upload is unavailable.', 'Google Drive 上傳功能目前無法使用。'],
+  assistantMissingImage: ['The original character image is missing.', '找不到角色的原始圖片。'],
   loadMore: ['Load more', '載入更多'],
   loading: ['Loading relationships…', '載入關係中…'],
   error: ['Could not load relationships.', '無法載入關係。'],
@@ -45,6 +52,7 @@ export type ProfileOptions = {
   /** 圖片快取參數，與 group 頁一致 */
   timestamp?: string;
   fetcher?: typeof fetch;
+  assignAssistant?: (name: string, signal: AbortSignal) => Promise<void>;
 };
 
 const ID = 'profile-panel';
@@ -81,6 +89,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
   let failed = false;
   let requestId = 0;
   let portraitRequest: AbortController | undefined;
+  const assignments = new Map<string, Key>();
 
   const root = el('dialog');
   root.id = ID;
@@ -142,11 +151,54 @@ export function openProfilePanel(opts: ProfileOptions): void {
     return row;
   }
 
+  function assignmentControls(assign: NonNullable<ProfileOptions['assignAssistant']>) {
+    const name = current.name;
+    const controls = el('div', 'profile-assignment');
+    const button = el('button', 'profile-toggle profile-assign-assistant', t('assignAssistant'));
+    const status = el('p', 'profile-assignment-status');
+    const spinner = el('span', 'profile-spinner');
+    spinner.setAttribute('aria-hidden', 'true');
+    status.setAttribute('role', 'status');
+    button.type = 'button';
+    controls.append(button, status);
+
+    function update(controls: HTMLElement) {
+      const state = assignments.get(name);
+      const busy = state === 'assigningAssistant';
+      const activeButton = controls.querySelector<HTMLButtonElement>('.profile-assign-assistant')!;
+      activeButton.disabled = busy || state === 'assistantAssigned';
+      activeButton.setAttribute('aria-busy', String(busy));
+      if (busy && !activeButton.querySelector('.profile-spinner')) activeButton.prepend(spinner);
+      if (!busy) activeButton.querySelector('.profile-spinner')?.remove();
+      controls.querySelector('.profile-assignment-status')!.textContent = state ? t(state) : '';
+    }
+
+    button.addEventListener('click', async () => {
+      assignments.set(name, 'assigningAssistant');
+      update(controls);
+      try {
+        await assign(name, AbortSignal.timeout(40000));
+        assignments.set(name, 'assistantAssigned');
+      } catch (error) {
+        const code = error instanceof Response ? error.status : 0;
+        if (code === 401 || code === 403) assignments.set(name, 'assistantPermission');
+        else if (code === 404) assignments.set(name, 'assistantMissingImage');
+        else if (code === 503) assignments.set(name, 'assistantUnavailable');
+        else assignments.set(name, 'assistantError');
+      }
+      const visible = content.querySelector<HTMLElement>('.profile-assignment');
+      if (current.name === name && visible) update(visible);
+    });
+    update(controls);
+    return controls;
+  }
+
   function relationshipsSection(): HTMLElement {
     const section = el('section', 'profile-rel');
     const head = el('div', 'profile-rel-head');
     head.append(el('h3', 'profile-rel-title', t('relationships')));
     section.append(head);
+    if (opts.assignAssistant) section.append(assignmentControls(opts.assignAssistant));
 
     if (failed) {
       const box = el('div', 'profile-state');

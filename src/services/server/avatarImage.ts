@@ -5,7 +5,7 @@ type AvatarImageDependencies = {
   blur: (source: Uint8Array) => Promise<Uint8Array>;
 };
 
-const isSafeAvatarName = (name: string) =>
+export const isSafeAvatarName = (name: string) =>
   name.length > 0 && name.length <= 120 && /^[\p{L}\p{N} _.'()\-]+$/u.test(name) && name !== '.' && name !== '..';
 
 export function resolveAvatarImageBaseUrl(options: { privateUrl?: string; publicUrl?: string; inCluster: boolean }): string {
