@@ -1,7 +1,11 @@
+:root {
+  --qa-dock-offset: 30px;
+}
+
 /* 浮動聊天按鈕 */
 .qa-bot-toggle {
   position: fixed;
-  bottom: 30px;
+  bottom: calc(var(--qa-dock-offset) + env(safe-area-inset-bottom, 0px));
   left: 30px;
   width: 60px;
   height: 60px;
@@ -65,7 +69,7 @@
 /* 聊天對話框 */
 .qa-bot-container {
   position: fixed;
-  bottom: 100px;
+  bottom: calc(var(--qa-dock-offset) + env(safe-area-inset-bottom, 0px));
   left: 30px;
   width: 400px;
   height: 500px;
@@ -1077,8 +1081,11 @@
 
 /* 響應式設計 */
 @media (max-width: 768px) {
+  :root {
+    --qa-dock-offset: 20px;
+  }
+
   .qa-bot-toggle {
-    bottom: 20px;
     left: 20px;
     width: 50px;
     height: 50px;
@@ -1097,7 +1104,6 @@
   }
 
   .qa-bot-container {
-    bottom: 80px;
     left: 20px;
     right: 20px;
     width: auto;
@@ -1141,27 +1147,6 @@
   .header-controls .history-button svg,
   .header-controls .fullscreen-button svg {
     display: block; /* remove inline-gap baseline, keep buttons aligned */
-  }
-}
-
-/* iOS safe-area support (home-indicator) */
-.qa-bot-toggle {
-  bottom: calc(30px + env(safe-area-inset-bottom, 0px));
-}
-
-@media (max-width: 768px) {
-  .qa-bot-toggle {
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .qa-bot-container {
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-@media (max-width: 480px) {
-  .qa-bot-container {
-    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
   }
 }
 
