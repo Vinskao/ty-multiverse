@@ -142,6 +142,7 @@
 .module-button--levels { --module-accent: #9a86ff; }
 .module-button--clutches { --module-accent: #5cc4d6; }
 .module-button--admin { --module-accent: #c9a24b; }
+.module-button--characterFit { --module-accent: #e0907a; }
 .module-button[hidden] { display: none; }
 
 .module-button-index { grid-column: 1; font-size: 0.75rem; letter-spacing: 0.08em; opacity: 0.6; font-variant-numeric: tabular-nums; }

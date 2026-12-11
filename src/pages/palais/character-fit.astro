@@ -1,0 +1,63 @@
+---
+// Public on purpose: the owner pastes this link into an AI agent, which cannot log in.
+// No secrets here; noindex keeps it out of search.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { CHARACTER_SPEC, characterFitPrompt } from "../../scripts/palais/characterFitPrompt";
+
+const prompt = characterFitPrompt();
+const s = CHARACTER_SPEC;
+---
+<BaseLayout title="角色圖規格與 AI 指令 | TY Multiverse" description="Character image spec and AI prompt for Palais" indexable={false}>
+  <main class="wrapper stack gap-8 cfit">
+    <h1>角色圖規格與 AI 指令</h1>
+    <p>把這個連結和一張站立全身圖交給 AI，它會照下面的指令寫好 sheet、去背、對齊規格，把圖放進角色資料夾等你檢核。檢核通過後再執行 push-people。</p>
+
+    <section>
+      <h2>圖片規格</h2>
+      <table class="cfit-spec">
+        <tbody>
+          <tr><th>畫布</th><td>{s.canvasW} × {s.canvasH} px · <span>透明背景 PNG</span></td></tr>
+          <tr><th>腳底</th><td>y = {s.feetY}</td></tr>
+          <tr><th>眼睛</th><td>y = {s.feetY} − ({s.eyeFeetPerCm} × heightCm + {s.eyeFeetOffset})</td></tr>
+          <tr><th>頭部</th><td>{s.headPerCm} × heightCm + {s.headOffset} px · <span>眼睛到下巴，誤差 0</span></td></tr>
+          <tr><th>位置</th><td>臉置中，頭髮、帽子、武器與道具都不算</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <div class="cfit-head">
+        <h2>給 AI 的指令</h2>
+        <button type="button" class="cfit-copy" data-copy-target="cfit-prompt">複製指令</button>
+      </div>
+      <pre id="cfit-prompt" class="cfit-prompt">{prompt}</pre>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .cfit { max-width: 900px; padding-block: 2rem; }
+  .cfit-spec { border-collapse: collapse; width: 100%; }
+  .cfit-spec th, .cfit-spec td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(--gray-800, #8884); }
+  .cfit-spec th { white-space: nowrap; width: 7rem; }
+  .cfit-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .cfit-copy { min-height: 40px; padding: 0 1rem; border-radius: 999px; cursor: pointer; }
+  .cfit-prompt { white-space: pre-wrap; word-break: break-word; overflow-x: auto; padding: 1rem; border-radius: 12px; background: var(--gray-999_40, #8881); font-size: .9rem; line-height: 1.6; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const el = document.getElementById(btn.dataset.copyTarget || "");
+      if (!el) return;
+      const label = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(el.textContent || "");
+        btn.textContent = (window as any).AppLang?.get?.() === "en" ? "Copied" : "已複製";
+      } catch {
+        btn.textContent = (window as any).AppLang?.get?.() === "en" ? "Copy failed" : "複製失敗";
+      }
+      setTimeout(() => { btn.textContent = label; }, 1500);
+    });
+  });
+</script>

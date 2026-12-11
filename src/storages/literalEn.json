@@ -497,5 +497,18 @@
   "人員登入帳號": "Sign-in accounts for people",
   "替有 email 的人員建立帳號。新帳號沒有任何角色，第一次登入時自行設定密碼與 TOTP。": "Create accounts for people who have an email. New accounts have no roles; the person sets a password and TOTP at first sign-in.",
   "重新核對": "Check again",
-  "建立帳號": "Create accounts"
+  "建立帳號": "Create accounts",
+  "角色圖規格與 AI 指令": "Character image spec and AI prompt",
+  "把這個連結和一張站立全身圖交給 AI，它會照下面的指令寫好 sheet、去背、對齊規格，把圖放進角色資料夾等你檢核。檢核通過後再執行 push-people。": "Give this link and a standing full-body image to an AI. It follows the prompt below to write the sheet row, remove the background, fit the image to the spec and put it in the characters folder for your review. Run push-people after you approve it.",
+  "圖片規格": "Image spec",
+  "畫布": "Canvas",
+  "腳底": "Feet",
+  "位置": "Position",
+  "給 AI 的指令": "Prompt for the AI",
+  "複製指令": "Copy prompt",
+  "透明背景 PNG": "Transparent PNG",
+  "眼睛": "Eyes",
+  "頭部": "Head",
+  "眼睛到下巴，誤差 0": "eye line to chin, zero tolerance",
+  "臉置中，頭髮、帽子、武器與道具都不算": "Face centred; hair, hats, weapons and props do not count"
 }

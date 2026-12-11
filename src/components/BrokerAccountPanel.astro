@@ -15,6 +15,8 @@
       <input name="totalValue" inputmode="decimal" autocomplete="off" required placeholder="0.00" /></label>
     <label><span data-i18n="brokerAccount.cash">現金（現金轉存計劃賬戶）</span>
       <input name="cash" inputmode="decimal" autocomplete="off" placeholder="0.00" /></label>
+    <label><span data-i18n="brokerAccount.valuedAt">資料時間（截圖上的時間，留空＝現在）</span>
+      <input name="valuedAt" type="datetime-local" autocomplete="off" /></label>
     <label><span data-i18n="brokerAccount.mask">帳號末 4 碼</span>
       <input name="accountMask" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="off" /></label>
     <button type="submit" class="btn is-primary is-sm" data-i18n="brokerAccount.sync">同步</button>

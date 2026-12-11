@@ -1,0 +1,149 @@
+WEBVTT
+
+1
+00:00:00.900 --> 00:00:03.900
+Hello, my name is Tianyi Kao, and I'm in Taipei.
+
+2
+00:00:03.900 --> 00:00:09.900
+Right now it's November 2nd, around 8 to 9 p.m.
+
+3
+00:00:09.900 --> 00:00:13.900
+Today I want to share with you the product I created.
+
+4
+00:00:13.900 --> 00:00:17.900
+Five years ago, I was a hedge fund researcher.
+
+5
+00:00:17.900 --> 00:00:21.900
+I worked for the company and helped them make investment decisions.
+
+6
+00:00:21.900 --> 00:00:26.900
+These decisions are made from governments' macro data,
+
+7
+00:00:26.900 --> 00:00:28.900
+so I know how to collect that data.
+
+8
+00:00:28.900 --> 00:00:35.900
+Then I created a platform that collects data from Korea, Taiwan, the United States and Japan.
+
+9
+00:00:35.900 --> 00:00:40.900
+These markets are the main ones for me,
+
+10
+00:00:40.900 --> 00:00:43.900
+because I always invest in semiconductors,
+
+11
+00:00:43.900 --> 00:00:46.900
+and this has been the trend over the years.
+
+12
+00:00:46.900 --> 00:00:50.900
+So I focus on markets like these.
+
+13
+00:00:50.900 --> 00:00:56.900
+We use market data, for example interest rates and leverage,
+
+14
+00:00:56.900 --> 00:01:01.900
+to understand each government's discount rate,
+
+15
+00:01:01.900 --> 00:01:05.900
+and the currency rates of different markets.
+
+16
+00:01:05.900 --> 00:01:10.900
+These rates help us understand which market has more expensive money
+
+17
+00:01:10.900 --> 00:01:14.900
+and which has cheaper money,
+
+18
+00:01:14.900 --> 00:01:21.900
+and when is the best time to make macro decisions.
+
+19
+00:01:21.900 --> 00:01:26.900
+After understanding the macro, we look at the micro.
+
+20
+00:01:26.900 --> 00:01:30.900
+Because of semiconductors, we cover a lot of industries.
+
+21
+00:01:30.900 --> 00:01:35.400
+Here, this system lets us put the reports we're interested in
+
+22
+00:01:35.400 --> 00:01:39.900
+into the system,
+
+23
+00:01:39.900 --> 00:01:43.400
+and you can share them with other investors,
+
+24
+00:01:43.400 --> 00:01:46.900
+because I believe this way we all get information faster.
+
+25
+00:01:46.900 --> 00:01:50.900
+We share this information,
+
+26
+00:01:50.900 --> 00:01:54.900
+so we build knowledge about each company.
+
+27
+00:01:54.900 --> 00:01:57.900
+For example, this one is an optics company.
+
+28
+00:01:57.900 --> 00:02:03.900
+We have the research, and I create a graph from that research.
+
+29
+00:02:03.900 --> 00:02:07.900
+This is created automatically by AI.
+
+30
+00:02:07.900 --> 00:02:10.900
+You just have to put the report inside,
+
+31
+00:02:10.900 --> 00:02:16.900
+because I use LangChain and LangGraph to quantify the process.
+
+32
+00:02:16.900 --> 00:02:22.400
+The AI reads everything in the report
+
+33
+00:02:22.400 --> 00:02:27.900
+and turns it into a day-to-day process that gives you recommendations.
+
+34
+00:02:27.900 --> 00:02:31.400
+So we have analytics.
+
+35
+00:02:31.400 --> 00:02:35.900
+The AI tells you when to buy, when to sell, or when it's time to hold.
+
+36
+00:02:35.900 --> 00:02:39.400
+These decisions are important to you.
+
+37
+00:02:39.400 --> 00:02:42.900
+You just look at them and make the call yourself.

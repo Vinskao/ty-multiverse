@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chartPaths, parseAmount, summaryLines } from '../../src/scripts/palais/brokerAccount';
+import { chartPaths, parseAmount, summaryLines, valuedAtFromInput } from '../../src/scripts/palais/brokerAccount';
 
 describe('brokerAccount', () => {
   it('parses amounts copied from the app', () => {
@@ -34,5 +34,19 @@ describe('brokerAccount', () => {
     }, 'en');
     expect(lines.map((l) => l.label)).toEqual(['Updated', 'Total']);
     expect(lines[0].value).toContain('API');
+  });
+
+  it('sends the screenshot time as typed, and nothing when the box is blank', () => {
+    expect(valuedAtFromInput('2026-12-10T23:59')).toBe('2026-12-10T23:59');
+    expect(valuedAtFromInput(' 2026-12-10T23:59:30 ')).toBe('2026-12-10T23:59:30');
+    expect(valuedAtFromInput('')).toBeUndefined();
+    expect(valuedAtFromInput('yesterday')).toBeUndefined();
+  });
+
+  it('has the time box in the card with Chinese and English labels', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('src/components/BrokerAccountPanel.astro', 'utf8')).toMatch(/name="valuedAt" type="datetime-local"/);
+    const strings = (JSON.parse(readFileSync('src/storages/i18n.json', 'utf8')) as any).brokerAccount.valuedAt;
+    expect(strings.en && strings.zh).toBeTruthy();
   });
 });
