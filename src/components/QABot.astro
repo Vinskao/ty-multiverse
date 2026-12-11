@@ -18,6 +18,7 @@
   })();
   // 將訊息配置直接打包，避免正式環境 404
   // @ts-ignore
+  import { loadSelectorAvatar } from '../scripts/qabot/selectorAvatar';
   import messages from "../storages/messages.json";
   // @ts-ignore
   import analystTemplates from "../storages/analyst.json";
@@ -445,60 +446,6 @@
       this.updateAvatarAndNameAsync();
     }
 
-    // ?????????????????????????????? selector
-    private onThumbnailLoaded(name: string) {
-      if (this.messages) this.pruneAvailableBots();
-
-      const selector = this.elements.avatarSelector;
-      if (!selector || selector.style.display === 'none') return;
-
-      // 已經有這個 item 就略過
-      const existing = selector.querySelector(`[data-bot-name="${CSS.escape(name)}"]`);
-      if (existing) return;
-
-      // 不顯示 default / unknown
-      if (
-        name.toLowerCase() === 'default' ||
-        name.toLowerCase() === 'unknown' ||
-        name.trim() === ''
-      ) return;
-
-      const avatarGrid = selector.querySelector('.avatar-grid');
-      if (!avatarGrid) return;
-
-      const avatarItem = document.createElement('div');
-      avatarItem.className = 'avatar-item';
-      avatarItem.dataset.botName = name;
-      if (name === this.state.botName) avatarItem.classList.add('active');
-
-      const avatarImg = document.createElement('img');
-      avatarImg.alt = name;
-      avatarImg.className = 'avatar-selector-img';
-
-      void this.getAvatarUrl(name).then((avatarUrl) => { avatarImg.src = avatarUrl; });
-
-      avatarImg.onerror = () => { avatarItem.style.display = 'none'; };
-
-      const avatarImgWrap = document.createElement('div');
-      avatarImgWrap.className = 'avatar-img-wrap';
-      avatarImgWrap.appendChild(avatarImg);
-
-      const avatarName = document.createElement('span');
-      avatarName.textContent = name;
-      avatarName.className = 'avatar-name';
-
-      avatarItem.appendChild(avatarImgWrap);
-      avatarItem.appendChild(avatarName);
-
-      avatarItem.addEventListener('click', () => {
-        const originalIndex = this.state.availableBots.indexOf(name);
-        this.selectBot(originalIndex);
-        selector.style.display = 'none';
-      });
-
-      avatarGrid.appendChild(avatarItem);
-    }
-
     // 顯示登入提示
     private showLoginAlert() {
       // 檢查是否已經顯示過提示，避免重複顯示
@@ -665,7 +612,7 @@
       avatarEl.addEventListener("click", (e) => {
         e.stopPropagation();
 
-        this.showAvatarSelector(avatarSelector);
+        void this.showAvatarSelector(avatarSelector);
       });
 
       // 2026-11-19: one assistant. The header title no longer switches to Maya v2 (model picker / async task flow);
@@ -719,13 +666,14 @@
     }
 
     // 顯示頭像選擇面板
-    private showAvatarSelector(selector: HTMLElement) {
+    private async showAvatarSelector(selector: HTMLElement) {
       // 清空現有內容
       selector.innerHTML = "";
 
       // 創建標題
       const title = document.createElement("h4");
-      title.textContent = "在線專員";
+      const english = this.state.currentLanguage === "english";
+      title.textContent = english ? "Online specialists" : "在線專員";
       title.className = "avatar-selector-title";
       selector.appendChild(title);
 
@@ -733,15 +681,32 @@
       const avatarGrid = document.createElement("div");
       avatarGrid.className = "avatar-grid";
 
-      // 過濾掉 default / unknown，其餘全部顯示（不等 thumbnail 預先 loaded）
-      const validBots = this.state.availableBots.filter(
-        (botName) =>
-          botName.toLowerCase() !== "default" &&
-          botName.toLowerCase() !== "unknown" &&
-          botName.trim() !== "",
-      );
+      const status = document.createElement("div");
+      status.className = "avatar-selector-loading";
+      status.setAttribute("role", "status");
+      const spinner = document.createElement("div");
+      spinner.className = "loading-spinner";
+      spinner.setAttribute("aria-hidden", "true");
+      const statusText = document.createElement("p");
+      statusText.textContent = english ? "Loading portraits…" : "載入頭像中…";
+      status.append(spinner, statusText);
+      selector.append(status, avatarGrid);
+      selector.style.display = "block";
 
-      validBots.forEach((botName) => {
+      const token = localStorage.getItem("token");
+      const names = this.state.availableBots.filter((name) =>
+        name.trim() !== "" && !["default", "unknown"].includes(name.toLowerCase())
+      );
+      const fallback = this.getDefaultAvatarUrl();
+      const portraits = await Promise.all(names.map(async (name) => ({
+        name,
+        image: await loadSelectorAvatar(await this.getAvatarUrl(name), fallback),
+      })));
+      if (!selector.contains(avatarGrid) || token !== localStorage.getItem("token")) return;
+
+      portraits.forEach(({ name: botName, image: avatarImg }) => {
+        if (!avatarImg || !this.state.availableBots.includes(botName)) return;
+
         const avatarItem = document.createElement("div");
         avatarItem.className = "avatar-item";
         avatarItem.dataset.botName = botName;
@@ -749,18 +714,8 @@
           avatarItem.classList.add("active");
         }
 
-        const avatarImg = document.createElement("img");
         avatarImg.alt = botName;
         avatarImg.className = "avatar-selector-img";
-
-        // 已 cache 的立即顯示，未 cache 的等 getThumbnail resolve
-        void this.getAvatarUrl(botName).then((avatarUrl) => { avatarImg.src = avatarUrl; });
-
-        // A broken image shows the default avatar instead of the browser's broken-image icon.
-        avatarImg.onerror = () => {
-          avatarImg.onerror = null;
-          avatarImg.src = this.getDefaultAvatarUrl();
-        };
 
         const avatarImgWrap = document.createElement("div");
         avatarImgWrap.className = "avatar-img-wrap";
@@ -783,10 +738,11 @@
         avatarGrid.appendChild(avatarItem);
       });
 
-      selector.appendChild(avatarGrid);
-
-      // 顯示面板
-      selector.style.display = "block";
+      if (avatarGrid.childElementCount) status.remove();
+      else {
+        spinner.remove();
+        statusText.textContent = english ? "No portraits available." : "目前沒有可顯示的頭像。";
+      }
     }
 
     // 選擇指定的bot
