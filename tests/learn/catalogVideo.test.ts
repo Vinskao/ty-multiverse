@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { clipExists, discoverNumberedClips, discoverRestrictedClips, keepCatalogVideoPlaying, RESTRICTED_CLIP_BASES } from '../../src/scripts/learn/catalogVideo';
+
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, 'readyState', 'get').mockReturnValue(2);
+});
 
 describe('learn catalog looping video', () => {
   const page = readFileSync('src/pages/learn.astro', 'utf8');
@@ -144,7 +148,7 @@ describe('walking2.mp4 through the final consecutive numbered clip join the play
     expect(await discoverNumberedClips(async () => { throw new Error('offline'); })).toEqual([]);
   });
 
-  it('randomly plays an added clip without immediately repeating the active one', () => {
+  it('plays the added clip before repeating a clip from the same round', () => {
     vi.useFakeTimers();
     document.body.innerHTML = '<div class="learn-catalog-video"><video></video><video></video></div>';
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
@@ -158,7 +162,7 @@ describe('walking2.mp4 through the final consecutive numbered clip join the play
     at(a, 9.5); vi.advanceTimersByTime(1100);
     expect(b.style.opacity).toBe('1');
     at(b, 9.5); vi.advanceTimersByTime(1100);
-    expect(a.style.opacity).toBe('1');
+    expect(c.style.opacity).toBe('1');
     expect(b.style.opacity).toBe('0');
     random.mockRestore();
     vi.useRealTimers();
@@ -172,13 +176,14 @@ describe('added clips are buffered before their turn (iOS ignores preload on vid
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     const load = vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
     const playlist = keepCatalogVideoPlaying(document, 1)!;
     const [a, b] = Array.from(document.querySelectorAll('video'));
     [a, b].forEach(v => Object.defineProperty(v, 'duration', { value: 10, configurable: true }));
-    // b is the queued next clip; after switching to it, the next pick (random 0.99 → last) is the added clip, loaded right away
+    // The added clip starts loading immediately, before either initial clip ends.
     playlist.add('https://x/walking2.mp4');
     const c = document.querySelectorAll('video')[2];
+    expect(load.mock.contexts).toContain(c);
     Object.defineProperty(c, 'duration', { value: 10, configurable: true });
     a.currentTime = 9.5; a.dispatchEvent(new Event('timeupdate'));
     expect(b.style.opacity).toBe('1');
@@ -187,6 +192,26 @@ describe('added clips are buffered before their turn (iOS ignores preload on vid
     b.currentTime = 9.5; b.dispatchEvent(new Event('timeupdate'));
     expect(c.style.opacity).toBe('1');
     random.mockRestore(); load.mockRestore();
+    vi.useRealTimers();
+  });
+
+  it('keeps the last frame while the next clip loads and advances when it has data', () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<div class="learn-catalog-video"><video></video><video></video></div>';
+    const [a, b] = Array.from(document.querySelectorAll('video'));
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    let readyState = 0;
+    Object.defineProperty(b, 'readyState', { get: () => readyState });
+    Object.defineProperty(a, 'ended', { value: true });
+    keepCatalogVideoPlaying(document);
+    a.currentTime = 10;
+    a.dispatchEvent(new Event('ended'));
+    expect(a.currentTime).toBe(10);
+    expect(a.style.opacity).toBe('1');
+    expect(b.style.opacity).toBe('0');
+    readyState = 2;
+    b.dispatchEvent(new Event('loadeddata'));
+    expect(b.style.opacity).toBe('1');
     vi.useRealTimers();
   });
 });

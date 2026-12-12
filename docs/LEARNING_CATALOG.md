@@ -3,6 +3,13 @@
 ```mermaid
 flowchart TD
   Learn[學習中心] --> English[英文]
+  Learn --> Clips[總覽影片]
+  Clips --> Preload[已發現且有權限的片段開始預載]
+  Preload --> Ready{本輪有未播且可切換的片段？}
+  Ready -->|有| Fade[交叉淡入並記錄已播]
+  Ready -->|仍在載入| Hold[保留上一段最後畫面]
+  Hold -->|收到可播放事件| Ready
+  Fade -->|本輪播完後重新輪播| Ready
   English --> TOEIC[多益 TOEIC]
   TOEIC --> Quiz[既有文法、短文、閱讀練習]
   Learn --> Macro[總體經濟：通膨、利率、就業、貿易]
@@ -24,6 +31,7 @@ flowchart TD
 2. 依首頁總經與股票資料、`/work/` 的繼承多型、抽象類別與介面、SOLID、Java 存取修飾詞訂出第一批主題。新增獨立目錄資料，規劃中的主題只連參考資料，不建立題庫、題目或測驗 API。既有多益主題仍由後端載入，維持作答、續寫、歷史與權限流程。未識別的新題庫保留在其他練習，不因分類遺失。
 3. 修正側欄為明確的單欄 grid，並加入響應式領域卡與回總覽入口。既有登入 token 與訪客識別沿用原本請求流程，不新增憑證。
 4. 先以 Codex 隨附 Node 執行 `node_modules/vitest/vitest.mjs run tests/learn` 作本機基準；部署需透過 Jenkins 建置。上線後檢查桌面／手機、語言切換、TOEIC 續寫與作答；目前未在正式環境部署。未來新增真實課程時，先定義後端題庫 ID 與目錄對應並測試未知及空題庫，切勿將規劃中標為已開放。
+5. 總覽影片先以測試重現片段加入後未立即預載、同輪重複及未緩衝就切換，再讓 `catalogVideo.ts` 對所有可播放片段提早請求預載。切換時挑選本輪未播且已有畫面資料的片段。若尚未就緒便保留片尾，收到媒體事件再切換。瀏覽器自行決定緩衝量。沿用完整畫面授權，沒有新增憑證。執行 `node_modules/vitest/vitest.mjs run tests/learn`。實際 iOS 媒體緩衝須於部署後用真機確認。
 
 
 

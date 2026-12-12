@@ -1,4 +1,4 @@
-// The overview videos (walking.mp4 -> hiking.mp4 -> walking.mp4 ...) play one after another and repeat,
+// The overview videos play in rounds, with no repeats within a round,
 // joined by a cross-fade: the next clip starts under the current one while the current one fades out.
 // iOS (low-power mode, data saver) blocks autoplay and shows a native play button, so we force
 // muted + play() and retry on the first touch / scroll / tab return.
@@ -68,6 +68,14 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
   const allowed = (video: HTMLVideoElement) => !restricted.has(video) || (container as HTMLElement | null)?.dataset.full === 'true';
   let active = all[0];
   let fading = false;
+  const played = new Set([active]);
+  const preloaded = new Set<HTMLVideoElement>();
+  const preload = (video: HTMLVideoElement) => {
+    if (!allowed(video) || preloaded.has(video)) return;
+    preloaded.add(video);
+    video.preload = 'auto';
+    if (video !== active) video.load();
+  };
 
   const prepare = (video: HTMLVideoElement, visible: boolean) => {
     video.muted = true;
@@ -82,6 +90,7 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
       video.style.opacity = '0';
       setTimeout(() => broken.delete(video), BROKEN_RETRY_MS); // a clip that failed once (network, low power) gets another chance
       if (video === active) recover();
+      else if (active.ended) advance();
     });
   };
   all.forEach((video, index) => prepare(video, index === 0));
@@ -90,25 +99,23 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
     const result = video.play();
     if (result && typeof result.catch === 'function') result.catch(() => {});
   };
-  const nextPlayable = (): HTMLVideoElement => {
+  const nextPlayable = (): HTMLVideoElement | undefined => {
     const candidates = all.filter(video => video !== active && !broken.has(video) && allowed(video));
     if (!candidates.length) return active;
-    const candidate = candidates[Math.floor(Math.random() * candidates.length)];
-    if (candidate) return candidate;
-    return active;
-  };
-  // The next clip is picked as soon as the current one starts and loaded right away: iOS ignores preload on videos added
-  // after the page loaded, so without this an added clip is still empty at its turn and the rotation falls back to the first two.
-  let upcoming: HTMLVideoElement | null = null;
-  const queueNext = () => {
-    upcoming = nextPlayable();
-    if (upcoming === active) { upcoming = null; return; }
-    if (upcoming.readyState < 2) { upcoming.preload = 'auto'; upcoming.load(); }
+    candidates.forEach(preload);
+    let remaining = candidates.filter(video => !played.has(video));
+    if (!remaining.length) {
+      played.clear();
+      played.add(active);
+      remaining = candidates;
+    }
+    const ready = remaining.filter(video => video.readyState >= 2);
+    return ready[Math.floor(Math.random() * ready.length)];
   };
   const advance = () => {
     if (fading) return;
-    const queued = upcoming && upcoming !== active && !broken.has(upcoming) && allowed(upcoming) ? upcoming : null;
-    const incoming = queued ?? nextPlayable();
+    const incoming = nextPlayable();
+    if (!incoming) return; // keep the outgoing frame until an unplayed clip has data
     if (incoming === active) { active.currentTime = 0; play(active); return; } // only one clip works: plain loop
     fading = true;
     const outgoing = active;
@@ -117,7 +124,7 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
     incoming.style.opacity = '1';
     outgoing.style.opacity = '0';
     active = incoming;
-    queueNext();
+    played.add(incoming);
     setTimeout(() => {
       outgoing.pause();
       outgoing.currentTime = 0;
@@ -133,7 +140,6 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
       outgoing.currentTime = 0;
       active = outgoing;
       play(outgoing);
-      queueNext();
     }, (fadeSeconds + START_GRACE_SECONDS) * 1000);
   };
   /** The active clip failed: fade to another one that works, or, when none does, show the poster behind the frame. */
@@ -142,6 +148,7 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
     if (!other) return;
     fading = false;
     active = other;
+    played.add(other);
     other.currentTime = 0;
     other.style.opacity = '1';
     play(other);
@@ -153,19 +160,25 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
       if (video.duration - video.currentTime <= fadeSeconds) advance();
     });
     video.addEventListener('ended', () => { if (video === active) advance(); });
-    video.addEventListener('loadeddata', () => { if (video === active && video.paused) play(video); });
+    const resumeWhenReady = () => {
+      if (active.ended) advance();
+      else if (video === active && video.paused) play(video);
+    };
+    video.addEventListener('loadeddata', resumeWhenReady);
+    video.addEventListener('canplay', resumeWhenReady);
     video.addEventListener('playing', () => { (container as HTMLElement | null)?.classList.add('is-playing'); });
-    video.addEventListener('pause', () => { if (video === active && !fading && !document.hidden) play(video); });
+    video.addEventListener('pause', () => { if (video === active && !video.ended && !fading && !document.hidden) play(video); });
   };
   all.forEach(wire);
 
+  all.forEach(preload);
   play(active);
-  queueNext();
   // Watchdog: a clip that stops advancing without any event (stalled network, iOS suspending media) is nudged, then reloaded.
   let lastTime = -1;
   let stalled = 0;
   setInterval(() => {
     if (document.hidden || fading) return;
+    if (active.ended) { advance(); return; }
     const stuck = active.paused || (active.currentTime === lastTime && !active.ended);
     lastTime = active.currentTime;
     stalled = stuck ? stalled + 1 : 0;
@@ -173,9 +186,13 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
     if (stalled >= 3) { stalled = 0; active.load(); }
     play(active);
   }, WATCHDOG_MS);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && active.paused) play(active); });
+  const resume = () => {
+    if (active.ended) advance();
+    else if (active.paused) play(active);
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); });
   for (const type of ['touchstart', 'pointerdown', 'click', 'scroll', 'keydown']) {
-    document.addEventListener(type, () => { if (active.paused) play(active); }, { once: true, passive: true });
+    document.addEventListener(type, resume, { once: true, passive: true });
   }
 
   return {
@@ -183,7 +200,7 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
       if (!container) return;
       const video = document.createElement('video');
       video.src = url;
-      video.preload = options.restricted ? 'metadata' : 'auto';
+      video.preload = 'none';
       if (options.restricted) restricted.add(video);
       video.setAttribute('disablepictureinpicture', '');
       video.tabIndex = -1;
@@ -191,7 +208,7 @@ export function keepCatalogVideoPlaying(root: ParentNode = document, fadeSeconds
       wire(video);
       container.append(video);
       all.push(video);
-      if (!upcoming) queueNext();
+      preload(video);
     },
   };
 }
