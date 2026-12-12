@@ -59,3 +59,19 @@ describe('trend turn card', () => {
     expect(trendTurnView(null, 'en')).toBeNull();
   });
 });
+
+describe('night session', () => {
+  it('shows the futures night price against the averages without touching the verdict', () => {
+    const data = {
+      state: 'bear', counts: { bear: 4, bull: 0 }, signals: [],
+      levels: { date: '2026-12-11', close: 36814, averages: { '5': { label: '週線', level: 38438, distancePct: -4.2, above: false } },
+        high60: { date: '2026-10-06', level: 49823 }, low60: { date: '2026-11-20', level: 36033 } },
+      night: { price: 37301, pct: 2.13, time: '2026-12-12T04:59', above: [], below: ['週線'] },
+    } as const;
+    const zh = trendTurnView(data as never, 'zh')!;
+    expect(zh.night!.text).toBe('台指期夜盤 37,301 (+2.13%) · 12/12 04:59');
+    expect(zh.night!.note).toContain('低於週線');
+    expect(trendTurnView(data as never, 'en')!.night!.note).toContain('Below: 5-day');
+    expect(trendTurnView({ ...data, night: null } as never, 'zh')!.night).toBeNull();
+  });
+});

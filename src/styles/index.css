@@ -2446,6 +2446,10 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .trend-turn[data-state="turning"] .trend-turn-badge { background:#c9a227; color:#1a1a1a; }
 .trend-turn-summary { font-weight:600; }
 .trend-turn-asof { margin-left:auto; color:var(--gray-300); font-size:.85rem; }
+.trend-turn-night { display:flex; flex-direction:column; gap:.15rem; margin:.7rem 0 0; padding:.55rem .75rem; border:1px dashed var(--gray-500, #666); border-radius:10px; }
+.trend-turn-night.is-up strong { color:#c8453f; }
+.trend-turn-night.is-down strong { color:#2f8f6b; }
+.trend-turn-night span { color:var(--gray-300); font-size:.8rem; }
 .trend-turn-levels { display:flex; flex-wrap:wrap; gap:.45rem; margin:0; padding:0; list-style:none; }
 .trend-turn-levels li { display:flex; align-items:baseline; gap:.35rem; padding:.3rem .65rem; border-radius:.6rem; border:1px solid var(--gray-700); font-size:.85rem; }
 .trend-turn-levels li strong { font-size:1rem; font-variant-numeric:tabular-nums; }

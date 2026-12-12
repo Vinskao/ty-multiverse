@@ -8,6 +8,7 @@ export interface TrendTurn {
   state: 'bull' | 'bear' | 'turning' | 'unavailable';
   levels: { date: string; close: number; averages: Record<string, TrendAverage>; high60: { date: string; level: number }; low60: { date: string; level: number } } | null;
   markets?: TrendMarket[];
+  night?: { price: number; pct: number; time: string; above: string[]; below: string[] } | null;
   signals: TrendSignal[]; counts: { bear: number; bull: number }; verdictCount?: number; missing?: string[];
 }
 
@@ -35,6 +36,7 @@ export interface TrendTurnView {
   state: TrendTurn['state']; badge: string; summary: string; asOf: string;
   levels: { label: string; level: string; distance: string; above: boolean; key: boolean }[];
   rows: { side: Side; sideLabel: string; name: string; detail: string; rule: string }[];
+  night: { text: string; note: string; up: boolean } | null;
   missing: string;
   marketsTitle: string;
   markets: { side: Side; sideLabel: string; name: string; close: string; order: string; lines: { label: string; level: string; distance: string; above: boolean }[] }[];
@@ -63,7 +65,21 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
     return { side: s.side, sideLabel: SIDE[s.side][lang], name: zh ? s.name : NAME_EN[s.key] ?? s.name,
              detail: zh ? s.detail : s.detailEn || s.detail, rule };
   });
+  const n = data.night;
+  const lineEn = (label: string) => {
+    const window = Object.entries(lv.averages).find(([, a]) => a.label === label)?.[0];
+    return window ? AVERAGE_EN[window] ?? label : label;
+  };
+  const where = (labels: string[]) => labels.map((l) => (zh ? l : lineEn(l))).join(zh ? '、' : ', ');
+  const night = n ? {
+    up: n.pct >= 0,
+    text: `${zh ? '台指期夜盤' : 'TAIEX futures night session'} ${points(n.price)} (${n.pct > 0 ? '+' : ''}${n.pct.toFixed(2)}%) · ${day(n.time)} ${n.time.slice(11, 16)}`,
+    note: [n.above.length ? (zh ? `高於${where(n.above)}` : `Above: ${where(n.above)}`) : '',
+      n.below.length ? (zh ? `低於${where(n.below)}` : `Below: ${where(n.below)}`) : '',
+      zh ? '期貨價僅供對照，不列入下方判斷' : 'Futures price, for reference only; not used in the conditions below'].filter(Boolean).join(zh ? '；' : '; '),
+  } : null;
   return {
+    night,
     state: data.state, badge: STATE[data.state][lang], summary,
     asOf: zh ? `加權指數 ${points(lv.close)}（${day(lv.date)} 收盤）` : `TAIEX ${points(lv.close)} (close ${day(lv.date)})`,
     levels, rows,
@@ -89,6 +105,7 @@ export function renderTrendTurn(root: HTMLElement, view: TrendTurnView) {
       <span class="trend-turn-summary">${esc(view.summary)}</span>
       <span class="trend-turn-asof">${esc(view.asOf)}</span>
     </div>
+    ${view.night ? `<p class="trend-turn-night ${view.night.up ? 'is-up' : 'is-down'}"><strong>${esc(view.night.text)}</strong><span>${esc(view.night.note)}</span></p>` : ''}
     <ul class="trend-turn-levels">${view.levels.map((l) => `
       <li class="${l.above ? 'is-above' : 'is-below'}${l.key ? ' is-key' : ''}"><span>${esc(l.label)}</span><strong>${esc(l.level)}</strong>${l.distance ? `<em>${esc(l.distance)}</em>` : ''}</li>`).join('')}
     </ul>
