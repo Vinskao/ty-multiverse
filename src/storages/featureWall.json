@@ -3,26 +3,21 @@
     { "title": "多空轉折", "tag": "台股", "href": "/#trend-turn", "hue": 352, "image": "/wall/trend-turn.webp" },
     { "title": "個股看盤", "tag": "行情", "href": "/stocks/", "hue": 8, "image": "/wall/stocks.webp" },
     { "title": "台指期報價", "tag": "期貨", "href": "/stocks/#txf-quote-section", "hue": 280, "image": "/wall/txf.webp" },
-    { "title": "市場熱度", "tag": "行情", "href": "/stocks/#market-heat", "hue": 20 },
-    { "title": "持股與選股", "tag": "持股", "href": "/stocks/#market-automation", "hue": 330 },
-    { "title": "公司事件", "tag": "事件", "href": "/#market-company-events", "hue": 40 },
-    { "title": "投資組合總值", "tag": "績效", "href": "/#portfolio-history-section", "hue": 0 }
+    { "title": "持股與選股", "tag": "持股", "href": "/stocks/#market-watchlist", "hue": 330, "image": "/wall/holdings.webp" },
+    { "title": "公司事件", "tag": "事件", "href": "/#market-company-events", "hue": 40, "image": "/wall/company-events.webp" }
   ],
   [
     { "title": "總經儀表板", "tag": "總經", "href": "/macro/", "hue": 210, "image": "/wall/macro.webp" },
-    { "title": "總經因果鏈", "tag": "總經", "href": "/macro/#macro-chains", "hue": 225 },
-    { "title": "波動率 VIX", "tag": "風險", "href": "/macro/#macro-volatility", "hue": 260 },
-    { "title": "借錢實際利率", "tag": "利率", "href": "/macro/#macro-borrowing", "hue": 190 },
-    { "title": "總經事件", "tag": "行事曆", "href": "/macro/#macro-event-list", "hue": 240 },
+    { "title": "總經因果鏈", "tag": "總經", "href": "/macro/#macro-chains", "hue": 225, "image": "/wall/macro-chains.webp" },
+    { "title": "借錢實際利率", "tag": "利率", "href": "/macro/#macro-borrowing", "hue": 190, "image": "/wall/borrowing.webp" },
     { "title": "總經評論", "tag": "AI 分析", "href": "/macro/#macro-commentary", "hue": 270, "image": "/wall/macro-commentary.webp" },
     { "title": "半導體供應鏈", "tag": "產業", "href": "/#benchmark", "hue": 160, "image": "/wall/benchmark.webp" }
   ],
   [
     { "title": "研究報告庫", "tag": "研究", "href": "/reports/", "hue": 32, "image": "/wall/reports.webp" },
     { "title": "研究搜尋", "tag": "搜尋", "href": "/#home-hero-search", "hue": 175, "image": "/wall/research-search.webp" },
-    { "title": "研究主題地圖", "tag": "研究", "href": "/#research-zone", "hue": 120 },
     { "title": "AI 市場簡報", "tag": "AI", "href": "/#ai-brief", "hue": 190, "image": "/wall/ai-brief.webp" },
-    { "title": "主播每日精讀", "tag": "精讀", "href": "/#home-daily-maya", "hue": 45 },
+    { "title": "主播每日精讀", "tag": "精讀", "href": "/#home-daily-maya", "hue": 45, "image": "/wall/daily-reading.webp" },
     { "title": "學習中心", "tag": "學習", "href": "/learn/", "hue": 60, "image": "/wall/learn.webp" },
     { "title": "API 與 MCP", "tag": "開發者", "href": "/api-reference/", "hue": 140, "image": "/wall/api.webp" }
   ]

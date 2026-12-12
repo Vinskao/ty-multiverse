@@ -10,7 +10,7 @@ const home = readFileSync('src/pages/index.astro', 'utf8') + ['SemiconductorBenc
 describe('home feature wall', () => {
   it('has three rows of tiles', () => {
     expect(rows).toHaveLength(3);
-    rows.forEach((row) => expect(row.length).toBeGreaterThanOrEqual(6));
+    rows.forEach((row) => expect(row.length).toBeGreaterThanOrEqual(5));
   });
   it('shows only trading-product features, never the character world', () => {
     for (const item of rows.flat()) expect(item.href).not.toMatch(/palais|wildland|about|contact|ai-usage/);
