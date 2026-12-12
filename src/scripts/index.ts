@@ -3411,6 +3411,7 @@ interface TxfQuote {
     volume: number;
     volumeShares?: number | null;
     timestamp?: string;
+    fetchedAt?: string;
 }
 
 interface MarketUsage {
@@ -3553,12 +3554,13 @@ function renderTxfQuote(quote: TxfQuote, offline = false) {
     section.classList.toggle('is-offline', offline);
     setText('txf-price', formatNumber(quote.close));
     setText('txf-change', `${quote.change > 0 ? '+' : ''}${formatNumber(quote.change)} (${quote.changePercent > 0 ? '+' : ''}${quote.changePercent.toFixed(2)}%)`);
-    setText('txf-market-status', offline ? 'Offline' : '10m');
+    setText('txf-market-status', offline ? marketText('Offline', '離線') : marketText('Last price', '最後價格'));
+    const quoteTime = quote.timestamp || quote.fetchedAt;
     setText(
         'txf-updated',
-        quote.timestamp
-            ? new Date(quote.timestamp).toLocaleString()
-            : new Date().toLocaleString(),
+        quoteTime
+            ? new Date(quoteTime).toLocaleString(marketLocale())
+            : marketText('Quote time unavailable', '報價時間不明'),
     );
 
     const change = document.getElementById('txf-change');

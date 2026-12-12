@@ -3,6 +3,13 @@ import { createServerSnapshot } from '../../src/services/server/serverSnapshot';
 import { GET as macroGet } from '../../src/pages/api/market/dashboard/macro/index';
 import type { APIContext } from 'astro';
 
+it('labels the saved futures quote as the last price in both languages', () => {
+  const script = readFileSync('src/scripts/index.ts', 'utf8');
+  const section = script.slice(script.indexOf('function renderTxfQuote'), script.indexOf('function renderMarketUsage'));
+  expect(section).toContain("marketText('Last price', '最後價格')");
+  expect(section).not.toContain("'10m'");
+});
+
 it('renders holdings before waiting for the industry map or opportunity ratings', () => {
   const source = readFileSync('src/scripts/index.ts', 'utf8');
   const dashboard = source.slice(source.indexOf('async function fetchMarketDashboard()'), source.indexOf('function marketEventLabel'));
