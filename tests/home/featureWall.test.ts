@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import rows from '../../src/storages/featureWall.json';
+import { wrapPosition } from '../../src/scripts/featureWall';
 import dict from '../../src/storages/literalEn.json';
 
 // /stocks/ and /macro/ render index.astro with one zone, so their sections are in the same markup.
@@ -26,5 +27,15 @@ describe('home feature wall', () => {
       if ('image' in item) expect(existsSync(`public${item.image}`), item.image as string).toBe(true);
       for (const text of [item.title, item.tag]) if (/[一-鿿]/.test(text)) expect((dict as Record<string, string>)[text], text).toBeTruthy();
     }
+  });
+});
+
+describe('swiping the wall', () => {
+  it('wraps the position by one copy so a row never reaches an end', () => {
+    expect(wrapPosition(500, 1000)).toBe(500);
+    expect(wrapPosition(1500, 1000)).toBe(500);
+    expect(wrapPosition(200, 1000)).toBe(1200);
+    expect(wrapPosition(-1800, 1000)).toBe(1200);
+    expect(wrapPosition(42, 0)).toBe(42);
   });
 });

@@ -6,7 +6,7 @@ import rows from '../storages/featureWall.json';
 <section class="feature-wall" aria-label="網站功能一覽">
 	<h2 class="feature-wall-title">探索功能</h2>
 	{rows.map((row, index) => (
-		<div class={`feature-wall-row ${index % 2 ? 'is-reverse' : ''}`} style={`--wall-speed:${90 + index * 15}s`}>
+		<div class="feature-wall-row" data-speed={(index % 2 ? -1 : 1) * (16 - index * 2)}>
 			<ul class="feature-wall-track">
 				{[...row, ...row, ...row, ...row].map((item, copy) => (
 					<li aria-hidden={copy >= row.length ? 'true' : undefined}>
@@ -21,3 +21,9 @@ import rows from '../storages/featureWall.json';
 		</div>
 	))}
 </section>
+
+<script>
+	import { initFeatureWall } from '../scripts/featureWall';
+	initFeatureWall();
+	document.addEventListener('astro:page-load', initFeatureWall);
+</script>
