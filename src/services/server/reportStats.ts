@@ -23,6 +23,10 @@ export async function getReportStats(): Promise<ReportStats | null> {
   if (lastGood && Date.now() - lastGood.at < FRESH_MS) return lastGood.stats;
   if (!inflight) inflight = fetchStats().finally(() => { inflight = null; });
   const request = inflight;
+  if (lastGood && Date.now() - lastGood.at < 60 * 60_000) {
+    void request.catch(() => undefined);
+    return lastGood.stats;
+  }
   try {
     const value = await Promise.race([request, new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), TIMEOUT_MS))]);
     if (value !== undefined) return value;
@@ -30,5 +34,5 @@ export async function getReportStats(): Promise<ReportStats | null> {
     console.error('Report statistics unavailable:', error);
   }
   request.catch(() => undefined); // a late failure after the timeout is already handled by the fallback
-  return lastGood?.stats ?? null;
+  return null;
 }

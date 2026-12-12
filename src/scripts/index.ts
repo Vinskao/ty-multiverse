@@ -1623,9 +1623,12 @@ async function fetchMarketDashboard() {
         const response = await sharedFetch(astroApiPath('/api/market/dashboard'));
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json() as MarketDashboardPayload;
+        if (sequence !== marketDashboardSequence) return;
         marketAutoInstruments = data.automatic?.positions ?? [];
         const custom = data.custom ?? [];
-        if (sequence !== marketDashboardSequence) return;
+        renderDashboardRows('market-auto-list', marketAutoInstruments, 'No complete valid holdings snapshot is available yet.');
+        const updated = document.getElementById('market-auto-updated');
+        if (updated) updated.textContent = data.automatic?.snapshotAt ? ` · Snapshot ${new Date(data.automatic.snapshotAt).toLocaleString()}` : '';
         marketCustomInstruments = [];
         renderDashboardRows('market-custom-list', [], marketText('Checking buy ratings…', '正在確認買入評級…'));
         const eligible = buyOpportunities(custom, async instrument => {
@@ -1638,14 +1641,13 @@ async function fetchMarketDashboard() {
         });
         const codes = [...new Set(marketAutoInstruments.map(instrument => researchRecordCode({ ...instrument, underlyingCode: marketUnderlyingCode(instrument) || null })))];
         const allGroups = await loadAllIndustryGroups('all').catch(() => [] as IndustryGroup[]);
+        if (sequence !== marketDashboardSequence) return;
         marketHoldingIndustries = new Map(codes.map((code) => [code, groupsForCode(allGroups, code)]));
+        renderDashboardRows('market-auto-list', marketAutoInstruments, 'No complete valid holdings snapshot is available yet.');
         const buys = await eligible;
         if (sequence !== marketDashboardSequence) return;
         marketCustomInstruments = buys;
-        renderDashboardRows('market-auto-list', marketAutoInstruments, 'No complete valid holdings snapshot is available yet.');
         renderDashboardRows('market-custom-list', marketCustomInstruments, marketText('No buy-rated opportunities, or ratings are unavailable.', '目前沒有買入評級的機會標的，或評級暫時無法讀取。'));
-        const updated = document.getElementById('market-auto-updated');
-        if (updated) updated.textContent = data.automatic?.snapshotAt ? ` · Snapshot ${new Date(data.automatic.snapshotAt).toLocaleString()}` : '';
         // Always loaded (not only when the events table scrolls into view): insider sale marks belong on the holding rows.
         await fetchMarketCompanyEvents();
     } catch (error) {

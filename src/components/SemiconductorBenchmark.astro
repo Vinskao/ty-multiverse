@@ -1,46 +1,17 @@
 ---
-import { lineupLegend, supplyChainDiagram, type LineupVersion } from '../scripts/market/benchmarkChain';
+import { lineupLegend, supplyChainDiagram } from '../scripts/market/benchmarkChain';
 import { conflictLabel, monitorConflicts, monitorCoverage, monitorDiagram, type BenchmarkMonitor } from '../scripts/market/benchmarkMonitor';
+import { benchmarkRows, benchmarkVersions, benchmarkOutlook, benchmarkMonitor } from '../services/server/homePublicReads';
 
-type BenchmarkRow = {
-  code: string;
-  company_name: string;
-  segment: string;
-  significance: string;
-  report_year: number | null;
-  report_url: string;
-  financial_year: number | null;
-  financial_url: string | null;
-};
-
-const base = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
-let rows: BenchmarkRow[] | null = null;
-try {
-  const response = await fetch(`${base}/market/benchmark`, { signal: AbortSignal.timeout(2000) });
-  if (response.ok) rows = await response.json();
-} catch { /* A failed benchmark request leaves the research library usable. */ }
-
-// Line-up versions, newest first. Without them (older backend, request failed) the diagram falls back
-// to grouping the active companies by segment.
-let versions: LineupVersion[] = [];
-try {
-  const response = await fetch(`${base}/market/benchmark/versions`, { signal: AbortSignal.timeout(2000) });
-  if (response.ok) versions = await response.json();
-} catch { /* fall back below */ }
+const [rows, versions, outlookResult, monitor] = await Promise.all([
+  benchmarkRows().catch(() => null),
+  benchmarkVersions().catch(() => []),
+  benchmarkOutlook().catch(() => null),
+  benchmarkMonitor().catch((): BenchmarkMonitor => ({ nodes: [], holdings: [], revision: '' })),
+]);
 const current = versions.find(version => version.is_current) ?? null;
-
-// The year's AI long-term outlook, set from these companies' annual reports; daily readings and analyses build on it.
-let outlook: { content: string; revision: number; updated_at?: string } | null = null;
-try {
-  const response = await fetch(`${base}/market/dashboard/analysis/AI?productType=outlook`, { signal: AbortSignal.timeout(2000) });
-  if (response.ok) outlook = (await response.json()).analysis ?? null;
-} catch { /* the outlook is optional context */ }
+const outlook = outlookResult?.analysis ?? null;
 const earlier = versions.filter(version => version !== current);
-let monitor: BenchmarkMonitor = { nodes: [], holdings: [], revision: '' };
-try {
-  const response = await fetch(`${base}/market/benchmark/monitor`, { signal: AbortSignal.timeout(3000) });
-  if (response.ok) monitor = await response.json();
-} catch { /* unavailable evidence stays explicitly unknown */ }
 const coverage = current ? monitorCoverage(current, monitor) : null;
 const companyNames = new Map((current?.layers ?? []).flatMap(layer => layer.stages.flatMap(stage => stage.companies)).map(company => [company.code, company.company_name]));
 const conflicts = monitorConflicts(monitor);

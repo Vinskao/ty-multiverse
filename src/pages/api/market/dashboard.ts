@@ -1,16 +1,4 @@
 import type { APIRoute } from 'astro';
+import { publicResponseSnapshot } from '../../../services/server/homePublicReads';
 
-const MAYA_SAWA_URL = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
-
-export const GET: APIRoute = async () => {
-  try {
-    const response = await fetch(`${MAYA_SAWA_URL}/market/dashboard`, { headers: { Accept: 'application/json' } });
-    return new Response(await response.text(), {
-      status: response.status,
-      headers: { 'Content-Type': response.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' },
-    });
-  } catch (error) {
-    console.error('Market dashboard request failed:', error);
-    return Response.json({ error: 'Market dashboard unavailable' }, { status: 502 });
-  }
-};
+export const GET: APIRoute = publicResponseSnapshot('/market/dashboard', 0, 0, 15000, 502);

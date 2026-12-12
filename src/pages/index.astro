@@ -1,5 +1,5 @@
 ---
-import { readBlog } from '../services/server/blog';
+import { homeArticles, homeMarketBrief } from '../services/server/homePublicReads';
 
 // Layout import — provides basic page elements: <head>, <nav>, <footer> etc.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -25,19 +25,18 @@ import { mailtoHref } from '../scripts/contact';
 import indexCssUrl from '../styles/index.css?url';
 import openSourceCssUrl from '../styles/open-source.css?url';
 import MarketBrief from '../components/MarketBrief.astro';
-import { getMarketBrief } from '../services/server/marketBrief';
 import { getReportStats } from '../services/server/reportStats';
 import { tailwindShare } from '../scripts/market/reportStats';
 import { researchTagLabel } from '../scripts/market/researchTaxonomy';
 import { formatNumber } from '../scripts/format/numbers';
 
 // Server-rendered so AI agents that read raw HTML (no JS) still see the holdings' chip summary.
-const [marketBrief, reportStats] = await Promise.all([getMarketBrief(), getReportStats()]);
+const [marketBrief, reportStats, projects] = await Promise.all([
+	homeMarketBrief().catch(() => null),
+	getReportStats(),
+	homeArticles().catch(() => []),
+]);
 const ranking = reportStats?.ranking ?? [];
-
-// Latest articles are read from the PostgreSQL article service at request time.
-let projects = [];
-try { projects = (await readBlog()).slice(0, 4); } catch { /* Homepage tools remain available. */ }
 
 let serverStartTime = new Date().toISOString();
 try {

@@ -1,5 +1,6 @@
 import { classifyTechnical, reportStock, type DailyBar, type TechnicalTone } from '../../scripts/market/topicTechnical';
 import { getReportStats } from './reportStats';
+import { createServerSnapshot } from './serverSnapshot';
 
 const base = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
 // These are the local market indices currently available as persisted dashboard series.
@@ -8,8 +9,6 @@ type History = { daily?: DailyBar[]; points?: Array<{ date: string; sources: Rec
 type Macro = { indicators?: Array<{ code: string; history?: Array<{ period: string; value: string | number }> }> };
 type Summary = { strong: number; neutral: number; weak: number; total: number };
 type Snapshot = Record<string, Summary>;
-let cache: { expires: number; result: Snapshot } | undefined;
-let pending: Promise<Snapshot> | undefined;
 
 async function read<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(base + path, { signal });
@@ -71,11 +70,7 @@ async function load(): Promise<Snapshot> {
   }));
 }
 
-export function getTopicTechnical(): Promise<Snapshot> {
-  if (cache && cache.expires > Date.now()) return Promise.resolve(cache.result);
-  pending ??= load().then(result => {
-    cache = { result, expires: Date.now() + 10 * 60_000 };
-    return result;
-  }).finally(() => { pending = undefined; });
-  return pending;
-}
+export const getTopicTechnical = createServerSnapshot(load, {
+  freshMs: 10 * 60_000,
+  maxAgeMs: 60 * 60_000,
+});

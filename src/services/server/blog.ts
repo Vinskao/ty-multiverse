@@ -1,7 +1,7 @@
 export const blogBase = () => `${(process.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa').replace(/\/$/, '')}/blog`;
 
-export async function readBlog(path = 'articles') {
-  const response = await fetch(`${blogBase()}/${path}`, { signal: AbortSignal.timeout(10000), cache: 'no-store' });
+export async function readBlog(path = 'articles', timeoutMs = 10_000) {
+  const response = await fetch(`${blogBase()}/${path}`, { signal: AbortSignal.timeout(timeoutMs), cache: 'no-store' });
   if (!response.ok) throw new Error(String(response.status));
   return response.json();
 }

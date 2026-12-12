@@ -99,7 +99,8 @@ describe('versioned benchmark line-up', () => {
 
   it('is shown with its version, its reason and the earlier versions', () => {
     const component = read('src/components/SemiconductorBenchmark.astro');
-    expect(component).toContain('/market/benchmark/versions');
+    expect(component).toContain('benchmarkVersions().catch');
+    expect(read('src/services/server/homePublicReads.ts')).toContain('/market/benchmark/versions');
     expect(component).toContain('monitorDiagram(current, monitor)');
     expect(read('src/scripts/market/benchmarkMonitor.ts')).toContain('lineupDiagram(lineup)');
     expect(component).toMatch(/<details class="benchmark-version">[\s\S]*?<summary>[\s\S]*?current.version[\s\S]*?<\/summary>[\s\S]*?current.rationale/);
@@ -235,7 +236,8 @@ describe('benchmark diagram link kinds and group endpoints', () => {
 describe('annual AI outlook', () => {
   it('is fetched and shown in the benchmark section when it exists', () => {
     const component = read('src/components/SemiconductorBenchmark.astro');
-    expect(component).toContain('/market/dashboard/analysis/AI?productType=outlook');
+    expect(component).toContain('benchmarkOutlook().catch');
+    expect(read('src/services/server/homePublicReads.ts')).toContain('/market/dashboard/analysis/AI?productType=outlook');
     expect(component).toContain('年度 AI 長線格局');
   });
 

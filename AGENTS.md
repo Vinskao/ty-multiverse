@@ -623,4 +623,6 @@ For the current screen-by-screen scope, see [`docs/MONOCHROME_WORKSPACE_REDESIGN
 
 學習中心分類、既有多益流程與規劃中考試主題：[docs/LEARNING_CATALOG.md](docs/LEARNING_CATALOG.md)。
 
+首頁各資料來源、服務端快取與正式站計時：[docs/HOME_CACHE.md](docs/HOME_CACHE.md)。
+
 市場狀態條流程見 [MARKET_HEAT.md](docs/MARKET_HEAT.md)。
