@@ -11,6 +11,7 @@ import briefingCssUrl from "../styles/briefing.css?url";
 
 // Import the JSON data
 import aboutData from "../storages/about.json";
+import i18n from "../storages/i18n.json";
 import { experienceMonths } from "../scripts/portfolio/experience";
 import { formatNumber } from "../scripts/format/numbers";
 import skillsData from "../storages/skills.json";
@@ -258,7 +259,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
           <header class="team-member-heading">
             <span>{lang === "zh" ? "創辦人" : "FOUNDER"}</span>
             <h3 id="team-founder-title">{lang === "zh" ? "高天逸" : "Tianyi Kao"}</h3>
-            <p>TY Multiverse · Maya Sawa</p>
+            <p data-i18n="home.productName">{i18n.home.productName[lang]}</p>
           </header>
           <div class="founder-overview">
         <div class="exp-badges">

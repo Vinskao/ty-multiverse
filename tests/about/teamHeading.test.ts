@@ -21,6 +21,10 @@ describe('About founder, story and future team', () => {
     expect(page.indexOf('class="exp-badges"')).toBeLessThan(page.indexOf('</article>', founder));
     for (const label of ['開發經驗', '專案管理經驗', '金融經驗', '總工作經驗']) expect(page).toContain(label);
   });
+  it('uses the shared localized product name beside the founder', () => {
+    const heading = page.match(/<h3 id="team-founder-title">[^\n]+\n\s*([^\r\n]+)/)?.[1];
+    expect(heading).toBe('<p data-i18n="home.productName">{i18n.home.productName[lang]}</p>');
+  });
   it('invites leadership and marketing talent without framing a one-person team as the goal', () => {
     expect(page).not.toContain('一人打造、一人營運');
     expect(page).not.toContain('Built and run by one person.');
