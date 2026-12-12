@@ -392,6 +392,18 @@
             {
               "name": "OpenAPI Specification",
               "level": "shade5"
+            },
+            {
+              "name": "Brokerage API Integration",
+              "level": "shade5"
+            },
+            {
+              "name": "Portfolio Snapshot Reconciliation",
+              "level": "shade5"
+            },
+            {
+              "name": "Data Source Reconciliation",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -831,6 +843,14 @@
             {
               "name": "Informix",
               "level": "shade5"
+            },
+            {
+              "name": "Database Backup and Restore",
+              "level": "shade5"
+            },
+            {
+              "name": "Data Backfill",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -894,6 +914,10 @@
             {
               "name": "Dead-Letter Queues",
               "level": "shade5"
+            },
+            {
+              "name": "Apache Kafka",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -951,6 +975,14 @@
             },
             {
               "name": "Container Rehosting",
+              "level": "shade5"
+            },
+            {
+              "name": "Kubernetes Cluster Upgrades",
+              "level": "shade5"
+            },
+            {
+              "name": "Kubernetes Backup and Recovery",
               "level": "shade5"
             }
           ],
@@ -1395,6 +1427,14 @@
             {
               "name": "Google Search Console",
               "level": "shade5"
+            },
+            {
+              "name": "WebVTT Captions",
+              "level": "shade5"
+            },
+            {
+              "name": "Maven Artifact Management",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -1497,6 +1537,14 @@
             },
             {
               "name": "Authorization Matrix Testing",
+              "level": "shade5"
+            },
+            {
+              "name": "SSH Bastion with TOTP",
+              "level": "shade5"
+            },
+            {
+              "name": "OpenID Connect (OIDC)",
               "level": "shade5"
             }
           ],
