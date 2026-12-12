@@ -1,0 +1,22 @@
+# Daily check that every tile of the home feature wall still opens something for a visitor (docs/FEATURE_WALL.md).
+# A failed run makes GitHub e-mail the owner; the log names the tile and what is wrong.
+name: Feature wall check
+
+on:
+  schedule:
+    - cron: '17 23 * * *' # 07:17 Asia/Taipei
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-feature-wall.mjs https://tymultiverse.cc

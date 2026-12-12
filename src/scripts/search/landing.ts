@@ -54,5 +54,28 @@ export function landSearchHit(doc: Document = document, location: Pick<Location,
     const outlook = doc.getElementById('benchmark-outlook') as HTMLDetailsElement | null;
     if (outlook) { outlook.open = true; mark(outlook); }
   }
+  // Search hits with their own target (above) are left alone.
+  if (!series && !report && location.hash !== '#benchmark-outlook') undo.push(keepAtHash(doc, location.hash));
   return () => { for (const off of undo) off(); };
+}
+
+const SETTLE_MS = 12_000;
+const READER_MOVES = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+
+/** The browser jumps to #section before the cards above it have loaded, which pushes the section away. Jump again on
+ *  every size change for a while, and stop as soon as the reader scrolls, taps or types. */
+export function keepAtHash(doc: Document, hash: string): () => void {
+  const view = doc.defaultView;
+  const target = hash.length > 1 ? doc.getElementById(decodeURIComponent(hash.slice(1))) : null;
+  if (!view || !target || !view.ResizeObserver) return () => {};
+  const observer = new view.ResizeObserver(() => target.scrollIntoView({ block: 'start' }));
+  const stop = () => {
+    observer.disconnect();
+    clearTimeout(timer);
+    for (const type of READER_MOVES) view.removeEventListener(type, stop, true);
+  };
+  const timer = setTimeout(stop, SETTLE_MS);
+  for (const type of READER_MOVES) view.addEventListener(type, stop, true);
+  observer.observe(doc.body);
+  return stop;
 }

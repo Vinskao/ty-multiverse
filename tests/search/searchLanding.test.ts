@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { landSearchHit } from '../../src/scripts/search/landing';
+import { keepAtHash, landSearchHit } from '../../src/scripts/search/landing';
 import { buildMacroIndex } from '../../src/scripts/search/macroIndex';
 import { buildBenchmarkIndex, searchBenchmark } from '../../src/scripts/search/benchmarkIndex';
 import { focusEvidence } from '../../src/scripts/market/benchmarkMonitorClient';
@@ -71,5 +71,35 @@ describe('report and outlook hits land on their target', () => {
     document.body.innerHTML = '<details id="benchmark-outlook"></details>';
     landSearchHit(document, { search: '', hash: '#benchmark-outlook' });
     expect((document.getElementById('benchmark-outlook') as HTMLDetailsElement).open).toBe(true);
+  });
+});
+
+// 2026-12-13: a feature wall tile such as /#ai-brief ended thousands of pixels away, because sections above filled in late.
+describe('keeping a #section link in place', () => {
+  function setup() {
+    document.body.innerHTML = '<section id="ai-brief">brief</section>';
+    const target = document.getElementById('ai-brief')!;
+    let scrolls = 0;
+    target.scrollIntoView = () => { scrolls += 1; };
+    let grow = () => {};
+    class Observer { constructor(callback: () => void) { grow = callback; } observe() {} disconnect() { grow = () => {}; } }
+    (window as unknown as { ResizeObserver: unknown }).ResizeObserver = Observer;
+    return { grow: () => grow(), scrolls: () => scrolls };
+  }
+  it('scrolls back to the section each time the page grows, until the reader takes over', () => {
+    const page = setup();
+    const stop = keepAtHash(document, '#ai-brief');
+    page.grow(); page.grow();
+    expect(page.scrolls()).toBe(2);
+    window.dispatchEvent(new Event('touchstart'));
+    page.grow();
+    expect(page.scrolls()).toBe(2);
+    stop();
+  });
+  it('does nothing without a matching section', () => {
+    const page = setup();
+    keepAtHash(document, '#nope'); keepAtHash(document, '');
+    page.grow();
+    expect(page.scrolls()).toBe(0);
   });
 });
