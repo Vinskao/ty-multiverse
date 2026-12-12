@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import rows from '../../src/storages/featureWall.json';
 import dict from '../../src/storages/literalEn.json';
 
-const home = readFileSync('src/pages/index.astro', 'utf8') + ['SemiconductorBenchmark', 'OpenSourceProjects', 'MarketBrief', 'MaintainerExperience']
+// /stocks/ and /macro/ render index.astro with one zone, so their sections are in the same markup.
+const home = readFileSync('src/pages/index.astro', 'utf8') + ['SemiconductorBenchmark', 'MarketBrief', 'MarketHeat', 'Briefing', 'PortfolioPreview']
   .map((name) => readFileSync(`src/components/${name}.astro`, 'utf8')).join('');
 
 describe('home feature wall', () => {
@@ -11,10 +12,12 @@ describe('home feature wall', () => {
     expect(rows).toHaveLength(3);
     rows.forEach((row) => expect(row.length).toBeGreaterThanOrEqual(6));
   });
+  it('shows only trading-product features, never the character world', () => {
+    for (const item of rows.flat()) expect(item.href).not.toMatch(/palais|wildland|about|contact|ai-usage/);
+  });
   it('every tile opens a page or a section that exists, with English text', () => {
     for (const item of rows.flat()) {
       const [path, hash] = item.href.split('#');
-      if (hash && path === '/macro/') { expect(home).toContain(`id="${hash}"`); continue; }
       if (hash) expect(home, item.href).toContain(`id="${hash}"`);
       else {
         const page = path.replace(/^\/|\/$/g, '');

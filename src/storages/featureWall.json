@@ -1,29 +1,29 @@
 [
   [
     { "title": "多空轉折", "tag": "台股", "href": "/#trend-turn", "hue": 352, "image": "/wall/trend-turn.webp" },
-    { "title": "台股看盤", "tag": "行情", "href": "/stocks/", "hue": 8, "image": "/wall/stocks.webp" },
+    { "title": "個股看盤", "tag": "行情", "href": "/stocks/", "hue": 8, "image": "/wall/stocks.webp" },
+    { "title": "台指期報價", "tag": "期貨", "href": "/stocks/#txf-quote-section", "hue": 280, "image": "/wall/txf.webp" },
+    { "title": "市場熱度", "tag": "行情", "href": "/stocks/#market-heat", "hue": 20 },
+    { "title": "持股與選股", "tag": "持股", "href": "/stocks/#market-automation", "hue": 330 },
+    { "title": "公司事件", "tag": "事件", "href": "/#market-company-events", "hue": 40 },
+    { "title": "投資組合總值", "tag": "績效", "href": "/#portfolio-history-section", "hue": 0 }
+  ],
+  [
     { "title": "總經儀表板", "tag": "總經", "href": "/macro/", "hue": 210, "image": "/wall/macro.webp" },
-    { "title": "研究報告庫", "tag": "研究", "href": "/reports/", "hue": 32, "image": "/wall/reports.webp" },
-    { "title": "半導體供應鏈", "tag": "產業", "href": "/#benchmark", "hue": 160, "image": "/wall/benchmark.webp" },
-    { "title": "台指期報價", "tag": "期貨", "href": "/#txf-quote-section", "hue": 280, "image": "/wall/txf.webp" },
-    { "title": "AI 市場簡報", "tag": "AI", "href": "/#ai-brief", "hue": 190, "image": "/wall/ai-brief.webp" }
-  ],
-  [
-    { "title": "每日市場精讀", "tag": "學習", "href": "/learn/", "hue": 45, "image": "/wall/learn.webp" },
-    { "title": "技術文章", "tag": "文章", "href": "/work/", "hue": 230, "image": "/wall/work.webp" },
-    { "title": "API 文件", "tag": "開發者", "href": "/api-reference/", "hue": 140, "image": "/wall/api.webp" },
-    { "title": "AI 用量", "tag": "AI", "href": "/ai-usage/", "hue": 300 },
-    { "title": "開源專案", "tag": "開源", "href": "/#open-source", "hue": 100, "image": "/wall/open-source.webp" },
-    { "title": "維運團隊", "tag": "團隊", "href": "/#maintenance-team", "hue": 20, "image": "/wall/maintainers.webp" },
-    { "title": "聯絡我們", "tag": "聯絡", "href": "/contact/", "hue": 260, "image": "/wall/contact.webp" }
-  ],
-  [
-    { "title": "Palais 皇宮", "tag": "角色世界", "href": "/palais/", "hue": 330 },
-    { "title": "Wildland", "tag": "探索", "href": "/wildland/", "hue": 120 },
-    { "title": "關卡列表", "tag": "Palais", "href": "/palais/levels/", "hue": 50 },
-    { "title": "戰鬥模組", "tag": "Palais", "href": "/palais/fight/", "hue": 0 },
-    { "title": "關於 TY", "tag": "關於", "href": "/about/", "hue": 200, "image": "/wall/about.webp" },
+    { "title": "總經因果鏈", "tag": "總經", "href": "/macro/#macro-chains", "hue": 225 },
+    { "title": "波動率 VIX", "tag": "風險", "href": "/macro/#macro-volatility", "hue": 260 },
+    { "title": "借錢實際利率", "tag": "利率", "href": "/macro/#macro-borrowing", "hue": 190 },
+    { "title": "總經事件", "tag": "行事曆", "href": "/macro/#macro-event-list", "hue": 240 },
     { "title": "總經評論", "tag": "AI 分析", "href": "/macro/#macro-commentary", "hue": 270, "image": "/wall/macro-commentary.webp" },
-    { "title": "研究搜尋", "tag": "搜尋", "href": "/#home-hero-search", "hue": 175, "image": "/wall/research-search.webp" }
+    { "title": "半導體供應鏈", "tag": "產業", "href": "/#benchmark", "hue": 160, "image": "/wall/benchmark.webp" }
+  ],
+  [
+    { "title": "研究報告庫", "tag": "研究", "href": "/reports/", "hue": 32, "image": "/wall/reports.webp" },
+    { "title": "研究搜尋", "tag": "搜尋", "href": "/#home-hero-search", "hue": 175, "image": "/wall/research-search.webp" },
+    { "title": "研究主題地圖", "tag": "研究", "href": "/#research-zone", "hue": 120 },
+    { "title": "AI 市場簡報", "tag": "AI", "href": "/#ai-brief", "hue": 190, "image": "/wall/ai-brief.webp" },
+    { "title": "主播每日精讀", "tag": "精讀", "href": "/#home-daily-maya", "hue": 45 },
+    { "title": "學習中心", "tag": "學習", "href": "/learn/", "hue": 60, "image": "/wall/learn.webp" },
+    { "title": "API 與 MCP", "tag": "開發者", "href": "/api-reference/", "hue": 140, "image": "/wall/api.webp" }
   ]
 ]
