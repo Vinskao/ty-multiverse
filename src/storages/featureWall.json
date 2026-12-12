@@ -1,29 +1,29 @@
 [
   [
-    { "title": "多空轉折", "tag": "台股", "href": "/#trend-turn", "hue": 352 },
-    { "title": "台股看盤", "tag": "行情", "href": "/stocks/", "hue": 8 },
-    { "title": "總經儀表板", "tag": "總經", "href": "/macro/", "hue": 210 },
-    { "title": "研究報告庫", "tag": "研究", "href": "/reports/", "hue": 32 },
-    { "title": "半導體供應鏈", "tag": "產業", "href": "/#benchmark", "hue": 160 },
-    { "title": "台指期報價", "tag": "期貨", "href": "/#txf-quote-section", "hue": 280 },
-    { "title": "AI 市場簡報", "tag": "AI", "href": "/#ai-brief", "hue": 190 }
+    { "title": "多空轉折", "tag": "台股", "href": "/#trend-turn", "hue": 352, "image": "/wall/trend-turn.webp" },
+    { "title": "台股看盤", "tag": "行情", "href": "/stocks/", "hue": 8, "image": "/wall/stocks.webp" },
+    { "title": "總經儀表板", "tag": "總經", "href": "/macro/", "hue": 210, "image": "/wall/macro.webp" },
+    { "title": "研究報告庫", "tag": "研究", "href": "/reports/", "hue": 32, "image": "/wall/reports.webp" },
+    { "title": "半導體供應鏈", "tag": "產業", "href": "/#benchmark", "hue": 160, "image": "/wall/benchmark.webp" },
+    { "title": "台指期報價", "tag": "期貨", "href": "/#txf-quote-section", "hue": 280, "image": "/wall/txf.webp" },
+    { "title": "AI 市場簡報", "tag": "AI", "href": "/#ai-brief", "hue": 190, "image": "/wall/ai-brief.webp" }
   ],
   [
-    { "title": "每日市場精讀", "tag": "學習", "href": "/learn/", "hue": 45 },
-    { "title": "技術文章", "tag": "文章", "href": "/work/", "hue": 230 },
-    { "title": "API 文件", "tag": "開發者", "href": "/api-reference/", "hue": 140 },
+    { "title": "每日市場精讀", "tag": "學習", "href": "/learn/", "hue": 45, "image": "/wall/learn.webp" },
+    { "title": "技術文章", "tag": "文章", "href": "/work/", "hue": 230, "image": "/wall/work.webp" },
+    { "title": "API 文件", "tag": "開發者", "href": "/api-reference/", "hue": 140, "image": "/wall/api.webp" },
     { "title": "AI 用量", "tag": "AI", "href": "/ai-usage/", "hue": 300 },
-    { "title": "開源專案", "tag": "開源", "href": "/#open-source", "hue": 100 },
-    { "title": "維運團隊", "tag": "團隊", "href": "/#maintenance-team", "hue": 20 },
-    { "title": "聯絡我們", "tag": "聯絡", "href": "/contact/", "hue": 260 }
+    { "title": "開源專案", "tag": "開源", "href": "/#open-source", "hue": 100, "image": "/wall/open-source.webp" },
+    { "title": "維運團隊", "tag": "團隊", "href": "/#maintenance-team", "hue": 20, "image": "/wall/maintainers.webp" },
+    { "title": "聯絡我們", "tag": "聯絡", "href": "/contact/", "hue": 260, "image": "/wall/contact.webp" }
   ],
   [
     { "title": "Palais 皇宮", "tag": "角色世界", "href": "/palais/", "hue": 330 },
     { "title": "Wildland", "tag": "探索", "href": "/wildland/", "hue": 120 },
     { "title": "關卡列表", "tag": "Palais", "href": "/palais/levels/", "hue": 50 },
     { "title": "戰鬥模組", "tag": "Palais", "href": "/palais/fight/", "hue": 0 },
-    { "title": "關於 TY", "tag": "關於", "href": "/about/", "hue": 200 },
-    { "title": "總經評論", "tag": "AI 分析", "href": "/#macro-commentary", "hue": 270 },
-    { "title": "研究搜尋", "tag": "搜尋", "href": "/#home-hero-search", "hue": 175 }
+    { "title": "關於 TY", "tag": "關於", "href": "/about/", "hue": 200, "image": "/wall/about.webp" },
+    { "title": "總經評論", "tag": "AI 分析", "href": "/macro/#macro-commentary", "hue": 270, "image": "/wall/macro-commentary.webp" },
+    { "title": "研究搜尋", "tag": "搜尋", "href": "/#home-hero-search", "hue": 175, "image": "/wall/research-search.webp" }
   ]
 ]

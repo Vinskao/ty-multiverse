@@ -11,6 +11,7 @@ import rows from '../storages/featureWall.json';
 				{[...row, ...row, ...row, ...row].map((item, copy) => (
 					<li aria-hidden={copy >= row.length ? 'true' : undefined}>
 						<a class="feature-wall-tile" href={item.href} tabindex={copy >= row.length ? -1 : undefined} style={`--tile-hue:${item.hue}`}>
+							{item.image && <img class="feature-wall-cover" src={item.image} alt="" width="480" height="270" loading="lazy" decoding="async" />}
 							<span class="feature-wall-tag">{item.tag}</span>
 							<strong>{item.title}</strong>
 						</a>
