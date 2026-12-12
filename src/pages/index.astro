@@ -20,6 +20,7 @@ import companyProductMapping from '../storages/companyProductMapping.json';
 import MaintainerExperience from '../components/MaintainerExperience.astro';
 import OpenSourceProjects from '../components/OpenSourceProjects.astro';
 import HomeContact from '../components/HomeContact.astro';
+import HomeFeatureWall from '../components/HomeFeatureWall.astro';
 import { mailtoHref } from '../scripts/contact';
 import indexCssUrl from '../styles/index.css?url';
 import openSourceCssUrl from '../styles/open-source.css?url';
@@ -103,6 +104,8 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 		<div class="wrapper stack gap-20 lg:gap-50">
 
 			<div id="foreign-flow-strip" class="foreign-flow-strip" role="status" hidden><span class="foreign-flow-badge"></span><span class="foreign-flow-text"></span></div>
+
+			<HomeFeatureWall />
 
 			<section id="trend-turn" class="trend-turn" aria-live="polite" aria-busy="true" aria-label="多空轉折">
 				<div class="trend-turn-loading"><span class="spinner" aria-hidden="true"></span><span data-i18n="home.trendTurnLoading">多空轉折載入中…</span></div>

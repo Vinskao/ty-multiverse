@@ -1,0 +1,22 @@
+---
+// Netflix-style wall: three rows that keep drifting (alternate directions); every tile opens one of the site's features.
+// The list lives in src/storages/featureWall.json; each row is drawn four times (the track moves by half) so wide screens never show a gap.
+import rows from '../storages/featureWall.json';
+---
+<section class="feature-wall" aria-label="網站功能一覽">
+	<h2 class="feature-wall-title">探索功能</h2>
+	{rows.map((row, index) => (
+		<div class={`feature-wall-row ${index % 2 ? 'is-reverse' : ''}`} style={`--wall-speed:${90 + index * 15}s`}>
+			<ul class="feature-wall-track">
+				{[...row, ...row, ...row, ...row].map((item, copy) => (
+					<li aria-hidden={copy >= row.length ? 'true' : undefined}>
+						<a class="feature-wall-tile" href={item.href} tabindex={copy >= row.length ? -1 : undefined} style={`--tile-hue:${item.hue}`}>
+							<span class="feature-wall-tag">{item.tag}</span>
+							<strong>{item.title}</strong>
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
+	))}
+</section>

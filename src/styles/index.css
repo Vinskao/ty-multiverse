@@ -2485,3 +2485,19 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 /* Market rows reuse .trend-turn-side/.trend-turn-name, whose named grid areas do not exist in this grid and stacked every cell. */
 .trend-turn-markets li > * { grid-area:auto; }
 .trend-turn-markets .trend-turn-side { justify-self:start; }
+
+/* Feature wall (HomeFeatureWall.astro) */
+.feature-wall { display:flex; flex-direction:column; gap:.75rem; overflow:hidden; }
+.feature-wall-title { font-size:1.25rem; font-weight:700; margin:0; }
+.feature-wall-row { overflow:hidden; mask-image:linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.feature-wall-track { display:flex; gap:.75rem; width:max-content; margin:0; padding:.35rem 0; list-style:none; animation:feature-wall-drift var(--wall-speed, 50s) linear infinite; }
+.feature-wall-row.is-reverse .feature-wall-track { animation-direction:reverse; }
+.feature-wall-row:hover .feature-wall-track, .feature-wall-row:focus-within .feature-wall-track { animation-play-state:paused; }
+.feature-wall-tile { display:flex; flex-direction:column; justify-content:flex-end; gap:.3rem; width:13.5rem; aspect-ratio:16/9; padding:.85rem 1rem; border-radius:10px; color:#fff; text-decoration:none;
+  background:linear-gradient(135deg, hsl(var(--tile-hue) 65% 42%), hsl(calc(var(--tile-hue) + 40) 55% 16%)); box-shadow:0 4px 14px rgb(0 0 0 / .35); transition:transform .2s ease, box-shadow .2s ease; }
+.feature-wall-tile:hover, .feature-wall-tile:focus-visible { transform:scale(1.07); box-shadow:0 10px 26px rgb(0 0 0 / .5); outline:none; }
+.feature-wall-tile strong { font-size:1.05rem; line-height:1.25; }
+.feature-wall-tag { align-self:flex-start; padding:.1rem .45rem; border-radius:999px; background:rgb(0 0 0 / .35); font-size:.72rem; }
+@keyframes feature-wall-drift { from { transform:translateX(0); } to { transform:translateX(calc(-50% - .375rem)); } }
+@media (max-width: 640px) { .feature-wall-tile { width:10.5rem; padding:.65rem .75rem; } .feature-wall-tile strong { font-size:.92rem; } }
+@media (prefers-reduced-motion: reduce) { .feature-wall-track { animation:none; } .feature-wall-row { overflow-x:auto; } }
