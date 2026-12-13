@@ -2,6 +2,8 @@
 // plus how today's readings compare with three past bear markets. Rules and data flow: docs/BOTTOM_SIGNAL.md;
 // tests/market/bottomSignal.test.ts.
 export const PAUSE_DAYS = 100; // no hike for this long means at least two meetings passed without one
+export const BUYING_WEEKS = 13;
+export const BUYING_USD_BN = 100; // notes, bonds and MBS only: bill purchases are reserve management, not easing
 
 export const YEARS = ['2008', '2018', '2022'] as const;
 type Year = (typeof YEARS)[number];
@@ -22,6 +24,7 @@ export interface BottomSignal {
     level: 'strong' | 'partial' | 'none';
     pmi: { met: boolean; period: string; value: number; change: number };
     fed: { met: boolean; rate: number; lastHike: string | null; daysSince: number | null };
+    buying: { met: boolean; period: string; change: number } | null; // shown, never scored
     scenarios: { current: number[]; ranking: { year: Year; similarity: number }[] } | null;
 }
 
@@ -49,6 +52,13 @@ function scenarios(rows: (code: string) => Row[]): BottomSignal['scenarios'] {
     return { current: current as number[], ranking };
 }
 
+function longBondBuying(notes: Row[], mbs: Row[]): BottomSignal['buying'] {
+    if (notes.length <= BUYING_WEEKS || mbs.length <= BUYING_WEEKS) return null;
+    const delta = (r: Row[]) => r[r.length - 1].value - r[r.length - 1 - BUYING_WEEKS].value;
+    const change = delta(notes) + delta(mbs);
+    return { met: change >= BUYING_USD_BN, period: notes[notes.length - 1].period, change };
+}
+
 export function bottomSignal(snapshot: { indicators?: Series[] } | null | undefined): BottomSignal | null {
     const rows = (code: string): Row[] => (snapshot?.indicators?.find((s) => s.code === code)?.history ?? [])
         .map((r) => ({ period: r.period, value: Number(r.value) })).filter((r) => Number.isFinite(r.value))
@@ -68,6 +78,7 @@ export function bottomSignal(snapshot: { indicators?: Series[] } | null | undefi
         level: pmiMet && fedMet ? 'strong' : pmiMet || fedMet ? 'partial' : 'none',
         pmi: { met: pmiMet, period: now.period, value: now.value, change },
         fed: { met: fedMet, rate: latest.value, lastHike, daysSince },
+        buying: longBondBuying(rows('WSHONBNL'), rows('WSHOMCB')),
         scenarios: scenarios(rows),
     };
 }
@@ -85,6 +96,11 @@ export function bottomSignalView(s: BottomSignal, lang: 'zh' | 'en') {
             detail: `${s.pmi.value.toFixed(1)}（${signed(s.pmi.change)}）· ${s.pmi.period}`,
             rule: t('比上個月上升', 'Higher than the month before') },
     ];
+    if (s.buying) rows.push({ met: s.buying.met, sideLabel: s.buying.met ? t('危機級寬鬆', 'Crisis easing') : t('未出現', 'Not seen'),
+        name: t('聯準會大量買長債', 'Fed buying long bonds'),
+        detail: t(`中長期公債＋MBS ${BUYING_WEEKS} 週 ${signed(s.buying.change, 0)}（十億美元）· ${s.buying.period}`,
+            `Notes, bonds and MBS: USD ${signed(s.buying.change, 0)}bn in ${BUYING_WEEKS} weeks · ${s.buying.period}`),
+        rule: t(`增加 ${BUYING_USD_BN}（十億美元）以上；只標示，不列入判定`, `Up USD ${BUYING_USD_BN}bn+; shown only, not scored`) });
     const badge = { strong: t('空頭結束訊號', 'Bear market ending'), partial: t('僅一項成立', 'One of two met'), none: t('尚未出現', 'No signal') }[s.level];
     const cmp = s.scenarios;
     const scenarios = cmp && {

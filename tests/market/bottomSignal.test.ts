@@ -33,6 +33,27 @@ describe('bear-market bottom signal', () => {
     });
 });
 
+describe('Fed long-bond buying row', () => {
+    const weekly = (code: string, first: number, last: number) =>
+        series(code, Array.from({ length: 14 }, (_, i) => [`2026-${String(i + 1).padStart(2, '0')}`, i === 13 ? last : first]));
+    const run = (notes: [number, number], mbs: [number, number]) =>
+        signal(pmi(62.5, 58.6), fed, weekly('WSHONBNL', ...notes), weekly('WSHOMCB', ...mbs));
+
+    it('is not crisis easing on the December 2026 readings', () => {
+        const s = run([3620.8, 3618.8], [1913.6, 1869.6]);
+        expect([Math.round(s.buying!.change), s.buying!.met, s.level]).toEqual([-46, false, 'none']);
+    });
+    it('flags 100bn of long-bond buying in 13 weeks without changing the verdict', () => {
+        const s = run([3600, 3690], [1900, 1915]);
+        expect([s.buying!.met, s.level]).toEqual([true, 'none']);
+        expect(bottomSignalView(s, 'zh').rows[2].sideLabel).toBe('危機級寬鬆');
+    });
+    it('is omitted until the backend sends both series', () => {
+        const s = signal(pmi(62.5, 58.6), fed);
+        expect([s.buying, bottomSignalView(s, 'en').rows.length]).toEqual([null, 2]);
+    });
+});
+
 describe('bear scenario comparison', () => {
     it('places December 2026 nearest to 2018, then 2022, then 2008', () => {
         const s = signal(pmi(62.5, 58.6), fed, ...scenarioSeries).scenarios!;
