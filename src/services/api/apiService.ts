@@ -12,10 +12,9 @@ import type {
 } from '../../common/types';
 import { 
   parseResponseText, 
-  shouldParseAsJson,
   safeJsonStringify 
 } from '../../common/utils';
-import { isObject, isString } from '../../common/helpers';
+import { isObject } from '../../common/helpers';
 import { CONTENT_TYPE, DEFAULT_API_TIMEOUT } from '../../common/constants';
 import { getErrorMessage } from '../core/apiError';
 
