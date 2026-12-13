@@ -21,7 +21,7 @@ export function characterFitPrompt(): string {
 
 1. 寫 sheet
    - ${s.sheet}，分頁 memberMain。依 name 欄（C 欄）找這個角色。
-   - 已經有這一列：讀 heightCm（P 欄）就好，不要改其他欄。
+   - 已經有這一列：讀 heightCm（P 欄，赤腳身高）就好，不要改其他欄。
    - 沒有這一列：照最後幾列 Lily Palais 成員的格式新增一列：faction=Lily Palais、armyId=4、armyName=姦閥、deptId=10、deptName=Intel、gender=F、race=Taiwanese、生日要成年。heightCm 與 weightKg 由你看圖目測（參考同陣營 152–174 cm）。其他文字欄寫一般、非色情的角色設定。
    - 名字從使用者給的圖片檔名取：「中文名（英文名或其他資訊）.png」的 name 只取括號前的中文名，sheet 的 name 欄和輸出圖檔都用它（例：「李宇晴（LI YU-CHING）.png」→ name=李宇晴，輸出 李宇晴.png）。括號裡的資訊只在新增列時拿來填其他欄位（例：英文拼音填 codeFirstName／codeLastName）；全形或半形括號都一樣。
 
@@ -34,8 +34,10 @@ export function characterFitPrompt(): string {
    第一次使用先安裝：python -m pip install pillow numpy opencv-python mediapipe
    執行：
    在 ty-multiverse 工作區根目錄執行：
-   python "${s.script}" <去背後的圖> --name <name> --height <heightCm>
-   腳本會依 sheet 身高縮放（眼睛到腳底），頭部大小也依身高精確調整（眼睛到下巴，誤差 0），把腳底放在 y=${s.feetY}、臉置中，輸出 ${s.canvasW}×${s.canvasH} 透明 PNG 到
+   python "${s.script}" <去背後的圖> --name <name> --height <heightCm> --shoe-delta-cm <差值>
+   - 逐雙鞋判斷有效增高，填「相對既有立繪基準」的差值（cm）。較高填正值、較低填負值；相近或無法判斷填 0，並在預覽回報說明估值。現有公式已包含基準立繪的鞋高，勿再加整雙鞋的增高。Sheet 永遠填赤腳身高。
+   - 鞋高只調整眼睛到鞋底的目標距離。頭部依赤腳身高校準眼睛到下巴，容許 1 px 的特徵點誤差；頭髮、帽子和兜帽不計入身高。
+   腳本把鞋底放在 y=${s.feetY}、臉置中，輸出 ${s.canvasW}×${s.canvasH} 透明 PNG 到
    ${s.charactersDir}\\<name>.png，並把預覽圖放到 ${s.charactersDir}\\_fit-preview\\<name>.jpg。
 
 4. 看腳本回報（JSON）
@@ -44,7 +46,7 @@ export function characterFitPrompt(): string {
    - 打開 _fit-preview 預覽圖確認：黃線是眼睛、紅線是下巴、藍線是腳底；臉和服裝沒有變形。
 
 5. 回報給使用者，等檢核
-   列出每個角色：name、寫入的 sheet 列號、heightCm／weightKg、head_px_before → head_px、head_resized、輸出檔與預覽圖的路徑。
+   列出每個角色：name、寫入的 sheet 列號、heightCm／weightKg、shoe_delta_cm 與估值依據、head_px_before → head_px、head_resized、輸出檔與預覽圖的路徑。
    sheet 不用手動同步：Apps Script 每 10 分鐘會把 memberMain 的變動寫進資料庫。
 
 6. 使用者說 OK（或「上傳」）之後才上傳
@@ -54,5 +56,5 @@ export function characterFitPrompt(): string {
    （找不到 pwsh 就把 pwsh 換成 powershell。）告訴使用者在新視窗輸入驗證碼，並提醒上傳後到 /palais/group 按「刷新圖片」。
    每次使用者說 OK 都是一次新的上傳；使用者沒說 OK 之前絕對不要上傳。
 
-規格（${s.canvasW}×${s.canvasH} 透明 PNG）：腳底 y=${s.feetY}；眼睛 y = ${s.feetY} − (${s.eyeFeetPerCm} × 身高cm + ${s.eyeFeetOffset})；頭部（眼睛到下巴）= ${s.headPerCm} × 身高cm + ${s.headOffset} px；頭髮、帽子、武器與道具都不算。`;
+規格（${s.canvasW}×${s.canvasH} 透明 PNG）：鞋底 y=${s.feetY}；眼睛 y = ${s.feetY} − (${s.eyeFeetPerCm} × (赤腳身高cm + 鞋高差cm) + ${s.eyeFeetOffset})；頭部（眼睛到下巴）= ${s.headPerCm} × 赤腳身高cm + ${s.headOffset} px。`;
 }

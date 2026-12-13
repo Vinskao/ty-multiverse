@@ -19,6 +19,9 @@ describe('character fit prompt', () => {
     // the page is public: no sheet ID, Windows account name or absolute workspace path
     expect(prompt).not.toMatch(/1c2qmd31|VinsKao|002-workspace/);
     expect(prompt).toContain('head_resized');
+    expect(prompt).toContain('--shoe-delta-cm');
+    expect(prompt).toContain('赤腳身高');
+    expect(prompt).toContain('相對既有立繪基準');
     expect(prompt).toContain('_fit-preview');          // owner reviews the preview
     // upload only after the owner says OK, in a new window where the owner types the TOTP code
     expect(prompt).toContain("Start-Process pwsh -ArgumentList '-NoExit','-Command','push-people'");
