@@ -25,6 +25,7 @@ export interface BottomSignal {
     pmi: { met: boolean; period: string; value: number; change: number };
     fed: { met: boolean; rate: number; lastHike: string | null; daysSince: number | null };
     buying: { met: boolean; period: string; change: number } | null; // shown, never scored
+    top: { level: 'strong' | 'partial' | 'none'; met: boolean[]; headline: number[]; electronics: number[]; period: string } | null;
     scenarios: { current: number[]; ranking: { year: Year; similarity: number }[] } | null;
 }
 
@@ -59,6 +60,17 @@ function longBondBuying(notes: Row[], mbs: Row[]): BottomSignal['buying'] {
     return { met: change >= BUYING_USD_BN, period: notes[notes.length - 1].period, change };
 }
 
+// The mirror image: manufacturing losing momentum (headline and electronics/optical PMI) while the Fed is still hiking.
+function topSignal(headline: Row[], electronics: Row[], hiking: boolean): BottomSignal['top'] {
+    if (headline.length < 3 || electronics.length < 3) return null;
+    const recent = (r: Row[]) => r.slice(-3).map((x) => x.value);
+    const fellTwice = ([a, b, c]: number[]) => b < a && c < b;
+    const met = [fellTwice(recent(headline)), fellTwice(recent(electronics)), hiking];
+    const count = met.filter(Boolean).length;
+    return { level: count === 3 ? 'strong' : count ? 'partial' : 'none', met, headline: recent(headline),
+        electronics: recent(electronics), period: electronics[electronics.length - 1].period };
+}
+
 export function bottomSignal(snapshot: { indicators?: Series[] } | null | undefined): BottomSignal | null {
     const rows = (code: string): Row[] => (snapshot?.indicators?.find((s) => s.code === code)?.history ?? [])
         .map((r) => ({ period: r.period, value: Number(r.value) })).filter((r) => Number.isFinite(r.value))
@@ -80,6 +92,7 @@ export function bottomSignal(snapshot: { indicators?: Series[] } | null | undefi
         fed: { met: fedMet, rate: latest.value, lastHike, daysSince },
         buying: longBondBuying(rows('WSHONBNL'), rows('WSHOMCB')),
         scenarios: scenarios(rows),
+        top: topSignal(pmi, rows('TW_PMI_ELECTRONICS'), !fedMet),
     };
 }
 
@@ -102,6 +115,21 @@ export function bottomSignalView(s: BottomSignal, lang: 'zh' | 'en') {
             `Notes, bonds and MBS: USD ${signed(s.buying.change, 0)}bn in ${BUYING_WEEKS} weeks · ${s.buying.period}`),
         rule: t(`增加 ${BUYING_USD_BN}（十億美元）以上；只標示，不列入判定`, `Up USD ${BUYING_USD_BN}bn+; shown only, not scored`) });
     const badge = { strong: t('空頭結束訊號', 'Bear market ending'), partial: t('僅一項成立', 'One of two met'), none: t('尚未出現', 'No signal') }[s.level];
+    const path = (v: number[]) => `${v.map((x) => x.toFixed(1)).join(' → ')} · ${s.top!.period}`;
+    const two = t('連續 2 個月下降', 'Down two months in a row');
+    const top = s.top && {
+        level: s.top.level,
+        title: t('多頭見頂訊號', 'Bull-market top signal'),
+        summary: t('台灣製造業轉弱＋聯準會升息', 'Taiwan manufacturing weakening + Fed hiking'),
+        badge: s.top.level === 'strong' ? t('見頂訊號', 'Top signal') : s.top.level === 'none' ? t('尚未出現', 'No signal')
+            : t(`3 項中 ${s.top.met.filter(Boolean).length} 項`, `${s.top.met.filter(Boolean).length} of 3 met`),
+        rows: [
+            { ...side(s.top.met[0]), name: t('台灣製造業 PMI', 'Taiwan mfg. PMI'), detail: path(s.top.headline), rule: two },
+            { ...side(s.top.met[1]), name: t('電子暨光學 PMI', 'Electronics & optical PMI'), detail: path(s.top.electronics), rule: two },
+            { ...side(s.top.met[2]), name: t('聯準會升息中', 'Fed still hiking'), detail: rows[0].detail,
+                rule: t(`${PAUSE_DAYS} 天內升過息`, `A hike within ${PAUSE_DAYS} days`) },
+        ],
+    };
     const cmp = s.scenarios;
     const scenarios = cmp && {
         headline: t(`目前較像 ${cmp.ranking[0].year} 年`, `Today looks most like ${cmp.ranking[0].year}`),
@@ -115,7 +143,7 @@ export function bottomSignalView(s: BottomSignal, lang: 'zh' | 'en') {
         }),
     };
     return { level: s.level, badge, title: t('空頭見底訊號', 'Bear-market bottom signal'),
-        summary: t('聯準會暫停升息＋台灣 PMI 上升', 'Fed stops hiking + Taiwan PMI rising'), rows, scenarios,
+        summary: t('聯準會暫停升息＋台灣 PMI 上升', 'Fed stops hiking + Taiwan PMI rising'), rows, scenarios, top,
         labels: { factor: t('指標', 'Indicator'), now: t('目前', 'Now') } };
 }
 
@@ -133,15 +161,23 @@ export async function initBottomSignal(url: string): Promise<void> {
             const view = bottomSignalView(data, (window as any).AppLang?.get?.() === 'en' ? 'en' : 'zh');
             // Reuses the trend-turn card styles; a strong signal borrows its "bull" colour, a partial one "turning".
             root.dataset.state = { strong: 'bull', partial: 'turning', none: 'neutral' }[view.level];
+            const list = (items: typeof view.rows) => `
+                <ul class="trend-turn-rows">${items.map((r) => `
+                    <li data-side="${r.met ? 'bull' : 'neutral'}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
+                </ul>`;
             root.innerHTML = `
                 <div class="trend-turn-head">
                     <strong>${esc(view.title)}</strong>
                     <span class="trend-turn-badge">${esc(view.badge)}</span>
                     <span class="trend-turn-summary">${esc(view.summary)}</span>
                 </div>
-                <ul class="trend-turn-rows">${view.rows.map((r) => `
-                    <li data-side="${r.met ? 'bull' : 'neutral'}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
-                </ul>${view.scenarios ? `
+                ${list(view.rows)}${view.top ? `
+                <div class="trend-turn-head">
+                    <strong>${esc(view.top.title)}</strong>
+                    <span class="trend-turn-badge">${esc(view.top.badge)}</span>
+                    <span class="trend-turn-summary">${esc(view.top.summary)}</span>
+                </div>
+                ${list(view.top.rows)}` : ''}${view.scenarios ? `
                 <h4 class="trend-turn-subtitle">${esc(view.scenarios.headline)}<small> · ${esc(view.scenarios.scores)}</small></h4>
                 <div class="bear-compare"><table>
                     <thead><tr><th>${esc(view.labels.factor)}</th><th>${esc(view.labels.now)}</th>${YEARS.map((y) => `<th>${y}</th>`).join('')}</tr></thead>

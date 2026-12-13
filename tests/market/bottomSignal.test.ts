@@ -54,6 +54,30 @@ describe('Fed long-bond buying row', () => {
     });
 });
 
+describe('bull-market top signal', () => {
+    const monthly = (code: string, values: number[]) =>
+        series(code, values.map((v, i) => [`2026-${String(9 + i).padStart(2, '0')}`, v]));
+    const run = (headline: number[], electronics: number[], rate = fed) =>
+        signal(monthly('TW_PMI', headline), rate, monthly('TW_PMI_ELECTRONICS', electronics));
+
+    it('is complete on the December 2026 readings', () => {
+        const s = run([63.4, 62.5, 58.6], [62.6, 60.0, 57.0]);
+        expect([s.top!.met, s.top!.level]).toEqual([[true, true, true], 'strong']);
+        expect(bottomSignalView(s, 'zh').top!.badge).toBe('見頂訊號');
+    });
+    it('needs two falls in a row and a recent hike', () => {
+        const s = run([60, 62.5, 58.6], [62.6, 60.0, 61.0], paused);
+        expect([s.top!.met, s.top!.level]).toEqual([[false, false, false], 'none']);
+    });
+    it('counts how many conditions are met', () => {
+        const s = run([63.4, 62.5, 58.6], [1, 2, 3]);
+        expect(bottomSignalView(s, 'zh').top!.badge).toBe('3 項中 2 項');
+    });
+    it('is omitted until the electronics series arrives', () => {
+        expect(signal(pmi(62.5, 58.6), fed).top).toBeNull();
+    });
+});
+
 describe('bear scenario comparison', () => {
     it('places December 2026 nearest to 2018, then 2022, then 2008', () => {
         const s = signal(pmi(62.5, 58.6), fed, ...scenarioSeries).scenarios!;
