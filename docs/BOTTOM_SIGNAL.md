@@ -2,22 +2,25 @@
 
 ```mermaid
 flowchart LR
-  CIER[CIER 台灣製造業 PMI] --> M[maya-sawa /market/dashboard/macro]
-  FRED[FRED WALCL、RRPONTSYD] --> M
-  M --> R[Astro /api/market/dashboard/bottom-signal<br>伺服器端計算，快取 5 分鐘]
-  R --> C[首頁卡片]
+  M[maya-sawa /market/dashboard/macro] --> R[Astro /api/market/dashboard/bottom-signal<br>伺服器端計算，快取 5 分鐘]
+  R --> S[訊號：聯準會暫停升息＋台灣 PMI 上升]
+  R --> C[情境比較：2008／2018／2022]
+  S --> H[首頁卡片]
+  C --> H
 ```
 
 | 條件 | 規則 |
 |------|------|
-| PMI 跳升 | 單月回升 ≥ 1.5 點，且前一個月是近 3 個月最低 |
-| 聯準會買債 | WALCL 13 週增加 ≥ 1%（排除準備金管理購買的小幅波動） |
-| ON RRP | 僅供參考，不列入判定 |
+| 聯準會暫停升息 | `DFEDTARU` 100 天以上沒有調升（代替「宣布暫停」，系統沒有聲明文字可判讀） |
+| 台灣 PMI 上升 | `TW_PMI` 高於前一個月 |
 
-兩項成立＝強烈見底訊號；一項＝僅一項成立。
+兩項成立＝空頭結束訊號。這是 2019 年初的情境；2022 年美股在聯準會仍升息時就已落底，所以這個訊號不是每次都適用。
 
-限制：美國 ISM PMI 目前沒有資料，日、韓 PMI 未收錄，所以製造業端只看台灣。門檻是判斷用的設定，未做歷史回測（PMI 只有 12 個月歷史）。
+## 情境比較
+
+六個指標（利率與失業率取 6 個月變化、CPI 年增、10Y−2Y、Baa 利差、VIX）對照 2008-09、2018-12、2022-06 的 FRED 月底值。
+單項相似度 `max(0, 1 − |現值 − 當時| ÷ (2 × scale))`，六項平均。`scale` 是自訂值，在 `FACTORS`。
 
 ## 開發方法
 
-邏輯在 `src/scripts/market/bottomSignal.ts`，先寫 `tests/market/bottomSignal.test.ts`。門檻為檔案開頭的常數。
+邏輯在 `src/scripts/market/bottomSignal.ts`，先改 `tests/market/bottomSignal.test.ts`。歷史讀數寫死在 `FACTORS`，要加年份就加一欄。

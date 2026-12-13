@@ -2504,3 +2504,9 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .feature-wall-tile strong { font-size:1.05rem; line-height:1.25; text-shadow:0 1px 4px #000; }
 .feature-wall-tag { align-self:flex-start; padding:.1rem .45rem; border-radius:999px; background:rgb(0 0 0 / .35); font-size:.72rem; }
 @media (max-width: 640px) { .feature-wall-tile { width:10.5rem; padding:.65rem .75rem; } .feature-wall-tile strong { font-size:.92rem; } }
+
+.bear-compare { overflow-x:auto; }
+.bear-compare table { width:100%; border-collapse:collapse; font-size:.85rem; font-variant-numeric:tabular-nums; }
+.bear-compare th, .bear-compare td { padding:.3rem .5rem; border-bottom:1px solid var(--gray-700); text-align:right; white-space:nowrap; }
+.bear-compare th:first-child { text-align:left; white-space:normal; }
+.bear-compare td.is-near { font-weight:800; background:color-mix(in srgb, #c9a227 22%, transparent); }

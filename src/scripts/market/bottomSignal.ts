@@ -1,38 +1,74 @@
-// Home card "空頭見底訊號": Taiwan manufacturing PMI jumping off a low while the Fed balance sheet grows again.
-// ON RRP is shown for reference only. Rules and data flow: docs/BOTTOM_SIGNAL.md; tests/market/bottomSignal.test.ts.
-export const PMI_JUMP = 1.5;     // points gained in one month
-export const PMI_LOW_MONTHS = 3; // the month before the jump must be the lowest of this many
-export const FED_WEEKS = 13;
-export const FED_GROWTH_PCT = 1; // smaller drifts (reserve management purchases) are not "buying bonds"
+// Home card "空頭見底訊號": the Fed has stopped hiking while Taiwan's manufacturing PMI turns up (the 2019 pattern),
+// plus how today's readings compare with three past bear markets. Rules and data flow: docs/BOTTOM_SIGNAL.md;
+// tests/market/bottomSignal.test.ts.
+export const PAUSE_DAYS = 100; // no hike for this long means at least two meetings passed without one
+
+export const YEARS = ['2008', '2018', '2022'] as const;
+type Year = (typeof YEARS)[number];
+// Readings during each bear market: month-end 2008-09, 2018-12 and 2022-06, from FRED (DFEDTAR/DFEDTARU, CPIAUCNS,
+// UNRATE, T10Y2Y, BAA10Y, VIXCLS). Changes are against six months earlier. `scale` is the gap that halves similarity.
+export const FACTORS = [
+    { zh: '聯準會利率 6 個月變化', en: 'Fed rate, 6-month change', unit: 'pp', scale: 1, past: { 2008: -0.25, 2018: 0.5, 2022: 1.5 } },
+    { zh: '美國 CPI 年增率', en: 'U.S. CPI, year over year', unit: '%', scale: 3, past: { 2008: 4.9, 2018: 1.9, 2022: 9.1 } },
+    { zh: '美國失業率 6 個月變化', en: 'Unemployment, 6-month change', unit: 'pp', scale: 0.5, past: { 2008: 1.0, 2018: -0.1, 2022: -0.3 } },
+    { zh: '美債 10 年減 2 年', en: '10Y minus 2Y', unit: '%', scale: 0.8, past: { 2008: 1.85, 2018: 0.21, 2022: 0.06 } },
+    { zh: 'Baa 信用利差', en: 'Baa credit spread', unit: '%', scale: 1, past: { 2008: 4.0, 2018: 2.45, 2022: 2.31 } },
+    { zh: 'VIX 恐慌指數', en: 'VIX', unit: '', scale: 10, past: { 2008: 39.39, 2018: 25.42, 2022: 28.71 } },
+] as const;
 
 type Series = { code: string; history?: { period: string; value: string | number }[] };
+type Row = { period: string; value: number };
 export interface BottomSignal {
     level: 'strong' | 'partial' | 'none';
     pmi: { met: boolean; period: string; value: number; change: number };
-    fed: { met: boolean; period: string; value: number; changePct: number };
-    rrp: { period: string; value: number } | null;
+    fed: { met: boolean; rate: number; lastHike: string | null; daysSince: number | null };
+    scenarios: { current: number[]; ranking: { year: Year; similarity: number }[] } | null;
+}
+
+const similarityAt = (value: number, past: number, scale: number) => Math.max(0, 1 - Math.abs(value - past) / (2 * scale));
+
+function scenarios(rows: (code: string) => Row[]): BottomSignal['scenarios'] {
+    const last = (r: Row[]) => r.at(-1)?.value;
+    const sixMonthChange = (r: Row[]) => {
+        const end = r.at(-1);
+        if (!end) return undefined;
+        const limit = new Date(end.period.length === 7 ? `${end.period}-01` : end.period);
+        limit.setUTCMonth(limit.getUTCMonth() - 6);
+        const start = r.filter((x) => x.period <= limit.toISOString().slice(0, end.period.length)).at(-1);
+        return start && end.value - start.value;
+    };
+    const cpi = rows('CUUR0000SA0');
+    const cpiEnd = cpi.at(-1);
+    const yearAgo = cpiEnd && cpi.find((x) => x.period === `${Number(cpiEnd.period.slice(0, 4)) - 1}${cpiEnd.period.slice(4)}`);
+    const current = [sixMonthChange(rows('DFEDTARU')), yearAgo && (cpiEnd!.value / yearAgo.value - 1) * 100,
+        sixMonthChange(rows('LNS14000000')), last(rows('T10Y2Y')), last(rows('BAA10Y')), last(rows('US_VIX'))];
+    if (current.some((v) => v === undefined)) return null;
+    const ranking = YEARS.map((year) => ({ year, similarity: Math.round(100 / FACTORS.length
+        * FACTORS.reduce((sum, f, i) => sum + similarityAt(current[i]!, f.past[year], f.scale), 0)) }))
+        .sort((a, b) => b.similarity - a.similarity);
+    return { current: current as number[], ranking };
 }
 
 export function bottomSignal(snapshot: { indicators?: Series[] } | null | undefined): BottomSignal | null {
-    const rows = (code: string) => (snapshot?.indicators?.find((s) => s.code === code)?.history ?? [])
+    const rows = (code: string): Row[] => (snapshot?.indicators?.find((s) => s.code === code)?.history ?? [])
         .map((r) => ({ period: r.period, value: Number(r.value) })).filter((r) => Number.isFinite(r.value))
         .sort((a, b) => a.period.localeCompare(b.period));
     const pmi = rows('TW_PMI');
-    const walcl = rows('WALCL');
-    if (pmi.length < PMI_LOW_MONTHS + 1 || walcl.length < FED_WEEKS + 1) return null;
+    const rate = rows('DFEDTARU');
+    if (pmi.length < 2 || !rate.length) return null;
 
     const [now, before] = [pmi[pmi.length - 1], pmi[pmi.length - 2]];
     const change = now.value - before.value;
-    const low = Math.min(...pmi.slice(-(PMI_LOW_MONTHS + 1), -1).map((r) => r.value));
-    const fedNow = walcl[walcl.length - 1];
-    const changePct = (fedNow.value / walcl[walcl.length - 1 - FED_WEEKS].value - 1) * 100;
-    const pmiMet = change >= PMI_JUMP && before.value === low;
-    const fedMet = changePct >= FED_GROWTH_PCT;
+    const lastHike = rate.filter((r, i) => i > 0 && r.value > rate[i - 1].value).at(-1)?.period ?? null;
+    const latest = rate[rate.length - 1];
+    const daysSince = lastHike ? Math.round((Date.parse(latest.period) - Date.parse(lastHike)) / 86_400_000) : null;
+    const pmiMet = change > 0;
+    const fedMet = daysSince === null || daysSince >= PAUSE_DAYS;
     return {
         level: pmiMet && fedMet ? 'strong' : pmiMet || fedMet ? 'partial' : 'none',
         pmi: { met: pmiMet, period: now.period, value: now.value, change },
-        fed: { met: fedMet, period: fedNow.period, value: fedNow.value, changePct },
-        rrp: rows('RRPONTSYD').at(-1) ?? null,
+        fed: { met: fedMet, rate: latest.value, lastHike, daysSince },
+        scenarios: scenarios(rows),
     };
 }
 
@@ -41,20 +77,30 @@ export function bottomSignalView(s: BottomSignal, lang: 'zh' | 'en') {
     const signed = (n: number, digits = 1) => `${n > 0 ? '+' : ''}${n.toFixed(digits)}`;
     const side = (met: boolean) => ({ met, sideLabel: met ? t('成立', 'Met') : t('未成立', 'Not met') });
     const rows = [
+        { ...side(s.fed.met), name: t('聯準會暫停升息', 'Fed stops hiking'),
+            detail: t(`利率上限 ${s.fed.rate}%，${s.fed.lastHike ? `上次升息 ${s.fed.lastHike}（${s.fed.daysSince} 天前）` : '期間內沒有升息'}`,
+                `Upper target ${s.fed.rate}%, ${s.fed.lastHike ? `last hike ${s.fed.lastHike} (${s.fed.daysSince} days ago)` : 'no hike on record'}`),
+            rule: t(`${PAUSE_DAYS} 天以上沒有升息`, `No hike for ${PAUSE_DAYS}+ days`) },
         { ...side(s.pmi.met), name: t('台灣製造業 PMI', 'Taiwan mfg. PMI'),
             detail: `${s.pmi.value.toFixed(1)}（${signed(s.pmi.change)}）· ${s.pmi.period}`,
-            rule: t(`由 ${PMI_LOW_MONTHS} 個月低點單月回升 ${PMI_JUMP} 點以上`, `Up ${PMI_JUMP}+ points in a month from a ${PMI_LOW_MONTHS}-month low`) },
-        { ...side(s.fed.met), name: t('聯準會買債', 'Fed bond buying'),
-            detail: t(`總資產 ${s.fed.value.toFixed(0)}（十億美元），13 週 ${signed(s.fed.changePct, 2)}% · ${s.fed.period}`,
-                `Total assets USD ${s.fed.value.toFixed(0)}bn, ${signed(s.fed.changePct, 2)}% in 13 weeks · ${s.fed.period}`),
-            rule: t(`資產負債表 13 週增加 ${FED_GROWTH_PCT}% 以上`, `Balance sheet up ${FED_GROWTH_PCT}%+ over 13 weeks`) },
+            rule: t('比上個月上升', 'Higher than the month before') },
     ];
-    if (s.rrp) rows.push({ met: false, sideLabel: t('參考', 'Info'), name: t('ON RRP 逆回購', 'ON RRP'),
-        detail: t(`${s.rrp.value.toFixed(1)}（十億美元）· ${s.rrp.period}`, `USD ${s.rrp.value.toFixed(1)}bn · ${s.rrp.period}`),
-        rule: t('接近零代表停在聯準會的閒置資金已用完；不列入判定', 'Near zero means the idle cash parked at the Fed is used up; not scored') });
-    const badge = { strong: t('強烈見底訊號', 'Strong bottom signal'), partial: t('僅一項成立', 'One of two met'), none: t('尚未出現', 'No signal') }[s.level];
+    const badge = { strong: t('空頭結束訊號', 'Bear market ending'), partial: t('僅一項成立', 'One of two met'), none: t('尚未出現', 'No signal') }[s.level];
+    const cmp = s.scenarios;
+    const scenarios = cmp && {
+        headline: t(`目前較像 ${cmp.ranking[0].year} 年`, `Today looks most like ${cmp.ranking[0].year}`),
+        scores: cmp.ranking.map((r) => `${r.year}：${r.similarity}%`).join('　'),
+        note: t('比較當時空頭期間（2008-09、2018-12、2022-06）的讀數。相似不代表走勢會相同，也不代表現在一定是空頭。',
+            'Compared with readings during each bear market (2008-09, 2018-12, 2022-06). Similar readings do not mean the same outcome, or that this is a bear market.'),
+        rows: FACTORS.map((f, i) => {
+            const show = (v: number) => `${v.toFixed(2)}${f.unit}`;
+            const nearest = YEARS.reduce((best, y) => (Math.abs(cmp.current[i] - f.past[y]) < Math.abs(cmp.current[i] - f.past[best]) ? y : best));
+            return { name: t(f.zh, f.en), now: show(cmp.current[i]), past: YEARS.map((y) => ({ value: show(f.past[y]), near: y === nearest })) };
+        }),
+    };
     return { level: s.level, badge, title: t('空頭見底訊號', 'Bear-market bottom signal'),
-        summary: t('PMI 由低檔跳升＋聯準會開始買債', 'PMI jumping off a low + the Fed buying bonds again'), rows };
+        summary: t('聯準會暫停升息＋台灣 PMI 上升', 'Fed stops hiking + Taiwan PMI rising'), rows, scenarios,
+        labels: { factor: t('指標', 'Indicator'), now: t('目前', 'Now') } };
 }
 
 const esc = (text: string) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -79,7 +125,15 @@ export async function initBottomSignal(url: string): Promise<void> {
                 </div>
                 <ul class="trend-turn-rows">${view.rows.map((r) => `
                     <li data-side="${r.met ? 'bull' : 'neutral'}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
-                </ul>`;
+                </ul>${view.scenarios ? `
+                <h4 class="trend-turn-subtitle">${esc(view.scenarios.headline)}<small> · ${esc(view.scenarios.scores)}</small></h4>
+                <div class="bear-compare"><table>
+                    <thead><tr><th>${esc(view.labels.factor)}</th><th>${esc(view.labels.now)}</th>${YEARS.map((y) => `<th>${y}</th>`).join('')}</tr></thead>
+                    <tbody>${view.scenarios.rows.map((r) => `
+                        <tr><th>${esc(r.name)}</th><td>${esc(r.now)}</td>${r.past.map((p) => `<td${p.near ? ' class="is-near"' : ''}>${esc(p.value)}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                </table></div>
+                <p class="trend-turn-missing">${esc(view.scenarios.note)}</p>` : ''}`;
             root.removeAttribute('aria-busy');
         };
         render();

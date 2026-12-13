@@ -627,4 +627,4 @@ For the current screen-by-screen scope, see [`docs/MONOCHROME_WORKSPACE_REDESIGN
 
 市場狀態條流程見 [MARKET_HEAT.md](docs/MARKET_HEAT.md)。
 
-首頁「空頭見底訊號」卡片（PMI 跳升＋聯準會買債）：[docs/BOTTOM_SIGNAL.md](docs/BOTTOM_SIGNAL.md)。
+首頁「空頭見底訊號」卡片（聯準會暫停升息＋PMI 上升、空頭情境比較）：[docs/BOTTOM_SIGNAL.md](docs/BOTTOM_SIGNAL.md)。
