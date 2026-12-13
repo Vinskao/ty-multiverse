@@ -24,6 +24,8 @@ export function characterFitPrompt(): string {
    - 已經有這一列：讀 heightCm（P 欄，赤腳身高）就好，不要改其他欄。
    - 沒有這一列：照最後幾列 Lily Palais 成員的格式新增一列：faction=Lily Palais、armyId=4、armyName=姦閥、deptId=10、deptName=Intel、gender=F、race=Taiwanese、生日要成年。heightCm 與 weightKg 由你看圖目測（參考同陣營 152–174 cm）。其他文字欄寫一般、非色情的角色設定。
    - 名字從使用者給的圖片檔名取：「中文名（英文名或其他資訊）.png」的 name 只取括號前的中文名，sheet 的 name 欄和輸出圖檔都用它（例：「李宇晴（LI YU-CHING）.png」→ name=李宇晴，輸出 李宇晴.png）。括號裡的資訊只在新增列時拿來填其他欄位（例：英文拼音填 codeFirstName／codeLastName）；全形或半形括號都一樣。
+   - 新增列時 codeFirstName 和 codeLastName 一定要填（英文模式顯示用）：括號裡有英文拼音就照用（LI YU-CHING → codeFirstName=Yuching、codeLastName=Li）；沒有就自己把中文名音譯（劉宇軒 → Yuhsuan／Liu），並在回報時列出讓使用者確認。
+   - title 只寫「codeLastName the 形容詞」（例：Li the Quiet），不要在前面加中文名，name 欄已經有了。
 
 2. 準備圖片（只有這一步需要你編輯圖片）
    - 必須是頭頂到腳底完整入鏡、正面站立的單人圖。缺腳或被裁切：用圖片編輯補齊，臉和服裝不要改。

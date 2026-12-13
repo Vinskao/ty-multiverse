@@ -38,7 +38,7 @@ export function displayName(person: NamedPerson, lang: NameLang = nameLang()): s
   const title = person.title?.trim();
   if (!title) return base;
   if (!base || includesName(title, base)) return title;
-  if ([person.name, person.firstName, person.codeFirstName].some((name) => includesName(title, name))) {
+  if ([person.name, person.firstName, person.codeFirstName, person.codeLastName].some((name) => includesName(title, name))) {
     return lang === 'zh' && CJK.test(base) ? `${base} · ${title}` : title;
   }
   return /^(the|from) /.test(title) ? `${base} ${title}` : `${title} ${base}`;

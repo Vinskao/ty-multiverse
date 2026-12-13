@@ -36,6 +36,12 @@ describe('person display name', () => {
     expect(displayName({ ...maya, title: 'Sawa Maya' }, 'zh')).toBe('佐和真夜 · Sawa Maya');
   });
 
+  it('does not repeat the name next to a title that uses only the family name', () => {
+    const li = { name: '李宇晴', firstName: '宇晴', lastName: '李', codeFirstName: 'Yuching', codeLastName: 'Li', title: 'Li the Quiet' };
+    expect(displayName(li, 'en')).toBe('Li the Quiet');
+    expect(displayName(li, 'zh')).toBe('李宇晴 · Li the Quiet');
+  });
+
   it('rewrites text and image alt when the language is switched', () => {
     const switchTo = fakeAppLang('zh');
     const text = document.createElement('p');

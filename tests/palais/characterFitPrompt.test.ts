@@ -34,6 +34,11 @@ describe('character fit prompt', () => {
     expect(prompt).toContain('codeFirstName');
   });
 
+  it('always fills the code names and keeps the Chinese name out of the title', () => {
+    expect(prompt).toContain('codeFirstName 和 codeLastName 一定要填');
+    expect(prompt).toContain('title 只寫「codeLastName the 形容詞」');
+  });
+
   // The Python script is the source of truth for the numbers; keep them in sync.
   const py = '../peoplesystem-terraform-oke/scripts/fit_character.py';
   it.runIf(existsSync(py))('matches fit_character.py constants', () => {
