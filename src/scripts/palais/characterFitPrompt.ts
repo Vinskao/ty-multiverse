@@ -35,7 +35,8 @@ export function characterFitPrompt(): string {
    執行：
    在 ty-multiverse 工作區根目錄執行：
    python "${s.script}" <去背後的圖> --name <name> --height <heightCm> --shoe-delta-cm <差值>
-   - 逐雙鞋判斷有效增高，填「相對既有立繪基準」的差值（cm）。較高填正值、較低填負值；相近或無法判斷填 0，並在預覽回報說明估值。現有公式已包含基準立繪的鞋高，勿再加整雙鞋的增高。Sheet 永遠填赤腳身高。
+   - 逐雙鞋判斷有效增高，填相對既有立繪基準的差值＝這雙鞋的增高 − 基準鞋高（cm）。基準是鞋底約 2.5 cm 的平底鞋：赤腳或只穿襪 −2.5，平底鞋／樂福鞋／涼鞋 0，厚底運動鞋或靴子 +1～+2，5 cm 高跟 +2.5，10 cm 高跟 +7.5，上下限 ±15。公式已含基準鞋高，勿再加整雙鞋的增高。Sheet 永遠填赤腳身高。
+   - 用過的值存在角色資料夾 _fit-record\\<name>.json。重跑同一角色、鞋子沒換時不要給 --shoe-delta-cm，腳本會沿用（回報的 shoe_delta_source=record）。
    - 鞋高只調整眼睛到鞋底的目標距離。頭部依赤腳身高校準眼睛到下巴，容許 1 px 的特徵點誤差；頭髮、帽子和兜帽不計入身高。
    腳本把鞋底放在 y=${s.feetY}、臉置中，輸出 ${s.canvasW}×${s.canvasH} 透明 PNG 到
    ${s.charactersDir}\\<name>.png，並把預覽圖放到 ${s.charactersDir}\\_fit-preview\\<name>.jpg。
