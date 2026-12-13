@@ -110,6 +110,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 				<div class="trend-turn-loading"><span class="spinner" aria-hidden="true"></span><span data-i18n="home.trendTurnLoading">多空轉折載入中…</span></div>
 			</section>
 
+			<section id="bottom-signal" class="trend-turn" aria-live="polite" aria-busy="true" aria-label="Bear-market bottom signal">
+				<div class="trend-turn-loading"><span class="spinner" aria-hidden="true"></span><span data-i18n="home.bottomSignalLoading">空頭見底訊號載入中…</span></div>
+			</section>
+
 			<header class="hero stack hero-layout">
 				<div class="hero-main">
 					<div class="hero-header">

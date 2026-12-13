@@ -626,3 +626,5 @@ For the current screen-by-screen scope, see [`docs/MONOCHROME_WORKSPACE_REDESIGN
 首頁各資料來源、服務端快取與正式站計時：[docs/HOME_CACHE.md](docs/HOME_CACHE.md)。
 
 市場狀態條流程見 [MARKET_HEAT.md](docs/MARKET_HEAT.md)。
+
+首頁「空頭見底訊號」卡片（PMI 跳升＋聯準會買債）：[docs/BOTTOM_SIGNAL.md](docs/BOTTOM_SIGNAL.md)。

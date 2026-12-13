@@ -12,9 +12,9 @@ async function fetchPublic(path: string, timeoutMs: number) {
   });
 }
 
-function publicJsonSnapshot<T>(path: string, freshMs: number, maxAgeMs: number) {
+export function publicJsonSnapshot<T>(path: string, freshMs: number, maxAgeMs: number, timeoutMs = 3_000) {
   return createServerSnapshot<T>(async () => {
-    const response = await fetchPublic(path, 3_000);
+    const response = await fetchPublic(path, timeoutMs);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   }, { freshMs, maxAgeMs });

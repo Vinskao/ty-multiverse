@@ -1,4 +1,5 @@
 {
+  "空頭見底訊號載入中…": "Loading bear-market bottom signal…",
   "伺服器與資料庫": "Servers and database",
   "網站只經入口閘道對外，後端服務與資料庫都在私有網路裡。": "The site reaches the internet only through the entry gateway. Backend services and the database stay on a private network.",
   "伺服器": "Servers",
