@@ -4197,7 +4197,7 @@ function initIndexPage() {
     if (_macroRefreshTimer !== null) window.clearInterval(_macroRefreshTimer);
     _macroRefreshTimer = window.setInterval(() => { if (macroLoader?.isLoaded()) void fetchMacroDashboard(); }, 900_000);
     if (_portfolioTimer !== null) window.clearInterval(_portfolioTimer);
-    _portfolioTimer = window.setInterval(fetchPortfolio, 3_600_000);
+    _portfolioTimer = window.setInterval(fetchPortfolio, 300_000);
     if (_marketLangCleanup) _marketLangCleanup();
     _marketLangCleanup = (window as any).AppLang?.onChange?.(refreshMarketLanguage) ?? null;
 }

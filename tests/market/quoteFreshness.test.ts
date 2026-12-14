@@ -9,3 +9,9 @@ describe('open pages refresh market quotes by themselves', () => {
     expect(readFileSync('src/scripts/index.ts', 'utf8')).toMatch(/fetchMarketCompanyEvents\(\); \}, 300_000\)/);
   });
 });
+
+describe('holdings on an open page', () => {
+  it('are refetched every five minutes', () => {
+    expect(readFileSync('src/scripts/index.ts', 'utf8')).toContain('setInterval(fetchPortfolio, 300_000)');
+  });
+});
