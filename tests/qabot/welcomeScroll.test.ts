@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 const chat = readFileSync('src/components/QABot.astro', 'utf8');
 
 function method(name: string): string {
-  return chat.split(`    private ${name}(`)[1]?.split('\n    private ')[0] ?? '';
+  return chat.split(new RegExp(`    private (?:async )?${name}\\(`))[1]?.split(/\n    private /)[0] ?? '';
 }
 
 it('does not scroll the welcome or idle messages past the top of the chat', () => {

@@ -20,7 +20,8 @@
   // @ts-ignore
   import { loadSelectorAvatar } from '../scripts/qabot/selectorAvatar';
   import { loadForLatestToken } from '../scripts/qabot/latestToken';
-  import messages from "../storages/messages.json";
+  import topicPrompts from "../storages/topics.json";
+  import { REMINDER_DELAY_MS, loadGreetingNames, loadGreetings, shouldRemind } from "../scripts/qabot/greetings";
   // @ts-ignore
   import analystTemplates from "../storages/analyst.json";
   // @ts-ignore
@@ -41,8 +42,6 @@
       isFullscreen: false,
       isThinking: false,
       saucyMessageCount: 0,
-      maxSaucyMessages: 3,
-      lastSaucyMessage: "",
       hasShownInactivityMessage: false,
       currentTheme: "light",
       earliestTimestamp: null as number | null,
@@ -61,8 +60,8 @@
       randomMessage: null as NodeJS.Timeout | null,
     };
 
-    // 消息配置
-    private messages: any = null;
+    // 有招呼語的角色（null：尚未取得，不過濾）
+    private greetingNames: string[] | null = null;
 
     constructor() {
       this.initializeElements();
@@ -77,7 +76,7 @@
       this.fetchBotNames(); // 從 API 取得可用 bot 名稱
       // 新增：初始化頁面分析面板
       this.setupAnalysisPanel();
-      this.loadMessages().then(() => {
+      this.loadGreetingRoster().then(() => {
         this.loadChatHistory();
         this.startTimers();
       });
@@ -334,19 +333,19 @@
       }
     }
 
-    // 載入消息配置
-    private async loadMessages() {
-      // 不再透過 fetch，直接使用打包進來的 JSON
-      this.messages = messages;
+    private apiBase(): string {
+      return `${import.meta.env.DEV ? "" : import.meta.env.PUBLIC_API_BASE_URL}/maya-sawa`;
+    }
+
+    private async loadGreetingRoster() {
+      this.greetingNames = await loadGreetingNames(this.apiBase());
       // 移除沒有對應句庫的 bot
       this.pruneAvailableBots();
     }
 
-    // 檢查指定角色是否有有效的 welcome 句
+    // 檢查指定角色是否有 welcome 句
     private hasValidMessages(name: string): boolean {
-      const zh = this.messages?.chinese?.[name];
-      const en = this.messages?.english?.[name];
-      return zh?.welcome?.length > 0 || en?.welcome?.length > 0;
+      return !this.greetingNames || this.greetingNames.includes(name);
     }
 
     private pruneAvailableBots() {
@@ -391,7 +390,7 @@
             if (!names.includes("Maya")) names.unshift("Maya");
             this.state.availableBots = names;
 
-            if (this.messages) this.pruneAvailableBots();
+            if (this.greetingNames) this.pruneAvailableBots();
             this.state.currentBotIndex = names.indexOf("Maya");
             this.updateAvatarAndNameAsync();
             this.warmAvatars();
@@ -422,7 +421,7 @@
 
           // ????????????progressive: ??????????????? selector??
           // ?????????????????
-          if (this.messages) this.pruneAvailableBots();
+          if (this.greetingNames) this.pruneAvailableBots();
 
           this.state.currentBotIndex = names.indexOf("Maya");
           this.warmAvatars();
@@ -984,16 +983,14 @@
       this.elements.chatMessages.appendChild(loadingDiv);
 
       // 延遲 1.5 秒後顯示實際的歡迎消息
-      setTimeout(() => {
+      const lines = loadGreetings(this.apiBase(), this.state.botName, this.state.currentLanguage);
+      setTimeout(async () => {
+        const { welcome } = await lines;
+        // 期間對話已清空（換角色／語言）就不再補上舊招呼
+        if (!loadingDiv.isConnected) return;
         this.removeMessage(loadingDiv);
 
-        const langData = this.messages?.[this.state.currentLanguage];
-        const currentMessages =
-          langData?.[this.state.botName] || langData?.["Maya"];
-        const randomWelcome =
-          currentMessages.welcome[
-            Math.floor(Math.random() * currentMessages.welcome.length)
-          ];
+        const randomWelcome = welcome[Math.floor(Math.random() * welcome.length)];
 
         const messageDiv = this.createMessageStructure(
           "bot",
@@ -1080,17 +1077,7 @@
 
     // 處理主題建議
     private handleTopicSuggestion(topic: string) {
-      if (!this.messages) {
-        console.error("消息配置未載入");
-        return;
-      }
-
-      const langData = this.messages?.[this.state.currentLanguage];
-      const topicsData = langData?.topics;
-      if (!topicsData) {
-        console.error("當前語言消息或topics不存在");
-        return;
-      }
+      const topicsData = (topicPrompts as any)[this.state.currentLanguage];
       const suggestion = (topicsData as any)[topic];
 
       if (suggestion) {
@@ -1561,85 +1548,31 @@
     }
 
     // 顯示催促消息
-    private showSaucyMessage() {
-      if (this.state.saucyMessageCount >= this.state.maxSaucyMessages) {
-        console.log("已達到最大催促次數，停止催促");
-        return;
-      }
-
+    private async showSaucyMessage() {
       this.state.saucyMessageCount++;
-      console.log(`顯示第${this.state.saucyMessageCount}次催促消息`);
+      const { saucy } = await loadGreetings(this.apiBase(), this.state.botName, this.state.currentLanguage);
+      if (!saucy.length) return;
 
-      const langData = this.messages?.[this.state.currentLanguage];
-      const currentMessages =
-        langData?.[this.state.botName] || langData?.["Maya"];
-
-      // 避免重複顯示相同的消息
-      let availableMessages = currentMessages.saucy.filter(
-        (msg: string) => msg !== this.state.lastSaucyMessage,
+      const messageDiv = this.createMessageStructure(
+        "bot",
+        `<p>${saucy[Math.floor(Math.random() * saucy.length)]}</p>`,
       );
-      if (availableMessages.length === 0) {
-        // 如果所有消息都用過了，重置並使用所有消息
-        availableMessages = currentMessages.saucy;
-        this.state.lastSaucyMessage = "";
-      }
-
-      const randomMessage =
-        availableMessages[Math.floor(Math.random() * availableMessages.length)];
-      this.state.lastSaucyMessage = randomMessage;
-
-      const messageDiv = this.createMessageStructure("loading");
       this.elements.chatMessages.appendChild(messageDiv);
-
-      setTimeout(() => {
-        const contentDiv = messageDiv.querySelector(
-          ".message-content",
-        ) as HTMLDivElement;
-        contentDiv.innerHTML = `<p>${randomMessage}</p>`;
-      }, 1500);
     }
 
     // 啟動定時器
     private startTimers() {
-      // 啟動不活躍計時器（使用遞增間隔）
-      this.startInactivityTimer();
-    }
-
-    // 重置不活躍計時器
-    private resetInactivityTimer() {
-      console.log("重置催促計時器");
-      if (this.timers.inactivity) clearTimeout(this.timers.inactivity);
-      this.state.hasShownInactivityMessage = false;
-      this.state.saucyMessageCount = 0;
-
-      // 重新啟動定時器，使用遞增間隔
-      this.startInactivityTimer();
-    }
-
-    // 啟動不活躍計時器（使用遞增間隔）
+      // 閒置提醒：一次就好，且只在聊天視窗開著、分頁看得到時
     private startInactivityTimer() {
-      const intervals = [10, 30, 60]; // 10分鐘, 30分鐘, 60分鐘
-      const currentInterval =
-        intervals[this.state.saucyMessageCount] ||
-        intervals[intervals.length - 1];
-
-      this.timers.inactivity = setTimeout(
-        () => {
-          if (
-            !this.state.isThinking &&
-            this.state.saucyMessageCount < this.state.maxSaucyMessages
-          ) {
-            console.log(`觸發第${this.state.saucyMessageCount + 1}次催促`);
-            this.showSaucyMessage();
-
-            // 如果還沒達到最大次數，設置下一次定時器
-            if (this.state.saucyMessageCount < this.state.maxSaucyMessages) {
-              this.startInactivityTimer();
-            }
-          }
-        },
-        currentInterval * 60 * 1000,
-      );
+      this.timers.inactivity = setTimeout(() => {
+        const due = shouldRemind({
+          sent: this.state.saucyMessageCount,
+          chatOpen: this.elements.qaBotContainer.classList.contains("show"),
+          pageVisible: document.visibilityState === "visible",
+          thinking: this.state.isThinking,
+        });
+        if (due) this.showSaucyMessage();
+      }, REMINDER_DELAY_MS);
     }
 
     // 切換語言
