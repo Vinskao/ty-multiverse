@@ -28,6 +28,7 @@
   import { getErrorMessage, parseJsonOrThrow } from "../services/core/apiError";
   import { checkQaRateLimit, formatQaRateLimitMessage } from "../services/core/qaRateLimiter";
   import { chatUserLabel } from "../scripts/qabot/chatUserLabel";
+  import { isOutsideChat } from "../scripts/qabot/outsideClose";
   import { isMayaBusyAnswer } from "../scripts/qabot/mayaBusyAnswer";
   class QABot {
     // DOM 元素
@@ -809,6 +810,16 @@
         document.getElementById("fullscreenButton") as HTMLButtonElement
       ).addEventListener("click", () => this.toggleFullscreen());
 
+      // 點視窗外面就關閉；capture 階段先記下路徑，避免按鈕重繪或 stopPropagation 影響判斷。
+      // 從視窗內拖曳選字到外面放開不算點外面。
+      const isOutside = (e: Event) =>
+        isOutsideChat(e.composedPath(), [this.elements.qaBotContainer, this.elements.qaBotToggle]);
+      let pressedOutside = true;
+      document.addEventListener("pointerdown", (e) => { pressedOutside = isOutside(e); }, true);
+      document.addEventListener("click", (e) => {
+        if (pressedOutside && isOutside(e)) this.hideChat();
+      }, true);
+
       // 輸入相關事件
       this.elements.userInput.addEventListener("input", () => {
         this.updateSendButton();
@@ -1566,6 +1577,7 @@
     private startInactivityTimer() {
       this.timers.inactivity = setTimeout(() => {
         const due = shouldRemind({
+          loggedIn: !!localStorage.getItem("token"),
           sent: this.state.saucyMessageCount,
           chatOpen: this.elements.qaBotContainer.classList.contains("show"),
           pageVisible: document.visibilityState === "visible",

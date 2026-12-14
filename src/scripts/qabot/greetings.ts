@@ -34,6 +34,6 @@ export async function loadGreetingNames(base: string): Promise<string[] | null> 
   return body?.names?.length ? body.names : null;
 }
 
-export function shouldRemind(chat: { sent: number; chatOpen: boolean; pageVisible: boolean; thinking: boolean }): boolean {
-  return chat.sent < 1 && chat.chatOpen && chat.pageVisible && !chat.thinking;
+export function shouldRemind(chat: { loggedIn: boolean; sent: number; chatOpen: boolean; pageVisible: boolean; thinking: boolean }): boolean {
+  return chat.loggedIn && chat.sent < 1 && chat.chatOpen && chat.pageVisible && !chat.thinking;
 }

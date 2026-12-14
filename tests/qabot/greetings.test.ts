@@ -22,8 +22,12 @@ it('greets with a plain line when the server cannot answer, and tries again next
 });
 
 it('reminds only once, and only while the open chat is being looked at', () => {
-  expect(shouldRemind({ sent: 0, chatOpen: true, pageVisible: true, thinking: false })).toBe(true);
-  expect(shouldRemind({ sent: 1, chatOpen: true, pageVisible: true, thinking: false })).toBe(false);
-  expect(shouldRemind({ sent: 0, chatOpen: false, pageVisible: true, thinking: false })).toBe(false);
-  expect(shouldRemind({ sent: 0, chatOpen: true, pageVisible: false, thinking: false })).toBe(false);
+  expect(shouldRemind({ loggedIn: true, sent: 0, chatOpen: true, pageVisible: true, thinking: false })).toBe(true);
+  expect(shouldRemind({ loggedIn: true, sent: 1, chatOpen: true, pageVisible: true, thinking: false })).toBe(false);
+  expect(shouldRemind({ loggedIn: true, sent: 0, chatOpen: false, pageVisible: true, thinking: false })).toBe(false);
+  expect(shouldRemind({ loggedIn: true, sent: 0, chatOpen: true, pageVisible: false, thinking: false })).toBe(false);
+});
+
+it('never nudges a visitor who is not signed in', () => {
+  expect(shouldRemind({ loggedIn: false, sent: 0, chatOpen: true, pageVisible: true, thinking: false })).toBe(false);
 });
