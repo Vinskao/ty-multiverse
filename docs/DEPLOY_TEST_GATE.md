@@ -18,3 +18,10 @@ flowchart LR
 - 改畫面文字或版面時，同一個 commit 更新對應測試；很多測試是直接比對原始碼字串。
 - 在 Linux（LF 換行、UTC）上跑。Windows 的 CRLF 會讓少數比對字串的測試結果不同，以 CI 為準。
 - 緊急情況要略過關卡，必須改 workflow 並說明原因；不要刪測試換綠燈。
+
+## 與後端共用的範例資料
+
+`tests/fixtures/contracts/*.json` 是 maya-sawa `contracts/` 的複本，前後端測試用同一份。
+`test` job 會和 maya-sawa `main` 比對，不一致就不建映像。改欄位時先改後端並推上 `main`，再複製到這裡。
+正式站冒煙檢查放在 maya-sawa（`scripts/smoke.py`，每 3 小時跑一次，也涵蓋前端部署）。
+

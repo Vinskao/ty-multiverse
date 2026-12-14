@@ -26,6 +26,13 @@ jobs:
           cache: npm
       - run: npm ci --prefer-offline --no-audit --legacy-peer-deps
       - run: npx vitest run
+      - name: Shared sample data still matches the backend
+        run: |
+          for f in market-status.json; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/Vinskao/maya-sawa/main/contracts/$f" \
+              | diff --strip-trailing-cr - "tests/fixtures/contracts/$f" \
+              || { echo "::error::$f differs from maya-sawa/contracts; copy the backend file and update the frontend to match"; exit 1; }
+          done
   image:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
