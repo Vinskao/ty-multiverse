@@ -189,7 +189,7 @@ describe('benchmark diagram with overseas companies', () => {
   it('labels the section and report links for a mixed line-up', () => {
     const component = read('src/components/SemiconductorBenchmark.astro');
     expect(component).not.toContain('>台灣半導體 Benchmark<');
-    expect(component).toContain('股東年報');
+    expect(component).toContain('股東會年報');
   });
 });
 
