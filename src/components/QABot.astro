@@ -1573,6 +1573,9 @@
 
     // 啟動定時器
     private startTimers() {
+      this.startInactivityTimer();
+    }
+
       // 閒置提醒：一次就好，且只在聊天視窗開著、分頁看得到時
     private startInactivityTimer() {
       this.timers.inactivity = setTimeout(() => {
