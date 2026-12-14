@@ -9,6 +9,7 @@ export interface TrendTurn {
   levels: { date: string; close: number; averages: Record<string, TrendAverage>; high60: { date: string; level: number }; low60: { date: string; level: number } } | null;
   markets?: TrendMarket[];
   night?: { price: number; pct: number; time: string; above: string[]; below: string[] } | null;
+  intraday?: { price: number; pct: number; time: string; above: string[]; below: string[] } | null;
   signals: TrendSignal[]; counts: { bear: number; bull: number }; verdictCount?: number; missing?: string[];
 }
 
@@ -71,11 +72,21 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
     return window ? AVERAGE_EN[window] ?? label : label;
   };
   const where = (labels: string[]) => labels.map((l) => (zh ? l : lineEn(l))).join(zh ? '、' : ', ');
-  const night = n ? {
+  const position = (q: { above: string[]; below: string[] }) => [
+    q.above.length ? (zh ? `高於${where(q.above)}` : `Above: ${where(q.above)}`) : '',
+    q.below.length ? (zh ? `低於${where(q.below)}` : `Below: ${where(q.below)}`) : ''];
+  const signed = (pct: number) => `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
+  const i = data.intraday;
+  // Today's index replaces an older night session.
+  const night = i ? {
+    up: i.pct >= 0,
+    text: `${i.time.slice(11, 16) < '13:30' ? (zh ? '盤中加權指數' : 'TAIEX intraday') : (zh ? '今日加權指數' : 'TAIEX today')} ${points(i.price)} (${signed(i.pct)}) · ${day(i.time)} ${i.time.slice(11, 16)}`,
+    note: [...position(i), zh ? `自動更新；下方判斷仍以 ${day(lv.date)} 收盤為準` : `Updates automatically; the conditions below still use the ${day(lv.date)} close`]
+      .filter(Boolean).join(zh ? '；' : '; '),
+  } : n ? {
     up: n.pct >= 0,
-    text: `${zh ? '台指期夜盤' : 'TAIEX futures night session'} ${points(n.price)} (${n.pct > 0 ? '+' : ''}${n.pct.toFixed(2)}%) · ${day(n.time)} ${n.time.slice(11, 16)}`,
-    note: [n.above.length ? (zh ? `高於${where(n.above)}` : `Above: ${where(n.above)}`) : '',
-      n.below.length ? (zh ? `低於${where(n.below)}` : `Below: ${where(n.below)}`) : '',
+    text: `${zh ? '台指期夜盤' : 'TAIEX futures night session'} ${points(n.price)} (${signed(n.pct)}) · ${day(n.time)} ${n.time.slice(11, 16)}`,
+    note: [...position(n),
       zh ? '期貨價僅供對照，不列入下方判斷' : 'Futures price, for reference only; not used in the conditions below'].filter(Boolean).join(zh ? '；' : '; '),
   } : null;
   return {
@@ -119,16 +130,37 @@ export function renderTrendTurn(root: HTMLElement, view: TrendTurnView) {
     ${view.missing ? `<p class="trend-turn-missing">${esc(view.missing)}</p>` : ''}`;
 }
 
+export const REFRESH_MS = 5 * 60_000;
+
 export async function initTrendTurn(url: string, lang: 'zh' | 'en'): Promise<void> {
   const root = document.getElementById('trend-turn');
-  if (!root) return;
-  try {
-    const response = await fetch(url, { cache: 'no-store' });
-    const view = response.ok ? trendTurnView(await response.json(), lang) : null;
-    if (!view) { root.hidden = true; return; }
-    renderTrendTurn(root, view);
-    root.removeAttribute('aria-busy');
-  } catch {
-    root.hidden = true;
-  }
+  if (!root || root.dataset.bound) return;
+  root.dataset.bound = 'true';
+  const load = async (first: boolean) => {
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      const view = response.ok ? trendTurnView(await response.json(), lang) : null;
+      if (view) {
+        renderTrendTurn(root, view);
+        root.hidden = false;
+        root.removeAttribute('aria-busy');
+      } else if (first) root.hidden = true;
+    } catch {
+      if (first) root.hidden = true;   // a failed refresh keeps what is on screen
+    }
+  };
+  // Skipped in a background tab; refreshed as soon as the reader comes back to it.
+  let loadedAt = Date.now();
+  const refresh = () => {
+    if (document.hidden || Date.now() - loadedAt < REFRESH_MS - 1000) return;
+    loadedAt = Date.now();
+    void load(false);
+  };
+  const timer = setInterval(refresh, REFRESH_MS);
+  document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('astro:before-swap', () => {
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', refresh);
+  }, { once: true });
+  await load(true);
 }

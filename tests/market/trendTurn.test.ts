@@ -22,6 +22,14 @@ const data: TrendTurn = {
 };
 
 describe('trend turn card', () => {
+  it('shows the intraday index instead of an older night session', () => {
+    const v = trendTurnView({ ...data,
+      night: { price: 37301, pct: 2.13, time: '2026-12-12T04:59', above: [], below: ['年線'] },
+      intraday: { price: 37108, pct: 0.8, time: '2026-12-14T12:10', above: [], below: ['年線'] } }, 'zh')!;
+    expect(v.night!.text).toBe('盤中加權指數 37,108 (+0.80%) · 12/14 12:10');
+    expect(v.night!.note).toContain('仍以 12/11 收盤');
+  });
+
   it('shows the state, the key annual level and every condition with both turn rules (zh)', () => {
     const v = trendTurnView(data, 'zh')!;
     expect(v.badge).toBe('空頭');

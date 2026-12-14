@@ -4193,7 +4193,7 @@ function initIndexPage() {
         fetchMarketUsage();
     }, 600_000);
     if (_marketEventsTimer !== null) window.clearInterval(_marketEventsTimer);
-    _marketEventsTimer = window.setInterval(() => { if (eventsLoader?.isLoaded()) void fetchMarketCompanyEvents(); }, 600_000);
+    _marketEventsTimer = window.setInterval(() => { if (eventsLoader?.isLoaded()) void fetchMarketCompanyEvents(); }, 300_000);
     if (_macroRefreshTimer !== null) window.clearInterval(_macroRefreshTimer);
     _macroRefreshTimer = window.setInterval(() => { if (macroLoader?.isLoaded()) void fetchMacroDashboard(); }, 900_000);
     if (_portfolioTimer !== null) window.clearInterval(_portfolioTimer);
