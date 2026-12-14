@@ -65,10 +65,14 @@ class ImageCacheService {
           return null;
         }
         
-        // Store in Cache API
-        await cache.put(key, res.clone());
-        
+        const copy = res.clone();
         const blob = await res.blob();
+        // 手機儲存空間小（iOS、私密瀏覽），寫入快取可能失敗；圖片已經下載到了，照常顯示。
+        try {
+          await cache.put(key, copy);
+        } catch (e) {
+          console.warn('Image cache write failed:', url, e);
+        }
         const objUrl = URL.createObjectURL(blob);
         this.objectUrlMap.set(key, objUrl);
         return objUrl;
