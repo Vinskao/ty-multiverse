@@ -12,6 +12,8 @@ vi.mock('../../src/services/api/aiUsageService', () => ({
 
 describe('AI token usage chart names', () => {
   beforeEach(() => {
+    // The dashboard also renders the commit/cost timeline, which loads a static JSON file.
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     vi.mocked(aiUsageService.getOverview).mockResolvedValue({
       thisMonth: 100,
       lastMonth: 200,
@@ -38,7 +40,9 @@ describe('AI token usage chart names', () => {
   it('gives both rendered charts an accessible name', async () => {
     const { container } = render(<AiTokenUsageDashboard />);
 
-    await waitFor(() => expect(container.querySelectorAll('svg')).toHaveLength(2));
+    await waitFor(() => expect(screen.getByLabelText('Daily token usage chart')).toBeInTheDocument());
+    // The dashboard also holds the commit/cost timeline, so check that no chart is left unnamed.
+    container.querySelectorAll('svg[role="img"]').forEach(svg => expect(svg.getAttribute('aria-label')).toBeTruthy());
 
     expect(screen.getByLabelText('Weekly cost trend chart')).toBeInTheDocument();
     expect(screen.getByLabelText('Daily token usage chart')).toBeInTheDocument();
@@ -53,6 +57,8 @@ describe('AI token usage Provider / Model panel (vendor > generation > version)'
   });
 
   beforeEach(() => {
+    // The dashboard also renders the commit/cost timeline, which loads a static JSON file.
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     vi.mocked(aiUsageService.getOverview).mockResolvedValue({
       thisMonth: 1, lastMonth: 1, thisYear: 1, observableTotal: 1, dailyAverage: 1,
       monthlyAverage: 1, yearlyAverage: 1, wowPercent: null, momPercent: null, yoyPercent: null,

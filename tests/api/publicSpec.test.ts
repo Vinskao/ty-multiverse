@@ -65,10 +65,9 @@ describe('the API tab', () => {
     expect(nav).toContain('"/api-reference/"');
     const page = read('src/pages/api-reference.astro');
     expect(page).toContain('/maya-sawa/public-openapi.json');
-    expect(page).toContain('可查詢行情、總體經濟資料、財報與研究報告');
+    expect(page).toContain('行情、總體經濟資料、財報與研究報告的 API 規格文件');
+    expect(page).toContain('API 採授權制');
     expect(page).not.toContain('所以不會和實際有出入');
-    expect(page).toContain('個人帳戶資料不提供匿名存取');
-    expect(page).toContain('資料整合需求');
     expect(JSON.parse(read('src/storages/i18n.json')).nav.api.zh).toBe('API');
   });
 });

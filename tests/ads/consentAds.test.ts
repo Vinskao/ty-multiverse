@@ -30,4 +30,4 @@ it('has no Adsterra code left in the site', () => {
   for (const file of [...walk('src'), ...walk('public')].filter(f => /\.(astro|ts|js|html|txt)$/.test(f))) {
     expect(readFileSync(file, 'utf8'), file).not.toMatch(/adsterra|bauval\.org/i);
   }
-});
+}, 30_000); // walks all of src and public; slow when the whole suite runs in parallel

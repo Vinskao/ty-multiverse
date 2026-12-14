@@ -2,18 +2,33 @@ name: Frontend image
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, 'ci/**']
+  pull_request:
 
 permissions:
   contents: read
   packages: write
 
 concurrency:
-  group: frontend-image
+  group: frontend-image-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  # Deploy gate: no image is built or pushed unless the whole suite passes.
+  test:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --legacy-peer-deps
+      - run: npx vitest run
   image:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:

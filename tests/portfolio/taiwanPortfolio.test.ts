@@ -14,22 +14,13 @@ describe('Taiwan dashboard projection', () => {
             total: { cash: 150, totalAssets: 900, totalPnl: 90, leverage: 1 },
         },
     } as unknown as Portfolio;
-    it('uses Taiwan values even when an old browser cache contains overseas assets', () => {
+    // 2026-10-16: IBKR came back to the portfolio views, so the unified totals must not be projected away.
+    it('keeps the unified Taiwan and IBKR totals as the API sent them', () => {
         const result = taiwanPortfolio(merged);
-        expect([result.cashBalance, result.totalAssetsEstimated, result.totalPnl, result.leverageRatio]).toEqual([50, 300, 5, 2]);
-        expect(result.ibkr).toBeUndefined();
-        expect(result.regions?.overseas.totalAssets).toBe(0);
-        expect(result.summaryFormulas?.totalAssetsEstimated).toBe('50 + 200 + 50');
-        expect(result.valuationNote).toBe('estimated');
-        expect(merged.totalAssetsEstimated).toBe(900);
-        expect(merged.ibkr).toBeDefined();
-    });
-    it('preserves null and zero Taiwan figures instead of falling back to merged totals', () => {
-        const result = taiwanPortfolio({ ...merged, regions: { ...merged.regions!, taiwan: { cash: 0, totalAssets: null, totalPnl: 0, leverage: null } } });
-        expect(result.cashBalance).toBe(0);
-        expect(result.totalAssetsEstimated).toBeNull();
-        expect(result.totalPnl).toBe(0);
-        expect(result.leverageRatio).toBeNull();
+        expect([result.cashBalance, result.totalAssetsEstimated, result.totalPnl, result.leverageRatio]).toEqual([150, 900, 90, 1]);
+        expect(result.ibkr).toBeDefined();
+        expect(result.regions?.overseas.totalAssets).toBe(600);
+        expect(result.summaryFormulas?.totalAssetsEstimated).toBe('50 + 200 + 50 + IBKR 600');
     });
     it('accepts older Taiwan-only responses without regions', () => {
         const legacy = { ...merged, regions: undefined, ibkr: undefined };

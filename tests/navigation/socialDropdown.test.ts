@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { applySocialToggleLabel, initSocialDropdown } from '../../src/scripts/navigation/socialDropdown';
 
-const root = process.cwd().endsWith('ty-multiverse-frontend') ? process.cwd() : resolve(process.cwd(), 'ty-multiverse-frontend');
+const root = process.cwd();
 const source = (path: string) => readFileSync(resolve(root, path), 'utf8');
 
 describe('navbar social media popover', () => {

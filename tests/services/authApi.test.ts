@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { authService } from '../../src/services/auth';
+import { authService } from '../../src/services/api/auth';
 
 // Mock the entire auth service
-vi.mock('../../src/services/auth', () => ({
+vi.mock('../../src/services/api/auth', () => ({
   authService: {
     testAdminEndpoint: vi.fn(),
     testUserEndpoint: vi.fn(),
@@ -16,6 +16,7 @@ vi.mock('../../src/services/auth', () => ({
   },
 }));
 
+// Request headers are covered against the real service in auth.test.ts; this file mocks the service.
 describe('Auth API Integration Tests', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -197,50 +198,6 @@ describe('Auth API Integration Tests', () => {
       );
 
       await expect(authService.testLogout('')).rejects.toThrow();
-    });
-  });
-
-  describe('API Headers', () => {
-    it('should include proper authorization headers', async () => {
-      const mockFetch = global.fetch as any;
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({}),
-      });
-
-      (authService.getCurrentToken as any).mockReturnValue('test-token');
-
-      await authService.testAdminEndpoint();
-
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.objectContaining({
-          headers: expect.objectContaining({
-            'Authorization': 'Bearer test-token',
-          }),
-        })
-      );
-    });
-
-    it('should handle requests without token', async () => {
-      const mockFetch = global.fetch as any;
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({}),
-      });
-
-      (authService.getCurrentToken as any).mockReturnValue(null);
-
-      await authService.testVisitorEndpoint();
-
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.objectContaining({
-          headers: expect.not.objectContaining({
-            'Authorization': expect.any(String),
-          }),
-        })
-      );
     });
   });
 });

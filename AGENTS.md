@@ -63,7 +63,7 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 - Pure logic does not belong in `src/scripts/index.ts`. Put it in a module under `src/scripts/<area>/` (e.g. `src/scripts/market/macroSeries.ts`, `tdcc.ts`), import it into `index.ts`, and test the module. When you edit a calculation that still lives in `index.ts`, move it out and cover it first.
 - Covered so far: macro MoM/YoY/job-change math, history window, `a|b` chart code fallback, release dedupe and ordering (`tests/market/macroSeries.test.ts`); TDCC bucket folding and change series (`tests/market/tdcc.test.ts`); Taiwan portfolio projection.
 - Known gaps (backfill when touched): metric tile values in `buildMacroMetric` / `macroMetricForPeriod`, readout formatting per format/unit, foreign-holding composite readout, macro commentary load/save state, market history field mapping.
-- Pre-existing failures: `tests/services/auth.test.ts` and `authApi.test.ts` import `src/services/auth`, which moved to `src/services/api/auth.ts`. They need rewriting against the current API, not deleting.
+- Deploy gate: GitHub Actions runs the whole suite before building the image; a red test blocks deployment. There are no accepted pre-existing failures. See [docs/DEPLOY_TEST_GATE.md](docs/DEPLOY_TEST_GATE.md).
 
 ## 1. Internationalization (i18n) / 多國語系
 

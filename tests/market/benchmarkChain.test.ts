@@ -42,10 +42,11 @@ describe('benchmark supply chain diagram layout', () => {
 });
 
 describe('benchmark leads into the research reports', () => {
-  // The owner picks reports to read from the benchmark backbone; the page has to say so.
-  it('explains that the reports below are chosen from the benchmark', () => {
-    expect(read('src/components/SemiconductorBenchmark.astro')).toContain('依這條路線');
-    expect(read('src/pages/index.astro')).toContain('依上方 Benchmark 骨幹');
+  // The owner picks reports to read from the benchmark backbone: the two sections link to each other.
+  // The explanatory sentences were cut on purpose (2026-12-03 / 2026-12-14).
+  it('links the benchmark and the research reports both ways', () => {
+    expect(read('src/components/SemiconductorBenchmark.astro')).toContain('href="#market-reports"');
+    expect(read('src/pages/index.astro')).toContain('href="#benchmark-overview"');
   });
 });
 

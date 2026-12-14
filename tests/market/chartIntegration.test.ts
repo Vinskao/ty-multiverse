@@ -25,8 +25,9 @@ it('retains macro observations beyond the old 130-session limit and redraws the 
   const history = Array.from({ length: 150 }, (_, i) => ({ period: new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10), value: String(i + 1) }));
   const chart = buildMacroTrendChart({ code: 'TEST_DAILY', unit: '%', frequency: 'daily', history } as any, 'raw', 'Test');
   document.body.append(chart);
-  expect(chart.querySelectorAll('.market-chart-controls button')).toHaveLength(6);
-  const all = [...chart.querySelectorAll('button')].find(b => b.textContent === 'All')!; all.click();
+  // Macro charts offer only 3Y and 5Y (2026-11-16).
+  expect([...chart.querySelectorAll('.market-chart-controls button')].map(b => b.textContent)).toEqual(['3Y', '5Y']);
+  const all = [...chart.querySelectorAll('button')].find(b => b.textContent === '5Y')!; all.click();
   expect(document.querySelector('svg')!.textContent).toContain('2026-01-01');
   const event = new WheelEvent('wheel', { deltaY: -100, cancelable: true }); document.querySelector('svg')!.dispatchEvent(event);
   expect(event.defaultPrevented).toBe(false);

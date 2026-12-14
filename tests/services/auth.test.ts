@@ -1,295 +1,97 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { authService } from '../../src/services/auth';
-import { storageService } from '../../src/services/storageService';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { authService } from '../../src/services/api/auth';
+import { storageService } from '../../src/services/core/storageService';
 
-// Mock dependencies
-vi.mock('../../src/services/storageService');
-vi.mock('../../src/services/config');
+vi.mock('../../src/services/core/storageService', () => ({
+  storageService: { KEYS: { TOKEN: 'token', REFRESH_TOKEN: 'refreshToken' }, get: vi.fn(), set: vi.fn(), remove: vi.fn() },
+}));
 
-describe('AuthService', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    // Reset localStorage mock
-    (storageService.get as any).mockReturnValue(null);
-  });
+const fetchMock = vi.fn();
+const stored = (token: string | null) =>
+  vi.mocked(storageService.get).mockImplementation((key: string) => (key === 'token' ? token : null) as any);
+const reply = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body, text: async () => String(body) });
+const lastCall = () => fetchMock.mock.calls.at(-1) as [string, RequestInit & { headers: Record<string, string> }];
 
-  afterEach(() => {
-    vi.resetAllMocks();
-  });
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+  stored('mock-token');
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+afterEach(() => { vi.restoreAllMocks(); });
 
-  describe('Token Management', () => {
-    it('should get current token from storage', () => {
-      const mockToken = 'mock-jwt-token';
-      (storageService.get as any).mockReturnValue(mockToken);
-
-      const token = authService.getCurrentToken();
-
-      expect(storageService.get).toHaveBeenCalledWith('token');
-      expect(token).toBe(mockToken);
-    });
-
-    it('should check if token is valid', () => {
-      (storageService.get as any).mockReturnValue('valid-token');
-      expect(authService.hasValidToken()).toBe(true);
-
-      (storageService.get as any).mockReturnValue(null);
-      expect(authService.hasValidToken()).toBe(false);
-
-      (storageService.get as any).mockReturnValue('');
-      expect(authService.hasValidToken()).toBe(false);
-    });
-  });
-
-  describe('API Endpoints', () => {
-    const mockFetch = global.fetch as any;
-
-    beforeEach(() => {
-      mockFetch.mockClear();
-    });
-
-    describe('Admin Endpoint', () => {
-      it('should test admin endpoint successfully', async () => {
-        const mockResponse = {
-          message: '你好 admin！',
-          user: 'admin',
-          authorities: ['ROLE_manage-users']
-        };
-
-        mockFetch.mockResolvedValueOnce({
-          ok: true,
-          json: async () => mockResponse,
-        });
-
-        const result = await authService.testAdminEndpoint();
-
-        expect(mockFetch).toHaveBeenCalledWith(
-          expect.stringContaining('/auth/admin'),
-          expect.objectContaining({
-            method: 'GET',
-            headers: expect.any(Object),
-          })
-        );
-        expect(result).toEqual(mockResponse);
-      });
-
-      it('should handle admin endpoint errors', async () => {
-        mockFetch.mockResolvedValueOnce({
-          ok: false,
-          status: 403,
-        });
-
-        await expect(authService.testAdminEndpoint()).rejects.toThrow();
-      });
-    });
-
-    describe('User Endpoint', () => {
-      it('should test user endpoint successfully', async () => {
-        const mockResponse = {
-          message: '你好 user！',
-          user: 'user',
-          authorities: ['ROLE_user']
-        };
-
-        mockFetch.mockResolvedValueOnce({
-          ok: true,
-          json: async () => mockResponse,
-        });
-
-        const result = await authService.testUserEndpoint();
-
-        expect(mockFetch).toHaveBeenCalledWith(
-          expect.stringContaining('/auth/user'),
-          expect.objectContaining({
-            method: 'GET',
-            headers: expect.any(Object),
-          })
-        );
-        expect(result).toEqual(mockResponse);
-      });
-    });
-
-    describe('Visitor Endpoint', () => {
-      it('should test visitor endpoint successfully', async () => {
-        const mockResponse = {
-          message: '這是公開資訊。'
-        };
-
-        mockFetch.mockResolvedValueOnce({
-          ok: true,
-          json: async () => mockResponse,
-        });
-
-        const result = await authService.testVisitorEndpoint();
-
-        expect(mockFetch).toHaveBeenCalledWith(
-          expect.stringContaining('/auth/visitor'),
-          expect.objectContaining({
-            method: 'GET',
-            headers: expect.any(Object),
-          })
-        );
-        expect(result).toEqual(mockResponse);
-      });
-    });
-
-    describe('Health Check', () => {
-      it('should perform health check successfully', async () => {
-        const mockResponse = {
-          timestamp: Date.now(),
-          service_available: true,
-          authentication_exists: false,
-          keycloak_status: 'CONFIGURED'
-        };
-
-        mockFetch.mockResolvedValueOnce({
-          ok: true,
-          json: async () => mockResponse,
-        });
-
-        const result = await authService.healthCheck();
-
-        expect(mockFetch).toHaveBeenCalledWith(
-          expect.stringContaining('/auth/health'),
-          expect.objectContaining({
-            method: 'GET',
-            headers: expect.any(Object),
-          })
-        );
-        expect(result).toEqual(mockResponse);
-      });
-    });
-
-    describe('Auth Integration Test', () => {
-      it('should perform auth integration test successfully', async () => {
-        const mockResponse = {
-          current_user: 'testuser',
-          valid: true,
-          introspect_result: { status: 200 }
-        };
-
-        mockFetch.mockResolvedValueOnce({
-          ok: true,
-          json: async () => mockResponse,
-        });
-
-        (storageService.get as any).mockReturnValue('mock-token');
-
-        const result = await authService.testAuthIntegration('mock-refresh-token');
-
-        expect(mockFetch).toHaveBeenCalledWith(
-          expect.stringContaining('/auth/test'),
-          expect.objectContaining({
-            method: 'POST',
-            headers: expect.objectContaining({
-              'Authorization': 'Bearer mock-token',
-              'Content-Type': 'application/x-www-form-urlencoded'
-            }),
-            body: 'refreshToken=mock-refresh-token'
-          })
-        );
-        expect(result).toEqual(mockResponse);
-      });
-
-      it('should handle missing token gracefully', async () => {
-        (storageService.get as any).mockReturnValue(null);
-
-        await expect(authService.testAuthIntegration()).rejects.toThrow('Auth integration test failed: 401');
-      });
-    });
-
-    describe('Logout Test', () => {
-      it('should perform logout test successfully', async () => {
-        const mockResponse = {
-          user: 'testuser',
-          logout_successful: true,
-          security_context_cleared: true
-        };
-
-        mockFetch.mockResolvedValueOnce({
-          ok: true,
-          json: async () => mockResponse,
-        });
-
-        (storageService.get as any).mockReturnValue('mock-token');
-
-        const result = await authService.testLogout('mock-refresh-token');
-
-        expect(mockFetch).toHaveBeenCalledWith(
-          expect.stringContaining('/auth/logout-test'),
-          expect.objectContaining({
-            method: 'POST',
-            headers: expect.objectContaining({
-              'Authorization': 'Bearer mock-token',
-              'Content-Type': 'application/x-www-form-urlencoded'
-            }),
-            body: 'refreshToken=mock-refresh-token'
-          })
-        );
-        expect(result).toEqual(mockResponse);
-      });
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('should handle network errors gracefully', async () => {
-      const mockFetch = global.fetch as any;
-      mockFetch.mockRejectedValueOnce(new Error('Network error'));
-
-      await expect(authService.testAdminEndpoint()).rejects.toThrow('Network error');
-    });
-
-    it('should handle HTTP errors gracefully', async () => {
-      const mockFetch = global.fetch as any;
-      mockFetch.mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-        statusText: 'Internal Server Error'
-      });
-
-      await expect(authService.testAdminEndpoint()).rejects.toThrow('HTTP error! status: 500');
-    });
-  });
-
-  describe('Batch Testing', () => {
-    it('should run all endpoint tests', async () => {
-      const mockFetch = global.fetch as any;
-
-      // Mock all API calls
-      mockFetch
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ timestamp: Date.now(), service_available: true }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ message: '公開資訊' }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ message: '用戶資訊' }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ message: '管理員資訊' }),
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ valid: true, current_user: 'testuser' }),
-        });
-
-      (storageService.get as any).mockReturnValue('mock-token');
-
-      const results = await authService.testAllEndpoints();
-
-      expect(results).toHaveProperty('admin');
-      expect(results).toHaveProperty('user');
-      expect(results).toHaveProperty('visitor');
-      expect(results).toHaveProperty('authTest');
-      expect(results).toHaveProperty('healthCheck');
-      expect(results.admin).toEqual({ message: '管理員資訊' });
-      expect(results.user).toEqual({ message: '用戶資訊' });
-      expect(results.visitor).toEqual({ message: '公開資訊' });
-    });
+describe('token state', () => {
+  it('reads the stored token and treats empty as signed out', () => {
+    expect(authService.getCurrentToken()).toBe('mock-token');
+    expect(authService.hasValidToken()).toBe(true);
+    stored('');
+    expect(authService.hasValidToken()).toBe(false);
+    stored(null);
+    expect(authService.hasValidToken()).toBe(false);
   });
 });
 
+describe('endpoint calls', () => {
+  it.each([
+    ['testAdminEndpoint', '/tymg/auth/admin'],
+    ['testUserEndpoint', '/tymg/auth/user'],
+    ['testVisitorEndpoint', '/maya-sawa/voyeur/count/'],
+    ['healthCheck', '/tymg/actuator/health'],
+  ] as const)('%s reads %s', async (method, path) => {
+    fetchMock.mockResolvedValue(reply({ message: 'ok' }));
+    await expect(authService[method]()).resolves.toEqual({ message: 'ok' });
+    expect(lastCall()[0]).toContain(path);
+  });
+
+  it('sends the bearer token when there is one, and none when signed out', async () => {
+    fetchMock.mockResolvedValue(reply({}));
+    await authService.testAdminEndpoint();
+    expect(lastCall()[1].headers.Authorization).toBe('Bearer mock-token');
+    stored(null);
+    await authService.testVisitorEndpoint();
+    expect(lastCall()[1].headers.Authorization).toBeUndefined();
+  });
+
+  it('refuses the admin endpoint without a token and never calls the server', async () => {
+    stored(null);
+    await expect(authService.testAdminEndpoint()).rejects.toThrow('Access denied');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('passes on HTTP and network errors', async () => {
+    fetchMock.mockResolvedValueOnce(reply({}, 500));
+    await expect(authService.testAdminEndpoint()).rejects.toThrow('HTTP error! status: 500');
+    fetchMock.mockRejectedValueOnce(new Error('Network error'));
+    await expect(authService.testAdminEndpoint()).rejects.toThrow('Network error');
+  });
+});
+
+describe('token introspection', () => {
+  it('posts the token and refresh token as a form, escaped', async () => {
+    fetchMock.mockResolvedValue(reply({ valid: true }));
+    await expect(authService.testAuthIntegration('a b&c')).resolves.toEqual({ valid: true });
+    const [url, options] = lastCall();
+    expect(url).toContain('/keycloak/introspect');
+    expect(options.method).toBe('POST');
+    expect(options.headers['Content-Type']).toBe('application/x-www-form-urlencoded');
+    expect(options.body).toBe('token=mock-token&refreshToken=a%20b%26c');
+  });
+
+  it('reports the status when introspection is refused', async () => {
+    fetchMock.mockResolvedValue(reply({}, 401));
+    await expect(authService.testAuthIntegration()).rejects.toThrow('Auth integration test failed: 401');
+  });
+});
+
+describe('batch check', () => {
+  it('keeps the other results when one endpoint fails', async () => {
+    fetchMock.mockImplementation(async (url: string) => url.includes('/auth/admin') ? reply({}, 403) : reply({ url }));
+    const results = await authService.testAllEndpoints();
+    expect(results.admin).toBeNull();
+    expect(results.user).toMatchObject({ url: expect.stringContaining('/auth/user') });
+    expect(results.visitor).not.toBeNull();
+    expect(results.healthCheck).not.toBeNull();
+    expect(results.authTest).not.toBeNull();
+  });
+});

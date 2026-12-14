@@ -25,12 +25,10 @@ describe('monochrome investor workspace redesign', () => {
     expect(home).not.toMatch(/<details class="market-brief-disclosure"[^>]*open/);
   });
 
-  it('makes PDF metadata optional and collapsed while preserving batch upload and visibility', () => {
+  it('keeps batch PDF upload with no extra fields, titles coming from file names', () => {
     expect(home).toContain('multiple required');
-    expect(home).toContain('<details class="market-report-metadata">');
+    expect(home).not.toContain('class="market-report-metadata"'); // optional fields were dropped from the upload form (2026-11-03)
     expect(home).toContain('檔名會自動作為報告標題');
-    expect(home).toContain('name="visibility"');
-    expect(home).toContain('name="published_at"');
   });
 
   it('introduces a team parent and founder profile while keeping downloadable resume tools', () => {

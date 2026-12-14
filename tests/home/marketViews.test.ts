@@ -13,7 +13,7 @@ describe('reports, macro and stocks pages', () => {
     expect(at('nav.reports')).toBeGreaterThan(-1);
     expect(at('nav.reports')).toBeLessThan(at('nav.macro'));
     expect(at('nav.macro')).toBeLessThan(at('nav.stocks'));
-    expect(at('nav.stocks')).toBeLessThan(at('nav.home'));
+    expect(at('nav.home')).toBe(-1); // the brand links home since 2026-11-10
   });
 
   it('names each page in the brand area', () => {

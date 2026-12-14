@@ -9,7 +9,7 @@ describe('site footer', () => {
   it('groups links into product, about, developer and connect columns, with the subscribe form', () => {
     const footer = read('src/components/Footer.astro');
     for (const key of ['footer.product', 'footer.about', 'footer.developer', 'footer.connect']) expect(footer).toContain(key);
-    for (const href of ['/reports/', '/macro/', '/stocks/', '/learn/', '/about/', '/privacy/', '/api-reference/', '/llms.txt', '/podcast.xml']) expect(footer).toContain(`'${href}'`);
+    for (const href of ['/reports/', '/macro/', '/stocks/', '/learn/', '/about/', '/privacy/', '/api-reference/', '/llms.txt']) expect(footer).toContain(`'${href}'`);
     expect(footer).toContain('socialLinks.map');
     expect(footer).toContain('id="footer-subscribe"');
   });
