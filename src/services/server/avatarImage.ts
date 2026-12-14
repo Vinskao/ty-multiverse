@@ -1,4 +1,9 @@
+// Blurred renditions by source URL, checked against the source ETag so a replaced picture is picked up at once.
+export type BlurCache = Map<string, { etag: string; bytes: Uint8Array }>;
+const BLUR_CACHE_LIMIT = 200; // about 10 KB each
+
 type AvatarImageDependencies = {
+  blurCache?: BlurCache;
   imageBaseUrl: string;
   authUrl?: string;
   fetcher?: typeof fetch;
@@ -61,17 +66,26 @@ export async function createAvatarImageResponse(
 
   try {
     const sourceUrl = `${dependencies.imageBaseUrl.replace(/\/+$/, '')}/${encodeURIComponent(name)}.png`;
+    const cached = authenticated ? undefined : dependencies.blurCache?.get(sourceUrl);
     const upstream = await fetcher(sourceUrl, {
-      headers: { Accept: 'image/png,image/*;q=0.8' },
+      headers: { Accept: 'image/png,image/*;q=0.8', ...(cached && { 'If-None-Match': cached.etag }) },
       redirect: 'error',
       signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(15_000) : undefined,
     });
+    if (cached && upstream.status === 304) return imageResponse(cached.bytes, 'image/webp');
     if (!upstream.ok) return Response.json({ error: 'Avatar not found' }, { status: 404 });
     const source = new Uint8Array(await upstream.arrayBuffer());
     const contentType = normalizedImageContentType(upstream.headers.get('content-type')?.split(';')[0] ?? '', source);
     if (!contentType) return Response.json({ error: 'Invalid avatar response' }, { status: 502 });
     if (authenticated) return imageResponseFromSource(source, contentType);
-    return imageResponse(await dependencies.blur(source), 'image/webp');
+    const blurred = await dependencies.blur(source);
+    const etag = upstream.headers.get('etag');
+    const cache = dependencies.blurCache;
+    if (cache && etag) {
+      if (cache.size >= BLUR_CACHE_LIMIT) cache.delete(cache.keys().next().value!);
+      cache.set(sourceUrl, { etag, bytes: blurred });
+    }
+    return imageResponse(blurred, 'image/webp');
   } catch {
     return Response.json({ error: 'Avatar service unavailable' }, { status: 502 });
   }

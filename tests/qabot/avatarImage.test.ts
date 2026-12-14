@@ -122,3 +122,34 @@ it('isolates in-memory avatar requests by exact credential', () => {
   expect(component).toContain('JSON.stringify([name, token])');
   expect(component).toContain('this.requestAvatarUrl(name, token)');
 });
+
+describe('blurred avatar cache', () => {
+  const png = (etag: string) => new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/png', ETag: etag } });
+  const setup = (fetcher: ReturnType<typeof vi.fn>) => {
+    const blur = vi.fn(async () => new Uint8Array([9, 8, 7]));
+    const blurCache = new Map();
+    const get = () => createAvatarImageResponse('Maya', null, { imageBaseUrl: 'http://images', fetcher: fetcher as typeof fetch, blur, blurCache });
+    return { blur, get };
+  };
+
+  it('reuses the blurred picture while the source is unchanged', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(png('"v1"')).mockResolvedValueOnce(new Response(null, { status: 304 }));
+    const { blur, get } = setup(fetcher);
+    await get();
+    const second = await get();
+
+    expect(second.status).toBe(200);
+    expect([...new Uint8Array(await second.arrayBuffer())]).toEqual([9, 8, 7]);
+    expect(blur).toHaveBeenCalledOnce();
+    expect(fetcher.mock.calls[1][1].headers['If-None-Match']).toBe('"v1"');
+  });
+
+  it('blurs again when the source picture is replaced', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(png('"v1"')).mockResolvedValueOnce(png('"v2"'));
+    const { blur, get } = setup(fetcher);
+    await get();
+    await get();
+
+    expect(blur).toHaveBeenCalledTimes(2);
+  });
+});
