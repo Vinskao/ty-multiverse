@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { canUploadReports, filterMarketReports, groupReportDocuments, reportDocumentGroupMeta, reportFileAllowed, MAX_REPORT_BYTES, reportStatusLabel, reportClaimTone, reportSegmentForText, reportClaimRelevant, reportClaimRelevantToResearchTags, reportIndustryCategory, reportIndustryForReport, reportHasAnalyzableText, reportSearchMatches, planReportUploads, type MarketReport } from '../../src/scripts/market/reports';
+import { canUploadReports, filterMarketReports, groupReportDocuments, reportDocumentGroupMeta, reportFileAllowed, MAX_REPORT_BYTES, reportStatusLabel, reportClaimTone, reportSegmentForText, reportClaimRelevant, reportClaimRelevantToResearchTags, reportIndustryCategory, reportIndustryForReport, reportTagIdForReport, reportHasAnalyzableText, reportSearchMatches, planReportUploads, type MarketReport } from '../../src/scripts/market/reports';
 
 describe('report industry categories', () => {
   it('classifies the BIS remote-access rule and cross-industry claims as macro', () => {
@@ -63,6 +63,17 @@ describe('report industry categories', () => {
   it('shares CPO tags with existing optical claims when building stock research context', () => {
     expect(reportClaimRelevantToResearchTags({ codes: [], segment: 'optical' }, 'NVDA', ['cpo'])).toBe(true);
     expect(reportClaimRelevantToResearchTags({ codes: ['2330'], segment: 'optical' }, 'NVDA', ['cpo'])).toBe(false);
+  });
+
+  it('files cybersecurity reports under 資安軟體 instead of the catch-all', () => {
+    const nist = { id: 'nist', title: 'NIST Post-Quantum Cryptography project', publisher: 'NIST CSRC', status: 'ready', claims: [] } as unknown as MarketReport;
+    expect(reportTagIdForReport(nist)).toBe('cybersecurity');
+    expect(reportIndustryForReport(nist)).toBe('資安軟體');
+    const zh = { id: 'zh', title: '企業資安與零信任架構趨勢', publisher: 'x', status: 'ready', claims: [] } as unknown as MarketReport;
+    expect(reportTagIdForReport(zh)).toBe('cybersecurity');
+    const plain = { id: 'plain', title: 'Quarterly gardening notes', publisher: 'x', status: 'ready', claims: [] } as unknown as MarketReport;
+    expect(reportTagIdForReport(plain)).toBe('other');
+    expect(filterMarketReports([nist, plain], 'cybersecurity', '')).toEqual([nist]);
   });
 
   it('keeps unclassified reports in a catch-all category', () => {
