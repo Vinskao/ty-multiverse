@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { trendTurnView, type TrendTurn } from '../../src/scripts/market/trendTurn';
+import { renderTrendTurn, trendTurnView, type TrendTurn } from '../../src/scripts/market/trendTurn';
 
 const data: TrendTurn = {
   state: 'bear', counts: { bear: 5, bull: 1 }, verdictCount: 4, missing: ['個股廣度（站上均線家數）'],
@@ -81,5 +81,35 @@ describe('night session', () => {
     expect(zh.night!.note).toContain('低於週線');
     expect(trendTurnView(data as never, 'en')!.night!.note).toContain('Below: 5-day');
     expect(trendTurnView({ ...data, night: null } as never, 'zh')!.night).toBeNull();
+  });
+});
+
+describe('markets card: numbers or chart', () => {
+  it('places the close and the three averages on one scale so their order is visible', () => {
+    const m = trendTurnView(data, 'zh')!.markets[0];
+    expect(m.chart.close).toBeCloseTo(1, 5);
+    expect(m.chart.marks.map((x) => x.label)).toEqual(['月線', '季線', '年線']);
+    const pos = m.chart.marks.map((x) => x.pos);
+    expect(pos[0]).toBeGreaterThan(pos[1]);
+    expect(pos[1]).toBeGreaterThan(pos[2]);
+    expect(pos[2]).toBeCloseTo(0, 5);
+  });
+
+  it('labels the two modes in both languages', () => {
+    expect(trendTurnView(data, 'zh')!.modeLabels).toEqual({ numbers: '數字', chart: '圖' });
+    expect(trendTurnView(data, 'en')!.modeLabels).toEqual({ numbers: 'Numbers', chart: 'Chart' });
+  });
+
+  it('renders either the numbers or the chart, with a switch that shows the active mode', () => {
+    const view = trendTurnView(data, 'zh')!;
+    const root = document.createElement('div');
+    renderTrendTurn(root, view, 'numbers');
+    expect(root.querySelector('.trend-turn-lines')).not.toBeNull();
+    expect(root.querySelector('.trend-turn-chart')).toBeNull();
+    expect(root.querySelector('[data-mode="numbers"]')!.getAttribute('aria-pressed')).toBe('true');
+    renderTrendTurn(root, view, 'chart');
+    expect(root.querySelector('.trend-turn-lines')).toBeNull();
+    expect(root.querySelectorAll('.trend-turn-chart').length).toBe(view.markets.length);
+    expect(root.querySelector('[data-mode="chart"]')!.getAttribute('aria-pressed')).toBe('true');
   });
 });

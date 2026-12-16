@@ -2477,6 +2477,16 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .trend-turn-markets li[data-side="bear"] .trend-turn-side { background:var(--tt-bear); }
 .trend-turn-close { font-variant-numeric:tabular-nums; }
 .trend-turn-order { color:var(--gray-300); }
+.trend-turn-marketshead { display:flex; align-items:center; justify-content:space-between; gap:.6rem; }
+.trend-turn-switch { display:inline-flex; border:1px solid var(--gray-700); border-radius:999px; overflow:hidden; }
+.trend-turn-switch button { padding:.15rem .7rem; font-size:.8rem; background:transparent; color:inherit; border:0; cursor:pointer; }
+.trend-turn-switch button[aria-pressed="true"] { background:var(--gray-700); font-weight:700; }
+.trend-turn-chart { grid-column:1 / -1; width:100%; max-width:26rem; height:2.4rem; overflow:visible; }
+.trend-turn-chart text { font-size:11px; fill:currentColor; opacity:.8; }
+.trend-turn-chart .axis { stroke:var(--gray-600); stroke-width:1.5; }
+.trend-turn-chart line.is-above { stroke:var(--tt-bull); stroke-width:2; }
+.trend-turn-chart line.is-below { stroke:var(--tt-bear); stroke-width:2; }
+.trend-turn-chart .close { fill:currentColor; }
 .trend-turn-lines { display:flex; flex-wrap:wrap; gap:.3rem .8rem; font-variant-numeric:tabular-nums; }
 .trend-turn-lines em { font-style:normal; }
 .trend-turn-lines .is-above em { color:var(--tt-bull); }

@@ -40,7 +40,22 @@ export interface TrendTurnView {
   night: { text: string; note: string; up: boolean } | null;
   missing: string;
   marketsTitle: string;
-  markets: { side: Side; sideLabel: string; name: string; close: string; order: string; lines: { label: string; level: string; distance: string; above: boolean }[] }[];
+  modeLabels: { numbers: string; chart: string };
+  markets: { side: Side; sideLabel: string; name: string; close: string; order: string; chart: { close: number; marks: { label: string; pos: number; above: boolean }[] }; lines: { label: string; level: string; distance: string; above: boolean }[] }[];
+}
+
+export type MarketsMode = 'numbers' | 'chart';
+
+// The close and the averages on one scale (0 = lowest, 1 = highest), so the stacking order reads at a glance.
+function marketChart(m: TrendMarket, zh: boolean) {
+  const windows = ['20', '60', '240'].filter((w) => m.averages[w]);
+  const values = [m.close, ...windows.map((w) => m.averages[w].level)];
+  const low = Math.min(...values), span = (Math.max(...values) - low) || 1;
+  const at = (v: number) => (v - low) / span;
+  return {
+    close: at(m.close),
+    marks: windows.map((w) => ({ label: zh ? m.averages[w].label : AVERAGE_EN[w], pos: at(m.averages[w].level), above: m.averages[w].above })),
+  };
 }
 
 export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | 'en'): TrendTurnView | null {
@@ -95,9 +110,11 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
     asOf: zh ? `加權指數 ${points(lv.close)}（${day(lv.date)} 收盤）` : `TAIEX ${points(lv.close)} (close ${day(lv.date)})`,
     levels, rows,
     marketsTitle: zh ? '各市場均線排列' : 'Moving averages by market',
+    modeLabels: zh ? { numbers: '數字', chart: '圖' } : { numbers: 'Numbers', chart: 'Chart' },
     markets: (data.markets ?? []).map((m) => ({
       side: m.side, sideLabel: SIDE[m.side][lang], name: zh ? m.name : m.nameEn, order: zh ? m.order : m.orderEn,
       close: zh ? `${points(m.close)}（${day(m.date)}）` : `${points(m.close)} (${day(m.date)})`,
+      chart: marketChart(m, zh),
       lines: ['20', '60', '240'].filter((w) => m.averages[w]).map((w) => {
         const a = m.averages[w];
         return { label: zh ? a.label : AVERAGE_EN[w], level: points(a.level), distance: `${a.distancePct > 0 ? '+' : ''}${a.distancePct.toFixed(1)}%`, above: a.above };
@@ -107,7 +124,7 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
   };
 }
 
-export function renderTrendTurn(root: HTMLElement, view: TrendTurnView) {
+export function renderTrendTurn(root: HTMLElement, view: TrendTurnView, mode: MarketsMode = 'numbers') {
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
   root.dataset.state = view.state;
   root.innerHTML = `
@@ -123,11 +140,19 @@ export function renderTrendTurn(root: HTMLElement, view: TrendTurnView) {
     <ul class="trend-turn-rows">${view.rows.map((r) => `
       <li data-side="${r.side}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
     </ul>
-    ${view.markets.length ? `<h4 class="trend-turn-subtitle">${esc(view.marketsTitle)}</h4>
+    ${view.markets.length ? `<div class="trend-turn-marketshead"><h4 class="trend-turn-subtitle">${esc(view.marketsTitle)}</h4>
+    <span class="trend-turn-switch" role="group">${(['numbers', 'chart'] as const).map((k) => `<button type="button" data-mode="${k}" aria-pressed="${k === mode}">${esc(view.modeLabels[k])}</button>`).join('')}</span></div>
     <ul class="trend-turn-markets">${view.markets.map((m) => `
-      <li data-side="${m.side}"><span class="trend-turn-side">${esc(m.sideLabel)}</span><span class="trend-turn-name">${esc(m.name)}</span><span class="trend-turn-close">${esc(m.close)}</span><span class="trend-turn-order">${esc(m.order)}</span><span class="trend-turn-lines">${m.lines.map((l) => `<span class="${l.above ? 'is-above' : 'is-below'}">${esc(l.label)} ${esc(l.level)} <em>${esc(l.distance)}</em></span>`).join('')}</span></li>`).join('')}
+      <li data-side="${m.side}"><span class="trend-turn-side">${esc(m.sideLabel)}</span><span class="trend-turn-name">${esc(m.name)}</span><span class="trend-turn-close">${esc(m.close)}</span><span class="trend-turn-order">${esc(m.order)}</span>${mode === 'chart' ? chartHtml(m, esc) : `<span class="trend-turn-lines">${m.lines.map((l) => `<span class="${l.above ? 'is-above' : 'is-below'}">${esc(l.label)} ${esc(l.level)} <em>${esc(l.distance)}</em></span>`).join('')}</span>`}</li>`).join('')}
     </ul>` : ''}
     ${view.missing ? `<p class="trend-turn-missing">${esc(view.missing)}</p>` : ''}`;
+}
+
+function chartHtml(m: TrendTurnView['markets'][number], esc: (t: string) => string) {
+  const x = (pos: number) => (18 + pos * 264).toFixed(1);   // keep the dots and labels inside the box
+  const ticks = [...m.chart.marks].sort((a, b) => b.pos - a.pos).map((k, i) =>
+    `<line x1="${x(k.pos)}" x2="${x(k.pos)}" y1="9" y2="21" class="${k.above ? 'is-above' : 'is-below'}"/><text x="${x(k.pos)}" y="${i % 2 ? 33 : 6}" text-anchor="middle">${esc(k.label)}</text>`).join('');
+  return `<svg class="trend-turn-chart" viewBox="0 0 300 36" role="img" aria-label="${esc(m.name)}"><line x1="18" x2="282" y1="15" y2="15" class="axis"/>${ticks}<circle cx="${x(m.chart.close)}" cy="15" r="2.6" class="close"/></svg>`;
 }
 
 export const REFRESH_MS = 5 * 60_000;
@@ -136,12 +161,22 @@ export async function initTrendTurn(url: string, lang: 'zh' | 'en'): Promise<voi
   const root = document.getElementById('trend-turn');
   if (!root || root.dataset.bound) return;
   root.dataset.bound = 'true';
+  let mode: MarketsMode = localStorage.getItem('trendTurnMode') === 'chart' ? 'chart' : 'numbers';
+  let current: TrendTurnView | null = null;
+  root.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-mode]');
+    if (!button || !current) return;
+    mode = button.dataset.mode === 'chart' ? 'chart' : 'numbers';
+    localStorage.setItem('trendTurnMode', mode);
+    renderTrendTurn(root, current, mode);
+  });
   const load = async (first: boolean) => {
     try {
       const response = await fetch(url, { cache: 'no-store' });
       const view = response.ok ? trendTurnView(await response.json(), lang) : null;
       if (view) {
-        renderTrendTurn(root, view);
+        current = view;
+        renderTrendTurn(root, view, mode);
         root.hidden = false;
         root.removeAttribute('aria-busy');
       } else if (first) root.hidden = true;
