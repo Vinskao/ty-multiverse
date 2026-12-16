@@ -16,10 +16,26 @@ const scenarioSeries = [
 ];
 const signal = (...indicators: ReturnType<typeof series>[]) => bottomSignal({ indicators })!;
 
+// USD/TWD daily closes: `then` twenty trading days ago, `now` today. A lower number is a stronger Taiwan dollar.
+const twd = (then: number, now: number) => series('CBC_USD_TWD',
+    Array.from({ length: 21 }, (_, i) => [`2026-11-${String(i + 1).padStart(2, '0')}`, i === 20 ? now : then]));
+
 describe('bear-market bottom signal', () => {
-    it('fires when the Fed has not hiked for 100 days and Taiwan PMI rises', () => {
+    it('fires when the Fed has not hiked for 100 days, Taiwan PMI rises and the Taiwan dollar strengthens', () => {
+        const s = signal(pmi(47, 48), paused, twd(32.9, 32.1));
+        expect([s.pmi.met, s.fed.met, s.fx!.met, s.level, s.fed.lastHike]).toEqual([true, true, true, 'strong', '2018-12-20']);
+    });
+    it('is not complete while the Taiwan dollar is still weakening', () => {
+        const s = signal(pmi(47, 48), paused, twd(32.947, 33.098));
+        expect([s.fx!.met, s.level]).toEqual([false, 'partial']);
+        expect(bottomSignalView(s, 'zh').badge).toBe('3 項中 2 項');
+        expect(bottomSignalView(s, 'zh').rows[2]).toMatchObject({ name: '新台幣升值', sideLabel: '未成立', detail: '美元兌台幣 33.098（20 個交易日前 32.947）· 2026-11-21' });
+        expect(bottomSignalView(s, 'en').rows[2].name).toBe('Taiwan dollar strengthening');
+    });
+    it('cannot be complete without exchange-rate data, and says so', () => {
         const s = signal(pmi(47, 48), paused);
-        expect([s.pmi.met, s.fed.met, s.level, s.fed.lastHike]).toEqual([true, true, 'strong', '2018-12-20']);
+        expect([s.fx, s.level]).toEqual([null, 'partial']);
+        expect(bottomSignalView(s, 'zh').rows[2].detail).toBe('匯率資料暫缺');
     });
     it('is not met three days after a hike while PMI falls', () => {
         const s = signal(pmi(62.5, 58.6), fed);
@@ -46,11 +62,11 @@ describe('Fed long-bond buying row', () => {
     it('flags 100bn of long-bond buying in 13 weeks without changing the verdict', () => {
         const s = run([3600, 3690], [1900, 1915]);
         expect([s.buying!.met, s.level]).toEqual([true, 'none']);
-        expect(bottomSignalView(s, 'zh').rows[2].sideLabel).toBe('危機級寬鬆');
+        expect(bottomSignalView(s, 'zh').rows[3].sideLabel).toBe('危機級寬鬆');
     });
     it('is omitted until the backend sends both series', () => {
         const s = signal(pmi(62.5, 58.6), fed);
-        expect([s.buying, bottomSignalView(s, 'en').rows.length]).toEqual([null, 2]);
+        expect([s.buying, bottomSignalView(s, 'en').rows.length]).toEqual([null, 3]);
     });
 });
 

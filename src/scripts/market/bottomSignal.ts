@@ -1,7 +1,8 @@
-// Home card "空頭見底訊號": the Fed has stopped hiking while Taiwan's manufacturing PMI turns up (the 2019 pattern),
-// plus how today's readings compare with three past bear markets. Rules and data flow: docs/BOTTOM_SIGNAL.md;
+// Home card "空頭見底訊號": the Fed has stopped hiking, Taiwan's manufacturing PMI turns up (the 2019 pattern) and the
+// Taiwan dollar is strengthening (money coming back), plus how today's readings compare with three past bear markets. Rules and data flow: docs/BOTTOM_SIGNAL.md;
 // tests/market/bottomSignal.test.ts.
 export const PAUSE_DAYS = 100; // no hike for this long means at least two meetings passed without one
+export const FX_DAYS = 20; // trading days; about a month, so one day's move does not flip it
 export const BUYING_WEEKS = 13;
 export const BUYING_USD_BN = 100; // notes, bonds and MBS only: bill purchases are reserve management, not easing
 
@@ -24,6 +25,7 @@ export interface BottomSignal {
     level: 'strong' | 'partial' | 'none';
     pmi: { met: boolean; period: string; value: number; change: number };
     fed: { met: boolean; rate: number; lastHike: string | null; daysSince: number | null };
+    fx: { met: boolean; period: string; value: number; before: number } | null; // USD/TWD; lower = stronger TWD
     buying: { met: boolean; period: string; change: number } | null; // shown, never scored
     top: { level: 'strong' | 'partial' | 'none'; met: boolean[]; headline: number[]; electronics: number[]; period: string } | null;
     scenarios: { current: number[]; ranking: { year: Year; similarity: number }[] } | null;
@@ -60,6 +62,12 @@ function longBondBuying(notes: Row[], mbs: Row[]): BottomSignal['buying'] {
     return { met: change >= BUYING_USD_BN, period: notes[notes.length - 1].period, change };
 }
 
+function twdStrength(rows: Row[]): BottomSignal['fx'] {
+    if (rows.length <= FX_DAYS) return null;
+    const now = rows[rows.length - 1], before = rows[rows.length - 1 - FX_DAYS];
+    return { met: now.value < before.value, period: now.period, value: now.value, before: before.value };
+}
+
 // The mirror image: manufacturing losing momentum (headline and electronics/optical PMI) while the Fed is still hiking.
 function topSignal(headline: Row[], electronics: Row[], hiking: boolean): BottomSignal['top'] {
     if (headline.length < 3 || electronics.length < 3) return null;
@@ -86,8 +94,11 @@ export function bottomSignal(snapshot: { indicators?: Series[] } | null | undefi
     const daysSince = lastHike ? Math.round((Date.parse(latest.period) - Date.parse(lastHike)) / 86_400_000) : null;
     const pmiMet = change > 0;
     const fedMet = daysSince === null || daysSince >= PAUSE_DAYS;
+    const fx = twdStrength(rows('CBC_USD_TWD'));
+    const conditions = [fedMet, pmiMet, fx?.met ?? false];
     return {
-        level: pmiMet && fedMet ? 'strong' : pmiMet || fedMet ? 'partial' : 'none',
+        level: conditions.every(Boolean) ? 'strong' : conditions.some(Boolean) ? 'partial' : 'none',
+        fx,
         pmi: { met: pmiMet, period: now.period, value: now.value, change },
         fed: { met: fedMet, rate: latest.value, lastHike, daysSince },
         buying: longBondBuying(rows('WSHONBNL'), rows('WSHOMCB')),
@@ -108,13 +119,18 @@ export function bottomSignalView(s: BottomSignal, lang: 'zh' | 'en') {
         { ...side(s.pmi.met), name: t('台灣製造業 PMI', 'Taiwan mfg. PMI'),
             detail: `${s.pmi.value.toFixed(1)}（${signed(s.pmi.change)}）· ${s.pmi.period}`,
             rule: t('比上個月上升', 'Higher than the month before') },
+        { ...side(s.fx?.met ?? false), name: t('新台幣升值', 'Taiwan dollar strengthening'),
+            detail: s.fx ? t(`美元兌台幣 ${s.fx.value}（${FX_DAYS} 個交易日前 ${s.fx.before}）· ${s.fx.period}`,
+                `USD/TWD ${s.fx.value} (${s.fx.before} ${FX_DAYS} trading days ago) · ${s.fx.period}`) : t('匯率資料暫缺', 'Exchange rate unavailable'),
+            rule: t(`美元兌台幣比 ${FX_DAYS} 個交易日前低`, `USD/TWD below its level ${FX_DAYS} trading days ago`) },
     ];
     if (s.buying) rows.push({ met: s.buying.met, sideLabel: s.buying.met ? t('危機級寬鬆', 'Crisis easing') : t('未出現', 'Not seen'),
         name: t('聯準會大量買長債', 'Fed buying long bonds'),
         detail: t(`中長期公債＋MBS ${BUYING_WEEKS} 週 ${signed(s.buying.change, 0)}（十億美元）· ${s.buying.period}`,
             `Notes, bonds and MBS: USD ${signed(s.buying.change, 0)}bn in ${BUYING_WEEKS} weeks · ${s.buying.period}`),
         rule: t(`增加 ${BUYING_USD_BN}（十億美元）以上；只標示，不列入判定`, `Up USD ${BUYING_USD_BN}bn+; shown only, not scored`) });
-    const badge = { strong: t('空頭結束訊號', 'Bear market ending'), partial: t('僅一項成立', 'One of two met'), none: t('尚未出現', 'No signal') }[s.level];
+    const count = [s.fed.met, s.pmi.met, s.fx?.met].filter(Boolean).length;
+    const badge = { strong: t('空頭結束訊號', 'Bear market ending'), partial: t(`3 項中 ${count} 項`, `${count} of 3 met`), none: t('尚未出現', 'No signal') }[s.level];
     const path = (v: number[]) => `${v.map((x) => x.toFixed(1)).join(' → ')} · ${s.top!.period}`;
     const two = t('連續 2 個月下降', 'Down two months in a row');
     const top = s.top && {
@@ -143,7 +159,7 @@ export function bottomSignalView(s: BottomSignal, lang: 'zh' | 'en') {
         }),
     };
     return { level: s.level, badge, title: t('空頭見底訊號', 'Bear-market bottom signal'),
-        summary: t('聯準會暫停升息＋台灣 PMI 上升', 'Fed stops hiking + Taiwan PMI rising'), rows, scenarios, top,
+        summary: t('聯準會暫停升息＋台灣 PMI 上升＋新台幣升值', 'Fed stops hiking + Taiwan PMI rising + stronger Taiwan dollar'), rows, scenarios, top,
         labels: { factor: t('指標', 'Indicator'), now: t('目前', 'Now') } };
 }
 
