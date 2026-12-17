@@ -21,7 +21,7 @@ const { lang = 'en' } = Astro.props;
 </section>
 
 <script>
-  import { prepareResumeContent, installResumePrinting } from '../scripts/portfolio/resumePrint';
+  import { prepareResumeContent, installResumePrinting, pickSections } from '../scripts/portfolio/resumePrint';
   import resumePrintCss from '../styles/resume-print.css?raw';
 
   // Native Ctrl+P uses the same isolated layout as Preview Resume.
@@ -77,17 +77,10 @@ const { lang = 'en' } = Astro.props;
         clone.querySelectorAll('.hero-section').forEach(el => el.remove());
       }
 
-      // Filter sections based on mode
-      const sectionNodes = Array.from(clone.querySelectorAll('section'));
-      const getHeadingText = (sec) => (sec.querySelector('h2')?.textContent || '').trim();
-
+      // Keep only the mode's sections. They are nested inside a wrapper section, so rebuild rather than remove.
       const techTitles = new Set(['Tech Experience', '技術經驗']);
       const resumeTitles = new Set(['Background', '背景', 'Project Experience', '專案經歷', 'Education', '教育']);
-      sectionNodes.forEach(sec => {
-        const h = getHeadingText(sec);
-        const allowed = mode === 'tech' ? techTitles : resumeTitles;
-        if (!allowed.has(h)) sec.remove();
-      });
+      clone.replaceChildren(...pickSections(clone, mode === 'tech' ? techTitles : resumeTitles));
 
       // Smart page break logic - only break if section has substantial content
       const allSecs = Array.from(clone.querySelectorAll('section'));
