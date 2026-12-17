@@ -38,3 +38,11 @@ flowchart LR
 ## 開發方法
 
 邏輯在 `src/scripts/market/bottomSignal.ts`，先改 `tests/market/bottomSignal.test.ts`。歷史讀數寫死在 `FACTORS`，要加年份就加一欄。
+
+## 留意事項（只顯示，不列入判定）
+
+| 項目 | 規則 |
+|------|------|
+| 股匯背離 | `TW_TAIEX` 單日漲 1% 以上，且同一天 `CBC_USD_TWD` 上升（台幣貶） |
+| PMI 新增訂單 | `TW_PMI_NEW_ORDERS`（中經院新聞稿文字，抓不到就不顯示）；低於上月標「降溫」 |
+| 美股融資／GDP | `US_MARGIN_DEBT` ÷ 當時最新一季 `GDP`；1997 年以來百分位 90 以上標「偏高」 |

@@ -29,6 +29,11 @@ export interface BottomSignal {
     buying: { met: boolean; period: string; change: number } | null; // shown, never scored
     top: { level: 'strong' | 'partial' | 'none'; met: boolean[]; headline: number[]; electronics: number[]; period: string } | null;
     scenarios: { current: number[]; ranking: { year: Year; similarity: number }[] } | null;
+    watch: {
+        divergence: { flagged: boolean; date: string; indexPct: number; fx: number; fxBefore: number } | null;
+        newOrders: { period: string; value: number; change: number } | null;
+        leverage: { period: string; ratio: number; percentile: number } | null;
+    };
 }
 
 const similarityAt = (value: number, past: number, scale: number) => Math.max(0, 1 - Math.abs(value - past) / (2 * scale));
@@ -68,6 +73,32 @@ function twdStrength(rows: Row[]): BottomSignal['fx'] {
     return { met: now.value < before.value, period: now.period, value: now.value, before: before.value };
 }
 
+export const RALLY_PCT = 1; // an index day this strong with a weaker Taiwan dollar is flagged as a divergence
+
+function watchReadings(rows: (code: string) => Row[]): BottomSignal['watch'] {
+    const index = rows('TW_TAIEX'), fx = rows('CBC_USD_TWD');
+    const day = index.at(-1);
+    const at = day ? fx.findIndex((r) => r.period === day.period) : -1;
+    let divergence: BottomSignal['watch']['divergence'] = null;
+    if (index.length > 1 && at > 0) {
+        const indexPct = (day!.value / index[index.length - 2].value - 1) * 100;
+        divergence = { date: day!.period, indexPct, fx: fx[at].value, fxBefore: fx[at - 1].value,
+            flagged: indexPct >= RALLY_PCT && fx[at].value > fx[at - 1].value };
+    }
+    const orders = rows('TW_PMI_NEW_ORDERS');
+    const newOrders = orders.length > 1 ? { period: orders[orders.length - 1].period, value: orders[orders.length - 1].value,
+        change: Math.round((orders[orders.length - 1].value - orders[orders.length - 2].value) * 10) / 10 } : null;
+    // Each month's margin debt over the latest GDP quarter that had started by then.
+    const gdp = rows('GDP');
+    const ratios = rows('US_MARGIN_DEBT').flatMap((m) => {
+        const quarter = gdp.filter((g) => g.period.slice(0, 7) <= m.period).at(-1);
+        return quarter ? [{ period: m.period, ratio: (m.value / quarter.value) * 100 }] : [];
+    });
+    const last = ratios.at(-1);
+    const leverage = last ? { ...last, percentile: Math.round((100 * ratios.filter((r) => r.ratio <= last.ratio).length) / ratios.length) } : null;
+    return { divergence, newOrders, leverage };
+}
+
 // The mirror image: manufacturing losing momentum (headline and electronics/optical PMI) while the Fed is still hiking.
 function topSignal(headline: Row[], electronics: Row[], hiking: boolean): BottomSignal['top'] {
     if (headline.length < 3 || electronics.length < 3) return null;
@@ -99,6 +130,7 @@ export function bottomSignal(snapshot: { indicators?: Series[] } | null | undefi
     return {
         level: conditions.every(Boolean) ? 'strong' : conditions.some(Boolean) ? 'partial' : 'none',
         fx,
+        watch: watchReadings(rows),
         pmi: { met: pmiMet, period: now.period, value: now.value, change },
         fed: { met: fedMet, rate: latest.value, lastHike, daysSince },
         buying: longBondBuying(rows('WSHONBNL'), rows('WSHOMCB')),
@@ -158,7 +190,24 @@ export function bottomSignalView(s: BottomSignal, lang: 'zh' | 'en') {
             return { name: t(f.zh, f.en), now: show(cmp.current[i]), past: YEARS.map((y) => ({ value: show(f.past[y]), near: y === nearest })) };
         }),
     };
-    return { level: s.level, badge, title: t('空頭見底訊號', 'Bear-market bottom signal'),
+    const { divergence: d, newOrders: o, leverage: l } = s.watch;
+    const watch = {
+        title: t('留意事項（不列入判定）', 'Also watching (not scored)'),
+        rows: [
+            ...(d ? [{ flagged: d.flagged, sideLabel: d.flagged ? t('背離', 'Diverging') : t('無背離', 'No'), name: t('股匯背離', 'Stocks vs currency'),
+                detail: t(`加權指數 ${signed(d.indexPct)}%，美元兌台幣 ${d.fxBefore} → ${d.fx} · ${d.date}`,
+                    `TAIEX ${signed(d.indexPct)}%, USD/TWD ${d.fxBefore} → ${d.fx} · ${d.date}`),
+                rule: t(`指數單日漲 ${RALLY_PCT}% 以上、台幣卻貶`, `Index up ${RALLY_PCT}%+ in a day while TWD weakens`) }] : []),
+            ...(o ? [{ flagged: o.change < 0, sideLabel: o.change < 0 ? t('降溫', 'Cooling') : t('升溫', 'Rising'), name: t('PMI 新增訂單', 'PMI new orders'),
+                detail: `${o.value.toFixed(1)}（${signed(o.change)}）· ${o.period}`,
+                rule: t('50 以上為擴張；比上月低代表動能放緩', 'Above 50 expands; lower than last month means slowing') }] : []),
+            ...(l ? [{ flagged: l.percentile >= 90, sideLabel: l.percentile >= 90 ? t('偏高', 'High') : t('一般', 'Normal'), name: t('美股融資餘額／GDP', 'U.S. margin debt / GDP'),
+                detail: t(`${l.ratio.toFixed(2)}%，高於 1997 年以來 ${l.percentile}% 的月份 · ${l.period}`,
+                    `${l.ratio.toFixed(2)}%, at or above ${l.percentile}% of months since 1997 · ${l.period}`),
+                rule: t('90% 以上標示偏高', 'Flagged at the 90th percentile') }] : []),
+        ],
+    };
+    return { level: s.level, badge, watch, title: t('空頭見底訊號', 'Bear-market bottom signal'),
         summary: t('聯準會暫停升息＋台灣 PMI 上升＋新台幣升值', 'Fed stops hiking + Taiwan PMI rising + stronger Taiwan dollar'), rows, scenarios, top,
         labels: { factor: t('指標', 'Indicator'), now: t('目前', 'Now') } };
 }
@@ -187,7 +236,11 @@ export async function initBottomSignal(url: string): Promise<void> {
                     <span class="trend-turn-badge">${esc(view.badge)}</span>
                     <span class="trend-turn-summary">${esc(view.summary)}</span>
                 </div>
-                ${list(view.rows)}${view.top ? `
+                ${list(view.rows)}${view.watch.rows.length ? `
+                <h4 class="trend-turn-subtitle">${esc(view.watch.title)}</h4>
+                <ul class="trend-turn-rows">${view.watch.rows.map((r) => `
+                    <li data-side="${r.flagged ? 'bear' : 'neutral'}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
+                </ul>` : ''}${view.top ? `
                 <div class="trend-turn-head">
                     <strong>${esc(view.top.title)}</strong>
                     <span class="trend-turn-badge">${esc(view.top.badge)}</span>

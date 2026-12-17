@@ -110,3 +110,33 @@ describe('bear scenario comparison', () => {
         expect(bottomSignalView(s, 'zh').scenarios!.rows).toHaveLength(6);
     });
 });
+
+describe('watch rows (shown only, never scored)', () => {
+    const taiex = (a: number, b: number) => series('TW_TAIEX', [['2026-12-16', a], ['2026-12-17', b]]);
+    const usdTwd = (a: number, b: number) => series('CBC_USD_TWD', [['2026-12-16', a], ['2026-12-17', b]]);
+    const orders = series('TW_PMI_NEW_ORDERS', [['2026-10', 63.2], ['2026-11', 56.6]]);
+    const margin = series('US_MARGIN_DEBT', [['2025-10', 900], ['2026-06', 1500], ['2026-11', 1360]]);
+    const gdp = series('GDP', [['2025-10-01', 30000], ['2026-04-01', 31000], ['2026-07-01', 32000]]);
+    const base = [pmi(62.5, 58.6), fed];
+
+    it('flags an index rally while the Taiwan dollar falls on the same day', () => {
+        const s = signal(...base, taiex(36866.52, 38267.23), usdTwd(33.098, 33.12));
+        expect(s.watch.divergence).toMatchObject({ flagged: true, date: '2026-12-17' });
+        expect(signal(...base, taiex(36866.52, 38267.23), usdTwd(33.12, 33.0)).watch.divergence!.flagged).toBe(false);
+        expect(signal(...base, taiex(36866.52, 36900), usdTwd(33.098, 33.12)).watch.divergence!.flagged).toBe(false);
+    });
+    it('words new orders and margin debt against GDP, with its rank in the record', () => {
+        const s = signal(...base, orders, margin, gdp);
+        expect(s.watch.newOrders).toEqual({ period: '2026-11', value: 56.6, change: -6.6 });
+        expect(s.watch.leverage!.ratio).toBeCloseTo(4.25, 2);
+        expect(s.watch.leverage).toMatchObject({ period: '2026-11', percentile: 67 });
+        const rows = bottomSignalView(s, 'zh').watch.rows;
+        expect(rows.map((r) => r.name)).toEqual(['PMI 新增訂單', '美股融資餘額／GDP']);
+        expect(rows[0].detail).toBe('56.6（-6.6）· 2026-11');
+        expect(bottomSignalView(s, 'en').watch.title).toBe('Also watching (not scored)');
+    });
+    it('changes neither the verdict nor the card when the series are missing', () => {
+        const s = signal(...base);
+        expect([s.level, bottomSignalView(s, 'zh').watch.rows]).toEqual(['none', []]);
+    });
+});
