@@ -404,6 +404,10 @@
             {
               "name": "Data Source Reconciliation",
               "level": "shade5"
+            },
+            {
+              "name": "Market Data Freshness Monitoring",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -1148,6 +1152,10 @@
         {
           "name": "GitHub Package",
           "level": "shade3"
+        },
+        {
+          "name": "GitHub Actions",
+          "level": "shade5"
         }
       ]
     },
@@ -1434,6 +1442,18 @@
             },
             {
               "name": "Maven Artifact Management",
+              "level": "shade5"
+            },
+            {
+              "name": "Blender",
+              "level": "shade5"
+            },
+            {
+              "name": "glTF / GLB Asset Workflows",
+              "level": "shade5"
+            },
+            {
+              "name": "Playwright",
               "level": "shade5"
             }
           ],
