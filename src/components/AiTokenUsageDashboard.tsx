@@ -30,12 +30,6 @@ function formatCost(n: number): string {
   return `$${Math.round(n ?? 0)}`;
 }
 
-function formatTokenEfficiency(inputTokens: number, outputTokens: number, cacheCreationTokens: number): string {
-  const effectiveTokens = inputTokens + outputTokens + cacheCreationTokens;
-  if (effectiveTokens <= 0) return 'N/A';
-  return `${((outputTokens / effectiveTokens) * 100).toFixed(1)}%`;
-}
-
 function formatGrowth(value: number | null | undefined): string {
   if (value == null) return 'N/A';
   return `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;

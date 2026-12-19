@@ -52,53 +52,86 @@ TY-Multiverse 前端為多維度管理系統，包含：
 
 ```mermaid
 graph TD
-    Client[客戶端/瀏覽器] --> |請求| Router[路由層]
-    Router --> |重定向| SSO[SSO Server 認證]
-    SSO --> |驗證| API[TY-Multiverse-Backend]
-    API --> |查詢| DB[(數據庫)]
-    
-    Client --> |請求圖片| Nginx[Nginx Static File Server]
-    Nginx --> |提供| Images[角色圖片]
-    
-    subgraph 客戶端緩存
-        BrowserCache[瀏覽器緩存]
-        BrowserCache --> |localStorage| CharacterData[角色戰力數據]
-        BrowserCache --> |localStorage| ThemeData[主題設置]
-        BrowserCache --> |localStorage| EditorContent[編輯器內容]
-        BrowserCache --> |localStorage| FightData[戰鬥數據]
+    Browser["瀏覽器"] --> Pages["Astro SSR 頁面 (src/pages/*.astro)"]
+    Browser --> Islands["React islands (src/components/*.tsx)"]
+    Browser --> LocalStore["localStorage 快取 (主題、語系、角色資料)"]
+
+    subgraph Frontend["ty-multiverse-frontend (Node standalone, astro.config.mjs)"]
+        MW["middleware.ts (舊網址 301、安全標頭)"]
+        Pages
+        Islands
+        Scripts["前端模組 (src/scripts/*)"]
+        ApiRoutes["SSR API 路由 (src/pages/api/*)"]
+        ClientSvc["前端 API 服務 (src/services/api/*)"]
+        ServerSvc["伺服器端服務 (src/services/server/*)"]
+        I18n["i18n 字串 (src/storages/i18n.json)"]
     end
-    
-    Client --> |讀取/寫入| BrowserCache
-    API --> |返回數據| Client
+
+    MW --> Pages
+    Pages --> Scripts
+    Pages --> I18n
+    Islands --> ClientSvc
+    Scripts --> ClientSvc
+    Scripts --> ApiRoutes
+    ApiRoutes --> ServerSvc
+
+    ClientSvc -->|"HTTP (PUBLIC_TYMG_URL)"| Gateway["ty-multiverse-gateway"]
+    Gateway --> Backend["ty-multiverse-backend"]
+    ClientSvc -->|"HTTP /maya-sawa/qa 等"| Maya["maya-sawa (FastAPI)"]
+    ServerSvc -->|"HTTP (MAYA_SAWA_INTERNAL_URL)"| Maya
+    ApiRoutes -->|"HTTP (TYMG_INTERNAL_URL)"| Gateway
+    ClientSvc -->|"登入導向 (PUBLIC_SSO_URL)"| SSO["Keycloak SSO"]
+    ServerSvc -->|"上傳服務員圖片"| Drive["Google Drive API"]
+    Pages -->|"角色圖片"| Images["People 圖片伺服器 (PUBLIC_PEOPLE_IMAGE_URL)"]
 ```
 
-### Astro 組件架構
+### Astro 組件架構（src/pages、src/layouts、src/components）
 
 ```mermaid
 graph TD
-    A[Astro Pages<br/>src/pages/*.astro<br/>File-based routing] --> B[BaseLayout.astro<br/>Global app shell]
-    B --> C[Static Astro Components<br/>Nav.astro / Footer.astro]
-    B --> D[Page Content Slot]
+    A["Astro Pages (src/pages/*.astro)"] --> B["BaseLayout.astro"]
+    B --> C["Nav.astro / Footer.astro"]
+    B --> D["頁面內容 slot"]
+    C --> E["ThemeToggle.tsx (React island)"]
+    D --> F["React islands (client:load、client:visible 或 createRoot 掛載)"]
+    F --> G["AiTokenUsageDashboard.tsx"]
+    F --> H["RunpodCostDashboard.tsx"]
+    F --> I["ResearchZone (首頁)"]
+    F --> J["PeopleManagement.tsx"]
+    F --> K["SkillsBubbleChart.tsx (D3)"]
+```
 
-    C --> E[ThemeToggle.tsx<br/>React island in Nav]
-    D --> F[Client Islands<br/>client:load React components]
-    F --> G[SkillsBubbleChart.tsx<br/>React + D3]
-    F --> H[PeopleManagement.tsx<br/>Interactive React UI]
+### SSR API 路由（src/pages/api）
+
+```mermaid
+graph LR
+    Client["瀏覽器"] --> Market["/api/market/* (dashboard、reports、portfolio、notifications…)"]
+    Client --> Search["/api/search/benchmark"]
+    Client --> Runpod["/api/runpod/cost"]
+    Client --> People["/api/people/avatar、assistant"]
+    Client --> Blog["/api/blog/*"]
+    Market --> Reads["homePublicReads.ts 等 (src/services/server)"]
+    Search --> Reads
+    Blog -->|"blog.ts 代理 /blog"| Maya
+    Runpod -->|"/runpod/internal/cost"| Maya["maya-sawa"]
+    Reads --> Maya
+    People -->|"驗證"| Gateway["ty-multiverse-gateway"]
+    People -->|"assistantAssignment.ts"| Drive["Google Drive API"]
 ```
 
 ### API Gateway 路由架構
 
 ```mermaid
 graph TD
-    A[Frontend Request<br/>http://localhost:8082/tymg/*] --> B{Spring Cloud Gateway}
-    B --> C[Backend REST API<br/>Port 8080]
+    A["前端請求 (PUBLIC_TYMG_URL/tymg/*)"] --> B{"Spring Cloud Gateway"}
+    B --> C["ty-multiverse-backend REST API"]
 
-    subgraph "Spring Cloud Gateway Routes (/tymg/**)"
-        D["/people/**<br/>People Management"]
-        E["/weapons/**<br/>Weapon Management"]
-        F["/gallery/**<br/>Gallery Management"]
-        G["/deckofcards/**<br/>Game APIs"]
-        H["/auth/** & /keycloak/**<br/>Authentication"]
+    subgraph Routes["Gateway Routes (/tymg/**)"]
+        D["/people/** People Management"]
+        E["/weapons/** Weapon Management"]
+        F["/gallery/** Gallery Management"]
+        G["/deckofcards/** Game APIs"]
+        H["/auth/** 與 /keycloak/** Authentication"]
     end
 
     B --> D
@@ -114,35 +147,29 @@ graph TD
     H --> C
 ```
 
-### 問答系統架構
+### 問答系統架構（src/components/QABot.astro、src/services/api/qaService.ts）
 
 ```mermaid
-graph TD
-    A[前端 MD 文件集<br/>src/content/work/] --> B[定期同步]
-    B --> C[後端 Paprika<br/>Laravel API]
-    C --> D[PostgreSQL<br/>向量資料庫]
-    
-    E[FastAPI Maya-Sawa<br/>定期任務] --> F[從 Paprika API<br/>取得 MD 文章]
-    F --> G[Embedding 處理]
-    G --> D
-    
-    H[前端 Astro<br/>QABot 組件] --> I[後端 Maya-Sawa<br/>FastAPI]
-    I --> J[Redis<br/>聊天記錄緩存]
-    I --> K[OpenAI API<br/>GPT-3.5-turbo]
-    K --> L[回答生成]
-    L --> I
-    I --> H
+sequenceDiagram
+    participant U as 使用者
+    participant Q as QABot.astro
+    participant S as qaService.ts
+    participant M as maya-sawa
+    U->>Q: 輸入問題
+    Q->>S: query()
+    S->>M: POST /maya-sawa/qa/query
+    M-->>S: 回答
+    S-->>Q: 顯示回答
 ```
 
 ### CI/CD Pipeline
 
 ```mermaid
 graph LR
-    A[GitHub Repository] --> B[Clone and Setup]
-    B --> C[Build with Node.js]
-    C --> D[Build Docker Image with BuildKit]
-    D --> E[Push to Docker Hub]
-    E --> F[Deploy to Kubernetes]
+    A["push 到 GitHub"] --> B["GitHub Actions image.yml"]
+    B --> C["docker build 與 push 到 ghcr.io"]
+    C --> D["Jenkinsfile: Wait for GitHub Actions"]
+    D --> E["Jenkinsfile: Deploy to Kubernetes (k8s/)"]
 ```
 
 ## Design Patterns
