@@ -30,6 +30,16 @@ describe('llms.txt tells AI agents what the site is and who it is for', () => {
     }
   });
 
+  // 2026-12-14 (AI visibility W50): behind the proxy the request origin is the container's http://localhost:4321,
+  // so the live llms.txt pointed every link at localhost and AI crawlers could not follow any of them.
+  it('links the public site even when the request origin is the internal container address', async () => {
+    const body = await (await GET({ url: new URL('http://localhost:4321/llms.txt') } as never)).text();
+    expect(body).not.toContain('localhost');
+    for (const path of ['/brief.md', '/brief.json', '/work', '/sitemap.xml']) {
+      expect(body).toContain(`https://tymultiverse.cc${path}`);
+    }
+  });
+
   it('does not claim services the site does not offer', async () => {
     const body = await read();
     expect(body).toContain('不提供策略回測、自動下單或獲利保證');

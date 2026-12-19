@@ -1,9 +1,11 @@
 import type { APIRoute } from 'astro';
+import { SITE_ORIGIN } from '../scripts/seo/siteMetadata';
 
 // llms.txt convention: tells AI agents what this site is, who it is for and where the machine-readable content lives.
 // Keep every sentence factual (docs/HOME_SEARCH_POSITIONING.md, docs/NORTH_STAR.md); do not add services we do not run.
-export const GET: APIRoute = async ({ url }) => {
-  const base = url.origin;
+// Links use the canonical origin: behind the proxy the request origin is http://localhost:4321 (2026-12-14).
+export const GET: APIRoute = async () => {
+  const base = SITE_ORIGIN;
   const body = `# TY 市場研究室（TY Market Lab）
 
 > 公開投資研究的統一入口：法說、財報、SEC 申報與公開研究頻道，由 AI 整理成附來源與頁碼的主張，
