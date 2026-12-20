@@ -8,9 +8,22 @@ const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8'
 describe('technical SEO metadata', () => {
   it('uses the production origin and removes tracking and language query parameters from canonical URLs', () => {
     expect(resolvePageMetadata('/about/?lang=zh&utm_source=test')).toEqual({
-      canonical: 'https://tymultiverse.cc/about/',
+      canonical: 'https://tymultiverse.cc/about',
       robots: 'index,follow,max-image-preview:large',
     });
+  });
+
+  it('gives /work and /work/ the same canonical URL as the sitemap and internal links (no trailing slash)', () => {
+    expect(resolvePageMetadata('/work/').canonical).toBe('https://tymultiverse.cc/work');
+    expect(resolvePageMetadata('/work').canonical).toBe('https://tymultiverse.cc/work');
+    expect(resolvePageMetadata('/work/spring-boot-structure/').canonical)
+      .toBe('https://tymultiverse.cc/work/spring-boot-structure');
+    expect(resolvePageMetadata('/').canonical).toBe('https://tymultiverse.cc/');
+  });
+
+  it('keeps an explicitly given canonical URL as written', () => {
+    expect(resolvePageMetadata('/', { canonical: 'https://tymultiverse.cc/reports/' }).canonical)
+      .toBe('https://tymultiverse.cc/reports/');
   });
 
   it('does not emit canonical URLs for pages explicitly excluded from indexing', () => {
