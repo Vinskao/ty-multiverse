@@ -11,6 +11,11 @@ export function resolvePageMetadata(pathname: string, options: PageMetadataOptio
   if (canonical.origin !== SITE_ORIGIN) throw new Error(`Canonical URL must use the same origin: ${SITE_ORIGIN}`);
   canonical.search = '';
   canonical.hash = '';
+  // /work and /work/ both return 200; the sitemap and internal links use the form without a
+  // trailing slash, so a canonical derived from the request path drops it (except for the root).
+  if (options.canonical === undefined && canonical.pathname.length > 1) {
+    canonical.pathname = canonical.pathname.replace(/\/+$/, '');
+  }
 
   return { canonical: canonical.href, robots: 'index,follow,max-image-preview:large' };
 }
