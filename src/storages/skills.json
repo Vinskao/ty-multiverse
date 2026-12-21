@@ -1845,6 +1845,69 @@
           }
         }
       ]
+    },
+    {
+      "name": "Game Modding",
+      "pillClass": "pill3",
+      "description": {},
+      "subcategories": [
+        {
+          "name": "Mod Management",
+          "skills": [
+            {
+              "name": "Mod Dependency Management",
+              "level": "shade5"
+            },
+            {
+              "name": "Mod Version Auditing",
+              "level": "shade5"
+            },
+            {
+              "name": "Mod Profile Migration",
+              "level": "shade5"
+            },
+            {
+              "name": "Game Mod Troubleshooting",
+              "level": "shade5"
+            }
+          ],
+          "descriptions": {}
+        },
+        {
+          "name": "Game Data and Scripting",
+          "skills": [
+            {
+              "name": "Game Save Backup and Recovery",
+              "level": "shade5"
+            },
+            {
+              "name": "Game Save Data Analysis",
+              "level": "shade5"
+            },
+            {
+              "name": "Lua Game Scripting",
+              "level": "shade5"
+            },
+            {
+              "name": "Runtime Object Inspection",
+              "level": "shade5"
+            },
+            {
+              "name": "Character and Equipment Customization",
+              "level": "shade5"
+            },
+            {
+              "name": "Game Asset and Mesh Inspection",
+              "level": "shade5"
+            },
+            {
+              "name": "NPC and Outfit Data Patching",
+              "level": "shade5"
+            }
+          ],
+          "descriptions": {}
+        }
+      ]
     }
   ]
 }

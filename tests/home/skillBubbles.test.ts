@@ -22,3 +22,11 @@ it('matches the scores of the current skills.json', () => {
     expect(scores['AI']).toBe(87);
     expect(scores['CI/CD']).toBe(8);
 });
+
+it('includes a game modding category in the homepage skill catalog and chart', () => {
+    const category = skillsData.categories.find((item) => item.name === 'Game Modding');
+    expect(category).toBeDefined();
+    const skills = category?.subcategories?.flatMap((group) => group.skills.map((skill) => skill.name)) ?? [];
+    expect(skills).toEqual(expect.arrayContaining(['Mod Dependency Management', 'Game Save Backup and Recovery', 'Game Mod Troubleshooting']));
+    expect(skillBubbles(skillsData.categories as any).find((item) => item.name === 'Game Modding')?.value).toBeGreaterThan(0);
+});
