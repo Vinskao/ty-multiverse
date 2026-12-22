@@ -42,6 +42,16 @@
   .rf-card-heading { border-bottom: 1px solid var(--gray-700); }
   .rf-card-heading h4 { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
   .rf-card-heading time { font-variant-numeric: tabular-nums; }
+  .rf-card-heading { flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--gray-700); }
+  .rf-card-heading time { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+  .rf-card { box-shadow: 0 .6rem 1.8rem #0003; }
+  .rf-share, .rf-share-menu button, .rf-share-menu a { font: inherit; font-size: .85rem; color: var(--gray-0); background: transparent; cursor: pointer; text-decoration: none; }
+  .rf-share { padding: .3rem .85rem; border: 1px solid var(--gray-500); border-radius: 999px; }
+  .rf-share:hover, .rf-share-menu a:hover, .rf-share-menu button:hover { background: color-mix(in srgb, var(--gray-0) 10%, transparent); }
+  .rf-share:focus-visible, .rf-share-menu a:focus-visible, .rf-share-menu button:focus-visible { outline: 2px solid #fc5200; outline-offset: 2px; }
+  .rf-share-menu { display: flex; flex-wrap: wrap; gap: .4rem; padding: .6rem 1.2rem; border-bottom: 1px solid var(--gray-700); }
+  .rf-share-menu[hidden] { display: none; }
+  .rf-share-menu a, .rf-share-menu button { padding: .35rem .85rem; border: 1px solid var(--gray-500); border-radius: 999px; }
   .rf-card-status { padding: .5rem 1.2rem; margin: 0; border-bottom: 1px solid var(--gray-700); }
   .rf-stage { position: relative; height: min(70vh, 36rem); min-height: 22rem; overflow: hidden; background: #26334d; }
   .rf-map { position: absolute; inset: 0; }

@@ -22,6 +22,13 @@ const defaults: FlyoverDeps = {
   calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 
+const SHARE_NETWORKS: [string, (url: string, text: string) => string][] = [
+  ['Facebook', url => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`],
+  ['Threads', (url, text) => `https://www.threads.net/intent/post?text=${encodeURIComponent(`${text} ${url}`)}`],
+  ['LINE', url => `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}`],
+  ['X', (url, text) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`],
+];
+
 const duration = (seconds: number) => {
   const whole = Math.round(seconds);
   const [h, m, s] = [Math.floor(whole / 3600), Math.floor((whole % 3600) / 60), whole % 60];
@@ -96,6 +103,50 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     el$('h4', '', heading).textContent = run.day;
     const summary = el$<HTMLTimeElement>('time', '', heading);
     summary.dateTime = `PT${Math.round(run.seconds)}S`;
+    el.id = `run-${run.id}`;
+    const share = el$<HTMLButtonElement>('button', 'rf-share', heading);
+    share.type = 'button';
+    share.setAttribute('aria-haspopup', 'true');
+    share.setAttribute('aria-expanded', 'false');
+    const menu = el$('div', 'rf-share-menu');
+    menu.hidden = true;
+    let copied = 0;
+    const link = () => `${location.origin}${location.pathname}#run-${run.id}`;
+    const text = () => t(`${run.day} 跑了 ${formatNumber(run.km, 'decimal')} 公里，來看路線`, `A ${formatNumber(run.km, 'decimal')} km run on ${run.day}: see the route`);
+    const closeMenu = () => { menu.hidden = true; share.setAttribute('aria-expanded', 'false'); };
+    const copy = async () => {
+      try { await navigator.clipboard.writeText(link()); } catch { return; }
+      clearTimeout(copied);
+      copied = window.setTimeout(() => { copied = 0; label(); }, 2000);
+      label();
+    };
+    const buildMenu = () => {
+      const items = SHARE_NETWORKS.map(([name, href]) => {
+        const a = document.createElement('a');
+        a.href = href(link(), text());
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = name;
+        a.addEventListener('click', closeMenu);
+        return a;
+      });
+      const copyButton = document.createElement('button');
+      copyButton.type = 'button';
+      copyButton.className = 'rf-share-copy';
+      copyButton.textContent = t('複製連結', 'Copy link');
+      copyButton.addEventListener('click', () => { void copy(); closeMenu(); });
+      menu.replaceChildren(...items, copyButton);
+    };
+    share.addEventListener('click', async () => {
+      // Phones and some desktops have their own share sheet, which reaches every installed app.
+      if (typeof navigator.share === 'function') {
+        try { await navigator.share({ title: run.day, text: text(), url: link() }); } catch { /* closed without sharing */ }
+        return;
+      }
+      if (menu.hidden) { buildMenu(); menu.hidden = false; share.setAttribute('aria-expanded', 'true'); } else closeMenu();
+    });
+    el.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) { closeMenu(); share.focus(); } });
+    document.addEventListener('click', event => { if (!menu.hidden && !el.contains(event.target as Node)) closeMenu(); });
     const note = el$('p', 'health-status rf-card-status');
     note.hidden = true;
     const stage = el$('div', 'rf-stage');
@@ -139,6 +190,9 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
         flat: t('顯示簡化路線。', 'Showing a simplified route.') }[message];
       note.hidden = !message;
       note.setAttribute('aria-busy', String(message === 'loading'));
+      share.textContent = copied ? t('已複製連結', 'Link copied') : t('分享', 'Share');
+      share.setAttribute('aria-label', t(`分享 ${run.day} 的路線`, `Share the route of ${run.day}`));
+      if (!menu.hidden) buildMenu();
       canvas.setAttribute('aria-label', t(`${run.day} 跑步路線地圖`, `Map of the run on ${run.day}`));
     };
 
@@ -250,6 +304,9 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
         list.append(card.el);
         seen?.observe(card.el);
       }
+      // A shared link ends in #run-<id>: bring that card into view, which also opens it.
+      const hash = location.hash || '';
+      if (hash.startsWith('#run-')) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'center' });
       // Older browsers use the same viewport check on scroll.
       if (!seen) checkVisible();
     } catch (error) {

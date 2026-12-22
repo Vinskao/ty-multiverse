@@ -115,4 +115,45 @@ describe('running cards', () => {
     setup(two, { fetch: vi.fn(async () => ({ ok: false, status: 503 })) as any });
     await vi.waitFor(() => expect(document.body.textContent).toContain('暫時無法載入'));
   });
+  it('shares one run with the system sheet when there is one', async () => {
+    const share = vi.fn(async () => {});
+    vi.stubGlobal('navigator', { share });
+    setup(two);
+    await vi.waitFor(() => expect(document.querySelectorAll('.rf-share')).toHaveLength(2));
+    (document.querySelectorAll('.rf-share')[1] as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(share).toHaveBeenCalled());
+    expect((share.mock.calls[0] as any)[0].url).toMatch(/#run-old$/);
+    expect(document.querySelector('.rf-share-menu:not([hidden])')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+  it('offers social links and copying when there is no system sheet', async () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    setup(two);
+    await vi.waitFor(() => expect(document.querySelectorAll('.rf-share')).toHaveLength(2));
+    const button = document.querySelector('.rf-share') as HTMLButtonElement;
+    button.click();
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.rf-share-menu a')];
+    expect(links.map(a => a.textContent)).toEqual(['Facebook', 'Threads', 'LINE', 'X']);
+    expect(links.every(a => a.rel.includes('noopener') && decodeURIComponent(a.href).includes('#run-new'))).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    (document.querySelector('.rf-share-copy') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(button.textContent).toBe('已複製連結'));
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/#run-new$/));
+    vi.unstubAllGlobals();
+  });
+  it('closes the share menu on Escape and on a click elsewhere', async () => {
+    vi.stubGlobal('navigator', {});
+    setup(two);
+    await vi.waitFor(() => expect(document.querySelectorAll('.rf-share')).toHaveLength(2));
+    const menu = document.querySelector('.rf-share-menu') as HTMLElement;
+    (document.querySelector('.rf-share') as HTMLButtonElement).click();
+    expect(menu.hidden).toBe(false);
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(menu.hidden).toBe(true);
+    (document.querySelector('.rf-share') as HTMLButtonElement).click();
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(menu.hidden).toBe(true);
+    vi.unstubAllGlobals();
+  });
 });
