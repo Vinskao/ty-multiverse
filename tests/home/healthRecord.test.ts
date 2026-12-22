@@ -137,8 +137,10 @@ describe('health record', () => {
       vi.useRealTimers();
     }
   });
-  it('caps the block width at a size that fills a wide page', () => {
-    expect(readFileSync('src/components/HealthRecord.astro', 'utf8')).toMatch(/\.health-record \{[^}]*max-width: 1400px/);
+  it('fills the page width like the sections around it, with no cap that leaves blank space on a wide screen', () => {
+    const css = readFileSync('src/components/HealthRecord.astro', 'utf8');
+    expect(css).toMatch(/\.health-record \{[^}]*width: 100%/);
+    expect(css).not.toMatch(/\.health-record \{[^}]*max-width/);
   });
   const records: HealthRecords = {
     prs: [{ key: 'fastest5kS', value: 1500, day: '2026-10-01' }, { key: 'longestRunKm', value: 21.5, day: '2026-10-15' },

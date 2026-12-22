@@ -1,5 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
+import { Map as MapLibreMap, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { insideTaiwan, routeBounds, routeLines, turnTowards, type LngLat, type Moment, type RouteSegment } from './runFlyover';
 
@@ -55,7 +55,6 @@ export function createFlyoverMap(container: HTMLElement, segments: RouteSegment[
       'CooperativeGesturesHandler.MobileHelpText': '用兩指移動地圖',
     } : undefined,
   });
-  map.addControl(new NavigationControl({ visualizePitch: true }), 'bottom-right');
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => { map.remove(); reject(new Error('Map timed out')); }, LOAD_TIMEOUT_MS);
     // The style is ready before the tiles, so one slow tile server cannot block the replay.
