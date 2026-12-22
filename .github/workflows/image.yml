@@ -65,5 +65,11 @@ jobs:
             --build-arg PUBLIC_REALM="${{ vars.PUBLIC_REALM }}" \
             --build-arg PUBLIC_API_BASE_URL="${{ vars.PUBLIC_API_BASE_URL }}" \
             -t "$IMAGE:$tag" -t "$IMAGE:latest" .
-          docker push "$IMAGE:$tag"
-          docker push "$IMAGE:latest"
+          # ghcr.io often answers "unknown blob" on the first try (2026-12-23: three deploys stalled on it)
+          for name in "$IMAGE:$tag" "$IMAGE:latest"; do
+            for attempt in 1 2 3 4; do
+              docker push "$name" && break
+              [ "$attempt" = 4 ] && exit 1
+              sleep $((attempt * 15))
+            done
+          done

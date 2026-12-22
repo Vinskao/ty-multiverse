@@ -37,18 +37,19 @@ function inspect() {
 }
 
 let total = 0;
-for (const [label, w, h] of [['desktop', 1440, 900], ['phone', 390, 844]]) {
-    for (const path of pages) {
-        const page = await browser.newPage();
-        await page.setViewport({ width: w, height: h });
-        await page.goto(site + path, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
-        await new Promise((r) => setTimeout(r, 4500));
-        const found = await page.evaluate(inspect).catch((error) => [`could not inspect: ${error.message.slice(0, 80)}`]);
-        total += found.length;
-        console.log(`${label} ${path}: ${found.length ? '' : 'ok'}`);
-        for (const line of found.slice(0, 8)) console.log('   ' + line);
-        await page.close();
-    }
+const jobs = [['desktop', 1440, 900], ['phone', 390, 844]].flatMap(([label, w, h]) => pages.map((path) => ({ label, w, h, path })));
+async function check({ label, w, h, path }) {
+    const context = await browser.createBrowserContext();
+    const page = await context.newPage();
+    await page.setViewport({ width: w, height: h });
+    await page.goto(site + path, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 4500));
+    const found = await page.evaluate(inspect).catch((error) => [`could not inspect: ${error.message.slice(0, 80)}`]);
+    total += found.length;
+    console.log([`${label} ${path}: ${found.length ? '' : 'ok'}`, ...found.slice(0, 8).map((line) => '   ' + line)].join('\n'));
+    await context.close();
 }
+// Three at a time: finishes in about half a minute without tripping the site's request limit.
+await Promise.all([0, 1, 2].map(async () => { for (let job; (job = jobs.shift());) await check(job); }));
 await browser.close();
 process.exit(total ? 1 : 0);

@@ -10,3 +10,18 @@ const { chart, className = "" } = Astro.props;
 <div class:list={["mermaid-diagram", className]}>
   <pre class="mermaid">{chart}</pre>
 </div>
+
+<script>
+  import { initPanZoom } from '../scripts/panZoom';
+  initPanZoom();
+  document.addEventListener('astro:page-load', initPanZoom);
+</script>
+
+<style is:global>
+  .mermaid-diagram { position: relative; overflow: hidden !important; cursor: grab; touch-action: pan-y; }
+  .mermaid-diagram.pz-moved { touch-action: none; }
+  .mermaid-diagram.pz-dragging { cursor: grabbing; user-select: none; }
+  .pz-controls { position: absolute; top: .5rem; right: .5rem; z-index: 2; display: flex; gap: .25rem; }
+  .pz-controls button { width: 2rem; height: 2rem; border: 1px solid #c9ced8; border-radius: .5rem; background: #fff; color: #1f2430; font-size: 1rem; line-height: 1; cursor: pointer; }
+  .pz-controls button:hover, .pz-controls button:focus-visible { background: #eef1f6; }
+</style>

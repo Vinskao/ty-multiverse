@@ -73,8 +73,8 @@
   .rf-flat-route, .rf-flat-done { fill: none; stroke: #fff8; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
   .rf-flat-done { stroke: #fc5200; }
   .rf-flat-dot { fill: #7ddb3c; stroke: #fff; stroke-width: 2; }
-  .health-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; margin: 0 0 .8rem; }
-  .health-tile { padding: .7rem .8rem; border: 1px solid var(--gray-700); border-radius: var(--surface-radius-small); }
+  .health-tiles { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 .8rem; }  /* the last row stretches: no blank cell */
+  .health-tile { flex: 1 1 150px; padding: .7rem .8rem; border: 1px solid var(--gray-700); border-radius: var(--surface-radius-small); }
   .health-running-days {
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; margin: 0;
   }

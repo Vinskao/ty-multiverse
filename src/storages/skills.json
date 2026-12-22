@@ -1477,12 +1477,16 @@
       "pillClass": "pill9",
       "description": {
         "en": [
+          "Enabled TOTP two-factor authentication on the Keycloak SSO, with Jenkins signing in through the same SSO",
+          "Protected SSH (port 22) on the bastion host with two factors: a key plus a one-time code from the phone (Google Authenticator PAM)",
           "Built Keycloak SSO server and implemented authorization code OIDC method to connect public and confidential clients - https://github.com/Vinskao/keycloak-client-demo",
           "Updated Keycloak 18 to 26 on K8S, persisted data to PostgreSQL",
           "Updated Keycloak SPI to Quarkus 3 from Quarkus 2, and implemented Keycloak username-password authentication flow using Informix stored procedure",
           "Implemented CDI to inject entity manager to DAO layer"
         ],
         "zh": [
+          "為 Keycloak SSO 啟用 TOTP 雙因素驗證（2FA），Jenkins 也走同一套 SSO 登入",
+          "伺服器 SSH（22 埠）跳板機改為雙因素驗證：金鑰加手機一次性驗證碼（Google Authenticator PAM）",
           "建置 Keycloak SSO 伺服器，並實作授權碼 OIDC 流程以連接 Public 與 Confidential Client - https://github.com/Vinskao/keycloak-client-demo",
           "在 K8S 上將 Keycloak 18 升級至 26，並將資料持久化至 PostgreSQL",
           "將 Keycloak SPI 從 Quarkus 2 升級至 Quarkus 3，並以 Informix Stored Procedure 實作 Keycloak 使用者密碼驗證流程",
@@ -1493,6 +1497,14 @@
         {
           "name": "Identity Provider / SSO",
           "skills": [
+            {
+              "name": "SSO 2FA (TOTP)",
+              "level": "shade1"
+            },
+            {
+              "name": "SSH 2FA (PAM)",
+              "level": "shade1"
+            },
             {
               "name": "Keycloak 18 26",
               "level": "shade1"
