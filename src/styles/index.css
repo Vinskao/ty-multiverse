@@ -2520,3 +2520,18 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .bear-compare th, .bear-compare td { padding:.3rem .5rem; border-bottom:1px solid var(--gray-700); text-align:right; white-space:nowrap; }
 .bear-compare th:first-child { text-align:left; white-space:normal; }
 .bear-compare td.is-near { font-weight:800; background:color-mix(in srgb, #c9a227 22%, transparent); }
+
+/* Stocks: the picked category's items on the right, until a chart is open (market/categoryBoard.ts). */
+.market-category-board { display:grid; grid-template-columns:repeat(auto-fill,minmax(12rem,1fr)); gap:.75rem; align-content:start; }
+.market-board-tile { display:grid; grid-template-columns:1fr auto; gap:.15rem .75rem; padding:.9rem 1rem; text-align:left; cursor:pointer; color:var(--gray-0); background:var(--gray-999_40); border:1px solid var(--gray-800); border-radius:.75rem; }
+.market-board-tile:hover, .market-board-tile:focus-visible { border-color:var(--gray-500); }
+.market-board-tile > strong:first-child { grid-area:1 / 1; font-size:1rem; }
+.market-board-tile > small:nth-of-type(1) { grid-area:2 / 1 / 3 / 3; color:var(--gray-400); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.market-board-tile > strong:nth-of-type(2) { grid-area:3 / 1; font-size:1.25rem; font-variant-numeric:tabular-nums; }
+.market-board-tile > small:nth-of-type(2) { grid-area:3 / 2; align-self:end; color:var(--gray-400); }
+.market-board-tile > small.up { color:#e35b64; }
+.market-board-tile > small.down { color:#3aa985; }
+.market-chart-section:has(#market-instrument-detail:not([hidden])) #market-category-board { display:none; }
+.market-chart-section:has(#market-category-board:not(:empty)) #market-chart-placeholder { display:none; }
+@media (max-width: 768px) { #market-category-board { display:none; }
+  .market-chart-section:has(#market-category-board:not(:empty)) #market-chart-placeholder { display:none; } }

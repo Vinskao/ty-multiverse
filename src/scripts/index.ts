@@ -17,6 +17,7 @@ import { TDCC_BUCKETS, tdccBuckets, tdccChangeSeries } from './market/tdcc';
 import { formatNumber, formatWithUnit, formatAxisTick, numberKindFor, publishedDigits, type NumberKind } from './format/numbers';
 import { analysisRating } from './market/analysisRating';
 import { buyOpportunities } from './market/opportunities';
+import { renderCategoryBoard } from './market/categoryBoard';
 import { isTaiwanInstrument, analysisRecordCode, instrumentMarketLabel } from './market/instrumentIdentity';
 import { companyEventSourceUrl, conferenceOtherScheduleCounts, hasStockNotice, marketEventKey, stockNotices, type StockNotice } from './market/companyEventPresentation';
 import { parseResearchRecord, researchRecordCode, industryDiagrams, industryPeers, groupsForCode, type IndustryGroup } from './market/researchMap';
@@ -1443,6 +1444,7 @@ function applyHoldingFilter(key: string) {
     holdingFilterKey = key;
     document.querySelectorAll<HTMLElement>('#market-auto-list .market-holding-industry').forEach((section) => { section.hidden = key !== 'all' && section.dataset.groupKey !== key; });
     document.querySelectorAll<HTMLButtonElement>('#market-holding-filters .market-report-filter').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.key === key)));
+    renderCategoryBoard();
 }
 function renderHoldingFilters(filters: HoldingFilter[]) {
     holdingFilterList = filters;
@@ -1456,6 +1458,10 @@ function renderHoldingFilters(filters: HoldingFilter[]) {
         const button = document.createElement('button'); button.type = 'button'; button.className = 'market-report-filter';
         button.textContent = `${filter.label} ${filter.count}`; button.dataset.key = filter.key;
         button.addEventListener('click', () => {
+            // Picking a category goes back to its list on the right (on a phone the open chart stays under its row).
+            if (!window.matchMedia(MARKET_ACCORDION_QUERY).matches) {
+                document.querySelector<HTMLButtonElement>('#txf-quote-section[aria-expanded="true"], .market-watch-row--selected[aria-expanded="true"]')?.click();
+            }
             applyHoldingFilter(filter.key);
             const tag = filter.key === 'all' ? 'all' : reportTagForFilter(filter);
             if (!tag) return;

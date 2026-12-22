@@ -139,6 +139,8 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 
 ## 3. UI Layout & Components / 版面與元件
 
+- **Release number / 版本號**：頁尾顯示 `package.json` 的版本（1.6.0 顯示「1.6」）。使用者看得到的改版把 minor +1，單純修 bug 把 patch +1；提交代碼只在滑鼠提示。
+
 ### Navbar / 導覽列
 - **Controls Placement**: Place the language toggle and theme toggle inside `.menu-footer` to avoid overlapping with social icons
 - **Hero Component**: Supports `title` and `tagline` slots. Wrap translatable text in elements with `data-i18n`

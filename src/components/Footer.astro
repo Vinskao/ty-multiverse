@@ -1,10 +1,13 @@
 ---
 import { Icon } from './Icon';
 import { buildRevision } from '../scripts/buildRevision';
+import { releaseVersion } from '../scripts/buildRevision';
+import pkg from '../../package.json';
 import { socialLinks } from '../scripts/socialLinks';
 import type { iconPaths } from './IconPaths';
 const currentYear = new Date().getFullYear();
 const revision = buildRevision(import.meta.env.PUBLIC_BUILD_REVISION);
+const version = releaseVersion(pkg.version);
 
 // Link columns: only pages that already exist.
 const columns = [
@@ -36,7 +39,7 @@ const columns = [
 			<p class="footer-brand-name"><span data-i18n="home.productBrand">TY Multiverse · TY 市場研究室</span></p>
 			<p data-i18n="home.productName">Birch Investments 樺樹資本工具</p>
 			<p>&copy; {currentYear} TY Multiverse</p>
-			{revision && <p class="version"><span data-i18n="home.buildVersion">版本</span> {revision}</p>}
+			<p class="version" title={revision ?? undefined}><span data-i18n="home.buildVersion">版本</span> {version}</p>
 		</div>
 		{columns.map(({ key, title, links }) => <nav class="footer-column" aria-label={title}>
 			<h2 data-i18n={key}>{title}</h2>

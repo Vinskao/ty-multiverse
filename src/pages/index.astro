@@ -398,6 +398,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 										<details><summary data-i18n="home.marketAiApi">API instructions for AI agents</summary><p data-i18n="home.marketAiApiHelp">GET this endpoint first. PUT JSON with model, content and expectedRevision using your signed-in Bearer token. Use revision 0 for the first analysis. On 409 reload and reconcile your draft. Never put a token in the URL.</p><code id="market-ai-endpoint"></code><pre id="market-ai-api-example"></pre></details>
 									</section>
 								</div>
+					<div id="market-category-board" class="market-category-board" aria-label="目前分類的標的"></div>
 					<div id="market-chart-placeholder" class="market-chart-placeholder"><strong>選一檔持倉，開始研究</strong><span>價格、法人、資券、基本面、研究與 AI 分析都會集中在這裡。</span><small>從左側清單選擇標的</small></div>
 							</section>
 							</div>
