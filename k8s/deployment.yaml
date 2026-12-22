@@ -63,13 +63,14 @@ spec:
             port: 4321
           initialDelaySeconds: 5
           periodSeconds: 5
-          failureThreshold: 3
+          timeoutSeconds: 5
+          failureThreshold: 6
         resources:
           requests:
             cpu: "30m"
             memory: "256Mi"
           limits:
-            cpu: "200m"
+            cpu: "500m"  # live had stayed at 75m since 2025-08; pages and the map code crawled (Jenkinsfile now sets it)
             memory: "512Mi"
         lifecycle:
           postStart:

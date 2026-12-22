@@ -73,7 +73,7 @@ spec:
 
                                 # 滾動更新 + readiness：新 pod 就緒後才關舊 pod（2026-11-08 Recreate 造成全站 503 約一小時）
                                 kubectl patch deployment ty-multiverse-frontend -n default --type=strategic -p \
-                                  '{"spec":{"strategy":{"type":"RollingUpdate","rollingUpdate":{"maxSurge":1,"maxUnavailable":0}},"template":{"spec":{"containers":[{"name":"ty-multiverse-frontend","readinessProbe":{"httpGet":{"path":"/robots.txt","port":4321},"initialDelaySeconds":5,"periodSeconds":5,"failureThreshold":3}}]}}}}'
+                                  '{"spec":{"strategy":{"type":"RollingUpdate","rollingUpdate":{"maxSurge":1,"maxUnavailable":0}},"template":{"spec":{"containers":[{"name":"ty-multiverse-frontend","readinessProbe":{"httpGet":{"path":"/robots.txt","port":4321},"initialDelaySeconds":5,"periodSeconds":5,"timeoutSeconds":5,"failureThreshold":6},"resources":{"limits":{"cpu":"500m"}}}]}}}}'
 
                                 # 記下目前映像，冒煙失敗時放回去
                                 sh scripts/rollback_previous.sh record ty-multiverse-frontend ty-multiverse-frontend default || true
