@@ -139,6 +139,7 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 
 ## 3. UI Layout & Components / 版面與元件
 
+- **畫面一致性（必讀）**：任何版面、樣式或文案改動先讀技能 `ui-consistency`。區塊填滿容器、卡片最多一層、左選右看、指令框只放指令、About 不寫產品代號；交付前 `node scripts/ui-audit.mjs <網址>` 在桌機與手機寬度都要 ok。
 - **Release number / 版本號**：頁尾顯示 `package.json` 的版本（1.6.0 顯示「1.6」）。使用者看得到的改版把 minor +1，單純修 bug 把 patch +1；提交代碼只在滑鼠提示。
 
 ### Navbar / 導覽列

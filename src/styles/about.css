@@ -2503,10 +2503,6 @@ main.about.about-mono > * {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.about-mono .exp-badges {
-  width: min(100%, 60rem);
-}
-
 .about-mono .founder-overview > section {
   display: block;
   width: 100%;

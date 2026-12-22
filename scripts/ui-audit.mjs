@@ -1,0 +1,54 @@
+// Layout check for real pages: blank right gutters and sideways scrolling, at desktop and phone widths.
+// Usage: node scripts/ui-audit.mjs [site] [paths...]   (needs puppeteer-core and a local Chrome; exit 1 on findings)
+// Rules it enforces are in the ui-consistency skill; mark a deliberate narrow block with data-ui-narrow.
+import { existsSync } from 'node:fs';
+import puppeteer from 'puppeteer-core';
+
+const [site = 'https://tymultiverse.cc', ...paths] = process.argv.slice(2);
+const pages = paths.length ? paths : ['/', '/reports/', '/macro/', '/stocks/', '/about/?lang=zh', '/work/', '/learn/', '/ai-usage/', '/contact/'];
+const chrome = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find((p) => p && existsSync(p));
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true });
+
+function inspect() {
+    const found = [];
+    const width = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth > width + 1) found.push(`sideways scroll: page is ${document.documentElement.scrollWidth}px in a ${width}px window`);
+    const name = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${[...e.classList].slice(0, 2).map((c) => '.' + c).join('')}`;
+    const skip = 'nav, header.site-header, footer, dialog, [data-ui-narrow], .qa-bot-container, .feature-wall, svg, table';
+    for (const element of document.querySelectorAll('body div, body section, body article, body ul, body ol, body dl, body details')) {
+        const parent = element.parentElement;
+        const box = element.getBoundingClientRect();
+        if (!parent || box.width < width * 0.4 || box.height < 40 || element.closest(skip)) continue;
+        const style = getComputedStyle(element), outer = getComputedStyle(parent), frame = parent.getBoundingClientRect();
+        if (['absolute', 'fixed'].includes(style.position) || style.display.startsWith('inline')) continue;
+        const left = frame.left + parseFloat(outer.paddingLeft) + parseFloat(outer.borderLeftWidth);
+        const right = frame.right - parseFloat(outer.paddingRight) - parseFloat(outer.borderRightWidth);
+        const gap = right - box.right;
+        const beside = [...parent.children].some((other) => {
+            if (other === element) return false;
+            const o = other.getBoundingClientRect();
+            return o.width > 0 && o.height > 0 && o.top < box.bottom && o.bottom > box.top && o.left >= box.right - 2;
+        });
+        if (Math.abs(box.left - left) < 4 && gap > Math.max(48, (right - left) * 0.08) && !beside) {
+            found.push(`blank right gutter ${Math.round(gap)}px: ${name(element)} is ${Math.round(box.width)}px inside ${name(parent)} (${Math.round(right - left)}px)`);
+        }
+    }
+    return [...new Set(found)];
+}
+
+let total = 0;
+for (const [label, w, h] of [['desktop', 1440, 900], ['phone', 390, 844]]) {
+    for (const path of pages) {
+        const page = await browser.newPage();
+        await page.setViewport({ width: w, height: h });
+        await page.goto(site + path, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+        await new Promise((r) => setTimeout(r, 4500));
+        const found = await page.evaluate(inspect).catch((error) => [`could not inspect: ${error.message.slice(0, 80)}`]);
+        total += found.length;
+        console.log(`${label} ${path}: ${found.length ? '' : 'ok'}`);
+        for (const line of found.slice(0, 8)) console.log('   ' + line);
+        await page.close();
+    }
+}
+await browser.close();
+process.exit(total ? 1 : 0);

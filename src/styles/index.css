@@ -2241,7 +2241,7 @@
 
 /* The home hero keeps report totals visible without duplicating the navigation search. */
 .home-page .hero-header { text-align: left; }
-.home-report-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; max-width: 46rem; margin: 0 0 1.25rem; border: 1px solid var(--gray-800); border-radius: .85rem; background: var(--gray-800); overflow: hidden; }
+.home-report-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0 0 1.25rem; border: 1px solid var(--gray-800); border-radius: .85rem; background: var(--gray-800); overflow: hidden; }
 .home-report-stats > div { display: flex; flex-direction: column; gap: .2rem; padding: .8rem 1rem; background: var(--gray-999); }
 .home-report-stats dd { margin: 0; color: var(--home-ink); font-size: clamp(1.25rem, 2.6vw, 1.9rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .home-report-stats dt { color: var(--home-muted); font-size: .8rem; }

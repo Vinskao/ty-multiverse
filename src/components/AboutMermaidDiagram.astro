@@ -237,7 +237,7 @@ const diagrams: Record<DiagramId, string> = {
 
     subgraph "External Services"
         OpenAIAPI["OpenAI API<br/>Chat & Embeddings"]
-        PeopleAPI["People System API<br/>/tymb/people/*"]
+        PeopleAPI["People System API<br/>/people/*"]
         ArticleAPI["Public Article API<br/>/paprika/articles"]
         PostgresDB["PostgreSQL"]
         RedisDB["Redis"]
@@ -551,8 +551,8 @@ const diagrams: Record<DiagramId, string> = {
     CQ --> RMQ --> CONSUMER
     CONSUMER -->|"business write + event<br/>one transaction"| PG[("PostgreSQL<br/>business_event_outbox")]
     PG --> PUBLISHER
-    PUBLISHER -->|"event.* · publisher confirm"| EX["tymb-event-exchange<br/>durable topic exchange"]
-    EX -->|"event.#"| STREAM[("tymb-events stream<br/>append-only · replayable<br/>30 days / 10 GiB retention")]
+    PUBLISHER -->|"event.* · publisher confirm"| EX["event exchange<br/>durable topic exchange"]
+    EX -->|"event.#"| STREAM[("business event stream<br/>append-only · replayable<br/>30 days / 10 GiB retention")]
 
     classDef producer fill:#1d4ed8,stroke:#1e3a8a,color:#ffffff
     classDef mq fill:#6b21a8,stroke:#581c87,color:#ffffff
@@ -577,7 +577,7 @@ const diagrams: Record<DiagramId, string> = {
 
     EVENT --> POLL["Poll unpublished rows"]
     POLL --> SEND["Publish event.* with eventId"]
-    SEND --> STREAM["Append to tymb-events stream"]
+    SEND --> STREAM["Append to the event stream"]
     STREAM --> CONFIRM{"Publisher confirm ACK?"}
     CONFIRM -->|"yes"| DONE["Set published_at"]
     CONFIRM -->|"no / unavailable"| BACKOFF["Keep unpublished<br/>exponential backoff"]
