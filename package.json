@@ -1,7 +1,7 @@
 {
   "name": "ty-multiverse",
   "type": "module",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -72,6 +72,7 @@
     "jsdom": "^27.0.1",
     "mermaid": "10.6.1",
     "nodemon": "^3.0.2",
+    "puppeteer-core": "^24.43.1",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"
   },

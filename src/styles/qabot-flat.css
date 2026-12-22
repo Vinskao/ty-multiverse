@@ -51,7 +51,22 @@
 .qa-bot-container > .chat-header { grid-area: 1 / 1; }
 .qa-bot-container > .chat-messages { grid-area: 2 / 1; min-height: 0; min-width: 0; }
 .qa-bot-container > .load-more-container { grid-area: 3 / 1; }
-.qa-bot-container > .analysis-panel { grid-area: 4 / 1; }
+.qa-bot-container > .ask-page-toggle {
+  grid-area: 4 / 1;
+  justify-self: start;
+  margin: .5rem .75rem 0;
+  padding: .35rem .8rem;
+  border: 1px solid var(--gray-700);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gray-300);
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+}
+.qa-bot-container > .ask-page-toggle[aria-pressed="true"] { border-color: var(--accent-regular); color: var(--gray-0); }
+.qa-bot-container > .ask-page-toggle[aria-pressed="true"]::before { content: "✓ "; }
+.qa-bot-container > .ask-page-toggle:focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 2px; }
 .qa-bot-container > .chat-input-container { grid-area: 5 / 1 / 6 / -1; }
 
 .qa-bot-container > .header-controls {
@@ -68,7 +83,7 @@
   gap: 6px;
 }
 
-.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .page-analysis-button, .close-button) {
+.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .close-button) {
   display: inline-grid !important;
   place-items: center !important;
   flex: 0 0 auto;
@@ -85,10 +100,10 @@
   box-shadow: none !important;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease !important;
 }
-.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .page-analysis-button, .close-button)::before {
+.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .close-button)::before {
   content: none !important;
 }
-.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .page-analysis-button, .close-button) svg {
+.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .close-button) svg {
   display: block !important;
   width: 18px !important;
   height: 18px !important;
@@ -97,16 +112,16 @@
   stroke-linejoin: round;
   transform: none !important;
 }
-.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .page-analysis-button, .close-button):hover {
+.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .close-button):hover {
   background: color-mix(in srgb, var(--accent-regular) 18%, transparent) !important;
   border-color: var(--accent-regular) !important;
   color: var(--gray-0) !important;
   transform: none !important;
 }
-.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .page-analysis-button, .close-button):active {
+.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .close-button):active {
   background: color-mix(in srgb, var(--accent-regular) 28%, transparent) !important;
 }
-.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .page-analysis-button, .close-button):focus-visible {
+.header-controls :is(.messenger-icon-button, .fullscreen-button, .history-button, .close-button):focus-visible {
   outline: 2px solid var(--accent-regular) !important;
   outline-offset: 2px !important;
 }
@@ -211,7 +226,6 @@
 
 .load-more-container,
 .load-more-button,
-.page-analysis-button,
 .avatar-selector,
 .bot-switch-message {
   background: color-mix(in srgb, var(--gray-800) 40%, transparent) !important;

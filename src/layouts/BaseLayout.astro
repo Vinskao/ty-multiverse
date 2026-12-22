@@ -272,43 +272,6 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 				addLoadedClass();
 				restoreLanguageSwitchScroll();
 			}
-			// 頁面內容提取輔助函數
-			(window as any).extractPageContent = function() {
-				const contentSelectors = [
-					'[data-page-type="content"]',
-					'[data-page-type="main"]',
-					'[data-page-type="article"]',
-					'main',
-					'article',
-					'.content',
-					'.main-content',
-					'#content',
-					'#main'
-				];
-					let bestContent: string | null = null;
-				let maxLength = 0;
-					// 尋找最佳內容元素
-				contentSelectors.forEach(selector => {
-					const elements = document.querySelectorAll(selector);
-					elements.forEach(element => {
-						const text = (element as HTMLElement).innerText || element.textContent || '';
-						const cleanText = text.replace(/\s+/g, ' ').trim();
-						if (cleanText.length > maxLength) {
-							maxLength = cleanText.length;
-							bestContent = cleanText;
-						}
-					});
-				});
-					const finalContent = bestContent || document.body.innerText || '';
-				return {
-					content: finalContent,
-					length: finalContent.length,
-					title: document.title,
-					url: window.location.href,
-					timestamp: new Date().toISOString()
-				};
-			};
-
 			// 🚀 View Transitions 修復：在 DOM Swap 後立即恢復主題類別
 			// 這確保了 React 水合 (Hydration) 時能讀取到正確的 classList
 			document.addEventListener('astro:after-swap', () => {
