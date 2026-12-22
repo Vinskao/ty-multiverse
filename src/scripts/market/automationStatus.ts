@@ -21,7 +21,8 @@ const STATE_TEXT: Record<string, Record<Lang, string>> = {
     'not-configured': { zh: '尚未設定觸發 token', en: 'fire token not set up' },
     error: { zh: '觸發失敗，稍後自動重試', en: 'start failed, will retry' },
 };
-const LOGIN_HINT = 'powershell -ExecutionPolicy Bypass -File ibkr-gateway\\login.ps1 (maya-sawa repo)';
+// Exactly what to type: this is shown as a command to copy, so no explanation may be mixed into it.
+const LOGIN_HINT = 'ib-login';
 const https = (url: string | undefined) => (url && /^https:\/\//.test(url) ? url : null);
 
 function taipeiTime(iso: string | null) {

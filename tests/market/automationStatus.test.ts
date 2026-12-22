@@ -20,7 +20,7 @@ describe('automationNotice', () => {
         expect(notice.lines.join(' ')).not.toContain('美股');  // no session waiting yet
         expect(notice.loginUrl).toBeNull();
         // One-step login script (maya-sawa ibkr-gateway/login.ps1) since 2026-10-23.
-        expect(notice.loginHint).toContain('ibkr-gateway\\login.ps1');
+        expect(notice.loginHint).toBe('ib-login'); // shown as a command to copy: nothing but the command
     });
 
     it('stays hidden when IB is live and the scheduled run covers the session', () => {
