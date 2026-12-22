@@ -1,3 +1,4 @@
+import { openFold } from './home/fold';
 import { sharedFetch } from './net/sharedFetch';
 import { removeOpportunity, removeWatched } from './market/removeOpportunity';
 import { stockDeepLink } from './market/stockDeepLink';
@@ -972,6 +973,7 @@ function renderIndustryPeers(target: HTMLElement, groups: IndustryGroup[], code:
                 const tag = document.createElement('button'); tag.type = 'button'; tag.className = 'market-research-tag';
                 tag.textContent = `${marketText('Related reports', '相關報告')} · ${researchTagLabel(tagId, marketLocale() === 'zh-TW' ? 'zh' : 'en')}`;
                 tag.addEventListener('click', () => {
+                    openFold(document.getElementById('market-reports'));
                     document.getElementById('market-reports')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     // the reports load lazily: load them first so the filter button exists
                     void (reportsLoader && !reportsLoader.isLoaded() ? (reportsLoader.run(), loadMarketReports()) : Promise.resolve()).then(() => {
@@ -1617,7 +1619,7 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
             } else {
                 // Not held (e.g. a benchmark company): open the detail panel from code and name alone.
                 setMarketDetailInstrument({ code: link.code, name: link.name, productType: 'stock' } as DashboardInstrument);
-                document.getElementById('market-instrument-detail')?.scrollIntoView({ block: 'start' });
+                (openFold(document.getElementById('market-instrument-detail')), document.getElementById('market-instrument-detail'))?.scrollIntoView({ block: 'start' });
             }
         }
     }
@@ -1741,7 +1743,7 @@ async function fetchMarketCompanyEvents() {
                         return item.dataset.marketCode === event.code || Boolean(instrument && marketUnderlyingCode(instrument) === event.code);
                     });
                 if (marketRow) marketRow.click();
-                else { setMarketDetailInstrument(instrument); document.getElementById('market-instrument-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                else { setMarketDetailInstrument(instrument); (openFold(document.getElementById('market-instrument-detail')), document.getElementById('market-instrument-detail'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
             });
             codeCell.append(target);
             const periodCell = document.createElement('td'); periodCell.textContent = event.period || (event.status === 'upcoming' ? marketI18n('marketEventsScheduled', 'Scheduled') : marketI18n('marketEventsReleased', 'Released'));
@@ -2677,7 +2679,9 @@ function renderMarketReports(reports: MarketReport[]) {
     }
     const reportGroups = groupReportDocuments(reports);
     const weights = reportRecencyWeights(reports.filter(({ visibility }) => visibility === 'public'));
-    const categorized = reportGroups.map((group) => {
+    // Reports that already have claims to read come first; the ones still waiting for extraction follow.
+    const claimCount = (group: (typeof reportGroups)[number]) => group.reports.reduce((sum, report) => sum + (report.claims?.length ?? 0), 0);
+    const categorized = [...reportGroups].sort((a, b) => Number(claimCount(b) > 0) - Number(claimCount(a) > 0)).map((group) => {
         const claims = group.reports.flatMap((report) => report.claims ?? []);
         const filing = { title: group.title, claims };
         return { group, industry: reportIndustryForReport(filing), tagId: reportTagIdForReport(filing) };
@@ -2685,7 +2689,10 @@ function renderMarketReports(reports: MarketReport[]) {
     const allCategory = 'all';
     let selectedCategory = allCategory;
     const search = document.getElementById('market-report-search') as HTMLInputElement | null;
-    const previewLimit = Number(list.dataset.reportPreview) || Infinity;
+    const PAGE = 12;
+    let previewLimit = Number(list.dataset.reportPreview) || PAGE;
+    const more = document.getElementById('market-report-more') as HTMLButtonElement | null;
+    if (more) more.onclick = () => { previewLimit += PAGE; applyFilters(); };
     const library = document.querySelector<HTMLAnchorElement>('#home-all-reports');
     const applyFilters = () => {
         const query = search?.value.trim() ?? '';
@@ -2705,6 +2712,7 @@ function renderMarketReports(reports: MarketReport[]) {
             if (!note) { note = document.createElement('p'); note.className = 'market-report-fulltext'; card.append(note); }
             note.textContent = `${marketText('Full text', '全文')} p.${hit.page}：…${hit.snippet}…`;
         });
+        if (more) more.hidden = shown <= previewLimit;
     };
     const fulltext = createFulltextSearch((url) => fetch(astroApiPath(url), { cache: 'no-store' }), () => applyFilters());
     if (search?.value) fulltext.query(search.value);

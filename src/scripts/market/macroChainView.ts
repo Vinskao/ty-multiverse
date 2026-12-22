@@ -21,6 +21,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
 };
 
 let resizeObserver: ResizeObserver | null = null;
+const openChains = new Set<string>();  // survives the periodic redraw
 
 export function renderMacroChains(target: HTMLElement, options: Options) {
     const { graph, zh, analyses } = options;
@@ -83,6 +84,7 @@ export function renderMacroChains(target: HTMLElement, options: Options) {
                 jump.type = 'button'; jump.dataset.target = edge.to;
                 jump.addEventListener('click', () => {
                     const destination = document.getElementById(`macro-node-${edge.to}`);
+                    destination?.closest('.macro-chain-row')?.querySelector<HTMLButtonElement>('[data-chain-toggle][aria-expanded="false"]')?.click();
                     destination?.scrollIntoView({ behavior: motion(), block: 'nearest', inline: 'center' });
                     destination?.focus({ preventScroll: true });
                 });
@@ -129,8 +131,24 @@ export function renderMacroChains(target: HTMLElement, options: Options) {
         previous.setAttribute('aria-label', `${t(row.title)}：${zh ? '往左' : 'Scroll left'}`);
         const next = el('button', undefined, '›'); next.type = 'button'; next.dataset.chainNext = '';
         next.setAttribute('aria-label', `${t(row.title)}：${zh ? '往右' : 'Scroll right'}`);
-        arrows.append(previous, next); controls.append(jumpSelect, arrows); head.append(summary, controls);
+        arrows.append(previous, next);
+        // Folded by default: the row shows how its indicators lean; the charts open on request.
+        const stances = columns.flat().map((node) => parseStance(analyses.get(node.id.toUpperCase())?.content));
+        const lean = el('span', 'macro-chain-lean', (['tailwind', 'neutral', 'headwind'] as const)
+            .map((stance) => [stance, stances.filter((item) => item === stance).length] as const).filter(([, count]) => count)
+            .map(([stance, count]) => `${STANCE_TEXT[stance][zh ? 0 : 1]} ${count}`).join(' · '));
+        const toggle = el('button', 'macro-chain-toggle'); toggle.type = 'button'; toggle.dataset.chainToggle = '';
+        controls.append(lean, jumpSelect, arrows, toggle); head.append(summary, controls);
         const scroll = el('div', 'macro-chains-scroll');
+        const setOpen = (open: boolean) => {
+            if (open) openChains.add(row.id); else openChains.delete(row.id);
+            scroll.hidden = !open; jumpSelect.hidden = !open; section.classList.toggle('is-folded', !open);
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.setAttribute('aria-label', `${t(row.title)}：${open ? (zh ? '收合' : 'Fold') : (zh ? '展開圖表' : 'Show charts')}`);
+            toggle.textContent = open ? (zh ? '收合' : 'Fold') : (zh ? '展開圖表' : 'Show charts');
+        };
+        toggle.addEventListener('click', () => setOpen(scroll.hidden));
+        setOpen(openChains.has(row.id));
         scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-labelledby', titleId);
         const grid = el('div', 'macro-chains-grid');
         const stages = columns.filter(nodes => nodes.length);

@@ -230,22 +230,28 @@ export async function initBottomSignal(url: string): Promise<void> {
                 <ul class="trend-turn-rows">${items.map((r) => `
                     <li data-side="${r.met ? 'bull' : 'neutral'}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
                 </ul>`;
+            const open = root.querySelector('details.signal-more')?.hasAttribute('open') ? ' open' : '';
+            const en = (window as any).AppLang?.get?.() === 'en';
             root.innerHTML = `
                 <div class="trend-turn-head">
                     <strong>${esc(view.title)}</strong>
                     <span class="trend-turn-badge">${esc(view.badge)}</span>
                     <span class="trend-turn-summary">${esc(view.summary)}</span>
                 </div>
-                ${list(view.rows)}${view.watch.rows.length ? `
-                <h4 class="trend-turn-subtitle">${esc(view.watch.title)}</h4>
-                <ul class="trend-turn-rows">${view.watch.rows.map((r) => `
-                    <li data-side="${r.flagged ? 'bear' : 'neutral'}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
-                </ul>` : ''}${view.top ? `
+                ${view.top ? `
                 <div class="trend-turn-head">
                     <strong>${esc(view.top.title)}</strong>
                     <span class="trend-turn-badge">${esc(view.top.badge)}</span>
                     <span class="trend-turn-summary">${esc(view.top.summary)}</span>
                 </div>
+` : ''}
+                <details class="signal-more"${open}><summary>${en ? 'See the evidence' : '看判斷依據'}</summary>
+                ${list(view.rows)}${view.watch.rows.length ? `
+                <h4 class="trend-turn-subtitle">${esc(view.watch.title)}</h4>
+                <ul class="trend-turn-rows">${view.watch.rows.map((r) => `
+                    <li data-side="${r.flagged ? 'bear' : 'neutral'}"><span class="trend-turn-side">${esc(r.sideLabel)}</span><span class="trend-turn-name">${esc(r.name)}</span><span class="trend-turn-detail">${esc(r.detail)}</span><span class="trend-turn-rule">${esc(r.rule)}</span></li>`).join('')}
+                </ul>` : ''}${view.top ? `
+                <h4 class="trend-turn-subtitle">${esc(view.top.title)}</h4>
                 ${list(view.top.rows)}` : ''}${view.scenarios ? `
                 <h4 class="trend-turn-subtitle">${esc(view.scenarios.headline)}<small> · ${esc(view.scenarios.scores)}</small></h4>
                 <div class="bear-compare"><table>
@@ -254,7 +260,7 @@ export async function initBottomSignal(url: string): Promise<void> {
                         <tr><th>${esc(r.name)}</th><td>${esc(r.now)}</td>${r.past.map((p) => `<td${p.near ? ' class="is-near"' : ''}>${esc(p.value)}</td>`).join('')}</tr>`).join('')}
                     </tbody>
                 </table></div>
-                <p class="trend-turn-missing">${esc(view.scenarios.note)}</p>` : ''}`;
+                <p class="trend-turn-missing">${esc(view.scenarios.note)}</p>` : ''}</details>`;
             root.removeAttribute('aria-busy');
         };
         render();

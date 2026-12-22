@@ -105,16 +105,6 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 
 			<div id="foreign-flow-strip" class="foreign-flow-strip" role="status" hidden><span class="foreign-flow-badge"></span><span class="foreign-flow-text"></span></div>
 
-			<HomeFeatureWall />
-
-			<section id="trend-turn" class="trend-turn" aria-live="polite" aria-busy="true" aria-label="多空轉折">
-				<div class="trend-turn-loading"><span class="spinner" aria-hidden="true"></span><span data-i18n="home.trendTurnLoading">多空轉折載入中…</span></div>
-			</section>
-
-			<section id="bottom-signal" class="trend-turn" aria-live="polite" aria-busy="true" aria-label="Bear-market bottom signal">
-				<div class="trend-turn-loading"><span class="spinner" aria-hidden="true"></span><span data-i18n="home.bottomSignalLoading">空頭見底訊號載入中…</span></div>
-			</section>
-
 			<header class="hero stack hero-layout">
 				<div class="hero-main">
 					<div class="hero-header">
@@ -145,6 +135,34 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<a href="#market-reports" data-report-owner-only hidden data-i18n="home.heroUpload">上傳報告</a>
 						</div>
 					</div>
+					<section class="home-today" aria-labelledby="home-today-title">
+						<h2 id="home-today-title">今日訊號</h2>
+			<section id="trend-turn" class="trend-turn" aria-live="polite" aria-busy="true" aria-label="多空轉折">
+				<div class="trend-turn-loading"><span class="spinner" aria-hidden="true"></span><span data-i18n="home.trendTurnLoading">多空轉折載入中…</span></div>
+			</section>
+
+			<section id="bottom-signal" class="trend-turn" aria-live="polite" aria-busy="true" aria-label="Bear-market bottom signal">
+				<div class="trend-turn-loading"><span class="spinner" aria-hidden="true"></span><span data-i18n="home.bottomSignalLoading">空頭見底訊號載入中…</span></div>
+			</section>
+					</section>
+					<section class="home-zone" id="zone-briefing" aria-labelledby="zone-briefing-title">
+						<header class="home-zone-head"><h3 id="zone-briefing-title" class="home-zone-title" data-i18n="home.zoneBriefing">每日精讀與公司事件</h3></header>
+					<section class="market-ai-panel" aria-labelledby="home-daily-maya-title">
+						<div class="macro-commentary-heading"><h3 id="home-daily-maya-title">主播每日精讀</h3><a href={`${import.meta.env.BASE_URL}learn`}>前往市場快報</a></div>
+						<div id="home-daily-maya" aria-live="polite"><p class="market-updated">載入最新已審核精讀…</p></div>
+					</section>
+						<div class="home-briefing-row">
+						<div class="hero-podcast">
+							<iframe data-testid="embed-iframe" title="Birch Investments 每日市場精讀 Spotify Podcast" src="https://open.spotify.com/embed/show/6c674Xq9as5ugqva8aqimV" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+						</div>
+						<section id="market-company-events" class="market-company-events hero-events" aria-labelledby="market-company-events-title">
+							<div class="market-company-events-heading"><div><h4 id="market-company-events-title" data-i18n="home.marketEventsTitle">Recent company events</h4><p data-i18n="home.marketEventsDescription">Official revenue and financial report releases, plus upcoming investor conferences.</p></div><span id="market-company-events-updated" class="market-updated" aria-live="polite" data-i18n="home.marketEventsLoading">Loading events…</span></div>
+							<p class="market-company-events-sources">Sources: <a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE OpenAPI</a> &middot; <a href="https://mops.twse.com.tw/mops/" target="_blank" rel="noopener noreferrer">MOPS</a> &middot; <a href="https://irplatform.tdcc.com.tw/ir/event/list?lang=zh" target="_blank" rel="noopener noreferrer">TDCC IR Platform</a></p>
+							<div class="market-company-events-scroll"><table class="market-company-events-table"><thead><tr><th scope="col" data-i18n="home.marketEventsDate">Date</th><th scope="col" data-i18n="home.marketEventsType">Event</th><th scope="col" data-i18n="home.marketEventsInstrument">Instrument</th><th scope="col" data-i18n="home.marketEventsPeriod">Period</th></tr></thead><tbody id="market-company-events-rows"><tr><td colspan="4" class="market-updated"><span data-i18n="home.marketEventsLoadingRows">Loading selected holdings’ events…</span></td></tr></tbody></table></div>
+						</section>
+						</div>
+					</section>
+					<HomeFeatureWall />
 					{ranking.length > 0 &&
 					<section class="home-topic-ranking" aria-labelledby="home-topic-ranking-title">
 						<div class="home-topic-ranking-head"><h2 id="home-topic-ranking-title" data-i18n="home.topicRankingTitle">研究主題排行</h2><p data-i18n="home.topicRankingNote">依主張數排序。加權順風為報告中順風主張占順逆風主張的比例，不含技術面。從去年財年首份年報日起計算，每早 90 天權重減半。點選主題可篩選下方報告。</p></div>
@@ -177,7 +195,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<p class="market-overview-note" data-i18n="home.marketOverviewNote">Refreshed every 10 minutes</p>
 						</div>
 						<section class="home-zone" id="zone-reports" aria-labelledby="zone-reports-title">
-							<header class="home-zone-head"><h3 id="zone-reports-title" class="home-zone-title" data-i18n="home.zoneReports">研究報告</h3></header>
+							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-reports-title" class="home-zone-title" data-i18n="home.zoneReports">研究報告</h3>{!view && <><span class="home-fold-note">供應鏈圖與可核對原文的主張</span><a href="/reports/">開啟完整頁面</a></>}</summary>
 						{view !== 'reports' && <SemiconductorBenchmark />}
 <section id="market-reports" class="market-reports" aria-labelledby="market-reports-title">
 						<div class="market-reports-heading"><div><h4 id="market-reports-title">研究報告</h4><p data-i18n="home.reportJourney">搜尋報告，展開主張並核對原文。</p>{view === 'reports' && <a href="#benchmark-overview" data-i18n="home.productExplore">探索研究圖</a>}</div><span id="market-reports-status" class="market-updated" role="status" aria-live="polite">載入報告中…</span></div>
@@ -195,14 +213,16 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 									<input id="market-report-search" type="search" autocomplete="off" placeholder="搜尋標題、來源或報告主張" />
 								</label>
 								<div id="market-report-list" data-report-preview={view ? undefined : 6} class="market-report-list" aria-live="polite"></div>
+								{view && <button type="button" id="market-report-more" class="market-report-more" hidden>顯示更多報告</button>}
                                 {!view && <a id="home-all-reports" href="/reports/#market-reports" data-i18n="home.allReportsLink">查看完整報告清單</a>}
 							</div>
 						</div>
 					</section>
 						{view === 'reports' && <SemiconductorBenchmark />}
+						</details>
 						</section>
 						<section class="home-zone" id="zone-macro" aria-labelledby="zone-macro-title" >
-							<header class="home-zone-head"><h3 id="zone-macro-title" class="home-zone-title" data-i18n="home.zoneMacro">總體經濟</h3></header>
+							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-macro-title" class="home-zone-title" data-i18n="home.zoneMacro">總體經濟</h3>{!view && <><span class="home-fold-note">利率、通膨、資金與傳導邏輯</span><a href="/macro/">開啟完整頁面</a></>}</summary>
 						<section id="macro-dashboard" class="macro-dashboard" data-macro-view="chains" data-macro-preview={view ? undefined : true} aria-labelledby="macro-dashboard-title" aria-live="polite">
 							<div class="macro-dashboard-heading"><div><h4 id="macro-dashboard-title" data-i18n="home.macroTitle">Key macro data · U.S., Taiwan and more</h4><p data-i18n="home.macroDescription">Labor, inflation, rates, consumption, trade and FX for the U.S., Taiwan and other major economies, with upcoming release reminders.</p></div><span id="macro-dashboard-status" class="market-updated" data-i18n="home.macroLoading">Loading macro data…</span></div>
 							{!view && <HomeMacroChain href="/macro/#macro-chains" />}
@@ -267,9 +287,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<p class="macro-source-note"><span data-i18n="home.macroSources">Sources</span>: <a href="https://www.bls.gov/developers/" target="_blank" rel="noopener noreferrer">BLS</a> · <a href="https://fred.stlouisfed.org/docs/api/fred/" target="_blank" rel="noopener noreferrer">FRED</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">Federal Reserve</a> · <a href="https://www.financecalendar.com/api/" target="_blank" rel="noopener noreferrer">Finance Calendar</a></p>
                             </>}
 						</section>
+						</details>
 						</section>
 						<section class="home-zone" id="zone-stocks" aria-labelledby="zone-stocks-title">
-							<header class="home-zone-head"><h3 id="zone-stocks-title" class="home-zone-title" data-i18n="home.zoneStocks">股票</h3></header>
+							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-stocks-title" class="home-zone-title" data-i18n="home.zoneStocks">股票</h3>{!view && <><span class="home-fold-note">持股、報價與個股分析</span><a href="/stocks/">開啟完整頁面</a></>}</summary>
 							{view === 'stocks' && <div class="home-product-actions"><button type="button" data-site-search-trigger aria-haspopup="dialog" aria-controls="site-search" data-i18n="home.stockJourney">搜尋公司或代號</button></div>}
 						<div class="market-overview-grid">
 							<div class="market-instrument-layout">
@@ -403,6 +424,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							</section>
 							</div>
 						</div>
+						</details>
 						</section>
 						<section class="home-zone" id="zone-account" aria-labelledby="zone-account-title" data-account-only hidden>
 							<header class="home-zone-head"><h3 id="zone-account-title" class="home-zone-title" data-i18n="home.zoneAccount">帳戶</h3></header>
@@ -545,7 +567,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 					</section>
 						</section>
 						<section class="home-zone" id="zone-other" aria-labelledby="zone-other-title">
-							<header class="home-zone-head"><h3 id="zone-other-title" class="home-zone-title" data-i18n="home.zoneOther">其他資訊</h3></header>
+							<details class="home-fold"><summary class="home-zone-head"><h3 id="zone-other-title" class="home-zone-title" data-i18n="home.zoneOther">其他資訊</h3><span class="home-fold-note">資料用量與持股籌碼摘要</span></summary>
 							<div class="home-other-info">
 							<section id="market-usage-section" class="market-usage-section market-usage-section--compact" aria-live="polite">
 								<div class="market-quote-heading"><div><h5 class="section-title" data-i18n="home.marketUsageTitle">Usage</h5></div><span id="market-usage-status" class="market-status">Loading</span></div>
@@ -558,25 +580,16 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						<MarketBrief brief={marketBrief} />
 					</details>
 							</div>
+						</details>
 						</section>
 					</section>
-					<section class="home-zone" id="zone-briefing" aria-labelledby="zone-briefing-title">
-						<header class="home-zone-head"><h3 id="zone-briefing-title" class="home-zone-title" data-i18n="home.zoneBriefing">每日精讀與公司事件</h3></header>
-					<section class="market-ai-panel" aria-labelledby="home-daily-maya-title">
-						<div class="macro-commentary-heading"><h3 id="home-daily-maya-title">主播每日精讀</h3><a href={`${import.meta.env.BASE_URL}learn`}>前往市場快報</a></div>
-						<div id="home-daily-maya" aria-live="polite"><p class="market-updated">載入最新已審核精讀…</p></div>
-					</section>
-						<div class="home-briefing-row">
-						<div class="hero-podcast">
-							<iframe data-testid="embed-iframe" title="Birch Investments 每日市場精讀 Spotify Podcast" src="https://open.spotify.com/embed/show/6c674Xq9as5ugqva8aqimV" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-						</div>
-						<section id="market-company-events" class="market-company-events hero-events" aria-labelledby="market-company-events-title">
-							<div class="market-company-events-heading"><div><h4 id="market-company-events-title" data-i18n="home.marketEventsTitle">Recent company events</h4><p data-i18n="home.marketEventsDescription">Official revenue and financial report releases, plus upcoming investor conferences.</p></div><span id="market-company-events-updated" class="market-updated" aria-live="polite" data-i18n="home.marketEventsLoading">Loading events…</span></div>
-							<p class="market-company-events-sources">Sources: <a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE OpenAPI</a> &middot; <a href="https://mops.twse.com.tw/mops/" target="_blank" rel="noopener noreferrer">MOPS</a> &middot; <a href="https://irplatform.tdcc.com.tw/ir/event/list?lang=zh" target="_blank" rel="noopener noreferrer">TDCC IR Platform</a></p>
-							<div class="market-company-events-scroll"><table class="market-company-events-table"><thead><tr><th scope="col" data-i18n="home.marketEventsDate">Date</th><th scope="col" data-i18n="home.marketEventsType">Event</th><th scope="col" data-i18n="home.marketEventsInstrument">Instrument</th><th scope="col" data-i18n="home.marketEventsPeriod">Period</th></tr></thead><tbody id="market-company-events-rows"><tr><td colspan="4" class="market-updated"><span data-i18n="home.marketEventsLoadingRows">Loading selected holdings’ events…</span></td></tr></tbody></table></div>
-						</section>
-						</div>
-					</section>
+				</div>
+
+			</header>
+
+			<HealthRecord />
+
+			<details class="home-fold home-fold--about"><summary class="home-zone-head"><h2 class="home-zone-title">關於這個產品</h2><span class="home-fold-note">運作方式、資料保護、開源專案與維護經驗</span></summary>
 					<section class="home-product-intro" aria-labelledby="home-workflow-title">
 						<h2 id="home-workflow-title" data-i18n="home.productWorkflow">公開報告匯成證據，發掘最新標的與技術，建立研究圖</h2>
 						<div class="home-product-steps">
@@ -598,8 +611,6 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						</div>
 					</section>
 
-				</div>
-
 				<section class="home-zone home-zone--operations" id="zone-operations" aria-labelledby="zone-operations-title"><header class="home-zone-head"><h3 id="zone-operations-title" class="home-zone-title" data-i18n="home.zoneOperations">產品運作</h3></header>
 				<div class="ai-usage-home-section ai-usage-home-section--fullwidth">
 					<details class="home-transparency"><summary data-i18n="home.operationsTitle">產品運作資訊 · AI 使用紀錄</summary><AiTokenUsageDashboard client:visible /></details>
@@ -607,11 +618,9 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 					<HomeTrafficSecurity />
 				</div>
 				</section>
-			</header>
-
 			<OpenSourceProjects />
 			<MaintainerExperience />
-			<HealthRecord />
+			</details>
 
 		</div>
 
@@ -648,6 +657,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 		<HomeContact />
 	</div>
 	<script src="../scripts/index.ts"></script>
+	<script>
+		import { initFolds } from '../scripts/home/fold';
+		document.addEventListener('astro:page-load', initFolds);
+	</script>
 </BaseLayout>
 
 <script>
@@ -671,7 +684,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 				if (block.kind === 'paragraph') node.style.whiteSpace = 'pre-line';
 				return node;
 			});
-			root.append(...(title ? [heading] : []), date, ...body);
+			const more = document.createElement('details'); more.className = 'home-more';
+			const summary = document.createElement('summary'); summary.textContent = '閱讀全文';
+			more.append(summary, ...body.slice(2));
+			root.append(...(title ? [heading] : []), date, ...body.slice(0, 2), ...(body.length > 2 ? [more] : []));
 		}).catch(() => { if (root) root.textContent = '每日精讀暫時無法載入。'; });
 </script>
 

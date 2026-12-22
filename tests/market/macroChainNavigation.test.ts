@@ -34,6 +34,20 @@ describe('compact independent macro chains', () => {
     expect(rows[4].querySelectorAll('.macro-chain-cell')).toHaveLength(3);
   });
 
+  it('folds each chain to one line with how its indicators lean, and keeps it open across redraws', () => {
+    const root = document.createElement('div'); document.body.replaceChildren(root);
+    const id = (graph as MacroGraph).nodes.find(node => node.row === 'korea')!.id.toUpperCase();
+    const draw = () => renderMacroChains(root, { graph: graph as MacroGraph, zh: true, analyses: new Map([[id, { code: id, content: '【判讀】順風\n內容' }]]), chart: () => null });
+    draw();
+    const row = () => root.querySelector<HTMLElement>('[data-chain="korea"]')!;
+    expect(row().querySelector('.macro-chain-lean')?.textContent).toBe('順風 1');
+    expect(row().querySelector<HTMLElement>('.macro-chains-scroll')!.hidden).toBe(true);
+    row().querySelector<HTMLButtonElement>('[data-chain-toggle]')!.click();
+    draw();
+    expect(row().querySelector<HTMLElement>('.macro-chains-scroll')!.hidden).toBe(false);
+    row().querySelector<HTMLButtonElement>('[data-chain-toggle]')!.click();
+  });
+
   it('moves 01 alone and provides a direct jump to a distant indicator', () => {
     const root = document.createElement('div'); document.body.replaceChildren(root);
     const { drawEdges } = renderMacroChains(root, { graph: graph as MacroGraph, zh: true, analyses: new Map(), chart: () => null });

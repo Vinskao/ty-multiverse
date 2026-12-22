@@ -27,10 +27,10 @@ it('reveals each run as a card and loads maps only near the viewport', async () 
   expect(map.destroy).toHaveBeenCalledTimes(1);
 });
 
-it('keeps the activity section outside the skills disclosure and after the maintainer section', () => {
+it('keeps the activity section outside the skills disclosure and before the folded product story', () => {
   const home = readFileSync('src/pages/index.astro', 'utf8');
   const maintainer = readFileSync('src/components/MaintainerExperience.astro', 'utf8');
-  expect(home.indexOf('<HealthRecord />')).toBeGreaterThan(home.indexOf('<MaintainerExperience />'));
+  expect(home.indexOf('<HealthRecord />')).toBeLessThan(home.indexOf('home-fold--about'));
   expect(maintainer).not.toContain('<HealthRecord />');
 });
 

@@ -55,7 +55,8 @@ describe('home page zones', () => {
     const events = document.getElementById('market-company-events')!;
     expect(events.closest('.home-briefing-row')).not.toBeNull();
     expect(events.closest('#market-overview')).toBeNull();
-    expect(document.getElementById('market-overview')!.compareDocumentPosition(briefing) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 2026-12-23: what happened today comes before the folded report, macro and stock areas.
+    expect(briefing.compareDocumentPosition(document.getElementById('market-overview')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(briefing.compareDocumentPosition(document.querySelector('.home-product-intro')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

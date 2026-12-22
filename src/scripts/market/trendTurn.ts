@@ -39,6 +39,7 @@ export interface TrendTurnView {
   rows: { side: Side; sideLabel: string; name: string; detail: string; rule: string }[];
   night: { text: string; note: string; up: boolean } | null;
   missing: string;
+  moreLabel: string;
   marketsTitle: string;
   modeLabels: { numbers: string; chart: string };
   markets: { side: Side; sideLabel: string; name: string; close: string; order: string; chart: { close: number; marks: { label: string; pos: number; above: boolean }[] }; lines: { label: string; level: string; distance: string; above: boolean }[] }[];
@@ -120,6 +121,7 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
         return { label: zh ? a.label : AVERAGE_EN[w], level: points(a.level), distance: `${a.distancePct > 0 ? '+' : ''}${a.distancePct.toFixed(1)}%`, above: a.above };
       }),
     })),
+    moreLabel: zh ? '看判斷依據' : 'See the evidence',
     missing: data.missing?.length ? (zh ? `未判斷：${data.missing.join('、')}` : 'Not judged: stock breadth, candlestick patterns') : '',
   };
 }
@@ -127,6 +129,7 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
 export function renderTrendTurn(root: HTMLElement, view: TrendTurnView, mode: MarketsMode = 'numbers') {
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
   root.dataset.state = view.state;
+  const open = root.querySelector('details.signal-more')?.hasAttribute('open') ? ' open' : '';  // survives the 5-minute refresh
   root.innerHTML = `
     <div class="trend-turn-head">
       <span class="trend-turn-badge">${esc(view.badge)}</span>
@@ -134,6 +137,7 @@ export function renderTrendTurn(root: HTMLElement, view: TrendTurnView, mode: Ma
       <span class="trend-turn-asof">${esc(view.asOf)}</span>
     </div>
     ${view.night ? `<p class="trend-turn-night ${view.night.up ? 'is-up' : 'is-down'}"><strong>${esc(view.night.text)}</strong><span>${esc(view.night.note)}</span></p>` : ''}
+    <details class="signal-more"${open}><summary>${esc(view.moreLabel)}</summary>
     <ul class="trend-turn-levels">${view.levels.map((l) => `
       <li class="${l.above ? 'is-above' : 'is-below'}${l.key ? ' is-key' : ''}"><span>${esc(l.label)}</span><strong>${esc(l.level)}</strong>${l.distance ? `<em>${esc(l.distance)}</em>` : ''}</li>`).join('')}
     </ul>
@@ -145,7 +149,7 @@ export function renderTrendTurn(root: HTMLElement, view: TrendTurnView, mode: Ma
     <ul class="trend-turn-markets">${view.markets.map((m) => `
       <li data-side="${m.side}"><span class="trend-turn-side">${esc(m.sideLabel)}</span><span class="trend-turn-name">${esc(m.name)}</span><span class="trend-turn-close">${esc(m.close)}</span><span class="trend-turn-order">${esc(m.order)}</span>${mode === 'chart' ? chartHtml(m, esc) : `<span class="trend-turn-lines">${m.lines.map((l) => `<span class="${l.above ? 'is-above' : 'is-below'}">${esc(l.label)} ${esc(l.level)} <em>${esc(l.distance)}</em></span>`).join('')}</span>`}</li>`).join('')}
     </ul>` : ''}
-    ${view.missing ? `<p class="trend-turn-missing">${esc(view.missing)}</p>` : ''}`;
+    ${view.missing ? `<p class="trend-turn-missing">${esc(view.missing)}</p>` : ''}</details>`;
 }
 
 function chartHtml(m: TrendTurnView['markets'][number], esc: (t: string) => string) {

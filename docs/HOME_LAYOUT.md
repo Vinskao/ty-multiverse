@@ -96,3 +96,25 @@ Benchmark 區塊開頭寫明研究路線三步：Benchmark（建立產業基準�
 首頁「主播每日精讀」原本把朗讀稿（只有逗號與句號、沒有分段）整塊放進一個段落，很難讀。現在 `dailyReadingBlocks`（`src/scripts/home/dailyReading.ts`）優先用 API 的 `reading` 閱讀版：空行分段、單獨一行的 `## 小標` 變成小標題；舊稿沒有閱讀版時，把朗讀稿每三句切成一段。語音仍只用 `content`。兩版的來源、檢查與流程圖見 maya-sawa `docs/DAILY_MAYA_BRIEF.md`「朗讀稿與閱讀版分開」。
 
 開發方法：先在 `tests/home/dailyReading.test.ts` 寫閱讀版切塊、舊稿切段（切完接回去等於原文）與首頁接線三個測試，確認紅再實作；文字一律用 `textContent` 放進節點，不解析 HTML。測試：`node node_modules/vitest/vitest.mjs run tests/home/dailyReading.test.ts`。
+
+## 先看結論的首頁與子頁（2026-12-23）
+
+原本首頁長約 19,000 像素，報告、總體、個股三頁的內容又整份重複放在首頁。現在首屏只回答「這是什麼、今天要看什麼、去哪裡」，其餘收成一列，內容都保留。
+
+```mermaid
+flowchart TD
+    A[標題與搜尋] --> B[今日訊號：一行結論，依據收合]
+    B --> C[每日精讀前段與公司事件]
+    C --> D[探索功能]
+    D --> E[研究主題排行]
+    E --> F[報告／總體／股票／其他：各一列，可展開或開完整頁面]
+    F --> G[創辦人活力指數]
+    G --> H[關於這個產品：收合]
+```
+
+- 收合用原生 `<details class="home-fold">`；同一份 `index.astro` 在 `/reports/`、`/macro/`、`/stocks/` 會自動展開。
+- 頁內連結、研究主題或搜尋要跳進收合區時，`src/scripts/home/fold.ts` 先展開再捲動。
+- 報告頁一次列 12 份，有主張可讀的先列；子頁不再「卡片包卡片包卡片」。
+- 總體頁先看「收斂」結論，六條邏輯鏈各收成一列並顯示順風／中性／逆風數量。
+
+開發方法：先用無頭瀏覽器量每個區塊高度找出太長的來源，再改；順序與收合由 `tests/home/homeFold.test.ts`、`tests/home/zones.test.ts`、`tests/market/macroChainNavigation.test.ts` 鎖住；完成前跑 `node scripts/ui-audit.mjs`。

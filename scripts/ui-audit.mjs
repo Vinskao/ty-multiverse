@@ -5,7 +5,8 @@ import { existsSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
 const [site = 'https://tymultiverse.cc', ...paths] = process.argv.slice(2);
-const pages = paths.length ? paths : ['/', '/reports/', '/macro/', '/stocks/', '/about/?lang=zh', '/work/', '/learn/', '/ai-usage/', '/contact/'];
+// Git Bash rewrites /reports/ to C:/Program Files/Git/reports/ before node sees it.
+const pages = paths.length ? paths.map((path) => '/' + path.replace(/^[A-Za-z]:\/.*?\/Git\/?/, '').replace(/^\//, '')) : ['/', '/reports/', '/macro/', '/stocks/', '/about/?lang=zh', '/work/', '/learn/', '/ai-usage/', '/contact/'];
 const chrome = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find((p) => p && existsSync(p));
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true });
 
@@ -42,7 +43,8 @@ async function check({ label, w, h, path }) {
     const context = await browser.createBrowserContext();
     const page = await context.newPage();
     await page.setViewport({ width: w, height: h });
-    await page.goto(site + path, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+    const response = await page.goto(site + path, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => null);
+    if (!response?.ok()) { total += 1; console.log(`${label} ${path}: NOT CHECKED (${response?.status() ?? 'no response'})`); await context.close(); return; }
     await new Promise((r) => setTimeout(r, 4500));
     const found = await page.evaluate(inspect).catch((error) => [`could not inspect: ${error.message.slice(0, 80)}`]);
     total += found.length;
