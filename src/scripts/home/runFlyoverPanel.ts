@@ -9,7 +9,7 @@ export type FlyoverDeps = {
   lang: () => Lang;
   onLang: (callback: () => void) => void;
   map: (container: HTMLElement, route: RunRoute, zh: boolean) => Promise<FlyoverMap>;
-  /** The visitor asked for less motion: show the route, but do not start the replay. */
+  /** Retained for existing callers; static maps require no motion setting. */
   calm: () => boolean;
 };
 const appLang = () => (window as any).AppLang;
@@ -17,14 +17,18 @@ const defaults: FlyoverDeps = {
   fetch: (...args) => fetch(...args),
   lang: () => (appLang()?.get() === 'zh' ? 'zh' : 'en'),
   onLang: callback => { appLang()?.onChange(callback); },
-  // The map code is only downloaded when a route is opened.
+  // The map code is only downloaded when the first card comes into view.
   map: async (container, route, zh) => (await import('./runFlyoverMap')).createFlyoverMap(container, route.segments, zh),
   calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
-const REPLAY_MS = 45000;
-const SPEEDS = [1, 2, 4];
 
-/** Without WebGL: the same replay on a flat drawing. */
+const duration = (seconds: number) => {
+  const whole = Math.round(seconds);
+  const [h, m, s] = [Math.floor(whole / 3600), Math.floor((whole % 3600) / 60), whole % 60];
+  return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(s).padStart(2, '0')}`;
+};
+
+/** Without WebGL: draw the same route on a flat surface. */
 function flatMap(container: HTMLElement, route: RunRoute): FlyoverMap {
   const ns = 'http://www.w3.org/2000/svg';
   const project = flatProjection(route.segments, 400, 40);
@@ -55,205 +59,204 @@ function flatMap(container: HTMLElement, route: RunRoute): FlyoverMap {
   };
 }
 
-/** Wires the collapsed "route replay" block. Nothing is requested before it is opened, and closing it frees the map. */
+type Card = { el: HTMLElement; open: () => Promise<void>; close: () => void; relabel: () => void };
+
+/**
+ * One card per run on the home page. The list is requested on load; a card's route and map only when the card
+ * comes into view, and the map is freed again when it leaves, so a long list never holds many WebGL contexts.
+ */
 export function initRunFlyover(root: ParentNode = document, base: string = import.meta.env.PUBLIC_TYMB_URL, deps: FlyoverDeps = defaults): void {
-  const box = root.querySelector<HTMLDetailsElement>('[data-run-flyover]');
+  const box = root.querySelector<HTMLElement>('[data-run-flyover]');
   if (!box || !base || box.dataset.bound) return;
   box.dataset.bound = 'true';
-  const part = <T extends HTMLElement = HTMLElement>(name: string) => box.querySelector<T>(`[data-rf-${name}]`)!;
-  const status = part('status');
-  const stage = part('stage');
-  const canvas = part('map');
-  const controls = part('controls');
-  const pick = part<HTMLSelectElement>('pick');
-  const play = part<HTMLButtonElement>('play');
-  const speed = part<HTMLButtonElement>('speed');
-  const seek = part<HTMLInputElement>('seek');
-  const stats = part('stats');
-
-  let runs: RouteSummary[] = [];
-  let selected = '';
-  let route: RunRoute | null = null;
-  let map: FlyoverMap | null = null;
-  let progress = 0;
-  let playing = false;
-  let rate = SPEEDS[0];
-  let frame = 0;
-  let last = 0;
-  let onScreen = true;
-  /** Changes on every opening, closing and choice, so a late answer for an earlier run is dropped. */
-  let ticket = 0;
-  let message: 'loading' | 'empty' | 'failed' | 'flat' | '' = '';
+  const status = box.querySelector<HTMLElement>('[data-rf-status]')!;
+  const list = box.querySelector<HTMLElement>('[data-rf-cards]')!;
   const t = (zh: string, en: string) => (deps.lang() === 'zh' ? zh : en);
+  const cards = new Map<Element, Card>();
+  let listMessage: 'loading' | 'empty' | 'failed' | '' = 'loading';
+  let disposed = false;
 
-  const label = () => {
-    status.textContent = {
-      '': '',
-      loading: t('載入路線中…', 'Loading the route…'),
-      empty: t('還沒有可以回放的路線。', 'No route to replay yet.'),
-      failed: t('路線暫時無法載入，請收合後再展開。', 'The route could not be loaded. Close and reopen this section.'),
-      flat: t('這個瀏覽器無法顯示 3D 地圖，改用平面路線。', 'The 3D map is not available here, so the route is drawn flat.'),
-    }[message];
-    status.hidden = !message;
-    status.setAttribute('aria-busy', String(message === 'loading'));
-    part('pick-label').textContent = t('選擇跑步', 'Choose a run');
-    play.textContent = playing ? t('暫停', 'Pause') : progress >= 1 ? t('重播', 'Replay') : t('播放', 'Play');
-    speed.textContent = `${rate}×`;
-    speed.setAttribute('aria-label', t(`播放速度 ${rate} 倍`, `Playback speed ${rate}×`));
-    seek.setAttribute('aria-label', t('播放進度', 'Replay position'));
-    canvas.setAttribute('aria-label', t('跑步路線地圖', 'Map of the run'));
-    for (const button of [play, speed, seek]) button.disabled = !route;
-  };
-
-  const numbers = () => {
-    if (!route) return;
-    const whole = !playing && (progress <= 0 || progress >= 1);
-    const now = momentAt(route.segments, progress);
-    const pace = whole ? route.seconds / route.km : now.paceS;
-    const height = whole ? route.ascentM : now.altitudeM;
-    const rows = [
-      [whole ? t('平均配速', 'Average pace') : t('配速', 'Pace'), pace === null || !Number.isFinite(pace) ? '—' : formatSplitPace(pace), t('/公里', '/km')],
-      [whole ? t('爬升', 'Climb') : t('海拔', 'Elevation'), height === null ? '—' : String(Math.round(height)), t('公尺', 'm')],
-      [whole ? t('總距離', 'Distance') : t('距離', 'Distance'), (whole ? route.km : now.distanceM / 1000).toFixed(1), t('公里', 'km')],
-    ];
-    stats.replaceChildren(...rows.map(texts => {
-      const item = document.createElement('div');
-      texts.forEach((text, i) => {
-        const el = document.createElement(i ? 'dd' : 'dt');
-        el.textContent = text;
-        item.append(el);
-      });
-      return item;
-    }));
-  };
-
-  const draw = (follow: boolean) => {
-    if (!route) return;
-    map?.show(momentAt(route.segments, progress), follow);
-    seek.value = String(Math.round(progress * 1000));
-    numbers();
-  };
-  const stop = () => {
-    playing = false;
-    cancelAnimationFrame(frame);
-  };
-  const tick = (now: number) => {
-    if (!playing) return;
-    // A map scrolled out of view waits instead of draining the battery (a hidden tab gets no frames at all).
-    if (onScreen) {
-      progress = Math.min(1, progress + (Math.min(100, now - last) * rate) / REPLAY_MS);
-      if (progress >= 1) stop();
-      draw(playing);
-      if (!playing) {
-        map?.overview();
-        label();
-        return;
-      }
-    }
-    last = now;
-    frame = requestAnimationFrame(tick);
-  };
-  const start = () => {
-    if (!route || playing) return;
-    if (progress >= 1) progress = 0;
-    playing = true;
-    last = performance.now();
-    draw(false);
-    frame = requestAnimationFrame(tick);
-    label();
-  };
-
-  const close = () => {
-    ticket++;
-    stop();
-    map?.destroy();
-    map = null;
-    route = null;
-    progress = 0;
-    message = '';
-    stage.hidden = true;
-  };
   const get = async (path: string) => {
     const response = await deps.fetch(`${base}/health-data/${path}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return (await response.json()).data;
   };
-  /** Runs one loading step; a failure is shown unless something newer has replaced it. */
-  const load = async (work: (current: () => boolean) => Promise<void>) => {
-    close();
-    const mine = ticket;
-    const current = () => mine === ticket;
-    message = 'loading';
-    label();
-    try {
-      await work(current);
-    } catch (error) {
-      if (!current()) return;
-      console.warn('Run route failed', error);
-      close();
-      message = 'failed';
-      label();
-      return;
-    }
-    if (current()) label();
-  };
-  const showRun = async (current: () => boolean) => {
-    const loaded = await get(`routes/${selected}`);
-    if (!current()) return;
-    if (!validRoute(loaded)) throw new Error('Unreadable route');
-    stage.hidden = false;
-    let made: FlyoverMap;
-    let flat = false;
-    try {
-      made = await deps.map(canvas, loaded, deps.lang() === 'zh');
-    } catch (error) {
-      if (!current()) return;
-      console.warn('3D map unavailable', error);
-      flat = true;
-      made = flatMap(canvas, loaded);
-    }
-    if (!current()) { made.destroy(); return; }
-    route = loaded;
-    map = made;
-    message = flat ? 'flat' : '';
-    draw(false);
-    if (!deps.calm()) start();
-  };
-  const open = () => load(async current => {
-    const list = await get('routes') as RouteSummary[];
-    if (!current()) return;
-    runs = list;
-    controls.hidden = !runs.length;
-    if (!runs.length) { message = 'empty'; return; }
-    selected = runs[0].id;
-    pick.replaceChildren(...runs.map(run => {
-      const option = document.createElement('option');
-      option.value = run.id;
-      option.textContent = `${run.day} · ${formatNumber(run.km, 'decimal')} km`;
-      return option;
-    }));
-    pick.value = selected;
-    await showRun(current);
-  });
 
-  box.addEventListener('toggle', () => {
-    if (box.open) void open();
-    else close();
-  });
-  pick.addEventListener('change', () => { selected = pick.value; void load(showRun); });
-  play.addEventListener('click', () => {
-    if (!playing) { start(); return; }
-    stop();
+  const makeCard = (run: RouteSummary): Card => {
+    const el = document.createElement('article');
+    el.className = 'rf-card';
+    el.setAttribute('data-rf-card', run.id);
+    const el$ = <T extends HTMLElement>(tag: string, className?: string, parent: HTMLElement = el) => {
+      const node = document.createElement(tag) as T;
+      if (className) node.className = className;
+      parent.append(node);
+      return node;
+    };
+    const heading = el$('div', 'rf-card-heading');
+    el$('h4', '', heading).textContent = run.day;
+    const summary = el$<HTMLTimeElement>('time', '', heading);
+    summary.dateTime = `PT${Math.round(run.seconds)}S`;
+    const note = el$('p', 'health-status rf-card-status');
+    note.hidden = true;
+    const stage = el$('div', 'rf-stage');
+    const canvas = el$('div', 'rf-map', stage);
+    canvas.setAttribute('role', 'group');
+    const stats = el$('dl', 'rf-stats', stage);
+
+    let route: RunRoute | null = null;
+    let map: FlyoverMap | null = null;
+    let progress = 1;
+    /** Changes on every opening and closing, so a late answer for a card that has left the screen is dropped. */
+    let ticket = 0;
+    let opening = false;
+    let message: 'loading' | 'failed' | 'flat' | '' = '';
+
+    const hasHeight = () => !!route?.segments.some(s => s.alt.some(a => a !== null));
+    const numbers = () => {
+      if (!route) { stats.replaceChildren(); return; }
+      const whole = true;
+      const now = momentAt(route.segments, progress);
+      const pace = whole ? route.seconds / route.km : now.paceS;
+      const height = whole ? route.ascentM : now.altitudeM;
+      const rows: string[][] = [[whole ? t('平均配速', 'Average pace') : t('配速', 'Pace'), pace === null || !Number.isFinite(pace) ? '—' : formatSplitPace(pace), t('/公里', '/km')]];
+      // A file without heights would show a dash all the way, so the column is left out.
+      if (height !== null && (whole || hasHeight())) rows.push([whole ? t('爬升', 'Climb') : t('海拔', 'Elevation'), String(Math.round(height)), t('公尺', 'm')]);
+      rows.push([whole ? t('總距離', 'Distance') : t('距離', 'Distance'), formatNumber(whole ? route.km : now.distanceM / 1000, 'decimal', { digits: 1 }), t('公里', 'km')]);
+      stats.style.setProperty('--rf-columns', String(rows.length));
+      stats.replaceChildren(...rows.map(texts => {
+        const item = document.createElement('div');
+        texts.forEach((text, i) => {
+          const part = document.createElement(i ? 'dd' : 'dt');
+          part.textContent = text;
+          item.append(part);
+        });
+        return item;
+      }));
+    };
+    const label = () => {
+      summary.textContent = `${formatNumber(run.km, 'decimal')} km · ${duration(run.seconds)}`;
+      note.textContent = { '': '', loading: t('載入路線中…', 'Loading the route…'), failed: t('路線暫時無法載入，捲動後會再試一次。', 'The route could not be loaded. Scroll away and back to retry.'),
+        flat: t('顯示簡化路線。', 'Showing a simplified route.') }[message];
+      note.hidden = !message;
+      note.setAttribute('aria-busy', String(message === 'loading'));
+      canvas.setAttribute('aria-label', t(`${run.day} 跑步路線地圖`, `Map of the run on ${run.day}`));
+    };
+
+    const draw = (follow: boolean) => {
+      if (!route) return;
+      map?.show(momentAt(route.segments, progress), follow);
+      numbers();
+    };
+    const close = () => {
+      ticket++;
+      opening = false;
+      map?.destroy();
+      map = null;
+      progress = 1;
+      message = '';
+      numbers();
+      label();
+    };
+    const open = async () => {
+      if (map || opening) return;
+      opening = true;
+      const mine = ++ticket;
+      message = 'loading';
+      label();
+      try {
+        if (!route) {
+          const loaded = await get(`routes/${encodeURIComponent(run.id)}`);
+          if (mine !== ticket) return;
+          if (!validRoute(loaded)) throw new Error('Unreadable route');
+          route = loaded;
+        }
+        let made: FlyoverMap;
+        let flat = false;
+        try {
+          made = await deps.map(canvas, route, deps.lang() === 'zh');
+        } catch (error) {
+          if (mine !== ticket) return;
+          console.warn('3D map unavailable', error);
+          flat = true;
+          made = flatMap(canvas, route);
+        }
+        if (mine !== ticket) { made.destroy(); return; }
+        map = made;
+        message = flat ? 'flat' : '';
+        // Show the whole route without playback.
+        progress = 1;
+        draw(false);
+        map.overview();
+      } catch (error) {
+        if (mine !== ticket) return;
+        console.warn('Run route failed', error);
+        message = 'failed';
+      } finally {
+        if (mine === ticket) { opening = false; label(); }
+      }
+    };
+
     label();
-    numbers();
-  });
-  speed.addEventListener('click', () => { rate = SPEEDS[(SPEEDS.indexOf(rate) + 1) % SPEEDS.length]; label(); });
-  seek.addEventListener('input', () => { stop(); progress = Number(seek.value) / 1000; draw(false); label(); });
-  if (typeof IntersectionObserver !== 'undefined') {
-    new IntersectionObserver(entries => { onScreen = entries[entries.length - 1].isIntersecting; }).observe(stage);
+    return { el, open, close, relabel: () => { label(); numbers(); } };
+  };
+
+  const label = () => {
+    status.textContent = { '': '', loading: t('載入跑步紀錄中…', 'Loading your runs…'), empty: t('還沒有路線紀錄。', 'No routes yet.'),
+      failed: t('路線清單暫時無法載入。', 'The list of routes could not be loaded.') }[listMessage];
+    status.hidden = !listMessage;
+    status.setAttribute('aria-busy', String(listMessage === 'loading'));
+  };
+
+  const seen = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const card = cards.get(entry.target);
+      if (!card) continue;
+      if (entry.isIntersecting) { card.el.classList.add('is-visible'); void card.open(); } else card.close();
+    }
+  }, { rootMargin: '120px 0px' });
+  const checkVisible = () => {
+    for (const card of cards.values()) {
+      const rect = card.el.getBoundingClientRect();
+      if (rect.bottom >= -120 && rect.top <= window.innerHeight + 120) {
+        card.el.classList.add('is-visible'); void card.open();
+      } else card.close();
+    }
+  };
+  if (!seen) {
+    window.addEventListener('scroll', checkVisible, { passive: true });
+    window.addEventListener('resize', checkVisible);
   }
-  document.addEventListener('astro:before-swap', close, { once: true });
-  deps.onLang(() => { label(); numbers(); });
+
+  const stopAll = () => {
+    disposed = true;
+    seen?.disconnect();
+    window.removeEventListener('scroll', checkVisible);
+    window.removeEventListener('resize', checkVisible);
+    cards.forEach(card => card.close());
+  };
+  document.addEventListener('astro:before-swap', stopAll, { once: true });
+  deps.onLang(() => { label(); cards.forEach(card => card.relabel()); });
   label();
-  if (box.open) void open();
+
+  void (async () => {
+    try {
+      const runs = await get('routes') as RouteSummary[];
+      if (disposed) return;
+      listMessage = runs.length ? '' : 'empty';
+      label();
+      for (const run of runs) {
+        const card = makeCard(run);
+        cards.set(card.el, card);
+        list.append(card.el);
+        seen?.observe(card.el);
+      }
+      // Older browsers use the same viewport check on scroll.
+      if (!seen) checkVisible();
+    } catch (error) {
+      if (disposed) return;
+      console.warn('Run routes unavailable', error);
+      listMessage = 'failed';
+      label();
+    }
+  })();
 }

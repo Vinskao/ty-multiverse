@@ -48,90 +48,71 @@ describe('route calculations', () => {
   });
 });
 
+type Seen = { target: Element; isIntersecting: boolean };
+
 const setup = (routes: RunRoute[], over: Partial<FlyoverDeps> = {}) => {
-  document.body.innerHTML = `<details data-run-flyover><p data-rf-status></p><div data-rf-controls hidden><span data-rf-pick-label></span><select data-rf-pick></select>
-    <button data-rf-play></button><button data-rf-speed></button><input type="range" max="1000" data-rf-seek></div>
-    <div data-rf-stage hidden><div data-rf-map></div><dl data-rf-stats></dl></div></details>`;
-  const map = { show: vi.fn(), overview: vi.fn(), destroy: vi.fn() };
+  document.body.innerHTML = '<section data-run-flyover><p data-rf-status></p><div data-rf-cards></div></section>';
+  const maps: { show: any; overview: any; destroy: any }[] = [];
   let lang: 'zh' | 'en' = 'zh';
   let changed = () => {};
-  const fetcher = vi.fn(async (url: string, _init?: unknown) => {
+  const fetcher = vi.fn(async (url: string) => {
     const id = url.split('/routes/')[1];
     return { ok: true, json: async () => ({ data: id ? routes.find(r => r.id === id) : routes.map(({ segments, ...rest }) => rest) }) };
   });
-  const makeMap = vi.fn(async () => map);
+  const makeMap = vi.fn(async () => {
+    const map = { show: vi.fn(), overview: vi.fn(), destroy: vi.fn() };
+    maps.push(map); return map;
+  });
   initRunFlyover(document, 'https://x/tymb', { fetch: fetcher as any, lang: () => lang, onLang: callback => { changed = callback; }, map: makeMap, calm: () => true, ...over });
-  const get = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-rf-${name}]`)!;
-  return { map, makeMap, fetcher, get, box: document.querySelector('details')!, english: () => { lang = 'en'; changed(); } };
-};
-const opened = async (routes: RunRoute[], over?: Partial<FlyoverDeps>) => {
-  const page = setup(routes, over);
-  page.box.open = true;
-  await vi.waitFor(() => expect(page.map.show).toHaveBeenCalled());
-  return page;
+  return { maps, makeMap, fetcher, english: () => { lang = 'en'; changed(); } };
 };
 
-describe('route replay panel', () => {
-  afterEach(() => { document.body.innerHTML = ''; vi.restoreAllMocks(); });
+describe('running cards', () => {
+  afterEach(() => { document.dispatchEvent(new Event('astro:before-swap')); document.body.innerHTML = ''; vi.restoreAllMocks(); });
   const two = [run('new', '2026-12-22'), run('old', '2026-12-14')];
-
-  it('requests nothing while collapsed, then opens the newest run', async () => {
+  it('shows every run in order with its own summary and changes language', async () => {
     const page = setup(two);
-    expect(page.fetcher).not.toHaveBeenCalled();
-    page.box.open = true;
-    await vi.waitFor(() => expect(page.map.show).toHaveBeenCalled());
-    expect(page.fetcher.mock.calls.map(call => call[0])).toEqual(['https://x/tymb/health-data/routes', 'https://x/tymb/health-data/routes/new']);
-    expect(page.get('stats').textContent).toContain('平均配速5:00');
-    expect(page.get('stats').textContent).toContain('爬升42');
+    await vi.waitFor(() => expect(page.maps).toHaveLength(2));
+    expect([...document.querySelectorAll('.rf-card h4')].map(x => x.textContent)).toEqual(['2026-12-22', '2026-12-14']);
+    expect(document.body.textContent).toContain('平均配速5:00');
+    expect(document.body.textContent).toContain('爬升42');
     page.english();
-    expect(page.get('stats').textContent).toContain('Average pace');
-    expect(page.get('play').textContent).toBe('Play');
+    expect(document.body.textContent).toContain('Average pace');
   });
-  it('lets any run be chosen and frees the previous map', async () => {
-    const page = await opened(two);
-    const pick = page.get<HTMLSelectElement>('pick');
-    expect([...pick.options].map(o => o.value)).toEqual(['new', 'old']);
-    pick.value = 'old';
-    pick.dispatchEvent(new Event('change'));
-    await vi.waitFor(() => expect(page.makeMap).toHaveBeenCalledTimes(2));
-    expect(page.fetcher).toHaveBeenLastCalledWith('https://x/tymb/health-data/routes/old', expect.anything());
-    expect(page.map.destroy).toHaveBeenCalledTimes(1);
-    expect(pick.value).toBe('old');
+  it('loads each run independently without selection controls', async () => {
+    const page = setup(two);
+    await vi.waitFor(() => expect(page.maps).toHaveLength(2));
+    expect(page.fetcher.mock.calls.map(call => call[0])).toEqual(expect.arrayContaining(['https://x/tymb/health-data/routes/new', 'https://x/tymb/health-data/routes/old']));
+    expect(document.querySelector('select')).toBeNull();
   });
-  it('frees the map when collapsed', async () => {
-    const page = await opened(two);
-    page.box.open = false;
-    await vi.waitFor(() => expect(page.map.destroy).toHaveBeenCalledTimes(1));
-    expect(page.get('stage').hidden).toBe(true);
+  it('frees maps when navigating away', async () => {
+    const page = setup(two);
+    await vi.waitFor(() => expect(page.maps).toHaveLength(2));
+    document.dispatchEvent(new Event('astro:before-swap'));
+    expect(page.maps.every(map => map.destroy.mock.calls.length === 1)).toBe(true);
   });
-  it('seeks to the numbers of that moment', async () => {
-    const page = await opened(two);
-    const seek = page.get<HTMLInputElement>('seek');
-    seek.value = '500';
-    seek.dispatchEvent(new Event('input'));
-    expect(page.get('stats').textContent).toBe('配速5:00/公里海拔8公尺距離0.8公里');
+  it('shows the complete route and summary without a seek control', async () => {
+    const page = setup(two);
+    await vi.waitFor(() => expect(page.maps).toHaveLength(2));
+    expect(page.maps[0].show.mock.calls[0][0].distanceM).toBe(1300);
+    expect(page.maps[0].overview).toHaveBeenCalled();
+    expect(document.querySelector('input[type=range]')).toBeNull();
   });
-  it('plays by itself unless less motion is asked for, and can be paused', async () => {
-    const page = await opened(two, { calm: () => false });
-    expect(page.get('play').textContent).toBe('暫停');
-    page.get('play').click();
-    expect(page.get('play').textContent).toBe('播放');
-    expect((await opened(two)).get('play').textContent).toBe('播放');
+  it('has no playback or speed controls regardless of motion preference', async () => {
+    const page = setup(two, { calm: () => false });
+    await vi.waitFor(() => expect(page.maps).toHaveLength(2));
+    expect(document.querySelector('[data-rf-play], [data-rf-speed]')).toBeNull();
   });
-  it('draws the route flat when the 3D map is unavailable', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const page = setup(two, { map: async () => { throw new Error('no WebGL'); } });
-    page.box.open = true;
-    await vi.waitFor(() => expect(page.get('status').textContent).toContain('平面路線'));
-    expect(page.get('map').querySelector('svg')).not.toBeNull();
+  it('draws the route flat when the map is unavailable', async () => {
+    setup(two, { map: async () => { throw new Error('no WebGL'); } });
+    await vi.waitFor(() => expect(document.querySelectorAll('.rf-flat')).toHaveLength(2));
+    expect(document.body.textContent).toContain('簡化路線');
   });
   it('says so when there is no route or the server fails', async () => {
-    const empty = setup([]);
-    empty.box.open = true;
-    await vi.waitFor(() => expect(empty.get('status').textContent).toBe('還沒有可以回放的路線。'));
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const down = setup(two, { fetch: vi.fn(async () => ({ ok: false, status: 503 })) as any });
-    down.box.open = true;
-    await vi.waitFor(() => expect(down.get('status').textContent).toContain('無法載入'));
+    setup([]);
+    await vi.waitFor(() => expect(document.body.textContent).toContain('還沒有路線紀錄'));
+    document.dispatchEvent(new Event('astro:before-swap'));
+    setup(two, { fetch: vi.fn(async () => ({ ok: false, status: 503 })) as any });
+    await vi.waitFor(() => expect(document.body.textContent).toContain('暫時無法載入'));
   });
 });

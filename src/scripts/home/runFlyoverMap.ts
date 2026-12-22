@@ -35,6 +35,7 @@ const lineData = (lines: LngLat[][]) => ({ type: 'Feature' as const, properties:
 export type FlyoverMap = {
   /** follow: the next frame of a replay (the camera turns gently); otherwise a jump. */
   show: (moment: Moment, follow: boolean) => void;
+  /** Show the whole route immediately. */
   overview: () => void;
   destroy: () => void;
 };
@@ -85,7 +86,7 @@ export function createFlyoverMap(container: HTMLElement, segments: RouteSegment[
           bearing = follow ? turnTowards(bearing, moment.bearing, 0.03) : moment.bearing;
           map.jumpTo({ center: moment.position, bearing, pitch: 62, zoom: 15.6 });
         },
-        overview() { map.fitBounds(bounds, { padding: 60, pitch: 50, bearing: 0, duration: 2500 }); },
+        overview() { map.fitBounds(bounds, { padding: 60, pitch: 50, bearing: 0, duration: 0 }); },
         destroy() { map.remove(); },
       });
     });

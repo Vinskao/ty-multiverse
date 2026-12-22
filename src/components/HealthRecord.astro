@@ -1,23 +1,13 @@
 ---
 // Apple Health statistics from the backend (ty-multiverse-backend docs/HEALTH_DATA.md); hidden until there is data.
 ---
-<section class="health-record" data-health-record aria-labelledby="health-record-title" hidden>
+<section class="health-record" data-health-record aria-labelledby="health-record-title">
   <h3 id="health-record-title">跑步與活動紀錄</h3>
   <p class="health-status" data-health-status role="status" hidden></p>
-  <details class="run-flyover" data-run-flyover>
-    <summary>3D 路線回放</summary>
+  <div class="run-flyover" data-run-flyover>
     <p class="health-status" data-rf-status role="status" hidden></p>
-    <div class="rf-controls" data-rf-controls hidden>
-      <label><span data-rf-pick-label></span> <select data-rf-pick></select></label>
-      <button type="button" class="hp-chip" data-rf-play></button>
-      <button type="button" class="hp-chip" data-rf-speed></button>
-      <input type="range" min="0" max="1000" value="0" data-rf-seek />
-    </div>
-    <div class="rf-stage" data-rf-stage hidden>
-      <div class="rf-map" data-rf-map role="group"></div>
-      <dl class="rf-stats" data-rf-stats></dl>
-    </div>
-  </details>
+    <div class="rf-cards" data-rf-cards></div>
+  </div>
   <div data-health-body></div>
   <p class="health-credit">Powered by Apple Health and WorkOutDoors</p>
 </section>
@@ -38,17 +28,24 @@
     border: 2px solid currentColor; border-right-color: transparent; animation: health-spin .8s linear infinite;
   }
   @keyframes health-spin { to { transform: rotate(360deg); } }
-  .run-flyover { margin: 0 0 1.2rem; padding: .7rem 1rem; border: 1px solid var(--gray-700); border-radius: var(--surface-radius-small); }
-  .run-flyover > summary { cursor: pointer; font-weight: 600; color: var(--gray-0); }
+  .run-flyover { margin: 1.4rem 0 2rem; }
   .run-flyover > .health-status { margin: .7rem 0 0; }
-  .rf-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .8rem 0; font-size: .85rem; }
-  .rf-controls[hidden], .rf-stage[hidden] { display: none; }
-  .rf-controls select { padding: .4rem .6rem; border: 1px solid var(--gray-500); border-radius: .5rem; background: var(--gray-900, #111); color: var(--gray-0); font: inherit; }
-  .rf-controls input { flex: 1 1 10rem; min-width: 0; min-height: 2rem; accent-color: #fc5200; }
-  .rf-controls :disabled { opacity: .5; }
-  .rf-stage { position: relative; height: min(75vh, 40rem); min-height: 24rem; border-radius: var(--surface-radius-small); overflow: hidden; background: #26334d; }
+  .rf-cards { display: grid; gap: 1.5rem; }
+  .rf-card { min-width: 0; border: 1px solid var(--gray-700); border-radius: 1rem; overflow: hidden; }
+  .rf-card-heading { display: flex; align-items: baseline; justify-content: space-between; padding: 1rem 1.2rem; gap: .75rem; }
+  .rf-card-heading h4 { margin: 0; font-size: 1.05rem; }
+  .rf-card-heading time { color: var(--gray-400); font-size: .9rem; }
+  .rf-card.is-visible { animation: rf-rise .6s ease-out both; }
+  @keyframes rf-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .rf-card.is-visible { animation: none; } }
+  .rf-card { background: color-mix(in srgb, var(--gray-0) 3%, transparent); box-shadow: 0 .6rem 1.8rem #0003; }
+  .rf-card-heading { border-bottom: 1px solid var(--gray-700); }
+  .rf-card-heading h4 { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .rf-card-heading time { font-variant-numeric: tabular-nums; }
+  .rf-card-status { padding: .5rem 1.2rem; margin: 0; border-bottom: 1px solid var(--gray-700); }
+  .rf-stage { position: relative; height: min(70vh, 36rem); min-height: 22rem; overflow: hidden; background: #26334d; }
   .rf-map { position: absolute; inset: 0; }
-  .rf-stats { position: absolute; inset: 0 0 auto; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: .9rem .5rem 1.8rem; text-align: center;
+  .rf-stats { position: absolute; inset: 0 0 auto; z-index: 2; display: grid; grid-template-columns: repeat(var(--rf-columns, 3), minmax(0, 1fr)); margin: 0; padding: .9rem .5rem 1.8rem; text-align: center;
     color: #fff; background: linear-gradient(#000a, #0000); text-shadow: 0 1px 4px #000; pointer-events: none; }
   .rf-stats dt, .rf-stats dd { margin: 0; font-size: .78rem; color: #fff; }
   .rf-stats dt + dd { font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }

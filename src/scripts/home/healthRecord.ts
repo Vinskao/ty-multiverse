@@ -234,16 +234,17 @@ function element(tag: string, className: string, text = ''): HTMLElement {
   return el;
 }
 
-/** Loads the public health summary the first time the surrounding <details> opens; stays hidden when there is no data. */
+/** Loads the public summary directly, or when a surrounding disclosure opens. */
 export function initHealthRecord(root: ParentNode = document, deps: Deps = defaults, base: string = import.meta.env.PUBLIC_TYMB_URL): void {
   const section = root.querySelector<HTMLElement>('[data-health-record]');
   const details = section?.closest('details');
   const status = section?.querySelector<HTMLElement>('[data-health-status]');
   const body = section?.querySelector<HTMLElement>('[data-health-body]');
-  if (!section || !details || !status || !body || !base || section.dataset.bound) return;
+  if (!section || !status || !body || !base || section.dataset.bound) return;
   section.dataset.bound = 'true';
   let data: HealthSummary | undefined;
   let state: 'idle' | 'loading' | 'done' = 'idle';
+  let failed = false;
   let sport: Sport = 'all';
 
   const tiles = (rows: Tile[]) => {
@@ -580,6 +581,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
   };
   const render = () => {
     if (state === 'loading') status.textContent = deps.lang() === 'zh' ? '載入中…' : 'Loading…';
+    if (failed && !details) status.textContent = deps.lang() === 'zh' ? '活動紀錄暫時無法載入。' : 'Activity records could not be loaded.';
     if (!data) return;
     const lang = deps.lang();
     const t = (zh: string, en: string) => (lang === 'zh' ? zh : en);
@@ -664,8 +666,9 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     body.replaceChildren(...blocks);
   };
   const load = async () => {
-    if (!details.open || state !== 'idle') return;
+    if ((details && !details.open) || state !== 'idle') return;
     state = 'loading';
+    failed = false;
     section.hidden = false;
     status.hidden = false;
     status.setAttribute('aria-busy', 'true');
@@ -681,13 +684,15 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
       // Closing and reopening the block tries again.
       data = undefined;
       state = 'idle';
-      section.hidden = true;
+      section.hidden = Boolean(details);
+      failed = true;
     } finally {
-      status.hidden = true;
+      status.hidden = !failed || Boolean(details);
+      if (failed && !details) status.textContent = deps.lang() === 'zh' ? '活動紀錄暫時無法載入。' : 'Activity records could not be loaded.';
       status.removeAttribute('aria-busy');
     }
   };
-  details.addEventListener('toggle', event => { if (event.target === details) void load(); });
+  details?.addEventListener('toggle', event => { if (event.target === details) void load(); });
   deps.onLang(render);
   void load();
 }

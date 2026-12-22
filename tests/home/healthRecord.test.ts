@@ -23,6 +23,26 @@ const setup = (fetcher: any) => {
 };
 
 describe('health record', () => {
+  it('loads as an independent section without a disclosure', async () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<section data-health-record><p data-health-status hidden></p><div data-health-body></div></section>';
+    const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ data: summary }) }));
+    initHealthRecord(root, { fetch: fetcher as any, lang: () => 'zh', onLang: () => {} }, 'https://x/tymb');
+    await vi.waitFor(() => expect(root.querySelectorAll('.health-bar')).toHaveLength(12));
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(root.querySelector<HTMLElement>('section')!.hidden).toBe(false);
+  });
+  it('keeps an independent section visible and explains a failed load in both languages', async () => {
+    let lang: 'zh' | 'en' = 'zh';
+    let change = () => {};
+    const root = document.createElement('div');
+    root.innerHTML = '<section data-health-record><p data-health-status hidden></p><div data-health-body></div></section>';
+    initHealthRecord(root, { fetch: vi.fn().mockResolvedValue({ ok: false, status: 503 }), lang: () => lang, onLang: fn => { change = fn; } }, 'https://x/tymb');
+    await vi.waitFor(() => expect(root.textContent).toContain('活動紀錄暫時無法載入'));
+    expect(root.querySelector<HTMLElement>('section')!.hidden).toBe(false);
+    lang = 'en'; change();
+    expect(root.textContent).toContain('Activity records could not be loaded');
+  });
   it('rounds pace without producing 4:60', () => {
     expect(formatPace(299.6)).toBe('5:00 /km');
     expect(formatPace(305)).toBe('5:05 /km');

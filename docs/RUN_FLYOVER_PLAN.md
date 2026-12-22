@@ -1,16 +1,16 @@
-# 跑步 3D 路線回放
+# 跑步路線卡片
 
-狀態：2026-12-22 完成。擁有者決定：**所有跑步路線公開，預設顯示最近一次，其他每一次都能選來看**。
+狀態：2026-12-22 更新。所有跑步路線公開，按順序直接呈現。
 
 ## 做什麼
 
-首頁「跑步與活動紀錄」裡預設收合的「3D 路線回放」。展開後沿路線飛越，畫面顯示配速、海拔、累積距離；開頭與結尾顯示平均配速、總爬升、總距離。這是跑完之後的回放，不是即時位置。
+首頁「產品開發與維護」之後獨立顯示「跑步與活動紀錄」。每次跑步是一張卡片，顯示日期、時間、完整路線、平均配速、總爬升及總距離；卡片接近視窗時載入地圖並浮現，不提供播放或選擇控制。
 
 ## 免費資源（2026-12-22 以台北圖磚實測，帶 `Origin: https://tymultiverse.cc`）
 
 | 用途 | 選用 | 金鑰 | 實測與條件 |
 |---|---|---|---|
-| 地圖引擎 | MapLibre GL JS 6.23.1（BSD-3） | 不用 | 支援 3D 地形；壓縮後 JS 約 417 KB、CSS 約 10 KB，展開才載入 |
+| 地圖引擎 | MapLibre GL JS 6.23.1（BSD-3） | 不用 | 支援地形；壓縮後 JS 約 417 KB、CSS 約 10 KB，卡片進入視窗附近才載入 |
 | 衛星影像 | 內政部國土測繪中心 WMTS `PHOTO2` | 不用，免申請、對象不限 | 200、CORS `*`；17–20 級都有圖；只涵蓋臺灣；圖磚帶 NLSC 浮水印 |
 | 地形高度 | AWS Open Data Terrain Tiles（terrarium） | 不用 | 200、CORS `*`；測過 12、14、15 級；須標示來源 |
 | 地名與海外底圖 | OpenFreeMap（OpenStreetMap） | 不用，站方稱無用量限制 | 200、CORS `*`；無 SLA；須標示 OpenMapTiles 與 OpenStreetMap |
@@ -28,10 +28,10 @@ flowchart LR
     C --> D[("health_run_route")]
     D --> E["GET /health-data/routes：全部跑步清單，無座標"]
     D --> F["GET /health-data/routes/{id}：單次路線"]
-    E --> G["runFlyoverPanel（展開才請求）"]
+    E --> G["runFlyoverPanel：逐張卡片"]
     F --> G
     G -->|"import()"| H["runFlyoverMap：MapLibre"]
-    G -->|"沒有 WebGL"| S["平面 SVG 回放"]
+    G -->|"沒有 WebGL"| S["平面 SVG 路線"]
     H --> I["國土測繪影像、AWS 高度、OpenFreeMap 地名"]
 ```
 
@@ -44,15 +44,14 @@ flowchart LR
 | 檔案 | 負責 |
 |---|---|
 | `src/scripts/home/runFlyover.ts` | 純計算：依距離內插、近 100 公尺配速、鏡頭方位、線段、是否在臺灣 |
-| `src/scripts/home/runFlyoverPanel.ts` | 展開、選擇、播放控制、中英文、失敗訊息、平面備援 |
+| `src/scripts/home/runFlyoverPanel.ts` | 捲動載入與釋放、卡片、中英文、失敗訊息、平面備援 |
 | `src/scripts/home/runFlyoverMap.ts` | MapLibre 地圖、圖源網址（換圖源只改這裡）、鏡頭 |
 | `tests/home/runFlyover.test.ts` | 計算與面板行為；座標一律用虛構的 |
 
-- 路線斷開處（隱私圈、GPS 中斷）不畫直線，回放直接跳過。
-- 進度依距離、不依時間，停等紅燈不會停在原地；整趟約 45 秒，可調 1×／2×／4×。
+- 路線斷開處（隱私圈、GPS 中斷）不畫直線；卡片顯示完整公開路線。
 - 高程只用到第 11 級：更細的資料含建築物高度，路線會起伏，還會被擋掉一段（實測信義路缺一截）。
 - 臺灣以外自動改用 OpenFreeMap 街道圖，因為國土測繪影像只有臺灣。
-- 收合時釋放 WebGL；捲出畫面就暫停；系統設定減少動態時不自動播放。
+- 捲出畫面時釋放 WebGL；減少動態設定會停用卡片浮現動畫。
 - 加套件要用 `npm install`（不要加 `--legacy-peer-deps`），否則鎖定檔會少掉其他平台與測試用的套件。
 - 地圖要用真瀏覽器驗證，Vitest 只驗到面板與計算。本機用虛構路線的假 API，不可把測試路線寫進正式資料庫。
 
@@ -61,5 +60,5 @@ flowchart LR
 | 風險 | 處理 |
 |---|---|
 | 免費服務停用或變慢 | 換 `runFlyoverMap.ts` 的網址；樣式 20 秒沒載入就退回平面路線 |
-| 訪客 IP 傳給圖磚服務 | 只有展開才連線，隱私權頁已說明 |
+| 訪客 IP 傳給圖磚服務 | 卡片接近視窗才連線，隱私權頁已說明 |
 | CSP 目前只回報外部來源 | 之後改為強制時，要加入這三個圖磚網域與 `worker-src` |

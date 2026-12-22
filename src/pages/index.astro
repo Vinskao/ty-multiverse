@@ -18,6 +18,7 @@ import companyProductMapping from '../storages/companyProductMapping.json';
 
 // Page section components
 import MaintainerExperience from '../components/MaintainerExperience.astro';
+import HealthRecord from '../components/HealthRecord.astro';
 import OpenSourceProjects from '../components/OpenSourceProjects.astro';
 import HomeContact from '../components/HomeContact.astro';
 import HomeFeatureWall from '../components/HomeFeatureWall.astro';
@@ -609,6 +610,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 
 			<OpenSourceProjects />
 			<MaintainerExperience />
+			<HealthRecord />
 
 		</div>
 
