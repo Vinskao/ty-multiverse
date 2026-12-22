@@ -156,4 +156,28 @@ describe('running cards', () => {
     expect(menu.hidden).toBe(true);
     vi.unstubAllGlobals();
   });
+  it('shows the finished route first, then flies it once by itself unless less motion is asked for', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const page = setup(two, { calm: () => false });
+      await vi.waitFor(() => expect(page.maps).toHaveLength(2));
+      const replay = document.querySelector('.rf-replay') as HTMLButtonElement;
+      expect(replay.hidden).toBe(false);
+      expect(page.maps[0].overview).toHaveBeenCalledWith(false);
+      vi.advanceTimersByTime(2000);
+      expect(replay.hidden).toBe(true);
+      expect(document.querySelector('.rf-stats')!.textContent).toContain('配速');
+      expect(document.querySelector('.rf-stats')!.textContent).not.toContain('平均');
+    } finally { vi.useRealTimers(); }
+  });
+  it('stays still with less motion, and the replay button starts the flight', async () => {
+    const page = setup(two);
+    await vi.waitFor(() => expect(page.maps).toHaveLength(2));
+    const replay = document.querySelector('.rf-replay') as HTMLButtonElement;
+    expect(replay.hidden).toBe(false);
+    expect(document.querySelector('.rf-stats')!.textContent).toContain('平均配速');
+    replay.click();
+    expect(replay.hidden).toBe(true);
+    expect(page.maps[0].show.mock.calls.at(-1)![0].distanceM).toBe(300);
+  });
 });

@@ -9,7 +9,7 @@ export type FlyoverDeps = {
   lang: () => Lang;
   onLang: (callback: () => void) => void;
   map: (container: HTMLElement, route: RunRoute, zh: boolean) => Promise<FlyoverMap>;
-  /** Retained for existing callers; static maps require no motion setting. */
+  /** The visitor asked for less motion: the route stays still and can be replayed with the button. */
   calm: () => boolean;
 };
 const appLang = () => (window as any).AppLang;
@@ -65,6 +65,10 @@ function flatMap(container: HTMLElement, route: RunRoute): FlyoverMap {
     destroy() { container.replaceChildren(); },
   };
 }
+
+/** The flight over a whole run lasts this long; the finished route is shown for a moment before it starts. */
+const REPLAY_MS = 45000;
+const OVERVIEW_MS = 1400;
 
 type Card = { el: HTMLElement; open: () => Promise<void>; close: () => void; relabel: () => void };
 
@@ -153,10 +157,17 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     const canvas = el$('div', 'rf-map', stage);
     canvas.setAttribute('role', 'group');
     const stats = el$('dl', 'rf-stats', stage);
+    const replay = el$<HTMLButtonElement>('button', 'rf-replay', stage);
+    replay.type = 'button';
+    replay.hidden = true;
 
     let route: RunRoute | null = null;
     let map: FlyoverMap | null = null;
     let progress = 1;
+    let playing = false;
+    let frame = 0;
+    let last = 0;
+    let wait = 0;
     /** Changes on every opening and closing, so a late answer for a card that has left the screen is dropped. */
     let ticket = 0;
     let opening = false;
@@ -165,7 +176,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     const hasHeight = () => !!route?.segments.some(s => s.alt.some(a => a !== null));
     const numbers = () => {
       if (!route) { stats.replaceChildren(); return; }
-      const whole = true;
+      const whole = !playing && (progress <= 0 || progress >= 1);
       const now = momentAt(route.segments, progress);
       const pace = whole ? route.seconds / route.km : now.paceS;
       const height = whole ? route.ascentM : now.altitudeM;
@@ -189,6 +200,8 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       note.textContent = { '': '', loading: t('載入路線中…', 'Loading the route…'), failed: t('路線暫時無法載入，捲動後會再試一次。', 'The route could not be loaded. Scroll away and back to retry.'),
         flat: t('顯示簡化路線。', 'Showing a simplified route.') }[message];
       note.hidden = !message;
+      replay.textContent = t('重播', 'Replay');
+      replay.hidden = !route || !map || playing;
       note.setAttribute('aria-busy', String(message === 'loading'));
       share.textContent = copied ? t('已複製連結', 'Link copied') : t('分享', 'Share');
       share.setAttribute('aria-label', t(`分享 ${run.day} 的路線`, `Share the route of ${run.day}`));
@@ -201,9 +214,34 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       map?.show(momentAt(route.segments, progress), follow);
       numbers();
     };
+    const stop = () => {
+      playing = false;
+      cancelAnimationFrame(frame);
+      clearTimeout(wait);
+    };
+    const tick = (now: number) => {
+      if (!playing) return;
+      progress = Math.min(1, progress + Math.min(100, now - last) / REPLAY_MS);
+      last = now;
+      if (progress >= 1) stop();
+      draw(playing);
+      if (!playing) { map?.overview(true); label(); return; }
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (!route || !map || playing) return;
+      progress = 0;
+      playing = true;
+      last = performance.now();
+      draw(false);
+      frame = requestAnimationFrame(tick);
+      label();
+    };
+    replay.addEventListener('click', start);
     const close = () => {
       ticket++;
       opening = false;
+      stop();
       map?.destroy();
       map = null;
       progress = 1;
@@ -240,7 +278,8 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
         // Show the whole route without playback.
         progress = 1;
         draw(false);
-        map.overview();
+        map.overview(false);
+        if (!deps.calm()) wait = window.setTimeout(start, OVERVIEW_MS);
       } catch (error) {
         if (mine !== ticket) return;
         console.warn('Run route failed', error);

@@ -36,7 +36,8 @@ export type FlyoverMap = {
   /** follow: the next frame of a replay (the camera turns gently); otherwise a jump. */
   show: (moment: Moment, follow: boolean) => void;
   /** Show the whole route immediately. */
-  overview: () => void;
+  /** The whole route; animate = false jumps there at once (the first view of a card). */
+  overview: (animate?: boolean) => void;
   destroy: () => void;
 };
 
@@ -86,7 +87,7 @@ export function createFlyoverMap(container: HTMLElement, segments: RouteSegment[
           bearing = follow ? turnTowards(bearing, moment.bearing, 0.03) : moment.bearing;
           map.jumpTo({ center: moment.position, bearing, pitch: 62, zoom: 15.6 });
         },
-        overview() { map.fitBounds(bounds, { padding: 60, pitch: 50, bearing: 0, duration: 0 }); },
+        overview(animate = true) { map.fitBounds(bounds, { padding: 60, pitch: 50, bearing: 0, duration: animate ? 2500 : 0 }); },
         destroy() { map.remove(); },
       });
     });
