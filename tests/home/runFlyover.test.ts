@@ -64,7 +64,14 @@ const setup = (routes: RunRoute[], over: Partial<FlyoverDeps> = {}) => {
     maps.push(map); return map;
   });
   initRunFlyover(document, 'https://x/tymb', { fetch: fetcher as any, lang: () => lang, onLang: callback => { changed = callback; }, map: makeMap, calm: () => true, ...over });
-  return { maps, makeMap, fetcher, english: () => { lang = 'en'; changed(); } };
+  /** The runs after the newest are folded away; opening the group is what loads them. */
+  const openOlder = async () => {
+    await vi.waitFor(() => expect(document.querySelector('details.rf-older')).not.toBeNull());
+    const group = document.querySelector('details.rf-older') as HTMLDetailsElement;
+    group.open = true;
+    group.dispatchEvent(new Event('toggle'));
+  };
+  return { maps, makeMap, fetcher, openOlder, english: () => { lang = 'en'; changed(); } };
 };
 
 describe('running cards', () => {
@@ -72,6 +79,7 @@ describe('running cards', () => {
   const two = [run('new', '2026-12-22'), run('old', '2026-12-14')];
   it('shows every run in order with its own summary and changes language', async () => {
     const page = setup(two);
+    await page.openOlder();
     await vi.waitFor(() => expect(page.maps).toHaveLength(2));
     expect([...document.querySelectorAll('.rf-card h4')].map(x => x.textContent)).toEqual(['2026-12-22', '2026-12-14']);
     expect(document.body.textContent).toContain('平均配速5:00');
@@ -81,18 +89,21 @@ describe('running cards', () => {
   });
   it('loads each run independently without selection controls', async () => {
     const page = setup(two);
+    await page.openOlder();
     await vi.waitFor(() => expect(page.maps).toHaveLength(2));
     expect(page.fetcher.mock.calls.map(call => call[0])).toEqual(expect.arrayContaining(['https://x/tymb/health-data/routes/new', 'https://x/tymb/health-data/routes/old']));
     expect(document.querySelector('select')).toBeNull();
   });
   it('frees maps when navigating away', async () => {
     const page = setup(two);
+    await page.openOlder();
     await vi.waitFor(() => expect(page.maps).toHaveLength(2));
     document.dispatchEvent(new Event('astro:before-swap'));
     expect(page.maps.every(map => map.destroy.mock.calls.length === 1)).toBe(true);
   });
   it('shows the complete route and summary without a seek control', async () => {
     const page = setup(two);
+    await page.openOlder();
     await vi.waitFor(() => expect(page.maps).toHaveLength(2));
     expect(page.maps[0].show.mock.calls[0][0].distanceM).toBe(1300);
     expect(page.maps[0].overview).toHaveBeenCalled();
@@ -100,11 +111,13 @@ describe('running cards', () => {
   });
   it('has no playback or speed controls regardless of motion preference', async () => {
     const page = setup(two, { calm: () => false });
+    await page.openOlder();
     await vi.waitFor(() => expect(page.maps).toHaveLength(2));
     expect(document.querySelector('[data-rf-play], [data-rf-speed]')).toBeNull();
   });
   it('draws the route flat when the map is unavailable', async () => {
-    setup(two, { map: async () => { throw new Error('no WebGL'); } });
+    const page = setup(two, { map: async () => { throw new Error('no WebGL'); } });
+    await page.openOlder();
     await vi.waitFor(() => expect(document.querySelectorAll('.rf-flat')).toHaveLength(2));
     expect(document.body.textContent).toContain('簡化路線');
   });
@@ -160,7 +173,8 @@ describe('running cards', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       const page = setup(two, { calm: () => false });
-      await vi.waitFor(() => expect(page.maps).toHaveLength(2));
+      await page.openOlder();
+    await vi.waitFor(() => expect(page.maps).toHaveLength(2));
       const replay = document.querySelector('.rf-replay') as HTMLButtonElement;
       expect(replay.hidden).toBe(false);
       expect(page.maps[0].overview).toHaveBeenCalledWith(false);
@@ -172,6 +186,7 @@ describe('running cards', () => {
   });
   it('stays still with less motion, and the replay button starts the flight', async () => {
     const page = setup(two);
+    await page.openOlder();
     await vi.waitFor(() => expect(page.maps).toHaveLength(2));
     const replay = document.querySelector('.rf-replay') as HTMLButtonElement;
     expect(replay.hidden).toBe(false);
@@ -179,5 +194,25 @@ describe('running cards', () => {
     replay.click();
     expect(replay.hidden).toBe(true);
     expect(page.maps[0].show.mock.calls.at(-1)![0].distanceM).toBe(300);
+  });
+  it('loads only the newest run; the rest wait in a folded group until it is opened', async () => {
+    const page = setup(two);
+    await vi.waitFor(() => expect(page.maps).toHaveLength(1));
+    const group = document.querySelector('details.rf-older') as HTMLDetailsElement;
+    expect(group.open).toBe(false);
+    expect(group.querySelector('summary')!.textContent).toBe('更早的紀錄（1 筆）');
+    expect(group.querySelectorAll('[data-rf-card]')).toHaveLength(1);
+    await new Promise(r => setTimeout(r, 100));
+    expect(page.maps).toHaveLength(1);
+    expect(page.fetcher.mock.calls.filter(c => String(c[0]).includes('/routes/'))).toHaveLength(1);
+    await page.openOlder();
+    await vi.waitFor(() => expect(page.maps).toHaveLength(2));
+    page.english();
+    expect(group.querySelector('summary')!.textContent).toBe('Earlier runs (1)');
+  });
+  it('has no folded group when there is only one run', async () => {
+    const page = setup([two[0]]);
+    await vi.waitFor(() => expect(page.maps).toHaveLength(1));
+    expect(document.querySelector('details.rf-older')).toBeNull();
   });
 });

@@ -1,0 +1,30 @@
+---
+// Not linked anywhere. Only the video recorder (scripts/render-run-video.mjs) opens it.
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Route render</title>
+    <style is:global>
+      html, body { margin: 0; height: 100%; background: #26334d; overflow: hidden; font-family: system-ui, "Noto Sans TC", sans-serif; }
+      #map { position: absolute; inset: 0; }
+      #stats { position: absolute; z-index: 2; inset: 0 0 auto; display: grid; grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); margin: 0; padding: 22px 8px 56px;
+        text-align: center; color: #fff; background: linear-gradient(#000b, #0000); text-shadow: 0 1px 4px #000; }
+      #stats dt, #stats dd { margin: 0; font-size: 15px; }
+      #stats dt + dd { font-size: 46px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      #mark { position: absolute; z-index: 2; inset: auto 0 14px 16px; color: #fff; font-size: 15px; text-shadow: 0 1px 4px #000; }
+      #mark b { margin-inline-end: 8px; }
+      .rf-dot { width: 16px; height: 16px; border-radius: 50%; background: #7ddb3c; border: 3px solid #fff; box-sizing: border-box; box-shadow: 0 0 6px #000a; }
+      .maplibregl-ctrl-attrib { font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <dl id="stats"></dl>
+    <div id="mark"><b>TY Multiverse</b><span id="day"></span></div>
+    <script>import '../scripts/home/runRender';</script>
+  </body>
+</html>

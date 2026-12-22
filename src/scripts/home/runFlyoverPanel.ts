@@ -62,6 +62,7 @@ function flatMap(container: HTMLElement, route: RunRoute): FlyoverMap {
       dot.setAttribute('cy', String(y));
     },
     overview() {},
+    settle: async () => {},
     destroy() { container.replaceChildren(); },
   };
 }
@@ -84,6 +85,10 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
   const list = box.querySelector<HTMLElement>('[data-rf-cards]')!;
   const t = (zh: string, en: string) => (deps.lang() === 'zh' ? zh : en);
   const cards = new Map<Element, Card>();
+  /** Every run after the newest sits in one folded group under it; nothing in it loads or plays until it is opened. */
+  let older: HTMLDetailsElement | null = null;
+  let olderTitle: HTMLElement | null = null;
+  let olderCount = 0;
   let listMessage: 'loading' | 'empty' | 'failed' | '' = 'loading';
   let disposed = false;
 
@@ -294,6 +299,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
   };
 
   const label = () => {
+    if (olderTitle) olderTitle.textContent = t(`更早的紀錄（${olderCount} 筆）`, `Earlier runs (${olderCount})`);
     status.textContent = { '': '', loading: t('載入跑步紀錄中…', 'Loading your runs…'), empty: t('還沒有路線紀錄。', 'No routes yet.'),
       failed: t('路線清單暫時無法載入。', 'The list of routes could not be loaded.') }[listMessage];
     status.hidden = !listMessage;
@@ -310,7 +316,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
   const checkVisible = () => {
     for (const card of cards.values()) {
       const rect = card.el.getBoundingClientRect();
-      if (rect.bottom >= -120 && rect.top <= window.innerHeight + 120) {
+      if (!card.el.closest('details:not([open])') && rect.bottom >= -120 && rect.top <= window.innerHeight + 120) {
         card.el.classList.add('is-visible'); void card.open();
       } else card.close();
     }
@@ -337,15 +343,32 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       if (disposed) return;
       listMessage = runs.length ? '' : 'empty';
       label();
-      for (const run of runs) {
+      if (runs.length > 1) {
+        older = document.createElement('details');
+        older.className = 'rf-older';
+        olderTitle = document.createElement('summary');
+        olderCount = runs.length - 1;
+        older.append(olderTitle);
+        older.addEventListener('toggle', () => { if (!seen) checkVisible(); });
+      }
+      const olderList = document.createElement('div');
+      olderList.className = 'rf-cards';
+      older?.append(olderList);
+      runs.forEach((run, index) => {
         const card = makeCard(run);
         cards.set(card.el, card);
-        list.append(card.el);
+        (index === 0 ? list : olderList).append(card.el);
         seen?.observe(card.el);
-      }
+      });
+      if (older) list.append(older);
+      label();
       // A shared link ends in #run-<id>: bring that card into view, which also opens it.
       const hash = location.hash || '';
-      if (hash.startsWith('#run-')) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'center' });
+      const target = hash.startsWith('#run-') ? document.getElementById(hash.slice(1)) : null;
+      if (target) {
+        if (older?.contains(target)) older.open = true;
+        target.scrollIntoView?.({ block: 'center' });
+      }
       // Older browsers use the same viewport check on scroll.
       if (!seen) checkVisible();
     } catch (error) {

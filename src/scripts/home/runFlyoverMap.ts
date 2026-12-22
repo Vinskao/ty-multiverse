@@ -34,7 +34,9 @@ const lineData = (lines: LngLat[][]) => ({ type: 'Feature' as const, properties:
 
 export type FlyoverMap = {
   /** follow: the next frame of a replay (the camera turns gently); otherwise a jump. */
-  show: (moment: Moment, follow: boolean) => void;
+  show: (moment: Moment, follow: boolean, turn?: number) => void;
+  /** Resolves once the tiles for the current view are drawn (the video recorder waits for it before each frame). */
+  settle: () => Promise<void>;
   /** Show the whole route immediately. */
   /** The whole route; animate = false jumps there at once (the first view of a card). */
   overview: (animate?: boolean) => void;
@@ -76,17 +78,18 @@ export function createFlyoverMap(container: HTMLElement, segments: RouteSegment[
       let bearing = 0;
       let lineDrawn = 0;
       resolve({
-        show(moment, follow) {
+        show(moment, follow, turn = 0.03) {
           runner.setLngLat(moment.position);
           const now = performance.now();
           if (!follow || now - lineDrawn > 100) {
             lineDrawn = now;
             map.getSource<GeoJSONSource>('done')?.setData(lineData(routeLines(segments, moment)));
           }
-          bearing = follow ? turnTowards(bearing, moment.bearing, 0.03) : moment.bearing;
+          bearing = follow ? turnTowards(bearing, moment.bearing, turn) : moment.bearing;
           map.jumpTo({ center: moment.position, bearing, pitch: 62, zoom: 15.6 });
         },
         overview(animate = true) { map.fitBounds(bounds, { padding: 60, pitch: 50, bearing: 0, duration: animate ? 2500 : 0 }); },
+        settle: () => new Promise<void>(done => { map.once('idle', () => done()); map.triggerRepaint(); }),
         destroy() { map.remove(); },
       });
     });
