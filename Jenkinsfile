@@ -26,6 +26,10 @@ spec:
 '''
         }
     }
+    parameters {
+        booleanParam(name: 'ROLLBACK_DRILL', defaultValue: false,
+            description: 'Force the post-deploy smoke test to fail, to prove the automatic rollback puts the previous image back.')
+    }
     options {
         timestamps()
         disableConcurrentBuilds()
@@ -71,6 +75,9 @@ spec:
                                 kubectl patch deployment ty-multiverse-frontend -n default --type=strategic -p \
                                   '{"spec":{"strategy":{"type":"RollingUpdate","rollingUpdate":{"maxSurge":1,"maxUnavailable":0}},"template":{"spec":{"containers":[{"name":"ty-multiverse-frontend","readinessProbe":{"httpGet":{"path":"/robots.txt","port":4321},"initialDelaySeconds":5,"periodSeconds":5,"failureThreshold":3}}]}}}}'
 
+                                # 記下目前映像，冒煙失敗時放回去
+                                sh scripts/rollback_previous.sh record ty-multiverse-frontend ty-multiverse-frontend default || true
+
                                 # 更新部署
                                 kubectl set image deployment/ty-multiverse-frontend "ty-multiverse-frontend=ghcr.io/vinskao/ty-multiverse-frontend:sha-$(cut -c1-12 deploy-commit)" -n default
 
@@ -85,6 +92,31 @@ spec:
 				}
 			}
 		}
+        stage('Smoke test production') {
+            when { expression { fileExists('deploy-commit') } }
+            steps {
+                container('python') {
+                    script {
+                        if (params.ROLLBACK_DRILL) {
+                            error('Rollback drill: forcing the smoke test to fail')
+                        }
+                    }
+                    // Read-only: only the SSR home page, so an outage elsewhere never rolls back a good frontend.
+                    sh '''
+                        apk add --no-cache curl >/dev/null
+                        sh scripts/smoke_check.sh GET https://tymultiverse.cc/ 200 '</html>'
+                    '''
+                }
+            }
+            post {
+                failure {
+                    // The new version is live but broken: put the previous image back. The build stays red.
+                    container('kubectl') {
+                        sh 'sh scripts/rollback_previous.sh restore ty-multiverse-frontend ty-multiverse-frontend default'
+                    }
+                }
+            }
+        }
     }
     post {
         always {

@@ -64,6 +64,7 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 - Covered so far: macro MoM/YoY/job-change math, history window, `a|b` chart code fallback, release dedupe and ordering (`tests/market/macroSeries.test.ts`); TDCC bucket folding and change series (`tests/market/tdcc.test.ts`); Taiwan portfolio projection.
 - Known gaps (backfill when touched): metric tile values in `buildMacroMetric` / `macroMetricForPeriod`, readout formatting per format/unit, foreign-holding composite readout, macro commentary load/save state, market history field mapping.
 - Deploy gate: GitHub Actions runs the whole suite before building the image; a red test blocks deployment. There are no accepted pre-existing failures. See [docs/DEPLOY_TEST_GATE.md](docs/DEPLOY_TEST_GATE.md).
+- Post-deploy smoke + automatic rollback (Jenkinsfile): before `set image` the running image is recorded (`scripts/rollback_previous.sh record`); stage `Smoke test production` then checks only the SSR home page (`scripts/smoke_check.sh GET https://tymultiverse.cc/ 200 '</html>'`, retried). On failure the previous image is set back and the build stays red. It deliberately does not check maya-sawa/backend routes, so their outages never roll back a good frontend. Drill: run the job with `ROLLBACK_DRILL=true`. Shell tests: `bash scripts/test_smoke_check.sh && bash scripts/test_rollback_previous.sh`. `.gitattributes` keeps `*.sh` LF (CRLF breaks `sh` in the container).
 
 ## 1. Internationalization (i18n) / 多國語系
 
