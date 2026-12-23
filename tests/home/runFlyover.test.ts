@@ -168,7 +168,9 @@ describe('running cards', () => {
     await vi.waitFor(() => expect(document.querySelectorAll('.rf-share')).toHaveLength(2));
     (document.querySelectorAll('.rf-share')[1] as HTMLButtonElement).click();
     const menu = document.querySelector('.rf-share-menu:not([hidden])')!;
-    expect(menu.firstElementChild!.textContent).toBe('限時動態影片');
+    expect(menu.firstElementChild!.textContent).toBe('做成影片（貼文／限動）');
+    // A posted link is only ever a still picture, so the menu says it before the link buttons.
+    expect(menu.querySelector('.rf-share-hint')!.textContent).toContain('不會動');
     (menu.querySelector('.rf-share-link') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(share).toHaveBeenCalled());
     expect((share.mock.calls[0] as any)[0].url).toMatch(/\/run\/old$/);

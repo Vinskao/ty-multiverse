@@ -103,7 +103,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   let stamp = 0;
   const relabel = () => {
     const busy = state === 'making' || state === 'uploading';
-    make.textContent = file ? t('重做影片', 'Make it again') : t('限時動態影片', 'Story video');
+    make.textContent = file ? t('重做影片', 'Make it again') : t('做成影片（貼文／限動）', 'Make a video (post or story)');
     make.disabled = busy;
     send.textContent = t('分享影片', 'Share video');
     save.textContent = t('下載影片', 'Download video');
@@ -114,7 +114,9 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     save.hidden = !file;
     note.setAttribute('aria-busy', String(busy));
     note.textContent = { idle: '', making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
-      ready: t('影片做好了。', 'The video is ready.'), failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
+      ready: file && navigator.canShare?.({ files: [file] })
+        ? t('影片做好了。按「分享影片」發貼文或限時動態。', 'The video is ready. Use Share video for a post or a story.')
+        : t('影片做好了。下載後，在 Facebook 按「相片／影片」上傳，就會播放。', 'The video is ready. Download it, then add it with Photo/video on Facebook so it plays.'), failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
       unsupported: t('這個瀏覽器不能錄製影片，請改用新版 Safari 或 Chrome。', 'This browser cannot record video. Please use a recent Safari or Chrome.'),
       uploading: t('照片上傳中…', 'Uploading the photo…'), 'photo-failed': t('照片沒有上傳成功，請重新登入後再試。', 'The photo was not uploaded. Please sign in again and retry.') }[state];
     box.hidden = state === 'idle' && !owner;
@@ -265,7 +267,10 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
         try { await navigator.share({ title: run.day, text: text(), url: link() }); } catch { /* closed without sharing */ }
         closeMenu();
       });
-      menu.replaceChildren(story.make, ...(typeof navigator.share === 'function' ? [sheet] : []), ...items, copyButton, story.box);
+      const hint = document.createElement('p');
+      hint.className = 'rf-share-hint';
+      hint.textContent = t('以下是分享連結：貼出去只是一張圖，不會動。要會動請用上面的影片。', 'The buttons below share a link: it shows as a still picture. For a moving one, use the video above.');
+      menu.replaceChildren(story.make, story.box, hint, ...(typeof navigator.share === 'function' ? [sheet] : []), ...items, copyButton);
       story.relabel();
     };
     const story = makeStory(run, () => route, t, () => { stop(); label(); });
