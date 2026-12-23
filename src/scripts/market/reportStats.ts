@@ -17,6 +17,15 @@ function publicationDay(value: string | null): number {
   return Number.isFinite(day) && new Date(day).toISOString().slice(0, 10) === value ? day : NaN;
 }
 
+// A missing publication date is read from the file name (AP20260620…, 20260917-…, 2026-11-02_…) or a DART filing address.
+function reportDay(report: MarketReport): number {
+  const published = publicationDay(report.published_at);
+  if (Number.isFinite(published)) return published;
+  const found = /[?&]rcpNo=(20\d\d)(\d\d)(\d\d)/.exec(report.source_url ?? '')
+    ?? /(?:^|_)(?:AP)?(20\d\d)-?(\d\d)-?(\d\d)(?=\d{10}_|[-_])/.exec(report.title);
+  return found ? publicationDay(found.slice(1, 4).join('-')) : NaN;
+}
+
 function recordedDay(report: MarketReport): number {
   const received = Date.parse(report.received_at ?? '');
   return Number.isFinite(received) ? publicationDay(taipeiDate.format(received)) : NaN;
@@ -34,14 +43,13 @@ export function reportRecencyWeights(reports: readonly MarketReport[], now = new
   const asOf = publicationDay(today);
   const previousYear = Number(today.slice(0, 4)) - 1;
   const annuals = reports.filter((report) => reportHasAnalyzableText(report) && benchmarkAnnualFiscalYear(report) === previousYear);
-  const publishedCutoff = Math.min(...annuals.map((report) => publicationDay(report.published_at)).filter((day) => day <= asOf));
-  const useRecordedAnnual = !Number.isFinite(publishedCutoff);
-  const cutoff = useRecordedAnnual ? Math.min(...annuals.map(recordedDay).filter((day) => day <= asOf)) : publishedCutoff;
+  const publishedCutoff = Math.min(...annuals.map(reportDay).filter((day) => day <= asOf));
+  const cutoff = !Number.isFinite(publishedCutoff) ? Math.min(...annuals.map(recordedDay).filter((day) => day <= asOf)) : publishedCutoff;
   const cutoffDate = Number.isFinite(cutoff) ? new Date(cutoff).toISOString().slice(0, 10) : null;
   const weights = new Map<string, ReportRecency>();
   for (const report of reports) {
-    const published = publicationDay(report.published_at);
-    const day = useRecordedAnnual && !Number.isFinite(published) && benchmarkAnnualFiscalYear(report) === previousYear
+    const published = reportDay(report);
+    const day = !Number.isFinite(published) && benchmarkAnnualFiscalYear(report) === previousYear
       ? recordedDay(report) : published;
     const ageDays = Number.isFinite(day) ? (asOf - day) / DAY_MS : null;
     const reason = ageDays === null ? 'undated' : ageDays < 0 ? 'future'

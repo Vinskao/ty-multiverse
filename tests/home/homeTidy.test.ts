@@ -28,3 +28,11 @@ it('tells visitors how their own AI can use the site', () => {
   const page = read('src/pages/index.astro');
   for (const target of ['https://tymultiverse.cc/llms.txt', '/api-reference/#research-mcp', '/brief.md']) expect(page).toContain(target);
 });
+
+// 2026-12-23: an empty bar reads as 0% or as broken; a topic without a share says so in words and draws no bar.
+it('never draws an empty tailwind bar', () => {
+  const page = read('src/pages/index.astro');
+  expect(page).toContain("{share !== null && <span class=\"home-topic-bar\"");
+  expect(page).toContain('尚無近期順逆風主張');
+  expect(page).not.toContain('share ?? 0');
+});

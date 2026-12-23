@@ -128,6 +128,26 @@ describe('time-weighted report direction', () => {
     expect(tailwindShare(topic)).toBe(100);
   });
 
+  // 2026-12-23: macro and CPO showed an empty bar. Annual reports carry no date, so the day they were imported (11-10) became the
+  // cutoff and shut out everything older; two CPO reports carry their date only in the file name.
+  it('reads a missing date from the file name or the filing address', () => {
+    const weights = reportRecencyWeights([annual(),
+      report({ id: 'ap', title: 'H3_AP202606201823699270_1' }), report({ id: 'dash', title: '20260917-C-30-0' }),
+      report({ id: 'iso', title: '2026-11-02_Marvell_and_Lumentum' }), report({ id: 'dart', source_url: 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260917000635' }),
+      report({ id: 'number', title: '1045810 2026000038 年度整理' }), report({ id: 'month13', title: '20261399-X' }),
+    ], NOW);
+    expect(['ap', 'dash', 'iso', 'dart', 'number', 'month13'].map((id) => weights.get(id)!.ageDays)).toEqual([143, 54, 8, 54, null, null]);
+  });
+
+  it('starts at the first annual report with a known date, and still counts annual reports without one', () => {
+    const [topic] = summarizeReports([
+      annual({ published_at: null, received_at: '2026-11-10T01:00:00Z', claims: [claim('foundry', 'tailwind')] }),
+      annual({ id: 'hynix', title: 'SK 海力士 2025 年股東年報｜產業與技術摘錄', published_at: null, received_at: '2026-11-10T01:00:00Z', source_url: 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000635' }),
+      dated('before', '2026-03-16', 'headwind'), dated('summer', '2026-08-12', 'headwind'),
+    ], NOW).ranking;
+    expect(topic.directionalWeight).toEqual({ tailwind: 1, headwind: 0.5 });
+  });
+
   it('leaves the share unavailable without a previous-year annual or eligible directional claims', () => {
     expect(tailwindShare(summarizeReports([dated('new', '2026-11-10', 'tailwind')], NOW).ranking[0])).toBeNull();
     expect(tailwindShare(summarizeReports([annual(), dated('before', '2026-04-30', 'headwind')], NOW).ranking[0])).toBeNull();
