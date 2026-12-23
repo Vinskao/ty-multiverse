@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
-import { pictureView, runPath, storyState } from '../../src/scripts/home/runShare';
+import { pictureView, runPath, storyPhoto, storyState } from '../../src/scripts/home/runShare';
 import { findRun, runImage, runImageSvg } from '../../src/services/server/runImage';
 
 const id = '46fe8ae8-0177-45f4-b31a-6b516857b0a2';
@@ -34,6 +34,16 @@ it('draws a preview picture with the numbers of that run', async () => {
   expect(runImageSvg(route, false)).toContain('#fc5200');
   const meta = await sharp(await runImage(route)).metadata();
   expect([meta.format, meta.width, meta.height]).toEqual(['png', 1200, 630]);
+});
+
+it('uses the founder picture until a running photo is uploaded', async () => {
+  expect(storyPhoto(false, 0)).toBe('/assets/run-photo-story.jpg');
+  expect(storyPhoto(true, 7)).toBe('/maya-sawa/site-photo/run?v=7');
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404 })));
+  const { data, info } = await sharp(await runImage(route)).raw().toBuffer({ resolveWithObject: true });
+  const at = (x: number, y: number) => [...data.subarray((y * info.width + x) * info.channels, (y * info.width + x) * info.channels + 3)];
+  // the sky behind the founder, on the side the numbers do not use
+  expect(Math.max(...[at(830, 100), at(1100, 100), at(1150, 200)].map(p => p[2]))).toBeGreaterThan(90);
 });
 
 it('only accepts ids of public runs', async () => {

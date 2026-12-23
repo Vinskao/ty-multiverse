@@ -2,7 +2,7 @@ import { formatNumber } from '../format/numbers';
 import { formatSplitPace } from './runDetail';
 import { flatProjection, momentAt, routeLines, validRoute, type Moment, type RouteSummary, type RunRoute } from './runFlyover';
 import type { FlyoverMap } from './runFlyoverMap';
-import { RUN_PHOTO_URL, runPath } from './runShare';
+import { RUN_PHOTO_URL, runPath, storyPhoto } from './runShare';
 
 type Lang = 'zh' | 'en';
 export type FlyoverDeps = {
@@ -140,7 +140,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       if (!videoType()) { state = 'unsupported'; return; }
       const zh = t('zh', 'en') === 'zh';
       const found = await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
-      file = await recordRunVideo(shown, found ? `${RUN_PHOTO_URL}?v=${stamp}` : null, zh, now => {
+      file = await recordRunVideo(shown, storyPhoto(found, stamp), zh, now => {
         if (Math.round(now * 100) !== Math.round(share * 100)) { share = now; relabel(); }
       });
       if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); }

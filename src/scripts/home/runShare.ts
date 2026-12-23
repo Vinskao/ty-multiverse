@@ -3,6 +3,9 @@ import { momentAt, routeBounds, routeLines, type LngLat, type RunRoute } from '.
 /** One address per run, so a shared link opens (and previews) that run: src/pages/run/[id].astro. */
 export const runPath = (id: string) => `/run/${encodeURIComponent(id)}`;
 export const RUN_PHOTO_URL = '/maya-sawa/site-photo/run';
+/** A still from the founder video on /about, until the owner uploads a running photo. */
+export const RUN_DEFAULT_PHOTO = '/assets/run-photo-story.jpg';
+export const storyPhoto = (uploaded: boolean, stamp: number) => (uploaded ? `${RUN_PHOTO_URL}?v=${stamp}` : RUN_DEFAULT_PHOTO);
 
 type Point = [number, number];
 type Box = { x: number; y: number; width: number; height: number };

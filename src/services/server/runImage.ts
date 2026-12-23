@@ -2,6 +2,7 @@ import sharp from 'sharp';
 import glyphs from '../../storages/runImageGlyphs.json';
 import { routeLines, validRoute, type RouteSummary, type RunRoute } from '../../scripts/home/runFlyover';
 import { pictureView } from '../../scripts/home/runShare';
+import defaultCard from '../../assets/run-photo-card.jpg?inline';
 
 const SITE = 'https://tymultiverse.cc';
 const tymb = () => new URL((import.meta.env.PUBLIC_TYMB_URL || '/tymb').replace(/\/$/, ''), SITE).href;
@@ -50,7 +51,8 @@ function text(value: string, x: number, y: number, size: number, weight: number)
 
 export function runImageSvg(route: RunRoute, overPhoto: boolean): string {
   const { width, height } = RUN_IMAGE;
-  const view = pictureView(route, width, height, { x: 660, y: 90, width: 450, height: 450 });
+  // Over a photo the route stays small in the corner, so the person is not covered.
+  const view = pictureView(route, width, height, overPhoto ? { x: 975, y: 405, width: 185, height: 185 } : { x: 660, y: 90, width: 450, height: 450 });
   const path = routeLines(route.segments).map(line => 'M' + line.map(p => view.project(p).map(v => v.toFixed(1)).join(',')).join('L')).join('');
   const [first, last] = [routeLines(route.segments)[0][0], routeLines(route.segments).at(-1)!.at(-1)!].map(view.project);
   const shade = overPhoto
@@ -62,16 +64,17 @@ export function runImageSvg(route: RunRoute, overPhoto: boolean): string {
 ${text(route.day, 70, 120, 44, 0.6)}${text(`${route.km.toFixed(2)} km`, 66, 330, 150, 4)}${text(clock(route.seconds), 70, 440, 66, 1.6)}${text(`${pace(route)} /km`, 330, 440, 66, 1.6)}${text('TY Multiverse', 70, 560, 40, 0.8)}</svg>`;
 }
 
-async function photo(): Promise<Buffer | null> {
+/** The uploaded running photo, or else the still from the founder video. */
+async function photo(): Promise<Buffer> {
   try {
     const response = await fetch(`${maya}/site-photo/run`, { signal: AbortSignal.timeout(5000) });
-    return response.ok ? Buffer.from(await response.arrayBuffer()) : null;
-  } catch { return null; }
+    if (response.ok) return Buffer.from(await response.arrayBuffer());
+  } catch { /* the default below */ }
+  return Buffer.from(defaultCard.slice(defaultCard.indexOf(',') + 1), 'base64');
 }
 
 export async function runImage(route: RunRoute): Promise<Buffer> {
   const back = await photo();
-  const overlay = Buffer.from(runImageSvg(route, Boolean(back)));
-  if (!back) return sharp(overlay).png({ compressionLevel: 9 }).toBuffer();
+  const overlay = Buffer.from(runImageSvg(route, true));
   return sharp(back).resize(RUN_IMAGE.width, RUN_IMAGE.height, { fit: 'cover', position: 'attention' }).composite([{ input: overlay }]).png({ palette: true }).toBuffer();
 }
