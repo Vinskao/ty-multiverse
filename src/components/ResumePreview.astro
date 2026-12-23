@@ -289,18 +289,15 @@ const { lang = 'en' } = Astro.props;
           role.className = 'diagram-role';
           role.textContent = (meta.role && meta.role[lang]) || meta.role || '';
 
-          var sep = document.createTextNode(' @ ');
-
           var company = document.createElement('span');
           company.className = 'diagram-company';
-          company.textContent = meta.company || '';
+          company.textContent = meta.company ? '@\u00a0' + meta.company : '';  // one piece, so a line never ends with the @
 
           var period = document.createElement('span');
           period.className = 'diagram-period';
           period.textContent = meta.period || '';
 
           badge.appendChild(role);
-          badge.appendChild(sep);
           badge.appendChild(company);
           badge.appendChild(period);
 
@@ -369,6 +366,11 @@ const { lang = 'en' } = Astro.props;
     border: 1px solid var(--color-border, #e0e4f0);
     border-top: none;
     overflow-x: auto;
+  }
+
+  :global(.theme-dark .briefing-inline-content .mermaid-diagram) {
+    background: var(--gray-900);
+    border-color: rgba(255, 255, 255, 0.12);
   }
 
   :global(.briefing-inline-content > .mermaid-diagram:last-child) {

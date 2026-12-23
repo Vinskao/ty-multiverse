@@ -1,0 +1,41 @@
+---
+// The three AI researchers. Fields: maya-sawa config/market-presenters.json (role, covers); what they tracked: their published readings.
+import team from "../storages/researchers.json";
+interface Props { lang: string }
+const lang = Astro.props.lang === "zh" ? "zh" : "en";
+---
+
+<section class="research-team" aria-labelledby="research-team-title">
+  <h2 id="research-team-title">{team.title[lang]}</h2>
+  <p class="research-team-intro">{team.intro[lang]}</p>
+  <ul>
+    {team.people.map(person => (
+      <li data-researcher={person.id}>
+        <header>
+          <img src={`${import.meta.env.BASE_URL}assets/researcher-${person.id}.webp`} alt="" width="72" height="72" />
+          <div><h3>{person.name[lang]}</h3><p>{person.role[lang]}</p></div>
+        </header>
+        <p class="research-team-line">{person.line[lang]}</p>
+        <p>{person.about[lang]}</p>
+        <ul class="research-team-fields">{person.fields[lang].map(field => <li>{field}</li>)}</ul>
+        <a href={`${import.meta.env.BASE_URL}learn`} data-latest={team.latest[lang]}>{team.listen[lang]}</a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  import { latestEpisodeOf } from "../scripts/about/researchTeam";
+  document.addEventListener("astro:page-load", () => {
+    const cards = document.querySelectorAll<HTMLElement>("[data-researcher]");
+    if (!cards.length) return;
+    fetch(`${import.meta.env.BASE_URL}api/market/audio`, { signal: AbortSignal.timeout(20000) })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error(String(response.status))))
+      .then(({ items }) => cards.forEach(card => {
+        const latest = latestEpisodeOf(items ?? [], card.dataset.researcher!);
+        const link = card.querySelector<HTMLAnchorElement>("a[data-latest]");
+        if (latest && link) link.textContent = `${link.dataset.latest}${latest.title}（${latest.day.slice(5).replace("-", "/")}）`;
+      }))
+      .catch(error => console.warn("Latest episodes unavailable", error));  // the plain link stays
+  });
+</script>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyReadingTitle, dailyPresenterName } from '../../src/scripts/home/dailyReading';
+import { dailyReadingTitle, dailyPresenterName, dailyResearchers } from '../../src/scripts/home/dailyReading';
 
 describe('homepage daily reading title', () => {
   it('uses the episode title when the approved reading has one', () => {
@@ -42,7 +42,11 @@ describe('presenter named on the homepage card', () => {
     const { resolve } = await import('node:path');
     const page = readFileSync(resolve(__dirname, '../../src/pages/index.astro'), 'utf8');
     expect(page).not.toContain('>Maya 研究員每日精讀<');
-    expect(page).toContain('dailyPresenter(latest.day)');
+    expect(page).toContain('dailyResearchers(latest)');
+  });
+  it('names everyone in the episode when the content decides who speaks', () => {
+    expect(dailyResearchers({ day: '2026-12-24', cast: ['maya', 'chin'] }).map(person => person.name)).toEqual(['Maya', '陳子晴']);
+    expect(dailyResearchers({ day: '2026-11-10', cast: null })).toEqual([{ name: 'Uiobbeci', image: '/assets/presenter-uiobbeci.webp' }]);
   });
 });
 

@@ -3,9 +3,9 @@ import { resolve } from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { initPanZoom } from '../../src/scripts/panZoom';
 
-const fire = (type: string, target: Element, init: MouseEventInit & { pointerId?: number; deltaY?: number } = {}) => {
+const fire = (type: string, target: Element, init: MouseEventInit & { pointerId?: number; deltaY?: number; pointerType?: string } = {}) => {
     const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, ...init });
-    Object.assign(event, { pointerId: init.pointerId ?? 1, deltaY: init.deltaY ?? 0 });
+    Object.assign(event, { pointerId: init.pointerId ?? 1, deltaY: init.deltaY ?? 0, pointerType: init.pointerType ?? 'mouse' });
     target.dispatchEvent(event);
     return event;
 };
@@ -51,6 +51,45 @@ describe('diagram pan and zoom', () => {
         expect(scale()).toBeCloseTo(2);
         fire('pointerup', chart(), { pointerId: 1 });
         fire('pointerup', chart(), { pointerId: 2 });
+    });
+    // 2026-12-24, on the owner's phone: tap once to focus (the border lights up), two fingers resize, tap again to let go.
+    const touch = (type: string, target: Element, x: number, y: number, pointerId = 1) => fire(type, target, { pointerId, pointerType: 'touch', clientX: x, clientY: y });
+    const tapOn = (target: Element) => { touch('pointerdown', target, 50, 50); touch('pointerup', target, 51, 52); };
+    const pinch = () => {
+        touch('pointerdown', chart(), 100, 100, 1); touch('pointerdown', chart(), 200, 100, 2);
+        touch('pointermove', chart(), 300, 100, 2);
+        touch('pointerup', chart(), 100, 100, 1); touch('pointerup', chart(), 300, 100, 2);
+    };
+    it('ignores fingers until a tap focuses the diagram, and a second tap lets go', () => {
+        pinch();
+        expect(chart().style.transform).toBe('');
+        expect(view().classList.contains('pz-focused')).toBe(false);
+        tapOn(chart());
+        expect(view().classList.contains('pz-focused')).toBe(true);
+        pinch();
+        expect(scale()).toBeCloseTo(2);
+        expect(view().classList.contains('pz-focused')).toBe(true);
+        tapOn(chart());
+        expect(view().classList.contains('pz-focused')).toBe(false);
+        const before = chart().style.transform;
+        pinch();
+        expect(chart().style.transform).toBe(before);
+    });
+    it('keeps the page still only while a diagram is focused', () => {
+        const move = () => { const event = new Event('touchmove', { bubbles: true, cancelable: true }); chart().dispatchEvent(event); return event.defaultPrevented; };
+        expect(move()).toBe(false);
+        tapOn(chart());
+        expect(move()).toBe(true);
+        tapOn(chart());
+        expect(move()).toBe(false);
+    });
+    it('does not focus when the finger was scrolling, and a tap elsewhere lets go', () => {
+        touch('pointerdown', chart(), 50, 50); touch('pointermove', chart(), 50, 90); touch('pointercancel', chart(), 50, 90);
+        expect(view().classList.contains('pz-focused')).toBe(false);
+        tapOn(chart());
+        expect(view().classList.contains('pz-focused')).toBe(true);
+        tapOn(document.body);
+        expect(view().classList.contains('pz-focused')).toBe(false);
     });
     it('is loaded by the diagram component', () => {
         expect(readFileSync(resolve(process.cwd(), 'src/components/MermaidDiagram.astro'), 'utf8')).toContain('initPanZoom()');

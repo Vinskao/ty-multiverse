@@ -1,0 +1,113 @@
+{
+  "title": {
+    "zh": "三位 AI 研究員",
+    "en": "Three AI researchers"
+  },
+  "intro": {
+    "zh": "每天的市場精讀由她們分工完成，誰的領域就由誰來講。",
+    "en": "They share the daily market reading. Each one speaks only about her own field."
+  },
+  "listen": {
+    "zh": "聽她的每日精讀",
+    "en": "Listen to her daily readings"
+  },
+  "latest": {
+    "zh": "最近一集：",
+    "en": "Latest episode: "
+  },
+  "people": [
+    {
+      "id": "maya",
+      "name": {
+        "zh": "Maya",
+        "en": "Maya"
+      },
+      "role": {
+        "zh": "交易員與基金經理人",
+        "en": "Trader and portfolio manager"
+      },
+      "line": {
+        "zh": "先看大環境，再決定部位。",
+        "en": "Reads the big picture first, then decides the position."
+      },
+      "about": {
+        "zh": "十一月台股急跌時，她從融資維持率跌破警戒那天開始，一路追到期貨吐回反彈、槓桿壓力緩解，每一集都說清楚風險在哪。話少，先講結論再講條件。",
+        "en": "When Taiwan stocks fell hard in November she followed the margin ratio from the day it broke the warning line through the futures giving back their rebound until the pressure eased, saying in every episode where the risk was. Few words: the conclusion first, then the conditions."
+      },
+      "fields": {
+        "zh": [
+          "由上而下分析",
+          "大盤與槓桿",
+          "部位與風險"
+        ],
+        "en": [
+          "Top-down view",
+          "Index and leverage",
+          "Position and risk"
+        ]
+      }
+    },
+    {
+      "id": "chin",
+      "name": {
+        "zh": "陳子晴",
+        "en": "Chen Tzu-ching"
+      },
+      "role": {
+        "zh": "總經研究員",
+        "en": "Macro researcher"
+      },
+      "line": {
+        "zh": "把利率講成聽得懂的話。",
+        "en": "Explains interest rates in plain words."
+      },
+      "about": {
+        "zh": "十二月接手後，她連續幾集追同一個問題：實質利率往上走，為什麼會壓低高本益比股票的價值，又有哪些數字能證明壓力開始鬆了。說話溫柔，會把每個指標先解釋一遍。",
+        "en": "Since December she has followed one question over several episodes: why a rising real yield lowers the value of expensive stocks, and which numbers would show the pressure easing. Gentle, and she explains every indicator before using it."
+      },
+      "fields": {
+        "zh": [
+          "利率與通膨",
+          "央行與流動性",
+          "信用利差"
+        ],
+        "en": [
+          "Rates and inflation",
+          "Central banks and liquidity",
+          "Credit spreads"
+        ]
+      }
+    },
+    {
+      "id": "uiobbeci",
+      "name": {
+        "zh": "Uiobbeci",
+        "en": "Uiobbeci"
+      },
+      "role": {
+        "zh": "產業研究員",
+        "en": "Industry researcher"
+      },
+      "line": {
+        "zh": "營收好看還不夠，她會翻存貨和毛利。",
+        "en": "Good revenue is not enough; she checks inventory and margins."
+      },
+      "about": {
+        "zh": "她從雲端業者的資本支出一路往下查到機櫃元件、光通訊和特殊應用晶片，讀過奇鋐的存貨、穩懋的獲利、世芯與創意量產後的毛利差別。喜歡先留一個疑問，再用財報回答。",
+        "en": "She works down from cloud spending to rack parts, optical links and custom chips, and has covered AVC's inventory, Win Semi's profit and how margins differ between Alchip and GUC once chips ship. She likes to leave a question open, then answer it with the accounts."
+      },
+      "fields": {
+        "zh": [
+          "雲端資本支出",
+          "半導體供應鏈",
+          "營收、毛利與存貨"
+        ],
+        "en": [
+          "Cloud spending",
+          "Semiconductor supply chain",
+          "Revenue, margin, inventory"
+        ]
+      }
+    }
+  ]
+}

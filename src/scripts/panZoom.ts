@@ -1,4 +1,6 @@
 // Drag to move, Ctrl + wheel or pinch to zoom, and three buttons, for every `.mermaid-diagram` (tests/about/panZoom.test.ts).
+// On a touch screen a tap focuses the diagram (bright border): then one finger moves it and two fingers resize it. Another tap,
+// or a tap elsewhere, lets the page scroll normally again.
 // Listeners sit on the document, so diagrams rendered later (language change, view transitions) work too.
 type View = { x: number; y: number; scale: number };
 const MIN = 0.4;
@@ -7,6 +9,9 @@ const views = new WeakMap<HTMLElement, View>();
 const pointers = new Map<number, { x: number; y: number }>();
 let active: HTMLElement | null = null;
 let installed = false;
+let focused: HTMLElement | null = null;
+let tap: { box: HTMLElement; x: number; y: number; moved: boolean } | null = null;
+const TAP_SLOP = 10;
 
 const viewOf = (box: HTMLElement) => views.get(box) ?? { x: 0, y: 0, scale: 1 };
 const chartOf = (box: HTMLElement) => box.querySelector<HTMLElement>('.mermaid');
@@ -59,6 +64,12 @@ const addAll = () => {
     document.querySelectorAll<HTMLElement>('.mermaid-diagram').forEach(addControls);
 };
 
+function focus(box: HTMLElement | null) {
+    focused?.classList.remove('pz-focused');
+    focused = box;
+    box?.classList.add('pz-focused');
+}
+
 export function initPanZoom() {
     addAll();
     if (installed) return;
@@ -72,13 +83,25 @@ export function initPanZoom() {
     }, { passive: false });
     document.addEventListener('pointerdown', (event) => {
         const box = boxOf(event.target);
+        if (event.pointerType === 'touch') {
+            if (box && (event.target as Element).closest('a, button')) return;
+            if (tap || pointers.size) { if (tap) tap.moved = true; }  // a second finger is not a tap
+            else if (box) tap = { box, x: event.clientX, y: event.clientY, moved: false };
+            else focus(null);
+            if (box !== focused) return;  // not focused: the finger scrolls the page
+        }
         if (!box || event.button !== 0 || (event.target as Element).closest('a, button')) return;
         if (active !== box) pointers.clear();
         active = box;
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         box.classList.add('pz-dragging');
     });
+    // touch-action alone does not stop every browser from scrolling the page under a focused diagram.
+    document.addEventListener('touchmove', (event) => {
+        if (focused && boxOf(event.target) === focused && event.cancelable) event.preventDefault();
+    }, { passive: false });
     document.addEventListener('pointermove', (event) => {
+        if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > TAP_SLOP) tap.moved = true;
         const last = pointers.get(event.pointerId);
         if (!active || !last) return;
         const next = { x: event.clientX, y: event.clientY };
@@ -96,6 +119,12 @@ export function initPanZoom() {
         pointers.delete(event.pointerId);
         if (!pointers.size) { active?.classList.remove('pz-dragging'); active = null; }
     };
-    document.addEventListener('pointerup', release);
-    document.addEventListener('pointercancel', release);
+    document.addEventListener('pointerup', (event) => {
+        release(event);
+        if (event.pointerType !== 'touch' || !tap || pointers.size) return;
+        const { box, moved } = tap;
+        tap = null;
+        if (!moved) focus(focused === box ? null : box);
+    });
+    document.addEventListener('pointercancel', (event) => { release(event); tap = null; });  // the page took over to scroll
 }

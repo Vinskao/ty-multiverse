@@ -18,8 +18,8 @@ const { chart, className = "" } = Astro.props;
 </script>
 
 <style is:global>
-  .mermaid-diagram { position: relative; overflow: hidden !important; cursor: grab; touch-action: pan-y; }
-  .mermaid-diagram.pz-moved { touch-action: none; }
+  .mermaid-diagram { position: relative; overflow: hidden !important; cursor: grab; touch-action: pan-x pan-y; }
+  .mermaid-diagram.pz-focused { touch-action: none; outline: 3px solid #4c8dff; outline-offset: 2px; box-shadow: 0 0 1.25rem color-mix(in srgb, #4c8dff 55%, transparent) !important; }
   .mermaid-diagram.pz-dragging { cursor: grabbing; user-select: none; }
   .pz-controls { position: absolute; top: .5rem; right: .5rem; z-index: 2; display: flex; gap: .25rem; }
   .pz-controls button { width: 2rem; height: 2rem; border: 1px solid #c9ced8; border-radius: .5rem; background: #fff; color: #1f2430; font-size: 1rem; line-height: 1; cursor: pointer; }

@@ -20,6 +20,18 @@ export function dailyPresenterName(day: string | null | undefined): string {
   return WEEKDAY_PRESENTERS[(date.getUTCDay() + 6) % 7];
 }
 
+const RESEARCHERS: Record<string, { name: string; image: string }> = {
+  maya: { name: 'Maya', image: '/assets/presenter-maya.webp' },
+  chin: { name: '陳子晴', image: '/assets/presenter-chin.webp' },
+  uiobbeci: { name: 'Uiobbeci', image: '/assets/presenter-uiobbeci.webp' },
+};
+
+/** Everyone in the reading. Since 2026-12-24 the content decides (`cast` from the API); older days had one weekday presenter. */
+export function dailyResearchers(item: { day?: string | null; cast?: string[] | null }): { name: string; image: string }[] {
+  const cast = (item.cast ?? []).flatMap(id => RESEARCHERS[id] ?? []);
+  return cast.length ? cast : [dailyPresenter(item.day)];
+}
+
 /** Name and small portrait of the day's presenter. */
 export function dailyPresenter(day: string | null | undefined): { name: string; image: string } {
   const name = dailyPresenterName(day);

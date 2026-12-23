@@ -353,7 +353,8 @@ export function initAssetsHome(root: ParentNode = document): void {
     body.replaceChildren(
       h('ul', { className: 'assets-names' }, ...demo.names.map(name => h('li', {}, name))),
       h('p', {}, t('創辦人的持股，金額和股數不公開。', 'What the founder holds. Amounts and share counts are not public.'),
-        demo.percent === null ? null : t(` ${demo.since} 至 ${demo.until} 的報酬率：`, ` Return from ${demo.since} to ${demo.until}: `), demo.percent === null ? null : h('span', { className: tone(demo.percent) }, formatNumber(demo.percent, 'percent', { signed: true }))));
+        demo.percent === null ? null : t(` ${demo.since} 至 ${demo.until} 的報酬率：`, ` Return from ${demo.since} to ${demo.until}: `), demo.percent === null ? null : h('span', { className: tone(demo.percent) }, formatNumber(demo.percent, 'percent', { signed: true }))),
+      ...(demo.percent === null ? [] : [h('p', { className: 'assets-note' }, t('永豐、IBKR、嘉信合計，嘉信 12 月才加入，不含加密貨幣。入出金還沒有扣除，所以轉帳會被算成漲跌。', 'SinoPac, IBKR and Schwab together (Schwab since December), without crypto. Deposits and withdrawals are not removed yet, so transfers count as gains or losses.'))]));
   };
   const loadDemo = async () => {
     try {

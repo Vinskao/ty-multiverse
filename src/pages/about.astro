@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 import Hero from "../components/Hero.astro";
+import ResearchTeam from "../components/ResearchTeam.astro";
 import AboutMermaidDiagram from "../components/AboutMermaidDiagram.astro";
 import MermaidLoader from "../components/MermaidLoader.astro";
 import ResumePreview from "../components/ResumePreview.astro";
@@ -249,6 +250,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
           <p>{lang === "zh" ? "團隊介紹" : "TEAM"}</p>
           <h2 id="team-section-title">{lang === "zh" ? "一起打造未來" : "Building the future together"}</h2>
         </header>
+      <ResearchTeam lang={lang} />
       <aside class="team-recruitment" aria-labelledby="team-recruitment-title">
         <p class="about-eyebrow">JOIN THE JOURNEY</p>
         <h2 id="team-recruitment-title">{lang === "zh" ? "尋找 CEO 與行銷夥伴" : "Seeking CEO and marketing partners"}</h2>
