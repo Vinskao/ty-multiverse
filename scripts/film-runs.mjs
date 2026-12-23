@@ -1,26 +1,41 @@
 // Films every public run that has no 3D share video yet and stores it on the site, so no phone has to make it.
 // Run by .github/workflows/run-films.yml: node --experimental-strip-types scripts/film-runs.mjs <site> [check|film|<run id>.mp4 output folder]
 import { appendFileSync, writeFileSync } from 'node:fs';
+import { filmJobs, workOff } from '../src/scripts/home/filmQueue.ts';
 import { filmUrl } from '../src/scripts/home/runFilmStore.ts';
 
 const [site = 'https://tymultiverse.cc', mode = 'check'] = process.argv.slice(2);
 /** Drawing without a graphics card takes 20 to 40 minutes a film; nobody is waiting for it. */
 const FILM_MS = 90 * 60000;
-/** Newest first, and a few per visit: the next visit goes on with the rest. */
-const PER_VISIT = 3;
+/** The job may run for 300 minutes: no film is begun that could go past that. */
+const LAST_START_MS = 190 * 60000;
+const begun = Date.now();
 
-const answer = await fetch(`${site}/tymb/health-data/routes`, { signal: AbortSignal.timeout(20000) });
-if (!answer.ok) throw new Error(`Run list: HTTP ${answer.status}`);
-const runs = (await answer.json()).data;
-const missing = [];
-for (const zh of [true, false]) for (const run of runs) {
-  const url = filmUrl(run, zh);
-  const found = await fetch(site + url, { method: 'HEAD', signal: AbortSignal.timeout(30000) });
-  if (found.status === 405) { console.log('The site cannot store films yet'); process.exit(0); }
-  if (found.status === 404) missing.push({ run, zh, url });
-  else if (!found.ok) throw new Error(`Film ${run.day}: HTTP ${found.status}`);
+async function runs() {
+  const answer = await fetch(`${site}/tymb/health-data/routes`, { signal: AbortSignal.timeout(20000) });
+  if (!answer.ok) throw new Error(`Run list: HTTP ${answer.status}`);
+  return (await answer.json()).data;
 }
-console.log(`${runs.length} runs, ${missing.length} films missing`);
+async function has({ run, zh }) {
+  const found = await fetch(site + filmUrl(run, zh), { method: 'HEAD', signal: AbortSignal.timeout(30000) });
+  if (found.ok || found.status === 404) return found.ok;
+  throw new Error(`Film ${run.day}: HTTP ${found.status}`);
+}
+/** A site that is just being updated answers again within minutes. */
+async function patiently(ask) {
+  for (let turn = 1; ; turn++) {
+    try { return await ask(); } catch (error) {
+      if (turn === 10) throw error;
+      console.log(`${error.message}; trying again in a minute`);
+      await new Promise(done => setTimeout(done, 60000));
+    }
+  }
+}
+
+const list = await patiently(runs);
+const missing = [];
+for (const job of filmJobs(list)) if (!await patiently(() => has(job))) missing.push(job);
+console.log(`${list.length} runs, ${missing.length} films missing`);
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `missing=${missing.length}\n`);
 if (mode === 'check' || !missing.length) process.exit(0);
 
@@ -48,8 +63,8 @@ async function store(url, film) {
 const { default: puppeteer } = await import('puppeteer-core');
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', headless: true, protocolTimeout: FILM_MS,
   args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-let failed = 0;
-for (const { run, zh, url } of missing.slice(0, PER_VISIT)) {
+async function make({ run, zh }) {
+  const url = filmUrl(run, zh);
   const context = await browser.createBrowserContext();
   try {
     const page = await context.newPage();
@@ -61,7 +76,7 @@ for (const { run, zh, url } of missing.slice(0, PER_VISIT)) {
     await page.goto(`${site}/run/${encodeURIComponent(run.id)}/?lang=${zh ? 'zh' : 'en'}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForSelector('.rf-share', { timeout: 60000 });
     await new Promise(done => setTimeout(done, 5000));
-    const begun = Date.now();
+    const started = Date.now();
     await page.click('.rf-share');
     await page.waitForSelector('.rf-story video', { timeout: FILM_MS });
     const made = await page.evaluate(async () => {
@@ -75,10 +90,12 @@ for (const { run, zh, url } of missing.slice(0, PER_VISIT)) {
     // Right after a release the site may still draw the old version: that film would be stored under the wrong name.
     if (!asked.some(found => found.pathname + found.search === url)) throw new Error('The site is on another version');
     const film = Buffer.from(made.data, 'base64');
-    console.log(`${run.day} ${zh ? 'zh' : 'en'}: ${(film.length / 1e6).toFixed(1)} MB in ${Math.round((Date.now() - begun) / 1000)} s`);
-    if (mode !== 'film') { writeFileSync(`${mode}/${run.day}-${zh ? 'zh' : 'en'}.mp4`, film); continue; }
+    console.log(`${run.day} ${zh ? 'zh' : 'en'}: ${(film.length / 1e6).toFixed(1)} MB in ${Math.round((Date.now() - started) / 1000)} s`);
+    if (mode !== 'film') { writeFileSync(`${mode}/${run.day}-${zh ? 'zh' : 'en'}.mp4`, film); return; }
     await store(url, film);
-  } catch (error) { failed++; console.error(`${run.day} ${zh ? 'zh' : 'en'} failed: ${error.message}`); } finally { await context.close(); }
+  } finally { await context.close(); }
 }
+const { made, failed } = await workOff({ runs: () => patiently(runs), has: job => patiently(() => has(job)), make, mayStart: () => Date.now() - begun < LAST_START_MS });
+console.log(`Made ${made.length}, failed ${failed.length}`);
 await browser.close();
-process.exit(failed ? 1 : 0);
+process.exit(failed.length ? 1 : 0);
