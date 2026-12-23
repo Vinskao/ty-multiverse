@@ -320,7 +320,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
               const projects = job.projectExperience?.[lang] ?? [];
               return projects.length > 0 && (
                   <details class="experience-item" data-copy={formatForResume(job, lang)}>
-                    <summary class="job-header">
+                    <summary class="job-header" data-more={lang === "zh" ? "展開內容" : "Show details"} data-less={lang === "zh" ? "收合" : "Hide details"}>
                       <div class="job-header-main">
                         <h3>{job.title}</h3>
                         <div class="job-meta">
@@ -420,7 +420,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
               )
               .map((job) => (
                 <details class="experience-item">
-                  <summary class="job-header">
+                  <summary class="job-header" data-more={lang === "zh" ? "展開內容" : "Show details"} data-less={lang === "zh" ? "收合" : "Hide details"}>
                     <h3>{job.title}</h3>
                     <div class="job-meta">
                       <span class="company">{job.company}</span>
