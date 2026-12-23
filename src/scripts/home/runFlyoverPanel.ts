@@ -504,7 +504,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       if (!menu.hidden) buildMenu();
       ownText.textContent = { saving: t('儲存中…', 'Saving…'), failed: t('沒有存成功，請再試一次。', 'Not saved. Please try again.'), sure: t('刪除後不能復原。', 'This cannot be undone.'),
         press: t('已公開。再按一次「分享」裡的「複製 3D 路線網址」。', 'It is public now. Press “Copy the 3D route address” under Share once more.'),
-        '': run.shared ? t('已公開：有網址的人都看得到', 'Public: anyone with the address can see it') : t('只有你看得到', 'Only you can see this') }[ownState];
+        '': run.shared ? t('已公開：有網址的人都看得到，包含起點和終點', 'Public: anyone with the address can see it, start and finish included') : t('只有你看得到。公開後，別人也看得到起點和終點。', 'Only you can see this. Once public, others also see where it starts and ends.') }[ownState];
       hide.textContent = t('改回只有我看得到', 'Make it private');
       hide.hidden = !run.shared;
       erase.textContent = ownState === 'sure' ? t('確定刪除', 'Delete it') : t('刪除', 'Delete');

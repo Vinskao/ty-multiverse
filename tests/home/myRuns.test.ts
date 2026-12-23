@@ -205,5 +205,5 @@ it('keeps ads away from the page and describes the stored data', async () => {
   const { showsPublisherAds } = await import('../../src/scripts/ads/placement');
   expect([showsPublisherAds('/run'), showsPublisherAds('/run/'), showsPublisherAds(`/run/${ID}`)]).toEqual([false, false, true]);
   const privacy = readFileSync('src/pages/privacy.astro', 'utf8');
-  for (const word of ['300 公尺', '心率', '刪除單筆或全部', '/run']) expect(privacy).toContain(word);
+  for (const word of ['從起點到終點完整保存', '包含起點和終點', '心率', '刪除單筆或全部', '/run']) expect(privacy).toContain(word);
 });

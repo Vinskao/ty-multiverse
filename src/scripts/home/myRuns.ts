@@ -65,7 +65,7 @@ const words = (result: UploadResult) => ({
   unreadable: t('讀不懂這個檔案', 'the file could not be read'),
   full: t('已經存滿 200 筆，請先刪掉不要的', 'you already have 200 runs; delete some first'),
   big: t(`檔案超過 ${LIMIT_MB} MB`, `the file is over ${LIMIT_MB} MB`),
-  indoor: t('沒有戶外路線，或距離太短（頭尾各 300 公尺不顯示）', 'no outdoor route, or too short (300 m at each end is left out)'),
+  indoor: t('沒有戶外路線，或不到 100 公尺', 'no outdoor route, or shorter than 100 m'),
   often: t('這一小時傳太多次了，請晚點再傳', 'too many uploads this hour; try again later'),
   failed: t('網站暫時沒有回應，請再試一次', 'the site did not answer; please try again'),
 }[result]);

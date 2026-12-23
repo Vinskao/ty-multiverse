@@ -14,8 +14,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <p>瀏覽首頁跑步紀錄、地圖進入畫面附近時，你的瀏覽器會直接向內政部國土測繪中心、Amazon Web Services 與 OpenFreeMap 下載地圖圖片，這些服務會收到你的 IP 位址。</p>
 
     <h2>你上傳的跑步紀錄</h2>
-    <p>在<a href="/run">我的 3D 跑步地圖</a>上傳 TCX 檔後，網站保存這次跑步的日期、距離、時間、爬升，以及路線的位置、高度和心率，並和你的登入帳號編號放在一起。起點和終點各 300 公尺在存檔前就刪掉，出發的時刻、裝置名稱和原始檔案都不保存。</p>
-    <p>紀錄預設只有你登入後看得到。你按「公開」的那一次，知道網址的人都能看到路線與成績，但看不到心率和你的名字；隨時可以改回不公開。這些資料不提供給第三方，也不用於廣告。你可以在同一頁刪除單筆或全部紀錄，刪除後立即從資料庫移除；備份中的副本會隨備份輪替消失。分享用的影片在你的裝置上製作，不會上傳。</p>
+    <p>在<a href="/run">我的 3D 跑步地圖</a>上傳 TCX 檔後，網站保存這次跑步的日期、距離、時間、爬升，以及路線的位置、高度和心率，並和你的登入帳號編號放在一起。路線從起點到終點完整保存；出發的時刻、裝置名稱和原始檔案都不保存。</p>
+    <p>紀錄預設只有你登入後看得到。你按「公開」的那一次，知道網址的人都能看到完整路線（包含起點和終點）與成績，但看不到心率和你的名字；隨時可以改回不公開。這些資料不提供給第三方，也不用於廣告。你可以在同一頁刪除單筆或全部紀錄，刪除後立即從資料庫移除；備份中的副本會隨備份輪替消失。分享用的影片在你的裝置上製作，不會上傳。</p>
 
     <h2>廣告 Cookie 與第三方服務</h2>
     <p>網站會顯示廣告，由 Google AdSense 與 Monetag 提供。這些廣告供應商可能使用 Cookie 或類似技術，根據你造訪本網站及其他網站的紀錄投放廣告。Google 使用廣告 Cookie，讓 Google 及其合作夥伴能依你的造訪紀錄投放廣告；你可以前往 <a href="https://adssettings.google.com" rel="noopener noreferrer">Google 廣告設定</a> 管理個人化廣告，或參考 <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer">Google 的廣告政策說明</a>。Monetag 的做法請見 <a href="https://monetag.com/privacy-policy/" rel="noopener noreferrer">其隱私權政策</a>。</p>
@@ -32,7 +32,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <p>你的 Cookie 選擇會以版本化設定儲存在目前瀏覽器。清除網站資料或更換瀏覽器後，網站會重新顯示提示並套用預設值。</p>
 
     <h2>English summary</h2>
-    <p>Necessary storage supports sign-in, security and site preferences. The site shows ads served by Google AdSense and Monetag, which may use cookies to personalise ads; you can turn ad cookies off in the Cookie settings and manage Google ad personalisation at adssettings.google.com. When running maps approach the viewport, they load images from NLSC (Taiwan), Amazon Web Services and OpenFreeMap, which receive your IP address. If you upload runs at /run, the site keeps the date, distance, time, climb and the route with heights and heart rate under your account number; 300 m at each end is removed before storing. Only you can see them unless you make a run public (without heart rate or your name), and you can delete them at any time. Questions: see the <a href="/contact/">contact page</a>.</p>
+    <p>Necessary storage supports sign-in, security and site preferences. The site shows ads served by Google AdSense and Monetag, which may use cookies to personalise ads; you can turn ad cookies off in the Cookie settings and manage Google ad personalisation at adssettings.google.com. When running maps approach the viewport, they load images from NLSC (Taiwan), Amazon Web Services and OpenFreeMap, which receive your IP address. If you upload runs at /run, the site keeps the date, distance, time, climb and the route with heights and heart rate under your account number; the route is kept in full, including where it starts and ends. Only you can see them unless you make a run public (without heart rate or your name), and you can delete them at any time. Questions: see the <a href="/contact/">contact page</a>.</p>
   </article>
 </BaseLayout>
 <style>
