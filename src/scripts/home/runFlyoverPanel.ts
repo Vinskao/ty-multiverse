@@ -90,6 +90,11 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   const send = button('rf-primary');
   const save = button();
   const photo = button();
+  const photoRow = document.createElement('div');
+  photoRow.className = 'rf-photo';
+  const thumb = document.createElement('img');
+  thumb.alt = '';
+  const about = document.createElement('p');
   const picker = document.createElement('input');
   picker.type = 'file';
   picker.accept = 'image/*';
@@ -107,9 +112,10 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     make.disabled = busy;
     send.textContent = t('分享影片', 'Share video');
     save.textContent = t('下載影片', 'Download video');
-    photo.textContent = t('更換背景照片', 'Change the background photo');
+    photo.textContent = t('換成別張照片', 'Use another photo');
+    about.textContent = t('影片和連結預覽的背景照片（左邊是目前這張，只有你看得到這一列）', 'Background photo of the video and the link preview (the current one is on the left; only you see this row)');
     photo.disabled = busy;
-    photo.hidden = !owner;
+    photoRow.hidden = !owner;
     send.hidden = !file || !navigator.canShare?.({ files: [file] });
     save.hidden = !file;
     note.setAttribute('aria-busy', String(busy));
@@ -121,11 +127,16 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       uploading: t('照片上傳中…', 'Uploading the photo…'), 'photo-failed': t('照片沒有上傳成功，請重新登入後再試。', 'The photo was not uploaded. Please sign in again and retry.') }[state];
     box.hidden = state === 'idle' && !owner;
   };
+  const showPhoto = async () => {
+    const found = await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
+    thumb.src = storyPhoto(found, stamp);
+  };
   const askOwner = async () => {
     if (asked || !token()) return;
     asked = true;
     const answer = await fetch('/api/market/auth-status', { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' }).catch(() => null);
     owner = Boolean(answer?.ok);
+    if (owner) await showPhoto();
     relabel();
   };
   const record = async () => {
@@ -174,6 +185,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       const answer = await fetch(RUN_PHOTO_URL, { method: 'PUT', headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'image/jpeg' }, body: await photoToJpeg(chosen) });
       if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
       stamp = Date.now();
+      await showPhoto();
       state = 'idle';
       await record();
     } catch (error) {
@@ -182,7 +194,8 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       relabel();
     }
   });
-  box.append(note, send, save, photo, picker);
+  photoRow.append(thumb, about, photo);
+  box.append(note, send, save, photoRow, picker);
   return { make, box, relabel: () => { relabel(); void askOwner(); } };
 }
 
