@@ -18,7 +18,7 @@ import { TDCC_BUCKETS, tdccBuckets, tdccChangeSeries } from './market/tdcc';
 import { formatNumber, formatWithUnit, formatAxisTick, numberKindFor, publishedDigits, type NumberKind } from './format/numbers';
 import { analysisRating } from './market/analysisRating';
 import { buyOpportunities } from './market/opportunities';
-import { renderCategoryBoard } from './market/categoryBoard';
+import { openFirstTile, renderCategoryBoard } from './market/categoryBoard';
 import { isTaiwanInstrument, analysisRecordCode, instrumentMarketLabel } from './market/instrumentIdentity';
 import { companyEventSourceUrl, conferenceOtherScheduleCounts, hasStockNotice, marketEventKey, stockNotices, type StockNotice } from './market/companyEventPresentation';
 import { parseResearchRecord, researchRecordCode, industryDiagrams, industryPeers, groupsForCode, type IndustryGroup } from './market/researchMap';
@@ -1465,6 +1465,7 @@ function renderHoldingFilters(filters: HoldingFilter[]) {
                 document.querySelector<HTMLButtonElement>('#txf-quote-section[aria-expanded="true"], .market-watch-row--selected[aria-expanded="true"]')?.click();
             }
             applyHoldingFilter(filter.key);
+            if (!window.matchMedia(MARKET_ACCORDION_QUERY).matches) openFirstTile();
             const tag = filter.key === 'all' ? 'all' : reportTagForFilter(filter);
             if (!tag) return;
             syncingIndustry = true;
@@ -1603,7 +1604,15 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
             wrapper.append(row, remove); target.append(wrapper);
         } else target.append(row);
     }
-    if (targetId === 'market-auto-list') renderHoldingFilters(holdingFilters(holdingRows));
+    if (targetId === 'market-auto-list') {
+        renderHoldingFilters(holdingFilters(holdingRows));
+        // On the stocks page the first item opens once, on a wide screen.
+        const page = document.querySelector<HTMLElement>('.home-page[data-view="stocks"]');
+        if (page && !page.dataset.boardOpened && holdingRows.length && !window.matchMedia(MARKET_ACCORDION_QUERY).matches) {
+            page.dataset.boardOpened = 'true';
+            openFirstTile();
+        }
+    }
     // Restore the open instrument after the rebuild, without scrolling the page.
     const reopened = openCode ? Array.from(target.querySelectorAll<HTMLElement>('[data-market-code]')).find((row) => row.dataset.marketCode === openCode) : undefined;
     if (reopened) { reopened.setAttribute('aria-expanded', 'true'); placeMarketDetail(reopened, false); }

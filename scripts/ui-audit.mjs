@@ -34,11 +34,16 @@ function inspect() {
             found.push(`blank right gutter ${Math.round(gap)}px: ${name(element)} is ${Math.round(box.width)}px inside ${name(parent)} (${Math.round(right - left)}px)`);
         }
     }
+    // A centred cap leaves the same band on both sides, which the right-gutter check above does not see.
+    for (const page of document.querySelectorAll('main.wrapper, div.wrapper')) {
+        const box = page.getBoundingClientRect();
+        if (box.height > 200 && box.width < width - 80 && !page.closest('[data-ui-narrow]')) found.push(`side margins: ${name(page)} is ${Math.round(box.width)}px in a ${width}px window`);
+    }
     return [...new Set(found)];
 }
 
 let total = 0;
-const jobs = [['desktop', 1440, 900], ['phone', 390, 844]].flatMap(([label, w, h]) => pages.map((path) => ({ label, w, h, path })));
+const jobs = [['wide', 1920, 1000], ['desktop', 1440, 900], ['phone', 390, 844]].flatMap(([label, w, h]) => pages.map((path) => ({ label, w, h, path })));
 async function check({ label, w, h, path }) {
     const context = await browser.createBrowserContext();
     const page = await context.newPage();

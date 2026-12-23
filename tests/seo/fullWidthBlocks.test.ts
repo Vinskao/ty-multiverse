@@ -15,3 +15,13 @@ describe('page blocks fill their container', () => {
             for (const body of found) expect(body).not.toMatch(/max-width\s*:\s*[\d.]+(rem|px)|(?<![\w-])width\s*:\s*min\(100%,\s*[\d.]+(rem|px)\)/);
         });
 });
+
+// 2026-12-23: /about and the article list left a wide empty band on both sides of a wide screen.
+describe('pages are as wide as the header', () => {
+    it.each([['src/styles/global.css', '\\.wrapper'], ['src/styles/about.css', 'main\\.about\\.about-mono'], ['src/styles/knowledge.css', '\\.knowledge-page']])(
+        '%s %s has no page cap', (path, selector) => {
+            const found = rules(read(path), selector);
+            expect(found.length).toBeGreaterThan(0);
+            expect(found[0]).not.toMatch(/max-width\s*:\s*[\d.]+(rem|px)|(?<![\w-])width\s*:\s*min\(100%,\s*[\d.]+(rem|px)\)/);
+        });
+});

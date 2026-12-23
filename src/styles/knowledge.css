@@ -1,4 +1,4 @@
-﻿.knowledge-page{max-width:1120px;padding-block:3rem 6rem;color:var(--gray-100)}
+﻿.knowledge-page{padding-block:3rem 6rem;color:var(--gray-100)}
 .knowledge-page [hidden]{display:none!important}
 .knowledge-header{padding:2.5rem 0 3rem;border-bottom:1px solid var(--gray-700)}
 .knowledge-eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.16em;color:var(--gray-300);margin-bottom:1rem}
@@ -25,7 +25,8 @@
 .knowledge-page :is(input,select,textarea,a,button):focus-visible{outline:2px solid var(--link-color);outline-offset:4px}
 .knowledge-library,.knowledge-list,.knowledge-row{box-sizing:border-box;min-width:0;max-width:100%}
 .knowledge-list{list-style:none;padding:0;margin:0}
-.knowledge-row{display:grid;grid-template-columns:160px minmax(0,1fr) 24px;gap:1.5rem;padding:1.8rem 0;border-bottom:1px solid var(--gray-700)}
+.knowledge-page.knowledge-detail{max-width:1120px}  /* reading layout stays narrow */
+.knowledge-row{border-radius:0;display:grid;grid-template-columns:160px minmax(0,1fr) 24px;gap:1.5rem;padding:1.8rem 0;border-bottom:1px solid var(--gray-700)}
 .knowledge-row>div{min-width:0}
 .knowledge-row h3,.knowledge-row p{overflow-wrap:anywhere}
 .knowledge-row h3{font-size:1.2rem;line-height:1.6;margin-bottom:.5rem;color:var(--gray-0)}

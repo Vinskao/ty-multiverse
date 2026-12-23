@@ -2481,8 +2481,7 @@ main.about.about-mono {
   display: flex;
   flex-direction: column;
   gap: 3rem;
-  width: min(100%, 83rem);
-  max-width: 83rem;
+  width: 100%;
   min-width: 0;
   margin-inline: auto;
   box-sizing: border-box;

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderCategoryBoard } from '../../src/scripts/market/categoryBoard';
+import { openFirstTile, renderCategoryBoard } from '../../src/scripts/market/categoryBoard';
 
 const row = (code: string, up: boolean) => `<button class="market-watch-row ${up ? 'market-holding-up' : 'market-holding-down'}" data-market-code="${code}">
   <span class="market-watch-instrument"><strong>${code}</strong><small>名稱${code}</small></span>
@@ -37,12 +37,28 @@ describe('category board beside the holdings list', () => {
         renderCategoryBoard(document);
         expect(board().childElementCount).toBe(0);
     });
-    it('sits in the right column, and CSS swaps it with the open chart and drops it on phones', () => {
+    it('keeps the cards in one fixed row above the details and marks the open one', () => {
         const page = readFileSync(resolve(process.cwd(), 'src/pages/index.astro'), 'utf8');
         expect(page).toMatch(/id="market-chart-section"[\s\S]*id="market-category-board"/);
         const css = readFileSync(resolve(process.cwd(), 'src/styles/index.css'), 'utf8');
-        expect(css).toMatch(/:has\(#market-instrument-detail:not\(\[hidden\]\)\) #market-category-board\s*\{\s*display:\s*none/);
-        expect(css).toMatch(/:has\(#market-category-board:not\(:empty\)\) #market-chart-placeholder\s*\{\s*display:\s*none/);
+        expect(css).not.toMatch(/:has\(#market-instrument-detail:not\(\[hidden\]\)\) #market-category-board\s*\{\s*display:\s*none/);
+        expect(css).toMatch(/\.market-category-board\s*\{[^}]*grid-auto-flow:\s*column[^}]*overflow-x:\s*auto[^}]*position:\s*sticky[^}]*order:\s*-1/);
         expect(css).toMatch(/@media \(max-width: 768px\)\s*\{[^}]*#market-category-board\s*\{\s*display:\s*none/);
+    });
+    it('opens the first item so the space below is never empty, and a second tap does not close it', () => {
+        const clicked: string[] = [];
+        document.querySelectorAll<HTMLButtonElement>('[data-market-code]').forEach((button) => button.addEventListener('click', () => {
+            clicked.push(button.dataset.marketCode!);
+            button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+            renderCategoryBoard(document);
+        }));
+        renderCategoryBoard(document);
+        openFirstTile(document);
+        expect(clicked).toEqual(['RSFA7']);
+        const first = board().querySelector<HTMLButtonElement>('button')!;
+        expect(first.getAttribute('aria-pressed')).toBe('true');
+        first.click();
+        openFirstTile(document);
+        expect(clicked).toEqual(['RSFA7']);
     });
 });

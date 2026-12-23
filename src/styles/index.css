@@ -2516,7 +2516,11 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .bear-compare td.is-near { font-weight:800; background:color-mix(in srgb, #c9a227 22%, transparent); }
 
 /* Stocks: the picked category's items on the right, until a chart is open (market/categoryBoard.ts). */
-.market-category-board { display:grid; grid-template-columns:repeat(auto-fill,minmax(12rem,1fr)); gap:.75rem; align-content:start; }
+/* One row that stays put; the picked item's details are below it. */
+.market-category-board { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(12rem,1fr); gap:.75rem; overflow-x:auto; position:sticky; top:var(--nav-height); z-index:5; order:-1; padding-block:.5rem; background:var(--gray-999); }
+.market-category-board:empty { display:none; }
+.market-chart-section { display:flex; flex-direction:column; gap:.75rem; }
+.market-board-tile[aria-pressed="true"] { border-color:var(--gray-200); background:var(--gray-800); }
 .market-board-tile { display:grid; grid-template-columns:1fr auto; gap:.15rem .75rem; padding:.9rem 1rem; text-align:left; cursor:pointer; color:var(--gray-0); background:var(--gray-999_40); border:1px solid var(--gray-800); border-radius:.75rem; }
 .market-board-tile:hover, .market-board-tile:focus-visible { border-color:var(--gray-500); }
 .market-board-tile > strong:first-child { grid-area:1 / 1; font-size:1rem; }
@@ -2525,7 +2529,6 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .market-board-tile > small:nth-of-type(2) { grid-area:3 / 2; align-self:end; color:var(--gray-400); }
 .market-board-tile > small.up { color:#e35b64; }
 .market-board-tile > small.down { color:#3aa985; }
-.market-chart-section:has(#market-instrument-detail:not([hidden])) #market-category-board { display:none; }
 .market-chart-section:has(#market-category-board:not(:empty)) #market-chart-placeholder { display:none; }
 @media (max-width: 768px) { #market-category-board { display:none; }
   .market-chart-section:has(#market-category-board:not(:empty)) #market-chart-placeholder { display:none; } }

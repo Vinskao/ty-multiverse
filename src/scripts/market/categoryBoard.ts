@@ -13,7 +13,15 @@ export function renderCategoryBoard(root: Document = document) {
             const source = row.querySelector(selector);
             if (source) tile.append(source.cloneNode(true));
         }
-        tile.addEventListener('click', () => row.click());
+        tile.setAttribute('aria-pressed', String(row.getAttribute('aria-expanded') === 'true'));
+        // A second tap keeps the details open; the row itself toggles.
+        tile.addEventListener('click', () => { if (row.getAttribute('aria-expanded') !== 'true') row.click(); });
         return tile;
     }));
+}
+
+/** Opens the first item when nothing is open, so the space under the row always shows something. */
+export function openFirstTile(root: Document = document) {
+    if (root.querySelector('[data-market-symbol="TXF"][aria-expanded="true"], #market-auto-list [data-market-code][aria-expanded="true"]')) return;
+    root.querySelector<HTMLButtonElement>('#market-category-board .market-board-tile')?.click();
 }

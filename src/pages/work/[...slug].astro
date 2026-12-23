@@ -23,7 +23,7 @@ const marketReading = article && isDailyReading({ id: slug, tags: article.tags }
 ---
 <BaseLayout title={`${article?.title || (status === 404 ? '找不到文章' : '文章服務暫時無法使用')} | TY Multiverse`} description={article?.description} lang="zh-TW" indexable={status === 200 && !!article && !isDailyReading({ id: slug, tags: article.tags })}>
   {article && !isDailyReading({ id: slug, tags: article.tags }) && <script slot="head" type="application/ld+json" set:html={JSON.stringify(articleStructuredData(article, slug)).replace(/</g, '\u003c')} />}
-  <div class="wrapper knowledge-page knowledge-detail knowledge-split">
+  <div class="wrapper knowledge-page knowledge-detail knowledge-split" data-ui-narrow>
     <ArticleSidebar projects={catalog} currentId={slug} />
     <div class="knowledge-article">
     {article ? <>
