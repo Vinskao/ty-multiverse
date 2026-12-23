@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { bearingBetween, flatProjection, insideTaiwan, momentAt, routeLines, turnTowards, validRoute, type RouteSegment, type RunRoute } from '../../src/scripts/home/runFlyover';
 import { initRunFlyover, type FlyoverDeps } from '../../src/scripts/home/runFlyoverPanel';
@@ -250,4 +251,11 @@ describe('running cards', () => {
     await vi.waitFor(() => expect(page.maps).toHaveLength(1));
     expect(document.querySelector('details.rf-older')).toBeNull();
   });
+});
+
+// 2026-12-23: 1.9 went live with an empty blue box, because MapLibre's own class made the layer 0 px high.
+it('keeps the map layer filling its box against the MapLibre stylesheet', () => {
+  const css = readFileSync('src/components/RunFlyover.astro', 'utf8');
+  expect(css).toMatch(/\.rf-map > \.rf-layer \{ position: absolute; inset: 0; \}/);
+  expect(css).not.toMatch(/^\s*\.rf-layer \{[^}]*position/m);
 });

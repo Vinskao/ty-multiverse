@@ -65,7 +65,7 @@ const { only } = Astro.props;
   .rf-flat-route, .rf-flat-done { fill: none; stroke: #fff8; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
   .rf-flat-done { stroke: #fc5200; }
   .rf-flat-dot { fill: #7ddb3c; stroke: #fff; stroke-width: 2; }
-  .rf-layer { position: absolute; inset: 0; }
+  .rf-map > .rf-layer { position: absolute; inset: 0; }  /* the child selector must win over .maplibregl-map { position: relative }, which leaves the map 0 px high */
   .rf-layer[data-waiting] { opacity: 0; }
   .rf-retry { margin-inline-start: .6rem; padding: .25rem .8rem; border: 1px solid var(--gray-500); border-radius: 999px; font: inherit; font-size: .85rem; color: var(--gray-0); background: transparent; cursor: pointer; }
   .rf-story { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
