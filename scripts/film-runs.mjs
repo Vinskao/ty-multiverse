@@ -32,6 +32,19 @@ async function statement() {
   return (await signed.json()).value;
 }
 
+/** The film took half an hour to make: a site that is just being updated is asked again for ten minutes. */
+async function store(url, film) {
+  for (let turn = 1; ; turn++) {
+    const stored = await fetch(site + url, { method: 'PUT', headers: { 'X-GitHub-Statement': await statement(), 'Content-Type': 'video/mp4' }, body: film })
+      .catch(error => new Response(error.message, { status: 503 }));
+    if (stored.ok) return;
+    const reason = `Store: HTTP ${stored.status} ${(await stored.text()).slice(0, 200)}`;
+    if (stored.status < 500 || turn === 10) throw new Error(reason);
+    console.log(`${reason}; trying again in a minute`);
+    await new Promise(done => setTimeout(done, 60000));
+  }
+}
+
 const { default: puppeteer } = await import('puppeteer-core');
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', headless: true, protocolTimeout: FILM_MS,
   args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -64,8 +77,7 @@ for (const { run, zh, url } of missing.slice(0, PER_VISIT)) {
     const film = Buffer.from(made.data, 'base64');
     console.log(`${run.day} ${zh ? 'zh' : 'en'}: ${(film.length / 1e6).toFixed(1)} MB in ${Math.round((Date.now() - begun) / 1000)} s`);
     if (mode !== 'film') { writeFileSync(`${mode}/${run.day}-${zh ? 'zh' : 'en'}.mp4`, film); continue; }
-    const stored = await fetch(site + url, { method: 'PUT', headers: { 'X-GitHub-Statement': await statement(), 'Content-Type': 'video/mp4' }, body: film });
-    if (!stored.ok) throw new Error(`Store: HTTP ${stored.status} ${(await stored.text()).slice(0, 200)}`);
+    await store(url, film);
   } catch (error) { failed++; console.error(`${run.day} ${zh ? 'zh' : 'en'} failed: ${error.message}`); } finally { await context.close(); }
 }
 await browser.close();
