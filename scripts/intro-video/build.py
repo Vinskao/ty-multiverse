@@ -6,7 +6,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 work = pathlib.Path(sys.argv[1]); work.mkdir(parents=True, exist_ok=True)
 own = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
-VOICE, GAP, SCENE_GAP = "zh-CN-YunxiNeural", 0.22, 0.55
+VOICE, GAP, SCENE_GAP = "zh-CN-XiaoyiNeural", 0.22, 0.55
 # The founder's own opening, unchanged picture and sound: "Hi everyone, I am Tianyi Kao, I am in Taipei."
 CLIP = ROOT / "public/assets/media/founder-message.mp4"; CLIP_FROM, CLIP_LONG, CLIP_TEXT = 0.85, 3.1, "大家好，我是高天逸，我在台北。"
 SPOKEN = {"tymultiverse.cc": "T Y multiverse 點 C C", "TY Multiverse": "T Y Multiverse", "MCP": "M C P"}
