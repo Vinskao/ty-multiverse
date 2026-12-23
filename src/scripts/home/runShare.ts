@@ -51,7 +51,14 @@ export function storyState(route: RunRoute, progress: number) {
   const done = progress >= 1;
   const now = momentAt(route.segments, progress);
   const km = done ? route.km : now.distanceM / 1000;
-  const seconds = done ? route.seconds : route.seconds * movingSeconds(route, now.segment, now.index) / (movingSeconds(route) || 1);
+  // The start, the end and private places are not in the route; their metres count at the average speed of the rest.
+  const shown = (segment = Infinity, index = Infinity) => route.segments.slice(0, segment + 1)
+    .reduce((sum, part, s) => sum + part.d[s === segment ? Math.min(index, part.d.length - 1) : part.d.length - 1] - part.d[0], 0);
+  const moving = movingSeconds(route);
+  const perMetre = moving / (shown() || 1);
+  const until = (seconds: number, metres: number, covered: number) => seconds + Math.max(0, metres - covered) * perMetre;
+  const seconds = done ? route.seconds
+    : route.seconds * until(movingSeconds(route, now.segment, now.index), now.distanceM, shown(now.segment, now.index)) / (until(moving, route.km * 1000, shown()) || 1);
   // The average so far: the pace of one moment shows 84 minutes a kilometre at a red light.
   return { now, lines: routeLines(route.segments, now), km, seconds, pace: km >= 0.1 && seconds > 0 ? seconds / km : null };
 }

@@ -29,6 +29,16 @@ it('counts up to the official distance and time', () => {
   expect(storyState(route, 0.5).km).toBeCloseTo(3.18, 1);
 });
 
+it('counts the time of the hidden first 300 m, so a run never starts at 46 seconds a kilometre', () => {
+  const t = Array.from({ length: 151 }, (_, k) => k * 10);
+  const none = t.map(() => null);
+  const trimmed: any = { ...route, seconds: 2100, km: 6, segments: [{ t, d: t.map(x => 300 + x * 5.4 / 1.5), lat: t.map(x => 25 + x / 1e5), lon: t.map(() => 121), alt: none, hr: none }] };
+  for (const p of [0, 0.01, 0.1, 0.5, 0.99, 1]) {
+    const pace = storyState(trimmed, p).pace!;
+    expect(pace).toBeGreaterThan(330); expect(pace).toBeLessThan(370);
+  }
+});
+
 it('shows the average pace so far, so waiting at a light never reads as 84 minutes a kilometre', () => {
   // a point every 10 seconds, standing still from 300 s to 420 s
   const t = Array.from({ length: 71 }, (_, k) => k * 10);
