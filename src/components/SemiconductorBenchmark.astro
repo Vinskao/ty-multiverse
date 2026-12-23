@@ -48,8 +48,10 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
       <p data-benchmark-loading class="market-updated" role="status">載入研究圖中…</p>
       <pre class="mermaid">{current ? monitorDiagram(current, monitor) : supplyChainDiagram(rows ?? [])}</pre>
     </> : <p>Benchmark 資料暫未載入。</p>}
-    {current && lineupLegend(current).length ? <p class="benchmark-legend">箭頭從供應者指向客戶。{lineupLegend(current).map(item => item.label).join('；')}。</p> : null}
   </section>
+  <details class="benchmark-key">
+    <summary>圖例</summary>
+    {current && lineupLegend(current).length ? <p class="benchmark-legend">箭頭從供應者指向客戶。{lineupLegend(current).map(item => item.label).join('；')}。</p> : null}
   <div class="benchmark-icons">
     <ul>
       <li><i class="benchmark-icon benchmark-icon--up" aria-hidden="true">▲</i><span>順風</span></li>
@@ -67,6 +69,7 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
     </ul>
     <small>營收年增差距（百分點）</small>
   </div>
+  </details>
   {conflicts.length ? <ul class="benchmark-coverage" aria-label="年報與驗證分歧">{conflicts.map(item => <li>⚠ {companyNames.get(item.code) ?? item.code}（{item.code}）：{conflictLabel(item.kind, item.direction)}</li>)}</ul> : null}
   {coverage?.withClaims.length ? <label>年報依據 <select data-benchmark-evidence aria-label="選擇 Benchmark 年報依據">
     <option value="">選擇公司</option>
@@ -98,6 +101,7 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
   .benchmark-outlook-body { white-space: pre-line; line-height: 1.7; }
   .benchmark-coverage { color: var(--gray-400); font-size: .85rem; }
   .overview :global(.is-search-target) :is(rect, polygon, path) { stroke: #58a6ff !important; stroke-width: 6px !important; }
+  .benchmark-key summary { cursor: pointer; min-height: 40px; padding-block: .5rem; font-size: .85rem; color: var(--gray-300); }
   .benchmark-legend { color: var(--gray-400); font-size: .85rem; }
   .benchmark-icons { color: var(--gray-300); font-size: .82rem; margin-block: .75rem; }
   .benchmark-icons ul { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin: 0 0 .4rem; padding: 0; list-style: none; }

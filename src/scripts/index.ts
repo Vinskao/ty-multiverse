@@ -1,7 +1,7 @@
 import { openFold } from './home/fold';
 import { sharedFetch } from './net/sharedFetch';
 import { removeOpportunity, removeWatched } from './market/removeOpportunity';
-import { stockDeepLink } from './market/stockDeepLink';
+import { takeStockDeepLink } from './market/stockDeepLink';
 import { marketSizeView, type MarketSize } from './market/marketSize';
 import { prioritizeMacroGroups, type MacroCountry } from './market/macroCountry';
 import type { Portfolio, PortfolioPosition } from '../types/portfolio';
@@ -1618,11 +1618,10 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
     // Restore the open instrument after the rebuild, without scrolling the page.
     const reopened = openCode ? Array.from(target.querySelectorAll<HTMLElement>('[data-market-code]')).find((row) => row.dataset.marketCode === openCode) : undefined;
     if (reopened) { reopened.setAttribute('aria-expanded', 'true'); placeMarketDetail(reopened, false); markOpenTile(); }
-    if (targetId === 'market-auto-list' && !stockDeepLinkDone) {
-        const link = stockDeepLink(window.location.search);
+    if (targetId === 'market-auto-list') {
+        const link = takeStockDeepLink(window.location.search);
         const row = link ? Array.from(target.querySelectorAll<HTMLElement>('[data-market-code]')).find((item) => item.dataset.marketCode === link.code) : undefined;
         if (link) {
-            stockDeepLinkDone = true;
             if (link.tab) preferredMarketTab = link.tab;
             if (row) {
                 if (row.getAttribute('aria-expanded') !== 'true') row.click();
@@ -1635,7 +1634,6 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
         }
     }
 }
-let stockDeepLinkDone = false;
 
 async function fetchMarketDashboard() {
     const sequence = ++marketDashboardSequence;

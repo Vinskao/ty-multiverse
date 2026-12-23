@@ -9,3 +9,11 @@ export function stockDeepLink(search: string): { code: string; name: string; tab
   const tab = params.get('tab');
   return { code, name: params.get('name')?.trim() || code, tab: tab && TABS.includes(tab) ? tab : null };
 }
+
+let taken = '';
+/** The link in the address, once per address: the list is drawn again every few minutes. */
+export function takeStockDeepLink(search: string) {
+  if (search === taken) return null;
+  taken = search;
+  return stockDeepLink(search);
+}

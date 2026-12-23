@@ -2517,7 +2517,7 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 
 /* Stocks: the picked category's items on the right, until a chart is open (market/categoryBoard.ts). */
 /* One row that stays put; the picked item's details are below it. */
-.market-category-board { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(12rem,1fr); gap:.75rem; overflow-x:auto; position:sticky; top:var(--nav-height); z-index:5; order:-1; padding-block:.5rem; background:var(--gray-999); }
+.market-category-board { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(12rem,1fr); gap:.75rem; overflow-x:auto; position:sticky; top:var(--sticky-top, var(--nav-height)); z-index:5; order:-1; padding-block:.5rem; background:var(--gray-999); }
 .market-category-board:empty { display:none; }
 .market-chart-section { display:flex; flex-direction:column; gap:.75rem; }
 .market-board-tile[aria-pressed="true"] { border-color:var(--gray-200); background:var(--gray-800); }

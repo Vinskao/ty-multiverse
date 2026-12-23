@@ -21,6 +21,7 @@
   import { loadSelectorAvatar } from '../scripts/qabot/selectorAvatar';
   import { loadForLatestToken } from '../scripts/qabot/latestToken';
   import { fillSuggestions } from "../scripts/qabot/pageSuggestions";
+  import { afterAnswer, choiceRow, exits, instrumentChoices, mainMenu, submenu, type Choice, type MenuId } from "../scripts/qabot/guide";
   import { REMINDER_DELAY_MS, loadGreetingNames, loadGreetings, shouldRemind } from "../scripts/qabot/greetings";
   // @ts-ignore
   import { asksAboutPageByDefault, visiblePageText } from "../scripts/pageContext";
@@ -52,6 +53,10 @@
       askPage: false,
       hasShownLoginAlert: false,
     };
+
+    /** The last two questions and answers, so a follow-up such as 「為什麼？」 is understood. */
+    private turns: { question: string; answer: string }[] = [];
+    private lastQuestion = "";
 
     // 定時器
     private timers = {
@@ -727,6 +732,7 @@
         this.state.isThinking = false;
         this.state.saucyMessageCount = 0;
         this.state.earliestTimestamp = null;
+        this.turns = [];
 
         // 顯示AI切換提示
         this.addBotSwitchMessage();
@@ -1006,6 +1012,7 @@
       const zh = this.state.currentLanguage === "chinese";
       const before = box.textContent;
       fillSuggestions(box, location.pathname, zh, this.state.botName);
+      box.prepend(choiceRow(mainMenu(zh), (choice) => this.choose(choice)));
       const last = messages.lastElementChild;
       if (before && before !== box.textContent && last && !last.contains(box)) {
         messages.appendChild(box);
@@ -1013,18 +1020,69 @@
       }
     }
 
-    // 建議問題：放進輸入框，並決定要不要連同本頁內容一起問
+    /** A suggested question is asked right away; the buttons after the answer lead on from there. */
     private handleSuggestion(button: HTMLElement) {
-      this.setAskPage(button.dataset.aboutPage === "true");
-      const input = this.elements.userInput as HTMLInputElement;
-      input.value = button.dataset.question ?? "";
-      this.updateSendButton();
-      input.focus();
+      this.ask(button.dataset.question ?? "", button.dataset.aboutPage === "true");
+    }
+
+    private ask(question: string, aboutPage: boolean) {
+      if (!question || this.state.isThinking) return;
+      this.setAskPage(aboutPage);
+      (this.elements.userInput as HTMLInputElement).value = question;
+      void this.sendMessage();
+    }
+
+    /** Buttons belong to the newest message only, so an old answer never offers a stale next step. */
+    private addChoices(message: HTMLElement, choices: Choice[]) {
+      this.elements.chatMessages.querySelectorAll(".message .guide-choices").forEach((row) => {
+        if (!row.closest(".topic-suggestions")) row.remove();
+      });
+      message.querySelector(".message-content")?.append(choiceRow(choices, (choice) => this.choose(choice)));
+      this.showFromTop(message);
+    }
+
+    /** The newest message, from its first line when it is taller than the window. */
+    private showFromTop(message: HTMLElement) {
+      const box = this.elements.chatMessages;
+      const top = message.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+      box.scrollTop = Math.min(top, box.scrollHeight - box.clientHeight);
+    }
+
+    private choose(choice: Choice) {
+      this.resetInactivityTimer();
+      if (choice.href) {
+        // On a phone the chat covers the page it has just opened.
+        if (!choice.href.startsWith("https://") && window.matchMedia("(max-width: 640px)").matches) this.hideChat();
+      } else if (choice.menu) void this.showMenu(choice.menu, choice.label);
+      else if (choice.answer) {
+        this.addMessage(choice.label, "user");
+        const zh = this.state.currentLanguage === "chinese";
+        this.addChoices(this.addMessage(`<p>${this.escapeHtml(choice.answer)}</p>`), submenu("help", zh).choices.filter((item) => item.label !== choice.label));
+      } else if (choice.search) {
+        this.hideChat();
+        document.getElementById("site-search-open")?.click();
+      } else if (choice.retry) this.ask(this.lastQuestion, this.state.askPage);
+      else if (choice.question) this.ask(choice.question, Boolean(choice.aboutPage));
+    }
+
+    private async showMenu(id: MenuId, label: string) {
+      const zh = this.state.currentLanguage === "chinese";
+      const { text, choices } = submenu(id, zh);
+      this.addMessage(label, "user");
+      let extra: Choice[] = [];
+      if (id === "stocks") {
+        const loading = this.addLoadingMessage();
+        extra = await instrumentChoices((...args) => fetch(...args), zh);
+        this.removeMessage(loading);
+        this.state.isThinking = false;
+      }
+      this.addChoices(this.addMessage(`<p>${this.escapeHtml(text)}</p>`), [...extra, ...choices]);
     }
 
     // 格式化答案
     private formatAnswer(answer: string): string {
-      let formattedAnswer = answer;
+      // The answer is model text built from page content, so nothing in it may act as markup.
+      let formattedAnswer = this.escapeHtml(answer);
 
       // 處理特殊格式
       formattedAnswer = formattedAnswer.replace(
@@ -1081,7 +1139,7 @@
     }
 
     // 添加機器人回應
-    private addBotResponse(answer: any, sources: any[]) {
+    private addBotResponse(answer: any, sources: any[], choices: (answer: string) => Choice[]) {
       this.state.isThinking = false;
 
       // 處理 answer 可能是對象的情況
@@ -1163,14 +1221,14 @@
       }
 
       this.elements.chatMessages.appendChild(messageDiv);
-      this.scrollToBottom();
+      this.addChoices(messageDiv, choices(answerText));
 
       // AI回答完成後，重新開始催促計時
       this.resetInactivityTimer();
     }
 
     // 添加錯誤消息
-    private addErrorMessage(message: string) {
+    private addErrorMessage(message: string, choices: Choice[]) {
       this.state.isThinking = false;
       const displayMessage = message.replace(/^❌\s*/, "");
       const messageDiv = this.createMessageStructure(
@@ -1178,7 +1236,7 @@
         `<p class="error-message">❌ ${this.escapeHtml(displayMessage)}</p>`,
       );
       this.elements.chatMessages.appendChild(messageDiv);
-      this.scrollToBottom();
+      this.addChoices(messageDiv, choices);
     }
 
     // 發送消息
@@ -1193,31 +1251,40 @@
       this.elements.inputStatus.textContent = "";
 
       this.addMessage(userText, "user");
+      this.lastQuestion = userText;
       const loadingId = this.addLoadingMessage();
+      const zh = this.state.currentLanguage === "chinese";
+      const aboutPage = this.state.askPage;
+      const here = location.pathname + location.search;
+      const signedIn = Boolean(localStorage.getItem("token"));
 
       try {
-        this.enforceQaRateLimit();
+        // Without a sign-in the server only answers "please sign in", so no allowance is counted here.
+        if (signedIn) this.enforceQaRateLimit();
         const response = await this.callQAAPI(this.questionPayload(userText));
         this.removeMessage(loadingId);
 
-        // console.log('API響應:', response);
-
         if (response.success) {
-          // 根據API響應結構，使用 response.text 或 response.answer
           const answer = response.text || response.answer || response;
-          const sources = response.data || response.sources || [];
-          // console.log('提取的答案:', answer);
-          // console.log('提取的來源:', sources);
-          this.addBotResponse(answer, sources);
+          const refused = response.quota?.reason;
+          const busy = response.busy || refused || isMayaBusyAnswer(answer);
+          this.addBotResponse(answer, response.data || response.sources || [], (text) => {
+            if (refused === "login_required") return exits("login", zh, here);
+            if (busy) return exits("busy", zh, here);
+            this.turns = [...this.turns, { question: userText, answer: text }].slice(-2);
+            return afterAnswer(location.pathname, zh, text, aboutPage);
+          });
         } else {
-          this.addErrorMessage("抱歉，無法獲取答案，請稍後再試。");
+          this.addErrorMessage(zh ? "抱歉，無法取得答案，請稍後再試。" : "Sorry, no answer came back. Please try again later.", exits("error", zh, here));
         }
       } catch (error) {
         console.error("API調用錯誤:", error);
         this.removeMessage(loadingId);
-        this.addErrorMessage(
-          getErrorMessage(error, "網絡錯誤，請檢查連接後重試。"),
-        );
+        if (!signedIn) {
+          this.addErrorMessage(zh ? "向 AI 提問要先登入；上面的選單不用登入就能用。" : "Questions to the AI need a sign-in; the menu works without one.", exits("login", zh, here));
+          return;
+        }
+        this.addErrorMessage(getErrorMessage(error, zh ? "連線失敗，請檢查網路後再試。" : "Connection failed. Check your network and try again."), exits("error", zh, here));
       }
     }
 
@@ -1238,6 +1305,7 @@
         name: this.state.botName,
         analysis_type: "page_ask",
         page_content: visiblePageText(),
+        history: this.turns,
       };
     }
 
@@ -1370,7 +1438,7 @@
         }
       } catch (error) {
         console.error("載入聊天歷史失敗:", error);
-        this.addErrorMessage(`載入聊天歷史失敗：${getErrorMessage(error)}`);
+        this.addErrorMessage(`載入聊天歷史失敗：${getErrorMessage(error)}`, []);
       }
     }
 
@@ -1454,7 +1522,7 @@
         }
       } catch (error) {
         console.error("載入更多歷史記錄失敗:", error);
-        this.addErrorMessage(`載入更多記錄失敗：${getErrorMessage(error)}`);
+        this.addErrorMessage(`載入更多記錄失敗：${getErrorMessage(error)}`, []);
       }
     }
 
@@ -1489,7 +1557,7 @@
         );
       } else {
         this.addMessage(userMessage, "user");
-        this.addBotResponse(aiAnswer, sources);
+        this.addBotResponse(aiAnswer, sources, () => []);
       }
     }
 
@@ -1555,6 +1623,7 @@
       this.state.hasShownInactivityMessage = false;
       this.state.isThinking = false;
       this.state.saucyMessageCount = 0;
+      this.turns = [];
       this.addWelcomeMessage();
       this.resetInactivityTimer();
       this.elements.chatMessages.scrollTop = 0;

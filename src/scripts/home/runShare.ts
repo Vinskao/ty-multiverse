@@ -50,10 +50,27 @@ function movingSeconds(route: RunRoute, segment = Infinity, index = Infinity): n
 export function storyState(route: RunRoute, progress: number) {
   const done = progress >= 1;
   const now = momentAt(route.segments, progress);
-  return {
-    now, lines: routeLines(route.segments, now),
-    km: done ? route.km : now.distanceM / 1000,
-    seconds: done ? route.seconds : route.seconds * movingSeconds(route, now.segment, now.index) / (movingSeconds(route) || 1),
-    pace: done ? route.seconds / route.km : now.paceS,
-  };
+  const km = done ? route.km : now.distanceM / 1000;
+  const seconds = done ? route.seconds : route.seconds * movingSeconds(route, now.segment, now.index) / (movingSeconds(route) || 1);
+  // The average so far: the pace of one moment shows 84 minutes a kilometre at a red light.
+  return { now, lines: routeLines(route.segments, now), km, seconds, pace: km >= 0.1 && seconds > 0 ? seconds / km : null };
+}
+
+/** Networks that take the video, with the page a computer can upload it on (LINE has none). */
+export const NETWORKS = [
+  { id: 'facebook', name: 'Facebook', upload: 'https://www.facebook.com/reels/create' },
+  { id: 'instagram', name: 'Instagram', upload: 'https://www.instagram.com/' },
+  { id: 'threads', name: 'Threads', upload: 'https://www.threads.com/' },
+  { id: 'x', name: 'X', upload: 'https://x.com/compose/post' },
+  { id: 'line', name: 'LINE', upload: undefined },
+] as const;
+export type NetworkId = (typeof NETWORKS)[number]['id'];
+
+/**
+ * How the file gets there. No network lets a web page attach a video for the visitor, and a shared address only shows
+ * a still picture: a phone gives the file to the app, a computer saves it and opens the upload page.
+ */
+export function handOver(id: NetworkId, device: { canShareFile: boolean; touch: boolean }): { way: 'sheet' | 'download'; open?: string } {
+  if (device.canShareFile && device.touch) return { way: 'sheet' };
+  return { way: 'download', open: NETWORKS.find(network => network.id === id)!.upload };
 }

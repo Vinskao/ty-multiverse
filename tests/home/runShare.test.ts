@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
-import { pictureView, runPath, storyPhoto, storyState } from '../../src/scripts/home/runShare';
+import { handOver, pictureView, runPath, storyPhoto, storyState } from '../../src/scripts/home/runShare';
 import { findRun, runImage, runImageSvg } from '../../src/services/server/runImage';
 
 const id = '46fe8ae8-0177-45f4-b31a-6b516857b0a2';
@@ -27,6 +27,20 @@ it('counts up to the official distance and time', () => {
   expect(storyState(route, 0)).toMatchObject({ km: 0, seconds: 0 });
   expect(storyState(route, 1)).toMatchObject({ km: 6.359, seconds: 2320 });
   expect(storyState(route, 0.5).km).toBeCloseTo(3.18, 1);
+});
+
+it('shows the average pace so far, so waiting at a light never reads as 84 minutes a kilometre', () => {
+  // a point every 10 seconds, standing still from 300 s to 420 s
+  const t = Array.from({ length: 71 }, (_, k) => k * 10);
+  const d = t.map(x => (x <= 300 ? x * 10 / 3 : x <= 420 ? 1000 : 1000 + (x - 420) * 1000 / 280));
+  const none = t.map(() => null);
+  const stop: any = { ...route, seconds: 700, km: 2, segments: [{ t, d, lat: t.map(x => 25 + x / 1e5), lon: t.map(() => 121), alt: none, hr: none }] };
+  for (const p of [0.2, 0.5, 0.501, 0.6, 1]) {
+    const pace = storyState(stop, p).pace!;
+    expect(pace).toBeGreaterThan(200); expect(pace).toBeLessThan(500);
+  }
+  expect(storyState(stop, 0).pace).toBeNull();
+  expect(storyState(stop, 1).pace).toBe(350);
 });
 
 it('draws a preview picture with the numbers of that run', async () => {
@@ -58,4 +72,14 @@ it('gives a shared run its own address, title and picture', () => {
   const page = readFileSync('src/pages/run/[id].astro', 'utf8');
   expect(page).toContain('/api/run-image/${id}.png');
   expect(readFileSync('src/components/MainHead.astro', 'utf8')).toContain('og:image" content={socialImage}');
+});
+
+it('hands the finished video over: the phone sheet, or a download plus the upload page of that network', () => {
+  const phone = { canShareFile: true, touch: true };
+  const desk = { canShareFile: true, touch: false };
+  expect(handOver('facebook', phone)).toEqual({ way: 'sheet' });
+  expect(handOver('facebook', desk)).toEqual({ way: 'download', open: 'https://www.facebook.com/reels/create' });
+  expect(handOver('instagram', desk).open).toContain('instagram.com');
+  expect(handOver('line', desk)).toEqual({ way: 'download', open: undefined });
+  expect(handOver('x', { canShareFile: false, touch: true }).way).toBe('download');
 });

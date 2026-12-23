@@ -54,6 +54,11 @@ describe('category board beside the holdings list', () => {
         expect(board().querySelector('button')).toBe(tiles[0]);
         expect(readFileSync(resolve(process.cwd(), 'src/scripts/index.ts'), 'utf8').match(/markOpenTile\(\)/g)).toHaveLength(3);
     });
+    it('stays below the alert banner while the page scrolls', () => {
+        const css = readFileSync(resolve(process.cwd(), 'src/styles/index.css'), 'utf8');
+        expect(css).toMatch(/\.market-category-board\s*\{[^}]*top:\s*var\(--sticky-top/);
+        expect(readFileSync(resolve(process.cwd(), 'src/components/MarketHeat.astro'), 'utf8')).toContain("'--sticky-top'");
+    });
     it('opens the first item so the space below is never empty, and a second tap does not close it', () => {
         const clicked: string[] = [];
         document.querySelectorAll<HTMLButtonElement>('[data-market-code]').forEach((button) => button.addEventListener('click', () => {

@@ -16,7 +16,8 @@ describe('Messenger handoff for Maya’s unavailable reply', () => {
     expect(isMayaBusyAnswer(`You asked about "${en}"`)).toBe(false);
   });
 
-  it('adds no Messenger link inside the reply: the header icon is the only entry', () => {
+  // 2026-12-23: the owner asked for the link back when the chat is stuck (tests/qabot/chatGuide.test.ts); ordinary answers stay clean.
+  it('keeps the markup to the header icon; only the guided exits add a Messenger link', () => {
     const platform = readFileSync('src/components/QAPlatform.astro', 'utf8');
     expect(platform).not.toContain('mayaMessengerHandoff');
     expect(platform.match(/m\.me\/61596064529255/g)).toHaveLength(1);

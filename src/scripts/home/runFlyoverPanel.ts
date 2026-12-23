@@ -2,7 +2,10 @@ import { formatNumber } from '../format/numbers';
 import { formatSplitPace } from './runDetail';
 import { flatProjection, momentAt, routeLines, validRoute, type Moment, type RouteSummary, type RunRoute } from './runFlyover';
 import type { FlyoverMap } from './runFlyoverMap';
-import { RUN_PHOTO_URL, runPath, storyPhoto } from './runShare';
+import { iconPaths } from '../../components/IconPaths';
+import { handOver, NETWORKS, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
+// Part of the page code on purpose: loaded on demand, its file is gone for a tab opened before an update.
+import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
 
 type Lang = 'zh' | 'en';
 export type FlyoverDeps = {
@@ -24,13 +27,6 @@ const defaults: FlyoverDeps = {
   map: async (container, route, zh, light) => (await import('./runFlyoverMap')).createFlyoverMap(container, route.segments, zh, light),
   calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
-
-const SHARE_NETWORKS: [string, (url: string, text: string) => string][] = [
-  ['Facebook', url => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`],
-  ['Threads', (url, text) => `https://www.threads.net/intent/post?text=${encodeURIComponent(`${text} ${url}`)}`],
-  ['LINE', url => `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}`],
-  ['X', (url, text) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`],
-];
 
 const duration = (seconds: number) => {
   const whole = Math.round(seconds);
@@ -78,13 +74,19 @@ const token = () => { try { return localStorage.getItem('token') || localStorage
 const REPLAY_MS = 45000;
 const OVERVIEW_MS = 1400;
 
-/** The story video of a run, made in this browser when asked for (runVideo.ts), and the owner's background photo. */
+/** The video of a run, made in this browser as soon as the menu opens (runVideo.ts), and the owner's background photo. */
 function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: string, en: string) => string, pauseMap: () => void) {
   const button = (className = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = className; return b; };
-  const make = button('rf-primary');
+  const icons = NETWORKS.map(network => {
+    const b = button('rf-network');
+    b.dataset.network = network.id;
+    b.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${iconPaths[`${network.id}-logo`]}</svg>`;
+    b.addEventListener('click', () => choose(network.id));
+    return b;
+  });
+  const make = button();
   const box = document.createElement('div');
   box.className = 'rf-story';
-  box.hidden = true;
   const note = document.createElement('p');
   note.setAttribute('role', 'status');
   const send = button('rf-primary');
@@ -101,6 +103,8 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   picker.hidden = true;
   let state: 'idle' | 'making' | 'ready' | 'failed' | 'unsupported' | 'uploading' | 'photo-failed' = 'idle';
   let share = 0;
+  let target: NetworkId | null = null;
+  let sent = false;
   let file: File | null = null;
   let preview: HTMLVideoElement | null = null;
   let owner = false;
@@ -108,24 +112,56 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   let stamp = 0;
   const relabel = () => {
     const busy = state === 'making' || state === 'uploading';
-    make.textContent = file ? t('重做影片', 'Make it again') : t('做成影片（貼文／限動）', 'Make a video (post or story)');
-    make.disabled = busy;
-    send.textContent = t('分享影片', 'Share video');
+    const name = NETWORKS.find(network => network.id === target)?.name;
+    const plan = target && file ? device(target) : null;
+    icons.forEach((b, i) => {
+      const label = t(`分享影片到 ${NETWORKS[i].name}`, `Share the video to ${NETWORKS[i].name}`);
+      b.setAttribute('aria-label', label);
+      b.title = label;
+      b.setAttribute('aria-pressed', String(NETWORKS[i].id === target));
+      b.disabled = state === 'unsupported';
+    });
+    make.textContent = t('重做影片', 'Make it again');
+    make.hidden = state !== 'failed';
+    send.textContent = plan?.way === 'sheet' ? t(`分享到 ${name}`, `Share to ${name}`) : plan?.open ? t(`下載影片並開啟 ${name}`, `Download and open ${name}`) : t('下載影片', 'Download video');
     save.textContent = t('下載影片', 'Download video');
     photo.textContent = t('換成別張照片', 'Use another photo');
     about.textContent = t('影片和連結預覽的背景照片（左邊是目前這張，只有你看得到這一列）', 'Background photo of the video and the link preview (the current one is on the left; only you see this row)');
     photo.disabled = busy;
     photoRow.hidden = !owner;
-    send.hidden = !file || !navigator.canShare?.({ files: [file] });
-    save.hidden = !file;
+    send.hidden = !plan;
+    save.hidden = !file || (plan?.way === 'download' && !plan.open);
     note.setAttribute('aria-busy', String(busy));
-    note.textContent = { idle: '', making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
-      ready: file && navigator.canShare?.({ files: [file] })
-        ? t('影片做好了。按「分享影片」發貼文或限時動態。', 'The video is ready. Use Share video for a post or a story.')
-        : t('影片做好了。下載後，在 Facebook 按「相片／影片」上傳，就會播放。', 'The video is ready. Download it, then add it with Photo/video on Facebook so it plays.'), failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
+    note.textContent = { idle: t('準備中…', 'Getting ready…'), making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
+      ready: sent && plan?.open ? t(`影片已下載。在 ${name} 按「新增影片」，選剛下載的檔案就會播放。`, `The video is saved. On ${name}, add a video and choose the file you just downloaded.`)
+        : target ? t('影片做好了，按下面的按鈕發出去。', 'The video is ready. Use the button below to post it.') : t('影片做好了，選一個要發的地方。', 'The video is ready. Choose where to post it.'),
+      failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
       unsupported: t('這個瀏覽器不能錄製影片，請改用新版 Safari 或 Chrome。', 'This browser cannot record video. Please use a recent Safari or Chrome.'),
       uploading: t('照片上傳中…', 'Uploading the photo…'), 'photo-failed': t('照片沒有上傳成功，請重新登入後再試。', 'The photo was not uploaded. Please sign in again and retry.') }[state];
-    box.hidden = state === 'idle' && !owner;
+  };
+  const device = (id: NetworkId) => handOver(id, { canShareFile: Boolean(file && navigator.canShare?.({ files: [file] })),
+    touch: matchMedia('(pointer: coarse)').matches });
+  const download = () => {
+    if (!file || !preview) return;
+    const a = document.createElement('a');
+    a.href = preview.src;
+    a.download = file.name;
+    a.click();
+  };
+  const deliver = () => {
+    if (!file || !target) return;
+    const plan = device(target);
+    if (plan.way === 'sheet') { void navigator.share({ files: [file] }).catch(() => { /* closed without sharing */ }); return; }
+    download();
+    if (plan.open) window.open(plan.open, '_blank', 'noopener');
+    sent = true;
+    relabel();
+  };
+  /** Browsers only open a sheet or a tab on a tap, so a video finished after the tap waits for the button. */
+  const choose = (id: NetworkId) => {
+    target = id;
+    sent = false;
+    if (file && state === 'ready') { relabel(); deliver(); } else { relabel(); if (state === 'failed') void record(); }
   };
   const showPhoto = async () => {
     const found = await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
@@ -142,12 +178,12 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   const record = async () => {
     const shown = route();
     if (!shown || state === 'making') return;
-    pauseMap();   // recording and a flying 3D map at once starve each other on a phone
     state = 'making';
     share = 0;
+    sent = false;
+    pauseMap();   // recording and a flying 3D map at once starve each other on a phone
     relabel();
     try {
-      const { recordRunVideo, videoType } = await import('./runVideo');
       if (!videoType()) { state = 'unsupported'; return; }
       const zh = t('zh', 'en') === 'zh';
       const found = await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
@@ -165,14 +201,8 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     } finally { relabel(); }
   };
   make.addEventListener('click', () => { void record(); });
-  send.addEventListener('click', () => { if (file) void navigator.share({ files: [file] }).catch(() => { /* closed without sharing */ }); });
-  save.addEventListener('click', () => {
-    if (!file || !preview) return;
-    const a = document.createElement('a');
-    a.href = preview.src;
-    a.download = file.name;
-    a.click();
-  });
+  send.addEventListener('click', deliver);
+  save.addEventListener('click', download);
   photo.addEventListener('click', () => picker.click());
   picker.addEventListener('change', async () => {
     const chosen = picker.files?.[0];
@@ -181,7 +211,6 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     state = 'uploading';
     relabel();
     try {
-      const { photoToJpeg } = await import('./runVideo');
       const answer = await fetch(RUN_PHOTO_URL, { method: 'PUT', headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'image/jpeg' }, body: await photoToJpeg(chosen) });
       if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
       stamp = Date.now();
@@ -195,8 +224,12 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     }
   });
   photoRow.append(thumb, about, photo);
-  box.append(note, send, save, photoRow, picker);
-  return { make, box, relabel: () => { relabel(); void askOwner(); } };
+  const side = document.createElement('div');
+  side.className = 'rf-story-side';
+  side.append(note, send, save, make);
+  box.append(side, photoRow, picker);
+  /** Called whenever the open menu is drawn: the first time the route is there, the video starts by itself. */
+  return { icons, box, show: () => { relabel(); void askOwner(); if (state === 'idle' && !file) void record(); } };
 }
 
 type Card = { el: HTMLElement; open: () => Promise<void>; close: () => void; relabel: () => void };
@@ -249,7 +282,6 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     menu.hidden = true;
     let copied = 0;
     const link = () => `${location.origin}${runPath(run.id)}`;
-    const text = () => t(`${run.day} 跑了 ${formatNumber(run.km, 'decimal')} 公里，來看路線`, `A ${formatNumber(run.km, 'decimal')} km run on ${run.day}: see the route`);
     const closeMenu = () => { menu.hidden = true; share.setAttribute('aria-expanded', 'false'); };
     const copy = async () => {
       try { await navigator.clipboard.writeText(link()); } catch { return; }
@@ -257,34 +289,14 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       copied = window.setTimeout(() => { copied = 0; label(); }, 2000);
       label();
     };
+    const copyButton = document.createElement('button');
+    copyButton.type = 'button';
+    copyButton.className = 'rf-share-copy';
+    copyButton.addEventListener('click', () => { void copy(); closeMenu(); });
     const buildMenu = () => {
-      const items = SHARE_NETWORKS.map(([name, href]) => {
-        const a = document.createElement('a');
-        a.href = href(link(), text());
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = name;
-        a.addEventListener('click', closeMenu);
-        return a;
-      });
-      const copyButton = document.createElement('button');
-      copyButton.type = 'button';
-      copyButton.className = 'rf-share-copy';
-      copyButton.textContent = t('複製連結', 'Copy link');
-      copyButton.addEventListener('click', () => { void copy(); closeMenu(); });
-      const sheet = document.createElement('button');
-      sheet.type = 'button';
-      sheet.className = 'rf-share-link';
-      sheet.textContent = t('分享連結', 'Share link');
-      sheet.addEventListener('click', async () => {
-        try { await navigator.share({ title: run.day, text: text(), url: link() }); } catch { /* closed without sharing */ }
-        closeMenu();
-      });
-      const hint = document.createElement('p');
-      hint.className = 'rf-share-hint';
-      hint.textContent = t('以下是分享連結：貼出去只是一張圖，不會動。要會動請用上面的影片。', 'The buttons below share a link: it shows as a still picture. For a moving one, use the video above.');
-      menu.replaceChildren(story.make, story.box, hint, ...(typeof navigator.share === 'function' ? [sheet] : []), ...items, copyButton);
-      story.relabel();
+      copyButton.textContent = t('複製 3D 路線網址', 'Copy the 3D route address');
+      if (!story.box.isConnected) menu.replaceChildren(...story.icons, copyButton, story.box);
+      story.show();
     };
     const story = makeStory(run, () => route, t, () => { stop(); label(); });
     share.addEventListener('click', () => {

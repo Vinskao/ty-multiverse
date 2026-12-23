@@ -353,3 +353,11 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* Guided menu and the buttons after an answer (scripts/qabot/guide.ts) */
+.guide-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.topic-suggestions .guide-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 12px; }
+.qa-bot-container .guide-choice { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 4px 12px; border: 1px solid var(--gray-600) !important; border-radius: 999px !important; background: transparent !important; box-shadow: none !important; color: var(--gray-0) !important; font: inherit; font-size: .82rem; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; }
+.qa-bot-container .topic-suggestions .guide-choice { padding-inline: 6px; border-radius: 10px !important; }
+.qa-bot-container .guide-choice:hover { background: color-mix(in srgb, var(--gray-0) 10%, transparent) !important; }
+.qa-bot-container .guide-choice:focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 2px; }

@@ -25,3 +25,8 @@ describe('pages are as wide as the header', () => {
             expect(found[0]).not.toMatch(/max-width\s*:\s*[\d.]+(rem|px)|(?<![\w-])width\s*:\s*min\(100%,\s*[\d.]+(rem|px)\)/);
         });
 });
+
+it('leaves a narrow margin that grows with the window, never none and never a wide band', () => {
+    const [wrapper] = rules(read('src/styles/global.css'), '\\.wrapper');
+    expect(wrapper).toMatch(/padding-inline:\s*clamp\(1\.5rem,\s*4vw,\s*5rem\)/);
+});

@@ -100,10 +100,16 @@ let navWatch: ResizeObserver | undefined;
 function followNav() {
   const nav = document.querySelector('nav');
   if (!nav) return;
-  const set = () => document.documentElement.style.setProperty('--heat-top', `${Math.round(nav.getBoundingClientRect().height)}px`);
+  const bar = document.getElementById('market-heat');
+  const set = () => {
+    const height = Math.round(nav.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--heat-top', `${height}px`);
+    // Where other pinned rows start: under the navbar and, while it shows, this bar.
+    document.documentElement.style.setProperty('--sticky-top', `${height + Math.round(bar?.getBoundingClientRect().height ?? 0)}px`);
+  };
   set();
   navWatch?.disconnect();
-  if ('ResizeObserver' in window) { navWatch = new ResizeObserver(set); navWatch.observe(nav); }
+  if ('ResizeObserver' in window) { navWatch = new ResizeObserver(set); navWatch.observe(nav); if (bar) navWatch.observe(bar); }
 }
 
 followNav();

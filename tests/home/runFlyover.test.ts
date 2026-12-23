@@ -161,21 +161,27 @@ describe('running cards', () => {
     setup(two, { fetch: vi.fn(async () => ({ ok: false, status: 503 })) as any });
     await vi.waitFor(() => expect(document.body.textContent).toContain('暫時無法載入'));
   });
-  it('shares one run with the system sheet when there is one', async () => {
-    const share = vi.fn(async () => {});
-    vi.stubGlobal('navigator', { share });
-    setup(two);
+  const openShare = async () => {
     await vi.waitFor(() => expect(document.querySelectorAll('.rf-share')).toHaveLength(2));
-    (document.querySelectorAll('.rf-share')[1] as HTMLButtonElement).click();
-    const menu = document.querySelector('.rf-share-menu:not([hidden])')!;
-    expect(menu.firstElementChild!.textContent).toBe('做成影片（貼文／限動）');
-    // A posted link is only ever a still picture, so the menu says it before the link buttons.
-    expect(menu.querySelector('.rf-share-hint')!.textContent).toContain('不會動');
-    (menu.querySelector('.rf-share-link') as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(share).toHaveBeenCalled());
-    expect((share.mock.calls[0] as any)[0].url).toMatch(/\/run\/old$/);
-    await vi.waitFor(() => expect(document.querySelector('.rf-share-menu:not([hidden])')).toBeNull());
+    await vi.waitFor(() => expect(document.querySelector('.rf-map svg, .rf-card')).not.toBeNull());
+    (document.querySelector('.rf-share') as HTMLButtonElement).click();
+    return document.querySelector('.rf-share-menu') as HTMLElement;
+  };
+  it('offers the networks as pictures, and only ever hands them the video', async () => {
+    vi.stubGlobal('navigator', {});
+    setup(two);
+    const menu = await openShare();
+    const icons = [...menu.querySelectorAll<HTMLButtonElement>('.rf-network')];
+    expect(icons.map(b => b.getAttribute('aria-label'))).toEqual(['分享影片到 Facebook', '分享影片到 Instagram', '分享影片到 Threads', '分享影片到 X', '分享影片到 LINE']);
+    expect(icons.every(b => b.querySelector('svg') && !b.textContent!.trim())).toBe(true);
+    // A shared address only shows a still picture, so no button may send one to a network.
+    expect(menu.querySelectorAll('a')).toHaveLength(0);
+    const source = readFileSync('src/scripts/home/runFlyoverPanel.ts', 'utf8');
+    expect(source).not.toMatch(/sharer\.php|intent\/post|intent\/tweet|lineit\/share|navigator\.share\(\{[^}]*url/);
     vi.unstubAllGlobals();
+  });
+  it('keeps the recorder in the page code, so a tab opened before an update can still make a video', () => {
+    expect(readFileSync('src/scripts/home/runFlyoverPanel.ts', 'utf8')).not.toContain("import('./runVideo')");
   });
   it('tells the owner what the background photo is for and shows the current one', async () => {
     vi.stubGlobal('navigator', {});
@@ -192,18 +198,14 @@ describe('running cards', () => {
     expect(row.querySelector('img')!.getAttribute('src')).toBe('/assets/run-photo-story.jpg');   // nothing uploaded yet
     vi.unstubAllGlobals();
   });
-  it('offers social links and copying when there is no system sheet', async () => {
+  it('still copies the address of the 3D route', async () => {
     const writeText = vi.fn(async () => {});
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     setup(two);
-    await vi.waitFor(() => expect(document.querySelectorAll('.rf-share')).toHaveLength(2));
+    const menu = await openShare();
     const button = document.querySelector('.rf-share') as HTMLButtonElement;
-    button.click();
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('.rf-share-menu a')];
-    expect(links.map(a => a.textContent)).toEqual(['Facebook', 'Threads', 'LINE', 'X']);
-    expect(links.every(a => a.rel.includes('noopener') && decodeURIComponent(a.href).includes('/run/new'))).toBe(true);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    (document.querySelector('.rf-share-copy') as HTMLButtonElement).click();
+    (menu.querySelector('.rf-share-copy') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(button.textContent).toBe('已複製連結'));
     expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/run\/new$/));
     vi.unstubAllGlobals();
