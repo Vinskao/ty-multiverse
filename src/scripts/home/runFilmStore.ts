@@ -80,7 +80,7 @@ export async function keepFilm(route: RunRoute, zh: boolean, film: File, ownerTo
 
 /**
  * Stores the owner's film on the site unless it is there already. Also asked for a film this device kept from before:
- * on 2026-12-23 the sign-in was just being renewed when a film was finished, and the film then stayed on that computer.
+ * sending it takes about half a minute, and the page may be closed, the site restarting or the sign-in expired by then.
  * The token is therefore asked for again before every attempt.
  */
 export async function saveOnSite(route: RunRoute, zh: boolean, film: File, ownerToken: () => Promise<string | null>, waitMs = 30000): Promise<boolean> {

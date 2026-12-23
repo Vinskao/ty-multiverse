@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: '3-59/10 * * * *'
   workflow_dispatch:
+    inputs:
+      again:
+        description: 'Films to replace, e.g. 2026-12-14-zh'
+        required: false
 
 permissions:
   contents: read
@@ -25,9 +29,17 @@ jobs:
         with:
           node-version: 22
       - id: check
+        env:
+          AGAIN: ${{ inputs.again }}
         run: node --experimental-strip-types scripts/film-runs.mjs https://tymultiverse.cc check
       - if: steps.check.outputs.missing != '0'
+        env:
+          AGAIN: ${{ inputs.again }}
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          mkdir -p ~/.config/fontconfig
+          echo '<?xml version="1.0"?><fontconfig><alias binding="same"><family>Noto Sans TC</family><prefer><family>Noto Sans CJK TC</family></prefer></alias></fontconfig>' > ~/.config/fontconfig/fonts.conf
+          fc-cache -f && fc-match 'Noto Sans TC'
           npm install --no-save --no-package-lock --ignore-scripts --prefix /tmp/films puppeteer-core@24
           mkdir -p node_modules && cp -r /tmp/films/node_modules/. node_modules/
           node --experimental-strip-types scripts/film-runs.mjs https://tymultiverse.cc film

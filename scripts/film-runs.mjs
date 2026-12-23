@@ -10,6 +10,8 @@ const FILM_MS = 90 * 60000;
 /** The job may run for 300 minutes: no film is begun that could go past that. */
 const LAST_START_MS = 190 * 60000;
 const begun = Date.now();
+/** Films to replace although the site has them, e.g. AGAIN="2026-12-14-zh": a film that turned out wrong. */
+const again = new Set((process.env.AGAIN || '').split(/[\s,]+/).filter(Boolean));
 
 async function runs() {
   const answer = await fetch(`${site}/tymb/health-data/routes`, { signal: AbortSignal.timeout(20000) });
@@ -17,6 +19,7 @@ async function runs() {
   return (await answer.json()).data;
 }
 async function has({ run, zh }) {
+  if (again.has(`${run.day}-${zh ? 'zh' : 'en'}`)) return false;
   const found = await fetch(site + filmUrl(run, zh), { method: 'HEAD', signal: AbortSignal.timeout(30000) });
   if (found.ok || found.status === 404) return found.ok;
   throw new Error(`Film ${run.day}: HTTP ${found.status}`);
@@ -68,16 +71,43 @@ async function make({ run, zh }) {
   const context = await browser.createBrowserContext();
   try {
     const page = await context.newPage();
-    const asked = [];
-    page.on('request', request => { if (request.url().includes('/run-film/')) asked.push(new URL(request.url())); });
     page.on('console', message => { if (/film/i.test(message.text())) console.log(message.text().slice(0, 200)); });
     await page.setViewport({ width: 390, height: 900, isMobile: true, hasTouch: true });
-    await page.evaluateOnNewDocument((lang, patience) => { localStorage.setItem('app-lang', lang); localStorage.setItem('run-film-patience', patience); }, zh ? 'zh' : 'en', String(FILM_MS));
+    await page.evaluateOnNewDocument((lang, patience) => {
+      localStorage.setItem('app-lang', lang);
+      localStorage.setItem('run-film-patience', patience);
+      // This page always makes the film itself: a stored one that has to be replaced must not be handed back.
+      window.filmsAsked = [];
+      const real = window.fetch;
+      window.fetch = (what, init) => {
+        const url = new URL(typeof what === 'string' ? what : what.url ?? what, location.href);
+        if (!url.pathname.includes('/run-film/')) return real(what, init);
+        window.filmsAsked.push(url.pathname + url.search);
+        return Promise.resolve(new Response(null, { status: 404 }));
+      };
+    }, zh ? 'zh' : 'en', String(FILM_MS));
     await page.goto(`${site}/run/${encodeURIComponent(run.id)}/?lang=${zh ? 'zh' : 'en'}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForSelector('.rf-share', { timeout: 60000 });
     await new Promise(done => setTimeout(done, 5000));
+    // Without a Chinese font every character is the same empty box (first cloud film, 2026-12-23).
+    const readable = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const drawn = text => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        ctx.font = '700 48px "Noto Sans TC", sans-serif';
+        ctx.fillText(text, 4, 52);
+        return canvas.toDataURL();
+      };
+      return drawn('公') !== drawn('里');
+    });
+    if (!readable) throw new Error('This machine has no Chinese font');
     const started = Date.now();
     await page.click('.rf-share');
+    // Right after a release the site may still draw the old version: that film would be stored under the wrong name.
+    await page.waitForFunction(wanted => window.filmsAsked.includes(wanted), { timeout: 60000 }, url).catch(() => { throw new Error('The site is on another version'); });
+    console.log(`${run.day} ${zh ? 'zh' : 'en'}: filming`);
     await page.waitForSelector('.rf-story video', { timeout: FILM_MS });
     const made = await page.evaluate(async () => {
       const video = document.querySelector('.rf-story video');
@@ -87,8 +117,6 @@ async function make({ run, zh }) {
       return { kind: video.dataset.film, data: btoa(text) };
     });
     if (made.kind !== 'map') throw new Error('Only the flat version could be made');
-    // Right after a release the site may still draw the old version: that film would be stored under the wrong name.
-    if (!asked.some(found => found.pathname + found.search === url)) throw new Error('The site is on another version');
     const film = Buffer.from(made.data, 'base64');
     console.log(`${run.day} ${zh ? 'zh' : 'en'}: ${(film.length / 1e6).toFixed(1)} MB in ${Math.round((Date.now() - started) / 1000)} s`);
     if (mode !== 'film') { writeFileSync(`${mode}/${run.day}-${zh ? 'zh' : 'en'}.mp4`, film); return; }
