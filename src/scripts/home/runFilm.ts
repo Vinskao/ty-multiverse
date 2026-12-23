@@ -81,8 +81,13 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
         pitch: mix(far.pitch, close.pitch, near), bearing: turnTowards(0, heading, near) });
       if (i === 0 || (progress > 0 && progress < 1) || state.km === route.km) await done.setData(lineData(progress > 0 ? routeLines(segments, state.now) : []));
       const until = performance.now() + (i === 0 ? LOAD_MS : frameMs);
+      const complete = () => map.areTilesLoaded() && map.isSourceLoaded('done');
       map.redraw();
-      while (!(map.areTilesLoaded() && map.isSourceLoaded('done')) && performance.now() < until) { await pause(4); map.redraw(); }
+      // Waiting must not draw: on a slow machine the drawing itself kept the tiles from being unpacked (2026-12-23).
+      while (!complete() && performance.now() < until) {
+        while (!complete() && performance.now() < until) await pause(8);
+        map.redraw();   // the finished tiles; this may ask for more
+      }
       // Taken in the same task as the drawing: a WebGL canvas is empty afterwards.
       ctx.drawImage(map.getCanvas(), 0, 0, WIDTH, HEIGHT);
       drawShade(ctx);
