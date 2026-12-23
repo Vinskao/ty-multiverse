@@ -595,5 +595,5 @@ For the current screen-by-screen scope, see [`docs/MONOCHROME_WORKSPACE_REDESIGN
 
 - `tests/site/unusedFiles.test.ts` 從每個頁面往下找：沒有任何頁面用到的元件、程式、樣式會讓測試失敗。不用了就刪，歷史在 Git。
 - 只有排程或手動腳本使用的檔案，由 `scripts/` 的 import 認得。
-- 套件也一樣：移除時用 `npm uninstall --package-lock-only --legacy-peer-deps`，再確認其他套件版本沒有變。
+- 套件也一樣：移除時用 `npm uninstall --package-lock-only --legacy-peer-deps`，再確認其他套件版本沒有變。 測試與建置都有開發套件，抓不到「正式環境少一個套件」（2026-12-24 差點發生）；映像建置最後的 `server/smoke.mjs` 會只用正式套件啟動伺服器，起不來就不出映像。
 - 同一份資料只在一個頁面完整顯示，其他地方放連結（例：AI 使用紀錄只在 `/ai-usage/`）。

@@ -60,6 +60,8 @@ COPY --from=build /app/server ./server
 COPY --from=build /app/src/storages ./dist/client/storages
 # Copy content directory for API access
 COPY --from=build /app/src/content ./src/content
+# With the production packages only: stops the build when the server cannot start
+RUN node server/smoke.mjs
 
 # Bind to all interfaces
 ENV HOST=0.0.0.0
