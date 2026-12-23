@@ -1,0 +1,34 @@
+# 網站介紹影片
+
+## 做什麼、何時觸發
+一支直式短片，說明網站怎麼用、怎麼接 MCP。需要時手動執行，改 `script.json` 的旁白或 `deck.html` 的畫面後重做一次。成品不會自動發布。
+
+```mermaid
+flowchart LR
+    S[script.json 旁白] --> V{有本人錄音嗎}
+    V -->|有| R[用本人錄音]
+    V -->|沒有| T[替代人聲 edge-tts]
+    R --> L[timeline.json：每句的時間]
+    T --> L
+    H[正式站首頁截圖] --> D[deck.html 簡報]
+    L --> D --> F[逐格畫面 → slides.mp4]
+    C[創辦人影片前 3 秒<br/>原畫面、原聲] --> M[intro.mp4]
+    F --> M
+```
+
+## 使用
+```bash
+python scripts/intro-video/build.py <工作資料夾> [本人錄音資料夾]
+```
+- 錄音檔名是 `<段落>-<第幾句>.m4a`（例：`what-1.m4a`）。缺的句子用替代人聲，畫面會跟著每句的實際長度走。
+- 需要 ffmpeg、Chrome、`edge-tts`。旁白文字會送到 Microsoft 的語音服務，所以稿子只放可公開內容。
+
+## 規則
+- 創辦人的片段只剪接，不改臉、不對嘴。用合成的本人聲音前要先得到本人同意。
+- 示範回答用研究 MCP 的真實結果，寫明來源與資料日期；數字過期就更新 `script.json` 和 `deck.html` 兩處。
+- MCP 要獲授權的帳號，影片要講清楚；不出現買賣建議。
+
+## 開發方法（2026-12-24）
+1. 評估過第三方影片 MCP（EchoDeck、SlideMaster、remotion-media-mcp）：要另外的付費金鑰，還要把聲音交給第三方，所以改用本機工具。
+2. 先定旁白，再由每句音檔的長度決定畫面時間，換聲音不必重排。
+3. 畫面是時間的函式（`window.draw(timeline, t)`），逐格截圖，不靠錄影，每次結果一樣。
