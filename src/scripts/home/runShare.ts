@@ -92,3 +92,19 @@ export function handOver(id: NetworkId, device: { canShareFile: boolean; touch: 
   if (device.canShareFile && device.touch) return { way: 'sheet' };
   return { way: 'download', open: NETWORKS.find(network => network.id === id)!.upload };
 }
+
+/** How long making one film may take. The cloud job that films new runs (scripts/film-runs.mjs) allows itself more. */
+export const filmPatience = () => { try { return Number(localStorage.getItem('run-film-patience')) || 300000; } catch { return 300000; } };
+
+/**
+ * Whether the rest of the film would take too long. The first seconds download most of the map, so nothing is judged in
+ * the first minute, and then only by the pace of the latest frames (2026-12-23: a phone on 5G was given up on after 15 s).
+ */
+export function tooSlow(taken: number[], frames: number, patience: number): boolean {
+  const done = taken.length - 1;
+  const spent = taken[done] - taken[0];
+  if (spent > patience) return true;
+  if (spent < 60000 || done < 1) return false;
+  const recent = Math.min(done, 40);
+  return spent + ((taken[done] - taken[done - recent]) / recent) * (frames - done) > patience;
+}

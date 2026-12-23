@@ -114,12 +114,13 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   let ownPhoto = '';
   /** The 3D flight could not be filmed here, so the route is on the flat aerial photo. */
   let flat = false;
+  let why = '';
   let work: AbortController | null = null;
   const looks = (['map', 'photo'] as const).map(kind => {
     const b = button('rf-look');
     b.dataset.look = kind;
     b.addEventListener('click', () => {
-      if (look === kind && state !== 'failed') return;
+      if (look === kind && state !== 'failed' && !flat) return;
       look = kind;
       if (kind === 'photo') void showPhoto();
       void record();
@@ -156,8 +157,8 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     note.setAttribute('aria-busy', String(busy));
     note.textContent = { idle: t('準備中…', 'Getting ready…'), looking: t('正在讀取做好的影片…', 'Fetching the finished video…'), making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
       ready: sent && plan?.open ? t(`影片已下載。在 ${name} 按「新增影片」，選剛下載的檔案就會播放。`, `The video is saved. On ${name}, add a video and choose the file you just downloaded.`)
+        : flat ? t(`這是平面版：${why}。立體版通常在上傳紀錄後一小時內由網站做好，之後再按「立體地圖」就有。`, `This is the flat version: ${why}. The site usually makes the 3D version within an hour of a new record; press "3D map" again later.`)
         : target ? t('影片做好了，按下面的按鈕發出去。', 'The video is ready. Use the button below to post it.')
-        : flat ? t('這個瀏覽器錄不了立體地圖，這支先用空拍圖。選一個要發的地方。', 'This browser could not film the 3D map, so this video uses the aerial photo. Choose where to post it.')
         : t('影片做好了，選一個要發的地方。', 'The video is ready. Choose where to post it.'),
       failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
       unsupported: t('這個瀏覽器不能錄製影片，請改用新版 Safari 或 Chrome。', 'This browser cannot record video. Please use a recent Safari or Chrome.'),
@@ -230,6 +231,10 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
           mine.signal.throwIfAborted();
           console.warn('3D film failed', error);
           flat = true;
+          const reason = String((error as Error)?.message);
+          why = /slow/i.test(reason) ? t('這支手機算立體地圖太慢', 'this phone is too slow for the 3D map')
+            : /memory/i.test(reason) ? t('手機的繪圖記憶體不夠', 'the phone ran out of graphics memory')
+            : /encoder/i.test(reason) ? t('這個瀏覽器不能錄立體地圖', 'this browser cannot film the 3D map') : t('立體地圖沒有載入完成', 'the 3D map did not finish loading');
           state = 'making';
         }
       }
@@ -241,6 +246,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       mine.signal.throwIfAborted();
       file = made;
       preview = document.createElement('video');
+      preview.dataset.film = look === 'map' && !flat ? 'map' : 'flat';
       Object.assign(preview, { src: URL.createObjectURL(file), muted: true, loop: true, playsInline: true, autoplay: true, controls: true });
       box.prepend(preview);
       state = 'ready';

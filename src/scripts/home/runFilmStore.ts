@@ -1,5 +1,5 @@
 // A finished 3D share video is kept, so the same one is never made twice: on this device for whoever made it, and on
-// the site when the owner made it, where every other phone and visitor finds it (maya-sawa api/run_film.py).
+// the site when the cloud job (scripts/film-runs.mjs) or the owner made it, for every phone (maya-sawa api/run_film.py).
 import type { RunRoute } from './runFlyover';
 
 const SHELF = 'run-films';

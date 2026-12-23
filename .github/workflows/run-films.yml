@@ -1,0 +1,33 @@
+# Makes the 3D share video of every new run and stores it on the site (docs/RUN_SHARING.md). No secret: maya-sawa accepts
+# GitHub's signed statement that the request comes from this workflow on the dev branch.
+name: Run films
+
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: run-films
+  cancel-in-progress: false
+
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: check
+        run: node --experimental-strip-types scripts/film-runs.mjs https://tymultiverse.cc check
+      - if: steps.check.outputs.missing != '0'
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --prefix /tmp/films puppeteer-core@24
+          mkdir -p node_modules && cp -r /tmp/films/node_modules/. node_modules/
+          node --experimental-strip-types scripts/film-runs.mjs https://tymultiverse.cc film

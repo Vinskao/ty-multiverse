@@ -3,7 +3,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { BufferTarget, canEncodeVideo, CanvasSource, Mp4OutputFormat, Output } from 'mediabunny';
 import { insideTaiwan, routeBounds, routeLines, turnTowards, type RunRoute } from './runFlyover';
 import { dressMap, lineData, runMapStyle } from './runFlyoverMap';
-import { FLIGHT_S, flightAt, flightZoom, storyState } from './runShare';
+import { filmPatience, FLIGHT_S, flightAt, flightZoom, storyState, tooSlow } from './runShare';
 import { drawNumbers, drawRunner, drawShade, HEIGHT, WIDTH } from './runVideo';
 
 const FPS = 30;
@@ -14,8 +14,6 @@ const LOAD_MS = 25000;
 /** One slow tile must not stop the film: after this long the frame is taken with what has arrived. */
 const FRAME_MS = 2500;
 
-/** A phone that would need longer than this gets the simpler video instead. */
-const GIVE_UP_MS = 240000;
 
 const pause = (ms: number) => new Promise<void>(done => setTimeout(done, ms));
 
@@ -65,13 +63,13 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
     const total = storyState(route, 1);
     let lost = false;
     map.on('webglcontextlost', () => { lost = true; });
-    const begun = performance.now();
+    const taken: number[] = [performance.now()];
+    const patience = filmPatience();
     let heading: number | null = null;
     for (let i = 0; i < frames; i++) {
       signal.throwIfAborted();
       if (lost) throw new Error('The phone ran out of graphics memory');
-      const spent = performance.now() - begun;
-      if (spent > 15000 && (spent / i) * frames > GIVE_UP_MS) throw new Error('Too slow to film');
+      if (tooSlow(taken, frames, patience)) throw new Error('Too slow to film');
       const { progress, near } = flightAt((i / (frames - 1)) * FLIGHT_S);
       const state = storyState(route, progress);
       heading = heading === null ? state.now.bearing : turnTowards(heading, state.now.bearing, 0.05);
@@ -90,6 +88,7 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
       // Networks use the first frame as the cover, so the film opens with the result and then counts up.
       drawNumbers(ctx, route, progress > 0 ? state : total, zh, credit);
       await video.add(i / FPS, 1 / FPS);
+      taken.push(performance.now());
       onProgress((i + 1) / frames);
     }
     await output.finalize();

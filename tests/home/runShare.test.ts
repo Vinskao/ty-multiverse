@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
-import { FLIGHT_S, flightAt, flightZoom, handOver, pictureView, runPath, storyPhoto, storyState } from '../../src/scripts/home/runShare';
+import { FLIGHT_S, flightAt, flightZoom, handOver, pictureView, runPath, storyPhoto, storyState, tooSlow } from '../../src/scripts/home/runShare';
 import { findRun, runImage, runImageSvg } from '../../src/services/server/runImage';
 
 const id = '46fe8ae8-0177-45f4-b31a-6b516857b0a2';
@@ -111,4 +111,17 @@ it('hands the finished video over: the phone sheet, or a download plus the uploa
   expect(handOver('instagram', desk).open).toContain('instagram.com');
   expect(handOver('line', desk)).toEqual({ way: 'download', open: undefined });
   expect(handOver('x', { canShareFile: false, touch: true }).way).toBe('download');
+});
+
+// 2026-12-23: on 5G the first frames wait for most of the map, and a phone was given up on after 15 seconds.
+describe('when a film takes too long', () => {
+  const paced = (...steps: [number, number][]) => steps.reduce((all, [count, ms]) => { for (let i = 0; i < count; i++) all.push(all.at(-1)! + ms); return all; }, [0]);
+  it('does not judge a slow start', () => {
+    expect(tooSlow(paced([20, 2000]), 600, 300000)).toBe(false);              // 40 s for the first 20 frames
+    expect(tooSlow(paced([30, 2000], [40, 100]), 600, 300000)).toBe(false);   // then it runs quickly
+  });
+  it('stops when the pace stays hopeless or the time is used up', () => {
+    expect(tooSlow(paced([40, 1700]), 600, 300000)).toBe(true);
+    expect(tooSlow(paced([590, 600]), 600, 300000)).toBe(true);
+  });
 });
