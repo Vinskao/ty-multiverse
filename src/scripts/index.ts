@@ -1,3 +1,4 @@
+import { initPeerSection, showPeerComparison } from './market/peerComparison';
 import { openFold } from './home/fold';
 import { sharedFetch } from './net/sharedFetch';
 import { removeOpportunity, removeWatched } from './market/removeOpportunity';
@@ -78,6 +79,7 @@ let _lazyLoaders: LazyLoader[] = [];
 let macroLoader: LazyLoader | null = null;
 let eventsLoader: LazyLoader | null = null;
 let reportsLoader: LazyLoader | null = null;
+let peerLoader: LazyLoader | null = null;
 // One request for every industry group, shared by all holdings (was one request per holding, repeated on every language switch).
 const loadAllIndustryGroups = memoizeAsync(async () => {
     const response = await fetch(astroApiPath('/api/market/dashboard/industries'), { cache: 'no-store', signal: AbortSignal.timeout(10000) });
@@ -955,18 +957,18 @@ function renderMarketSizes(target: HTMLElement, sizes: MarketSize[]) {
     target.append(section);
 }
 
+function loadPeerSection() {
+    const section = document.getElementById('peer-comparison');
+    if (section) void initPeerSection(section, astroApiPath('/api/market/dashboard/peers'), marketLocale() === 'zh-TW');
+}
+
 function renderIndustryPeers(target: HTMLElement, groups: IndustryGroup[], code: string) {
     for (const group of industryPeers(groups, code)) {
         const section = document.createElement('section'); section.className = 'market-research-group';
-        const title = document.createElement('h5'); title.textContent = `${marketText('Industry group', '族群')}：${marketText(group.name.en, group.name.zh)}`;
-        const list = document.createElement('ul'); list.className = 'market-research-peers';
-        for (const peer of group.peers) {
-            const item = document.createElement('li'); if (peer.current) item.className = 'is-current';
-            const name = document.createElement('strong'); name.textContent = `${peer.recordCode} ${peer.name}`;
-            const role = document.createElement('span'); role.textContent = peer.role;
-            item.append(name, role); list.append(item);
-        }
-        section.append(title, list); target.append(section);
+        const title = document.createElement('h5'); title.textContent = `${marketText('Peers', '同業比較')}：${marketText(group.name.en, group.name.zh)}`;
+        const table = document.createElement('div');
+        void showPeerComparison(table, astroApiPath('/api/market/dashboard/peers'), group.id, marketLocale() === 'zh-TW', code);
+        section.append(title, table); target.append(section);
         const tagIds = researchTagIdsForIndustryGroup({ id: group.id, name: group.name });
         if (tagIds.length) {
             const tags = document.createElement('div'); tags.className = 'market-research-tag-list';
@@ -1024,6 +1026,7 @@ async function loadMarketResearch(instrument: DashboardInstrument) {
     const record = saved ? parseResearchRecord(saved.content) : null;
     if (record?.kind !== 'etf') renderMarketSizes(target, sizes);
     if (!saved || !record) {
+        renderIndustryPeers(target, groups, code);
         status.textContent = marketText(`No research map saved for ${code} yet.`, `${code} 尚未保存研究（productType=research）。`);
         return;
     }
@@ -4224,6 +4227,8 @@ function initIndexPage() {
     fetchLeetCodeStats();
     fetchTxfQuote();
     fetchMarketUsage();
+    peerLoader = lazyLoader(document.getElementById('peer-comparison'), loadPeerSection);
+    _lazyLoaders.push(peerLoader);
     _lazyLoaders.push(lazyLoader(document.getElementById('research-economics-panel'), () => { void loadPublicResearchEconomics(); }));
     fetchPortfolio();
     if (_marketQuoteTimer !== null) window.clearInterval(_marketQuoteTimer);
@@ -4243,6 +4248,7 @@ function initIndexPage() {
 
 // Charts, tiles and tooltips are drawn by JS with the language at render time; redraw them on a switch.
 function refreshMarketLanguage() {
+    if (peerLoader?.isLoaded()) loadPeerSection();
     const reportList = document.getElementById('market-report-list');
     const reports = reportList && reportsByList.get(reportList);
     if (reports) renderMarketReports(reports);

@@ -1927,11 +1927,30 @@
 
 /* Research tab: same-group stocks (族群), the selected one highlighted. */
 .market-research-group h5 { margin:.75rem 0 .35rem; }
-.market-research-peers { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:.4rem; }
-.market-research-peers li { display:grid; gap:.1rem; padding:.35rem .6rem; border:1px solid rgba(148,163,184,.3); border-radius:8px; min-width:0; }
-.market-research-peers li.is-current { border-color:#facc15; }
-.market-research-peers strong { font-size:.82rem; }
-.market-research-peers span { font-size:.72rem; color:var(--gray-400, #94a3b8); }
+/* 同業比較 (scripts/market/peerComparison.ts): the first column stays while the companies scroll sideways. */
+.peer-comparison { min-width:0; margin-top:2rem; }
+.peer-comparison .section-title { text-align:left; }
+.peer-comparison [data-peer-table] { margin-top:1rem; }
+.peer-summary { max-width:70ch; margin:0 0 1rem; color:var(--gray-100); line-height:1.7; }
+.peer-scroll { overflow-x:auto; }
+.peer-table { width:100%; min-width:calc(7rem + var(--peers) * 10rem); border-collapse:collapse; table-layout:fixed; font-size:.82rem; line-height:1.6; }
+.peer-table th,.peer-table td { padding:.75rem .5rem; border-bottom:1px solid var(--gray-800); text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+.peer-table th:first-child { position:sticky; left:0; z-index:1; width:7rem; background:var(--gray-999); color:var(--gray-300); font-weight:600; }
+.peer-table thead th { color:var(--gray-100); }
+.peer-table thead th.is-current { box-shadow:inset 0 -2px var(--accent-regular); }
+.peer-table small { display:block; color:var(--gray-400); font-size:.72rem; font-weight:400; }
+.peer-number { font-variant-numeric:tabular-nums; }
+.peer-table .peer-empty { color:var(--gray-400); }
+.peer-differences { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:1rem 2rem; margin:1.5rem 0 1rem; padding-left:1.2rem; }
+.peer-differences p { margin:.25rem 0 0; color:var(--gray-300); font-size:.85rem; line-height:1.7; }
+.peer-note { max-width:70ch; margin:1rem 0 .5rem; color:var(--gray-400); font-size:.78rem; }
+.peer-sources { margin:.5rem 0 0; padding-left:1.2rem; line-height:1.8; }
+@media (max-width: 768px) {
+  .peer-table { min-width:calc(5.5rem + var(--peers) * 8rem); }
+  .peer-comparison .market-report-filters { flex-wrap:nowrap; overflow-x:auto; padding-bottom:.25rem; }
+  .peer-comparison .market-report-filter { flex:0 0 auto; white-space:nowrap; }
+  .peer-table th:first-child { width:5.5rem; }
+}
 .market-research-tag-list { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.45rem; }
 .market-research-tag { padding:.3rem .55rem; color:var(--gray-200); border:1px solid var(--accent-regular); border-radius:999px; background:color-mix(in srgb, var(--accent-regular) 14%, transparent); font:inherit; font-size:.72rem; cursor:pointer; }
 .market-research-tag:hover, .market-research-tag:focus-visible { background:color-mix(in srgb, var(--accent-regular) 26%, transparent); }

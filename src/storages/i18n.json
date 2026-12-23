@@ -191,6 +191,8 @@
     "researchExample": {"en": "See TSMC’s annual report and supply chain map", "zh": "看台積電年報與供應鏈圖"},
     "reportJourney": {"en": "Find a report, expand its claims, and check the original source.", "zh": "搜尋報告，展開主張並核對原文。"},
     "macroJourney": {"en": "How do liquidity, rates, and the business cycle affect markets? Follow the chain to see the indicators behind each step.", "zh": "流動性、利率與景氣如何影響市場？沿邏輯鏈查看每一步的指標。"},
+    "peerTitle": {"en": "Peer comparison", "zh": "同業比較"},
+    "peerNote": {"en": "Companies of one industry side by side: what they do, how they differ, whose figures are stronger.", "zh": "同一個產業的公司放在一起看：做什麼、差在哪、數字誰強。"},
     "stockJourney": {"en": "Find a company or ticker", "zh": "搜尋公司或代號"},
     "verifySource": {"en": "Open the original annual report", "zh": "查閱原始年報"},
     "heroSuggestSource": {"en": "Suggest a source", "zh": "推薦來源"},

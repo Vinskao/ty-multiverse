@@ -635,5 +635,7 @@
   "總值（淨清倉價值）": "Total value (net liquidation value)",
   "現金（現金轉存計劃賬戶）": "Cash (cash sweep account)",
   "資料時間（截圖上的時間，留空＝現在）": "Data time (as shown on the screenshot; blank = now)",
-  "帳號末 4 碼": "Last 4 digits of the account"
+  "帳號末 4 碼": "Last 4 digits of the account",
+  "同業比較": "Peer comparison",
+  "同一個產業的公司放在一起看：做什麼、差在哪、數字誰強。": "Companies of one industry side by side: what they do, how they differ, whose figures are stronger."
 }

@@ -147,7 +147,7 @@ export function renderMacroChains(target: HTMLElement, options: Options) {
             toggle.setAttribute('aria-label', `${t(row.title)}：${open ? (zh ? '收合' : 'Fold') : (zh ? '展開圖表' : 'Show charts')}`);
             toggle.textContent = open ? (zh ? '收合' : 'Fold') : (zh ? '展開圖表' : 'Show charts');
         };
-        toggle.addEventListener('click', () => setOpen(scroll.hidden));
+        toggle.addEventListener('click', () => setOpen(Boolean(scroll.hidden)));
         setOpen(openChains.has(row.id));
         scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-labelledby', titleId);
         const grid = el('div', 'macro-chains-grid');

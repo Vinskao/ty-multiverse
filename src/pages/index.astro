@@ -421,6 +421,12 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							</section>
 							</div>
 						</div>
+						{view === 'stocks' && <section id="peer-comparison" class="peer-comparison" aria-labelledby="peer-comparison-title">
+							<h4 id="peer-comparison-title" class="section-title" data-i18n="home.peerTitle">同業比較</h4>
+							<p class="market-overview-note" data-i18n="home.peerNote">同一個產業的公司放在一起看：做什麼、差在哪、數字誰強。</p>
+							<div class="market-report-filters" data-peer-groups></div>
+							<div data-peer-table></div>
+						</section>}
 						</details>
 						</section>
 						<section class="home-zone" id="zone-account" aria-labelledby="zone-account-title" data-account-only hidden>
