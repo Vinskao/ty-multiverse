@@ -19,7 +19,6 @@ Technical SEO policy and SSR sitemap workflow: [docs/SEO.md](docs/SEO.md).
 
 TY-Multiverse 前端為多維度管理系統，包含：
 - **Frontend (Astro)** - 主前端應用（`astro@6`，需 Node.js >= 22.12.0）
-- **Video Service (Node.js)** - 影片合併服務（`video-service/` 目錄）
 
 ### 核心技術與架構設計
 
@@ -163,13 +162,5 @@ graph LR
 | `/api/people/get-by-name` | POST | 根據名稱查詢角色 |
 | `/api/people/update` | POST | 更新角色資訊 |
 
-### Video Merge Service
 
-影片合併服務位於 `video-service/` 目錄，提供：
-- 合併 4 個 480x832 影片為 1920x1080
-- 自動去背（偵測黑色/綠色背景）
-- 輸出支援透明度的 WebM 格式
-
-服務 URL：`http://localhost:3000`（dev）/ `https://video.tatdvsonorth.com`（prod）
-
-> 啟動指令、API 測試範例、Article Sync 操作、Video Service 部署、Troubleshooting 請見 [AGENTS.md](AGENTS.md)。
+> 啟動指令、API 測試範例、Troubleshooting 請見 [AGENTS.md](AGENTS.md)。

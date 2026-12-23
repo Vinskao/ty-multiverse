@@ -5,8 +5,9 @@
 
 ```mermaid
 flowchart LR
-    S[script.json 旁白] --> V{有本人錄音嗎}
-    V -->|有| R[用本人錄音]
+    S[script.json 旁白] --> Q[本機 Qwen3-TTS<br/>模仿創辦人的聲音]
+    Q --> V{這一句有音檔嗎}
+    V -->|有| R[創辦人的聲音]
     V -->|沒有| T[替代人聲 edge-tts]
     R --> L[timeline.json：每句的時間]
     T --> L
@@ -24,11 +25,11 @@ python scripts/intro-video/build.py <工作資料夾> [本人錄音資料夾]
 - 需要 ffmpeg、Chrome、`edge-tts`。旁白文字會送到 Microsoft 的語音服務，所以稿子只放可公開內容。
 
 ## 規則
-- 創辦人的片段只剪接，不改臉、不對嘴。用合成的本人聲音前要先得到本人同意。
+- 創辦人的片段只剪接，不改臉、不對嘴。旁白用 AI 模仿創辦人本人的聲音（本人 2026-12-24 同意），全程在本機合成，做法與界線在技能 `founder-voice`；影片說明要寫明是 AI 聲音。音檔與模型不進 Git。
 - 示範回答用研究 MCP 的真實結果，寫明來源與資料日期；數字過期就更新 `script.json` 和 `deck.html` 兩處。
 - MCP 要獲授權的帳號，影片要講清楚；不出現買賣建議。
 
 ## 開發方法（2026-12-24）
-1. 評估過第三方影片 MCP（EchoDeck、SlideMaster、remotion-media-mcp）：要另外的付費金鑰，還要把聲音交給第三方，所以先用本機工具做草稿。2026-12-24 使用者決定：旁白用 Uiobbeci 的聲音（`zh-CN-XiaoyiNeural`），正式版改用現成的影片 MCP。選定 HeyGen 官方的 HyperFrames（`https://mcp.heygen.com/mcp/hyperframes/`，引擎 Apache-2.0，在 Claude 連接器目錄），由使用者本人連接帳號；官方文件沒寫能不能上傳自己的旁白，做不到就由本機把 U 的旁白接上成品。
+1. 評估過第三方影片 MCP（EchoDeck、SlideMaster、remotion-media-mcp）：要另外的付費金鑰，還要把聲音交給第三方，所以先用本機工具做草稿。2026-12-24 使用者決定：旁白改回模仿自己的聲音（曾短暫改用 Uiobbeci，她的聲音現在只當缺句時的替代），正式版改用現成的影片 MCP。選定 HeyGen 官方的 HyperFrames（`https://mcp.heygen.com/mcp/hyperframes/`，引擎 Apache-2.0，在 Claude 連接器目錄），由使用者本人連接帳號；官方文件沒寫能不能上傳自己的旁白，做不到就由本機把旁白接上成品。
 2. 先定旁白，再由每句音檔的長度決定畫面時間，換聲音不必重排。
 3. 畫面是時間的函式（`window.draw(timeline, t)`），逐格截圖，不靠錄影，每次結果一樣。

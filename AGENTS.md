@@ -234,7 +234,6 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 - `index.css`
 - `about.css`
 - `briefing.css`
-- `control.css`
 - `dance.css`
 - `fight.css`
 - `galwall.css`
@@ -428,7 +427,6 @@ flowchart LR
 
 本機試建：
 
-
 ```bash
 # 建置
 docker build --no-cache -t papakao/ty-multiverse-frontend .
@@ -437,26 +435,6 @@ docker run -p 4321:4321 ty-multiverse-frontend
 # ARM64 多平台
 docker build --build-arg PLATFORM=linux/arm64 -t papakao/ty-multiverse-frontend .
 docker push papakao/ty-multiverse-frontend:latest
-```
-
-## Article Sync API 測試
-
-```bash
-# 檢查文件狀態（GET）
-curl -X GET "http://localhost:4321/md-exporter"
-curl -X GET "https://tymultiverse.cc/md-exporter"
-
-# 執行同步（POST）
-curl -X POST "http://localhost:4321/md-exporter" \
-  -H "Content-Type: application/json" -d '{"action": "sync"}'
-curl -X POST "https://tymultiverse.cc/md-exporter" \
-  -H "Content-Type: application/json" -d '{"action": "sync"}'
-```
-
-Windows PowerShell：
-```powershell
-Invoke-RestMethod -Uri "http://localhost:4321/md-exporter" -Method GET | ConvertTo-Json -Depth 10
-Invoke-RestMethod -Uri "http://localhost:4321/md-exporter" -Method POST -ContentType "application/json" -Body '{"action": "sync"}' | ConvertTo-Json -Depth 10
 ```
 
 ## Kubernetes CronJob（文章同步）
@@ -490,26 +468,6 @@ kubectl exec <frontend-pod> -- node -e 'fetch("http://localhost:4321/api/market/
 
 **重點教訓**：前端 server route 機密一律用 `process.env`，不要用 `import.meta.env`（build 階段會被 inline 成 undefined）。叢集內呼叫服務務必對齊 Service 實際 port（maya-sawa service port 80，非 8000）。
 
-## Video Service 本地開發
-
-```bash
-# 安裝 FFmpeg
-# Windows: choco install ffmpeg
-# macOS: brew install ffmpeg
-# Linux: sudo apt install ffmpeg
-
-npm install
-npm run video-service          # 或 npm run video-service:dev（nodemon 模式）
-```
-
-測試：
-```bash
-curl http://localhost:3000/health
-curl -X POST http://localhost:3000/api/videos/merge \
-  -H "Content-Type: application/json" \
-  -d '{"videoUrls":["http://..."],"outputFormat":"webm","removeBackground":true}'
-```
-
 ## Vite 7 / Astro 6 相容性問題
 
 若 dev server 出現 `TypeError: Cannot read properties of undefined (reading 'call')`：
@@ -541,7 +499,7 @@ npm install astro@^6.4.7 @astrojs/react@^5.0.7 @astrojs/mdx@latest
    - 避免留在瀏覽器歷史與後續請求的 Referer
 
 3. **P3 SSR gate 改讀 storage** (~15 pages + components)
-   - [people-management.astro](src/pages/people-management.astro), [control.astro](src/pages/control.astro), palais/* 等：改 `isLoggedIn = !!username` （從原本 `!!username && !!token`）
+   - [people-management.astro](src/pages/people-management.astro), palais/* 等：改 `isLoggedIn = !!username` （從原本 `!!username && !!token`）
    - [CKEditor.astro](src/components/CKEditor.astro), [Briefing.astro](src/components/Briefing.astro)：不再從 URL 讀 token，改讀 localStorage
    - [index.ts](src/scripts/index.ts) marketAuthHeaders()：只從 localStorage 取 token（不再 fallback URL）
 
@@ -632,3 +590,10 @@ For the current screen-by-screen scope, see [`docs/MONOCHROME_WORKSPACE_REDESIGN
 市場狀態條流程見 [MARKET_HEAT.md](docs/MARKET_HEAT.md)。
 
 首頁「空頭見底訊號」卡片（聯準會暫停升息＋PMI 上升、空頭情境比較）：[docs/BOTTOM_SIGNAL.md](docs/BOTTOM_SIGNAL.md)。
+
+## 沒用的檔案不留（2026-12-24）
+
+- `tests/site/unusedFiles.test.ts` 從每個頁面往下找：沒有任何頁面用到的元件、程式、樣式會讓測試失敗。不用了就刪，歷史在 Git。
+- 只有排程或手動腳本使用的檔案，由 `scripts/` 的 import 認得。
+- 套件也一樣：移除時用 `npm uninstall --package-lock-only --legacy-peer-deps`，再確認其他套件版本沒有變。
+- 同一份資料只在一個頁面完整顯示，其他地方放連結（例：AI 使用紀錄只在 `/ai-usage/`）。
