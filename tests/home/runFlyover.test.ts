@@ -182,7 +182,7 @@ describe('running cards', () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: url.includes('auth-status') })));
     setup(two);
     await vi.waitFor(() => expect(document.querySelectorAll('.rf-share')).toHaveLength(2));
-    localStorage.setItem('token', 't');
+    vi.stubGlobal('localStorage', { getItem: (key: string) => (key === 'token' ? 't' : null), setItem: () => {}, removeItem: () => {} });
     (document.querySelector('.rf-share') as HTMLButtonElement).click();
     await vi.waitFor(() => expect((document.querySelector('.rf-photo') as HTMLElement).hidden).toBe(false));
     const row = document.querySelector('.rf-photo')!;
@@ -190,7 +190,6 @@ describe('running cards', () => {
     expect(row.textContent).toContain('只有你看得到');
     expect(row.querySelector('button')!.textContent).toBe('換成別張照片');
     expect(row.querySelector('img')!.getAttribute('src')).toBe('/assets/run-photo-story.jpg');   // nothing uploaded yet
-    localStorage.removeItem('token');
     vi.unstubAllGlobals();
   });
   it('offers social links and copying when there is no system sheet', async () => {
