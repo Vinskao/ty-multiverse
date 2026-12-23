@@ -1992,6 +1992,8 @@
 .home-page .portfolio-preview.card { height:clamp(11rem,22vw,16rem); }
 .home-page .portfolio-preview.card:hover { transform:translateY(-2px); }
 .home-transparency { padding:.85rem 1rem; border:1px solid var(--gray-700); border-radius:.75rem; min-width:0; }
+.home-transparency--link { display:flex; justify-content:space-between; gap:1rem; color:var(--gray-200); font-size:.95rem; font-weight:650; text-decoration:none; }
+.home-transparency--link:hover { color:var(--gray-0); }
 .home-transparency > summary { cursor:pointer; font-size:.9rem; font-weight:600; }
 .home-transparency[open] > summary { margin-bottom:1rem; }
 .maintenance-team { width:100%; min-width:0; padding:clamp(1rem,2vw,1.75rem); border:1px solid var(--gray-700); border-radius:1rem; background:var(--gray-999_40); text-align:left; scroll-margin-top:5rem; }

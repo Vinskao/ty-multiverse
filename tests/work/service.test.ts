@@ -9,11 +9,6 @@ it('ships the Markdown renderer in the production dependency set', () => {
   expect(lock.packages[''].dependencies.micromark).toBeTruthy();
   expect(lock.packages['node_modules/micromark'].dev).not.toBe(true);
 });
-import { retiredArticleSync } from '../../src/services/server/retiredArticleSync';
-
-it('retires frontend sync without pruning the bucket-backed catalog', () => {
-  expect(retiredArticleSync().status).toBe(410);
-});
 
 it('preserves readable Chinese catalog text and escapes frontmatter values', () => {
   expect(i18n.work.title.zh).toBe('工程知識庫與開發紀錄');

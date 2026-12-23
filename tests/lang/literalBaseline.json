@@ -30,27 +30,6 @@
   "全部分類",
   "沒有符合條件的文章，請調整關鍵字或分類。"
  ],
- "src/components/CacheManager.astro": [
-  "📦 緩存狀態",
-  "載入中...",
-  "清除緩存",
-  "刷新數據",
-  "✅ 已緩存",
-  "❌ 無緩存",
-  "需要重新載入"
- ],
- "src/components/CKEditor.astro": [
-  "請先登入後再留言",
-  "請登入以查看留言",
-  "登入",
-  "儲存內容",
-  "獲取內容失敗: 伺服器錯誤 1",
-  "獲取內容失敗: 1",
-  "內容已儲存 (1)",
-  "儲存失敗: 伺服器錯誤 1。已備份到本地",
-  "儲存失敗: 1。已備份到本地",
-  "編輯器初始化失敗: 1"
- ],
  "src/components/DiaryPanel.astro": [
   "私人日記",
   "僅登入本人可讀取。依日期保存 MD，保留原話、觀察與未證實事項的區別。",
@@ -78,10 +57,6 @@
   "返回故事線",
   "下載 MD",
   "原始 Markdown"
- ],
- "src/components/DiaryReminder.astro": [
-  "本期整理已到期。請到手機原對話產生 MD，再回來匯入。",
-  "私人日記"
  ],
  "src/components/Fight.astro": [
   "載入中...",
@@ -161,43 +136,6 @@
   "近1日轉1",
   "連11日",
   "今日轉1"
- ],
- "src/components/MonitoringPanel.astro": [
-  "🔧 系統監控面板",
-  "刷新",
-  "導出診斷",
-  "清除統計",
-  "🏥 系統健康狀況",
-  "載入中...",
-  "🔄 Consumer 狀態",
-  "📊 API 指標",
-  "🚨 錯誤統計",
-  "🔄 重試統計",
-  "整體健康狀況",
-  "Consumer 連接",
-  "內存使用",
-  "錯誤率",
-  "載入失敗",
-  "連接狀態:",
-  "最後心跳:",
-  "隊列大小:",
-  "處理速率:",
-  "錯誤率:",
-  "運行時間:",
-  "暫無 API 指標數據",
-  "請求數:",
-  "成功率:",
-  "平均響應:",
-  "最後請求:",
-  "暫無錯誤數據",
-  "暫無重試數據",
-  "總嘗試:",
-  "成功:",
-  "失敗:",
-  "<div class=\"health-item 1\"> <h5>整體健康狀況</h5> <div class=\"status\">1</div> <div class=\"message\">1</div> </div> <div class=\"health-item 1\"> <h5>Consumer 連接</h5> <div class=\"status\">1</div> <div class=\"message\">1</div> </div> <div class=\"health-item 1\"> <h5>內存使用</h5> <div class=\"status\">1%</div> <div class=\"message\">1</div> </div> <div class=\"health-item 1\"> <h5>錯誤率</h5> <div class=\"status\">1%</div> <div class=\"message\">1</div> </div>",
-  "<div class=\"status-row\"> <span class=\"status-label\">連接狀態:</span> <span class=\"status-value\">1</span> </div> <div class=\"status-row\"> <span class=\"status-label\">最後心跳:</span> <span class=\"status-value\">1</span> </div> <div class=\"status-row\"> <span class=\"status-label\">隊列大小:</span> <span class=\"status-value\">1</span> </div> <div class=\"status-row\"> <span class=\"status-label\">處理速率:</span> <span class=\"status-value\">1/秒</span> </div> <div class=\"status-row\"> <span class=\"status-label\">錯誤率:</span> <span class=\"status-value\">1%</span> </div> <div class=\"status-row\"> <span class=\"status-label\">運行時間:</span> <span class=\"status-value\">1</span> </div>",
-  "<div class=\"metric-card\"> <div class=\"metric-header\"> <span class=\"metric-name\">1</span> <span class=\"metric-status 1\"> 1 </span> </div> <div class=\"metric-stats\"> <div class=\"metric-stat\"> <span class=\"metric-label\">請求數:</span> <span class=\"metric-value\">1</span> </div> <div class=\"metric-stat\"> <span class=\"metric-label\">成功率:</span> <span class=\"metric-value\">1%</span> </div> <div class=\"metric-stat\"> <span class=\"metric-label\">平均響應:</span> <span class=\"metric-value\">1ms</span> </div> <div class=\"metric-stat\"> <span class=\"metric-label\">最後請求:</span> <span class=\"metric-value\">1</span> </div> </div> </div>",
-  "<div class=\"retry-item\"> <div class=\"retry-name\">1</div> <div class=\"retry-stats\"> <div class=\"metric-stat\"> <span class=\"metric-label\">總嘗試:</span> <span class=\"metric-value\">1</span> </div> <div class=\"metric-stat\"> <span class=\"metric-label\">成功:</span> <span class=\"metric-value\">1</span> </div> <div class=\"metric-stat\"> <span class=\"metric-label\">失敗:</span> <span class=\"metric-value\">1</span> </div> <div class=\"metric-stat\"> <span class=\"metric-label\">平均響應:</span> <span class=\"metric-value\">1ms</span> </div> </div> </div>"
  ],
  "src/components/Nav.astro": [
   "繁"
@@ -317,18 +255,6 @@
   "請1",
   "分析失敗：1"
  ],
- "src/components/QABotV2.astro": [
-  "🧠 知識庫",
-  "無回應內容",
-  "未收到任務ID或有效回應 (Check console for details)",
-  "任務處理失敗",
-  "處理中...",
-  "等待中...",
-  "回應格式錯誤",
-  "未知任務狀態: 1",
-  "<div class=\\\"citation-score\\\">相關度: 1%</div>",
-  "<div class=\\\"knowledge-citations\\\"> <div class=\\\"citations-header\\\"> <span class=\\\"citations-icon\\\">📚</span> <span class=\\\"citations-title\\\">參考資料</span> </div> <div class=\\\"citations-list\\\"> 1 </div> </div>"
- ],
  "src/components/QAPlatform.astro": [
   "你有事？",
   "問前想清楚，機會不是誰都有。",
@@ -344,9 +270,6 @@
  ],
  "src/components/ResumePreview.astro": [
   "架構圖總覽"
- ],
- "src/components/VisitGraph.astro": [
-  "sequenceDiagram participant Frontend as Frontend participant Django as Django API participant Redis as Redis Queue participant Consumer as Consumer Service participant Mongo as MongoDB Frontend->>Django: 1. Call Push API Django->>Redis: 2. Push to Redis List Consumer->>Redis: 3. Pop from Redis List Consumer->>Mongo: 4. Update Increment in Document Frontend->>Django: 5. Call Count API Django->>Mongo: 6. Query Count from Document Mongo-->>Django: Return Count Django-->>Frontend: Return Count Note over Frontend,Mongo: 異步處理訪問計數 Note over Redis,Consumer: 使用 Consumer YAML 配置"
  ],
  "src/components/WritingGuide.astro": [
   "給下一個撰稿的 AI：發文前照這份規範自我檢查；文章管理頁的「存入並發布」會用同一套規則檢查（",

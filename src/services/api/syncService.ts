@@ -18,31 +18,6 @@ export interface SyncCharactersResponse {
   characterCount: number;
 }
 
-export interface SyncArticlesResponse {
-  success: boolean;
-  message: string;
-  result?: any;
-  articleCount: number;
-  vectorizedCount?: number;
-  vectorResult?: any;
-  purgedCount?: number;
-  purgeResult?: any;
-}
-
-export interface ArticlePreview {
-  file_path: string;
-  title: string;
-  file_date: string;
-  tags: string[];
-  content_length: number;
-}
-
-export interface ArticlesPreviewResponse {
-  success: boolean;
-  articleCount: number;
-  articles: ArticlePreview[];
-}
-
 class SyncService {
   private baseUrl: string;
 
@@ -109,31 +84,6 @@ class SyncService {
       'POST',
       characters,
       60000 // 60秒超時
-    );
-    return response.data;
-  }
-
-  /**
-   * 同步所有 /work 下的文章到後端 batch API
-   * @param targetUrl 可選的目標 API URL，預設使用環境變數配置
-   */
-  async syncArticlesToBackend(targetUrl?: string): Promise<SyncArticlesResponse> {
-    const response = await this.makeLocalRequest<SyncArticlesResponse>(
-      '/api/sync-articles',
-      'POST',
-      targetUrl ? { targetUrl } : {},
-      120000 // 120秒超時（文章較多時需要更長時間）
-    );
-    return response.data;
-  }
-
-  /**
-   * 預覽要同步的文章列表（不實際發送）
-   */
-  async previewArticles(): Promise<ArticlesPreviewResponse> {
-    const response = await this.makeLocalRequest<ArticlesPreviewResponse>(
-      '/api/sync-articles',
-      'GET'
     );
     return response.data;
   }

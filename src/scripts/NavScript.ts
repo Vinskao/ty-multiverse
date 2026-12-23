@@ -594,7 +594,7 @@ export class NavController {
           // Keycloak SSO session 通常還活著，會靜默取得全新 token（不需重輸密碼）。
           // 登入頁不屬於受保護路徑，因此可直接導向，不必把失效頁留在畫面或瀏覽紀錄中。
           const path = window.location.pathname;
-          const isProtectedPage = /^\/(palais|wildland|control|work)/.test(path);
+          const isProtectedPage = /^\/(palais|wildland|work)/.test(path);
           if (isProtectedPage) {
             const current = window.location.pathname + window.location.search;
             sessionStorage.setItem('tym_post_login_redirect', current);

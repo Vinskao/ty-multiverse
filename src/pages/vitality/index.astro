@@ -48,6 +48,50 @@ import RunFlyover from '../../components/RunFlyover.astro';
       <p class="my-runs-note">路線從起點到終點完整保存。不想讓人看出住家，就換個地方按開始，或不要公開那一次。公開時不顯示心率。</p>
     </details>
 
+    <details class="my-runs-fold" id="shortcut" data-phone>
+      <summary>用 iPhone 捷徑自動上傳：設定一次就好</summary>
+      <p>設定後，跑完在 WorkOutDoors 按分享、選「上傳跑步」就會存進來，不用再開網站。大約五分鐘。</p>
+      <ol class="phone-steps">
+        <li>
+          <h2>拿你的上傳金鑰</h2>
+          <p data-phone-note role="status"></p>
+          <div class="phone-key" data-phone-shown hidden><input data-phone-key readonly aria-label="上傳金鑰" /><button type="button" class="my-runs-button" data-phone-copy="">複製</button></div>
+          <div class="phone-actions"><button type="button" class="my-runs-button" data-phone-make hidden></button><button type="button" class="my-runs-button" data-phone-stop hidden></button></div>
+        </li>
+        <li>
+          <h2>建立捷徑</h2>
+          <p>打開 iPhone 內建的「捷徑」App，按右上角的「＋」，名稱取「上傳跑步」。再打開「詳細資訊」，開啟「在分享表單中顯示」。</p>
+        </li>
+        <li>
+          <h2>加入「取得 URL 內容」</h2>
+          <p>在下方搜尋「URL」，加入「取得 URL 內容」，按「顯示更多」，照這張表填：</p>
+          <dl class="phone-fields">
+            <div><dt>網址</dt><dd><code>https://tymultiverse.cc/api/my-runs</code><button type="button" class="my-runs-button" data-phone-copy="https://tymultiverse.cc/api/my-runs">複製</button></dd></div>
+            <div><dt>方法</dt><dd><code>POST</code></dd></div>
+            <div><dt>標題，左邊</dt><dd><code>X-Upload-Key</code><button type="button" class="my-runs-button" data-phone-copy="X-Upload-Key">複製</button></dd></div>
+            <div><dt>標題，右邊</dt><dd>貼上第 1 步的金鑰</dd></div>
+            <div><dt>要求內文</dt><dd>選「檔案」</dd></div>
+            <div><dt>檔案</dt><dd>選變數「捷徑輸入」</dd></div>
+          </dl>
+        </li>
+        <li>
+          <h2>加入「顯示通知」</h2>
+          <p>再搜尋「通知」，加入「顯示通知」，內容選變數「URL 內容」，然後按「完成」。</p>
+        </li>
+        <li>
+          <h2>跑完就分享</h2>
+          <p>在 WorkOutDoors 打開那次運動，按 Export，再按 Share TCX file，選「上傳跑步」。第一次會問能不能連到 tymultiverse.cc，選「永遠允許」。看到「已存好」就完成了。</p>
+        </li>
+      </ol>
+      <h2>沒有成功的時候</h2>
+      <ul class="phone-help">
+        <li><b>分享選單裡找不到「上傳跑步」：</b>滑到最下面找；還是沒有，就檢查「在分享表單中顯示」有沒有開，以及捷徑最上面接收的類型有沒有包含「檔案」。</li>
+        <li><b>通知說金鑰不對：</b>標題的左右兩格都用複製貼上，前後不要有空白，也不要用中文輸入法打字。</li>
+        <li><b>通知說讀不懂檔案：</b>檢查「要求內文」是不是「檔案」，而檔案選的是「捷徑輸入」。</li>
+        <li><b>想在別的手機用：</b>重新產生金鑰會讓舊的失效，所以把同一把貼到兩支手機。不要分享給別人。</li>
+      </ul>
+    </details>
+
     <section aria-labelledby="my-runs-heading">
       <h2 id="my-runs-heading" data-my-heading>範例：創辦人最近一次跑步</h2>
       <RunFlyover />
@@ -108,10 +152,27 @@ import RunFlyover from '../../components/RunFlyover.astro';
   .my-runs-steps a { margin-inline-end: .25em; }
   .my-runs-steps svg { width: 3.25rem; height: 5rem; fill: none; stroke: var(--gray-300); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .my-runs-steps svg .route { stroke: #fc5200; stroke-width: 4; }
+  .phone-steps { display: grid; gap: 1.5rem; margin: .5rem 0 1.5rem; padding: 0; list-style: none; counter-reset: phone; }
+  .phone-steps li { counter-increment: phone; min-width: 0; }
+  .phone-steps h2 { margin-bottom: .25rem; }
+  .phone-steps h2::before { content: counter(phone) '. '; }
+  .phone-actions, .phone-key { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+  .phone-key input { flex: 1 1 14rem; min-width: 0; min-height: 2.75rem; box-sizing: border-box; padding: .5rem .75rem; border: 1px solid var(--gray-500); border-radius: .75rem; background: transparent; color: var(--gray-0); font: 1rem/1.4 monospace; }
+  .phone-actions:not(:has(button:not([hidden]))) { display: none; }
+  .phone-fields { margin: .75rem 0 0; }
+  .phone-fields div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .75rem; align-items: center; min-height: 3rem; padding: .25rem 0; border-top: 1px solid var(--gray-700); }
+  .phone-fields dt { color: var(--gray-300); }
+  .phone-fields dd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; color: var(--gray-0); }
+  .phone-fields code { overflow-wrap: anywhere; }
+  .phone-help { display: grid; gap: .5rem; margin: .5rem 0 1rem; padding-inline-start: 1.25rem; color: var(--gray-300); }
+  .phone-help li { max-width: 70ch; }
+  .phone-help b { color: var(--gray-0); }
   .my-runs-others { list-style: none; margin: 0; padding: 0 0 1rem; }
   .my-runs-others :global(li) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .5rem 0; border-top: 1px solid var(--gray-700); }
   .my-runs :global(.run-flyover) { margin: .75rem 0 0; }
   @media (max-width: 48em) {
+    .phone-fields div:has(button) { grid-template-columns: minmax(0, 1fr); gap: .25rem; padding-block: .75rem; }
+    .phone-fields code { font-size: .85rem; }
     .my-runs-steps { grid-template-columns: minmax(0, 1fr); }
     .my-runs-steps li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); column-gap: 1rem; align-items: center; }
     .my-runs-steps svg { grid-row: 1 / 3; width: 3rem; height: 3.5rem; }

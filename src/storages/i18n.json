@@ -154,7 +154,7 @@
     "teamSkills": { "en": "Explore the full technical toolkit", "zh": "查看完整技術能力與工具" },
     "teamCredentials": { "en": "Technical certifications", "zh": "技術認證" },
     "teamContact": { "en": "Email the maintainer", "zh": "Email 聯繫維護者" },
-    "operationsTitle": { "en": "Product operations · AI usage", "zh": "產品運作資訊 · AI 使用紀錄" },
+    "operationsTitle": { "en": "AI usage", "zh": "AI 使用紀錄" },
     "contactEyebrow": { "en": "Contact · Trial · Collaboration", "zh": "聯繫 · 試用 · 合作" },
     "contactTitle": { "en": "Turn the reports you hold into more usable views", "zh": "把你手上的報告，變成更多可用的觀點" },
     "contactBody": { "en": "Trials, data integration and feature requests are all discussed by email. Pick a topic and the email comes with the questions to answer.", "zh": "試用、資料整合與功能需求都直接以 email 討論。選一個主題，信件會帶好要回答的問題。" },

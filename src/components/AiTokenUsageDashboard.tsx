@@ -116,13 +116,15 @@ const styles = {
     gap: '0.5rem',
   },
 
+  // The last row stretches, so an odd number of cards leaves no blank cell on a phone.
   kpiRow: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(4, 1fr)',
+    display: 'flex',
+    flexWrap: 'wrap' as const,
     gap: '0.75rem',
   },
 
   kpiCard: {
+    flex: '1 1 7rem',
     background: 'var(--gray-999_40)',
     border: '1px solid var(--gray-800)',
     borderRadius: '.85rem',
@@ -610,7 +612,7 @@ export default function AiTokenUsageDashboard() {
       )}
 
       {/* First row: 4 KPI cards */}
-      <div style={{ ...styles.kpiRow, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 7rem), 1fr))' }}>
+      <div style={styles.kpiRow}>
         <KpiCard label="本月用量" value={formatTokens(overview?.thisMonth ?? 0)} />
         <KpiCard label="上月用量" value={formatTokens(overview?.lastMonth ?? 0)} />
         <KpiCard label="本年用量" value={formatTokens(overview?.thisYear ?? 0)} />
@@ -618,14 +620,14 @@ export default function AiTokenUsageDashboard() {
       </div>
 
       {/* Second row: 3 KPI cards (averages) */}
-      <div style={{ ...styles.kpiRow, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 7rem), 1fr))' }}>
+      <div style={styles.kpiRow}>
         <KpiCard label="日均" value={formatTokens(overview?.dailyAverage ?? 0)} />
         <KpiCard label="月均" value={formatTokens(overview?.monthlyAverage ?? 0)} />
         <KpiCard label="年均" value={formatTokens(overview?.yearlyAverage ?? 0)} />
       </div>
 
       {/* Third row: 3 KPI cards (trailing metrics) */}
-      <div style={{ ...styles.kpiRow, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 7rem), 1fr))' }}>
+      <div style={styles.kpiRow}>
         <KpiCard label="Trailing WoW" value={formatGrowth(trailingWow ?? overview?.wowPercent)} />
         <KpiCard label="Trailing MoM" value={formatGrowth(trailingMom ?? overview?.momPercent)} />
         <KpiCard label="Trailing YoY" value={formatGrowth(trailingYoy ?? overview?.yoyPercent)} />

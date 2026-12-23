@@ -1,6 +1,7 @@
 import { callWithSignIn, signInToken, SignedOut } from '../auth/callWithSignIn';
 import { formatNumber } from '../format/numbers';
 import { initHealthRecord, type HealthSummary } from './healthRecord';
+import { initPhoneUpload } from './phoneUpload';
 import { initRunFlyover, type MineSource, type OwnRun } from './runFlyoverPanel';
 
 // The signed-in person's own runs (page /vitality and the invitation on the home page). Who they are is decided by the server
@@ -18,7 +19,7 @@ async function ask(path = '', init?: RequestInit): Promise<any> {
   if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
   return (await answer.json()).data;
 }
-export const listMine = (): Promise<{ founder: boolean; runs: OwnRun[]; others?: OwnRun[] }> => ask();
+export const listMine = (): Promise<{ founder: boolean; runs: OwnRun[]; others?: OwnRun[]; phoneKey?: boolean }> => ask();
 const myFigures = (): Promise<HealthSummary> => ask('/stats');
 const ACTIVITY: Record<string, [string, string]> = { Running: ['跑步', 'Running'], Hiking: ['健行', 'Hiking'], Cycling: ['單車', 'Cycling'] };
 
@@ -67,6 +68,7 @@ export function initMyRuns(root: ParentNode = document): void {
   let others: OwnRun[] = [];
   let removing = '';
   const showFigures = initHealthRecord(page, undefined, BASE);
+  const showPhone = initPhoneUpload(page, ask, t);
   let uploading: { at: number; of: number } | null = null;
   let results: [string, UploadResult][] = [];
   let erasing: '' | 'sure' | 'busy' | 'failed' = '';
@@ -76,6 +78,7 @@ export function initMyRuns(root: ParentNode = document): void {
 
   const label = () => {
     page.dataset.state = state;
+    showPhone();
     page.querySelectorAll<HTMLElement>('[data-when]').forEach(element => {
       element.hidden = !element.dataset.when!.split(' ').includes(state === 'expired' ? 'out' : state);
     });
@@ -119,7 +122,7 @@ export function initMyRuns(root: ParentNode = document): void {
   const figures = () => showFigures?.({ personal: state === 'in' && !founder && count + others.length > 0, get: myFigures });
   const load = async () => {
     const mine = ++turn;
-    if (!token()) { state = state === 'in' || state === 'expired' ? 'expired' : 'out'; count = 0; others = []; guide.open = true; label(); showSample(); figures(); return; }
+    if (!token()) { state = state === 'in' || state === 'expired' ? 'expired' : 'out'; count = 0; others = []; guide.open = true; showPhone({ signedIn: false, founder: false, hasKey: false }); label(); showSample(); figures(); return; }
     try {
       const answer = await listMine();
       if (mine !== turn || gone) return;
@@ -127,6 +130,7 @@ export function initMyRuns(root: ParentNode = document): void {
       count = answer.runs.length;
       others = answer.others ?? [];
       state = 'in';
+      showPhone({ signedIn: true, founder, hasKey: Boolean(answer.phoneKey) });
       label();
       figures();
       if (!count) { guide.open = !others.length; showSample(); return; }

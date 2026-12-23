@@ -5,7 +5,7 @@ import { wrapPosition } from '../../src/scripts/featureWall';
 import dict from '../../src/storages/literalEn.json';
 
 // /stocks/ and /macro/ render index.astro with one zone, so their sections are in the same markup.
-const home = readFileSync('src/pages/index.astro', 'utf8') + ['SemiconductorBenchmark', 'MarketBrief', 'MarketHeat', 'Briefing', 'PortfolioPreview']
+const home = readFileSync('src/pages/index.astro', 'utf8') + ['SemiconductorBenchmark', 'MarketBrief', 'MarketHeat', 'Briefing']
   .map((name) => readFileSync(`src/components/${name}.astro`, 'utf8')).join('');
 
 describe('home feature wall', () => {

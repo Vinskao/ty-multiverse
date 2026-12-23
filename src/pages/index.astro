@@ -8,7 +8,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Grid from '../components/Grid.astro';
 import { Icon } from '../components/Icon';
 
-import AiTokenUsageDashboard from '../components/AiTokenUsageDashboard';
 import HomeTrafficSecurity from '../components/HomeTrafficSecurity.astro';
 import BusinessProcessDiagram from '../components/BusinessProcessDiagram.astro';
 import ResearchZone from '../components/ResearchZone';
@@ -620,7 +619,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 
 				<section class="home-zone home-zone--operations" id="zone-operations" aria-labelledby="zone-operations-title"><header class="home-zone-head"><h3 id="zone-operations-title" class="home-zone-title" data-i18n="home.zoneOperations">產品運作</h3></header>
 				<div class="ai-usage-home-section ai-usage-home-section--fullwidth">
-					<details class="home-transparency"><summary data-i18n="home.operationsTitle">產品運作資訊 · AI 使用紀錄</summary><AiTokenUsageDashboard client:visible /></details>
+					<a class="home-transparency home-transparency--link" href="/ai-usage/"><span data-i18n="home.operationsTitle">AI 使用紀錄</span><span aria-hidden="true">→</span></a>
 					<BusinessProcessDiagram />
 					<HomeTrafficSecurity />
 				</div>
