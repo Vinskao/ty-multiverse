@@ -17,7 +17,7 @@
     { "title": "研究報告庫", "tag": "研究", "href": "/reports/", "hue": 32, "image": "/wall/reports.webp" },
     { "title": "研究搜尋", "tag": "搜尋", "href": "/#home-hero-search", "hue": 175, "image": "/wall/research-search.webp" },
     { "title": "AI 市場簡報", "tag": "AI", "href": "/#ai-brief", "hue": 190, "image": "/wall/ai-brief.webp" },
-    { "title": "主播每日精讀", "tag": "精讀", "href": "/#home-daily-maya", "hue": 45, "image": "/wall/daily-reading.webp" },
+    { "title": "研究員每日精讀", "tag": "精讀", "href": "/#home-daily-maya", "hue": 45, "image": "/wall/daily-reading.webp" },
     { "title": "學習中心", "tag": "學習", "href": "/learn/", "hue": 60, "image": "/wall/learn.webp" },
     { "title": "API 與 MCP", "tag": "開發者", "href": "/api-reference/", "hue": 140, "image": "/wall/api.webp" }
   ]

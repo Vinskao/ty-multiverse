@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const read = (file: string) => readFileSync(resolve(process.cwd(), file), 'utf8');
@@ -69,4 +69,17 @@ it('keeps the group page name labels bare and makes the character profile menu r
 it('makes the header bar glass on a pseudo-element, so the drawer inside it can still blur the page', () => {
   expect(glass).toMatch(/:root nav:has\(> \.menu-header\)::before \{[^}]*z-index: -1;[^}]*backdrop-filter: var\(--glass-blur\)/);
   expect(glass).toMatch(/:root nav:has\(> \.menu-header\) \{[^}]*background: transparent !important;[^}]*backdrop-filter: none !important/);
+});
+
+it('finds every dialog, popover and role=dialog in the site and requires it to use the shared glass', () => {
+  const files = (readdirSync(resolve(process.cwd(), 'src'), { recursive: true }) as string[]).filter(file => file.endsWith('.astro'));
+  const tags = files.flatMap(file => [...read(`src/${file}`).matchAll(/<(?:dialog\b[^>]*|\w+\b[^>]*(?:role="dialog"|\spopover=)[^>]*)>/g)].map(m => m[0]));
+  const names = tags.map(tag => tag.match(/class="([\w-]+)/)?.[1] ?? tag);
+  expect(names).toContain('podcast-panel');
+  for (const name of names) expect(glass, `${name} must be listed in liquid-glass.css`).toContain(`:root .${name}`);
+});
+
+it('keeps the podcast window glass all the way through: no solid player bar, solid only as the fallback', () => {
+  expect(read('src/styles/nav.css')).toMatch(/\.podcast-panel audio::-webkit-media-controls-enclosure \{[^}]*var\(--glass-bg-strong\)/);
+  expect(glass.match(/:root \.podcast-panel/g)!.length).toBe(3);   // surface, no-blur fallback, reduced transparency
 });

@@ -758,26 +758,28 @@ nav:has(> .menu-header) {
 .podcast-open { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.25rem; padding: .25rem .75rem; border: 1px solid var(--gray-700); border-radius: 999px; background: transparent; color: var(--gray-0); font: inherit; font-size: .85rem; cursor: pointer; }
 .podcast-open:hover, .podcast-open[aria-expanded="true"] { border-color: var(--gray-400); }
 .podcast-open[data-playing]::after { content: ""; width: .5rem; height: .5rem; border-radius: 999px; background: #fc5200; }
-.podcast-panel { position: fixed; z-index: 10000; top: calc(var(--nav-height) + .5rem); left: 1.25rem; box-sizing: border-box; width: min(24rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - var(--nav-height) - 1.5rem); overflow-y: auto; padding: 1rem; border: 1px solid var(--gray-700); border-radius: .75rem; background: var(--gray-999); color: var(--gray-0); white-space: normal; }
+.podcast-panel { position: fixed; z-index: 10000; top: calc(var(--nav-height) + .5rem); left: 1.25rem; box-sizing: border-box; width: min(24rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - var(--nav-height) - 6rem); overflow-y: auto; padding: 1rem; border-radius: 1.25rem; color: var(--gray-0); white-space: normal; }   /* surface: liquid-glass.css */
 .podcast-panel[hidden] { display: none; }
 .podcast-now { display: flex; align-items: center; gap: .75rem; }
 .podcast-now img { flex: none; width: 3rem; height: 3rem; border-radius: 999px; object-fit: cover; }
 .podcast-panel p { margin: 0; line-height: 1.4; }
-.podcast-day { color: var(--gray-300); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.podcast-day { color: var(--gray-200); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .podcast-title { font-size: 1rem; font-weight: 600; }
 .podcast-title[aria-busy="true"]::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-inline-end: .5rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: podcast-spin .8s linear infinite; }
 @keyframes podcast-spin { to { transform: rotate(360deg); } }
-.podcast-panel audio { display: block; width: 100%; margin: .75rem 0; }
+.podcast-panel audio { display: block; width: 100%; height: 2.75rem; margin: .75rem 0; color-scheme: light; }
+:root.theme-dark .podcast-panel audio { color-scheme: dark; }
+.podcast-panel audio::-webkit-media-controls-enclosure { border: 1px solid var(--glass-border); border-radius: 999px; background: var(--glass-bg-strong); }
 .podcast-steps { display: flex; align-items: center; gap: .5rem; }
-.podcast-steps button { padding: .25rem .75rem; border: 1px solid var(--gray-700); border-radius: 999px; background: transparent; color: var(--gray-0); font: inherit; font-size: .85rem; cursor: pointer; }
+.podcast-steps button { padding: .25rem .75rem; border: 1px solid var(--glass-border); border-radius: 999px; background: var(--glass-bg-strong); color: var(--gray-0); font: inherit; font-size: .85rem; cursor: pointer; }
 .podcast-steps button:disabled { opacity: .45; cursor: default; }
-.podcast-steps a { margin-inline-start: auto; color: var(--gray-300); font-size: .85rem; }
+.podcast-steps a { margin-inline-start: auto; color: var(--gray-200); font-size: .85rem; }
 .podcast-more { margin-top: .75rem; }
-.podcast-more summary { cursor: pointer; font-size: .85rem; color: var(--gray-300); }
+.podcast-more summary { cursor: pointer; font-size: .85rem; color: var(--gray-200); }
 .podcast-more ol { margin: .5rem 0 0; padding: 0; list-style: none; }
-.podcast-more li button { display: grid; gap: .25rem; width: 100%; padding: .5rem; border: 0; border-top: 1px solid var(--gray-800); background: transparent; color: var(--gray-0); font: inherit; font-size: .9rem; text-align: start; cursor: pointer; }
-.podcast-more li button:hover, .podcast-more li button[aria-current="true"] { background: var(--gray-900); }
-.podcast-more small { color: var(--gray-400); font-variant-numeric: tabular-nums; }
+.podcast-more li button { display: grid; gap: .25rem; width: 100%; padding: .5rem; border: 0; border-top: 1px solid var(--glass-border); background: transparent; color: var(--gray-0); font: inherit; font-size: .9rem; text-align: start; cursor: pointer; }
+.podcast-more li button:hover, .podcast-more li button[aria-current="true"] { background: var(--glass-bg-strong); }
+.podcast-more small { color: var(--gray-200); font-variant-numeric: tabular-nums; }
 @media (max-width: 65.99em) {
   .podcast-open span { display: none; }
   .podcast-open { padding: .25rem .5rem; }

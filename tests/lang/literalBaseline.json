@@ -6,7 +6,7 @@
   "台灣 Taiwan",
   "Code or name, e.g. 2330 or 台積電",
   "Birch Investments 每日市場精讀 Spotify Podcast",
-  "1 主播每日精讀"
+  "1 研究員每日精讀"
  ],
  "src/components/AiTokenUsageDashboard.tsx": [
   "本月用量",

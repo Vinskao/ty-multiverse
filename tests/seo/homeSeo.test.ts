@@ -29,7 +29,7 @@ describe('homepage search and contact contract', () => {
         expect(source('src/components/HomeContact.astro')).toContain('id="contact"');
         expect(source('src/scripts/contact.ts')).toContain("CONTACT_EMAIL = 'tianyikao@tymultiverse.cc'");
         expect(home).toContain('Miner · 選用的市場資料 API');
-        expect(home).toContain('主播每日精讀'); // the presenter name is filled in by weekday (dailyPresenterName)
+        expect(home).toContain('研究員每日精讀'); // the presenter name is filled in by weekday (dailyPresenterName)
         expect(home).toContain('api/market/daily-maya');
         expect(home).toContain('價格與開放方式尚未公布');
         expect(home).toContain(": 'https://tymultiverse.cc/';");
@@ -119,7 +119,7 @@ describe('public-source narrative and pricing scope', () => {
         expect(json.productPricingBody.zh).toContain('價格與開放方式尚未公布');
         expect(page).toContain('data-i18n="home.productPricingTitle">Miner · 選用的市場資料 API</summary>');
         expect(page).toContain('data-i18n="home.productWorkflow">公開報告匯成證據，發掘最新標的與技術');
-        expect(source('src/pages/learn.astro')).toContain('市場快報｜主播精讀');
+        expect(source('src/pages/learn.astro')).toContain('市場快報｜研究員精讀');
         expect(source('src/pages/learn.astro')).toContain('api/market/audio');
     });
 });

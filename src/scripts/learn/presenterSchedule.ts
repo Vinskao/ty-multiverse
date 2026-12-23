@@ -2,7 +2,7 @@ export type PresenterId = 'maya' | 'chin' | 'uiobbeci' | 'duo' | 'trio';
 
 export function dailyReadingTitle(presenterNames: string[], language: 'zh' | 'en' = 'en'): string {
   const names = presenterNames.filter(Boolean).join(language === 'zh' ? '與' : ' & ');
-  return language === 'zh' ? `${names}主播每日精讀` : `${names} Daily Reading`;
+  return language === 'zh' ? `${names}研究員每日精讀` : `${names} Daily Reading`;
 }
 
 // Date is the audio record creation time, interpreted in Taipei.

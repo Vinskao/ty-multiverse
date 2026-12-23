@@ -9,6 +9,7 @@ flowchart LR
 ```
 
 - 元件 `src/components/PodcastPlayer.astro`，行為 `src/scripts/navigation/podcastPlayer.ts`，節目清單解析 `src/services/server/podcastEpisodes.ts`。
+- 外觀用全站共用的 liquid glass（`src/styles/liquid-glass.css`），`nav.css` 只管排版；清單高度留出右下圓形按鈕的位置。
 - 預設停在最新一集，按播放才出聲。關掉面板聲音繼續，按鈕上的橘點表示播放中。
 - `transition:persist` 讓換頁時同一個 `<audio>` 留著，不要在換頁時重建它。
 

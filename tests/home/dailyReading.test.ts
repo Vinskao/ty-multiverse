@@ -28,7 +28,7 @@ describe('homepage daily reading title', () => {
 
 describe('presenter named on the homepage card', () => {
   // Mirrors maya-sawa config/market-presenters.json (Mon..Sun): chin, duo, chin, uiobbeci, chin, uiobbeci, duo.
-  // A duo day is voiced by Uiobbeci, and the audio opens with "早安，我是主播Uiobbeci".
+  // A duo day is voiced by Uiobbeci, and the audio opens with "早安，我是研究員Uiobbeci".
   it('follows the weekday of the reading, not a fixed name', () => {
     const days = ['2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15'];
     expect(days.map(dailyPresenterName)).toEqual(['陳子晴', 'Uiobbeci', '陳子晴', 'Uiobbeci', '陳子晴', 'Uiobbeci', 'Uiobbeci']);
@@ -41,7 +41,7 @@ describe('presenter named on the homepage card', () => {
     const { readFileSync } = await import('node:fs');
     const { resolve } = await import('node:path');
     const page = readFileSync(resolve(__dirname, '../../src/pages/index.astro'), 'utf8');
-    expect(page).not.toContain('>Maya 主播每日精讀<');
+    expect(page).not.toContain('>Maya 研究員每日精讀<');
     expect(page).toContain('dailyPresenter(latest.day)');
   });
 });

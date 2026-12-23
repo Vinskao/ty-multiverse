@@ -14,7 +14,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
           <button type="button" class="learn-topic learn-subject-button" data-subject-id={subject.id}>{subject.title}</button>
           {subject.courses.map(course => <button type="button" class="learn-topic learn-topic-link" data-submenu={subject.id} data-subject-id={subject.id} data-course-id={course.id} hidden>{course.title}</button>)}
           {subject.id === 'english' && <nav id="learn-topics" class="learn-topics" data-submenu="english" aria-label="多益題目" hidden>載入中…</nav>}
-          {subject.id === 'macroeconomics' && <button id="learn-maya-open" class="learn-topic learn-topic-link" data-submenu="macroeconomics" type="button" hidden>市場快報｜主播精讀</button>}
+          {subject.id === 'macroeconomics' && <button id="learn-maya-open" class="learn-topic learn-topic-link" data-submenu="macroeconomics" type="button" hidden>市場快報｜研究員精讀</button>}
         </div>)}
       </nav>
       <button id="learn-mentor-open" class="learn-mentor-link" type="button" hidden>導師模式：全班作答狀況</button>
@@ -33,7 +33,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
           <p>從經濟指標讀懂市場，再沿著財報與供應鏈追蹤產業變化。</p>
           <div class="learn-research-links" aria-label="市場研究入口">
             <button type="button" class="learn-research-link" id="learn-catalog-maya">
-              <strong>每日市場精讀</strong><span>聽主播解讀最新市場變化</span>
+              <strong>每日市場精讀</strong><span>聽研究員解讀最新市場變化</span>
             </button>
             <a class="learn-research-link" href="/#zone-macro">
               <strong>總經儀表板</strong><span>追蹤物價、利率與就業</span>
@@ -83,7 +83,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
       <section id="learn-audio" class="learn-phase learn-audio-view" hidden>
         <header class="learn-header market-audio-header"><div><p class="learn-eyebrow">MARKET BRIEFING</p><h1 id="market-audio-heading" tabindex="-1">每日市場精讀</h1><p class="learn-meta" id="market-audio-description">每日市場分析語音</p></div><button id="learn-audio-back" class="learn-home-link" type="button">← 學習中心</button></header>
         <section class="learn-catalog" aria-labelledby="market-audio-title">
-          <div class="learn-catalog-heading"><h2 id="market-audio-title">市場快報｜主播精讀</h2><span>完整語音</span></div>
+          <div class="learn-catalog-heading"><h2 id="market-audio-title">市場快報｜研究員精讀</h2><span>完整語音</span></div>
           <div id="market-audio-list" aria-live="polite"><p class="learn-catalog-loading">載入已完成的市場快報…</p></div>
         </section>
       </section>
@@ -215,7 +215,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
     const catalogType = document.querySelector<HTMLElement>('.learn-audio-view .learn-catalog-heading span');
     if (heading) heading.textContent = zh ? '每日市場精讀' : 'Daily Market Reading';
     if (description) description.textContent = zh ? '每日市場分析語音' : 'Daily market analysis audio';
-    if (catalogTitle) catalogTitle.textContent = zh ? '市場快報｜主播精讀' : 'Market Briefing | Daily Reading';
+    if (catalogTitle) catalogTitle.textContent = zh ? '市場快報｜研究員精讀' : 'Market Briefing | Daily Reading';
     if (catalogType) catalogType.textContent = zh ? '完整語音' : 'Full audio';
     document.querySelectorAll<HTMLElement>('.market-audio-date').forEach(node => {
       const value = marketAudioDay(node.dataset.day, language()) ?? marketAudioDateTime(node.dataset.createdAt, language());
