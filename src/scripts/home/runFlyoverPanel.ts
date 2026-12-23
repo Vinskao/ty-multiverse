@@ -9,7 +9,7 @@ import { filmArrives, keepFilm, makeOrReceive, saveOnSite, storedFilm } from './
 import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
 
 type Lang = 'zh' | 'en';
-export type OwnRun = RouteSummary & { shared?: boolean };
+export type OwnRun = RouteSummary & { shared?: boolean; activity?: string };
 /** The signed-in person's own runs, shown instead of the founder's public ones (src/scripts/home/myRuns.ts). */
 export type MineSource = {
   /** The founder's runs are public already, so they have no sharing or delete buttons here. */

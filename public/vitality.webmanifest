@@ -1,7 +1,8 @@
 {
-  "name": "3D 跑步地圖 | TY Multiverse",
-  "short_name": "3D 跑步",
-  "start_url": "/run",
+  "id": "/run",
+  "name": "活力 | TY Multiverse",
+  "short_name": "活力",
+  "start_url": "/vitality",
   "scope": "/",
   "display": "browser",
   "background_color": "#131b2c",

@@ -5,7 +5,7 @@ import { isDailyReading } from '../scripts/seo/articleSeo';
 
 export const prerender = false;
 
-const publicPaths = ['/', '/about', '/contact', '/privacy', '/work', '/learn', '/run', '/my-assets', '/api-reference'];
+const publicPaths = ['/', '/about', '/contact', '/privacy', '/work', '/learn', '/vitality', '/my-assets', '/api-reference'];
 // Last article list that loaded: a slow or restarting Maya must not drop every article from the sitemap (2026-11-14).
 let lastArticlePaths: string[] = [];
 

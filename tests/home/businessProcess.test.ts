@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BACKEND_BPMN_URL, GATEWAY_BPMN_URL, initBusinessProcess } from '../../src/scripts/home/businessProcess';
+import { BACKEND_BPMN_URL, GATEWAY_BPMN_URL, initBusinessProcess, padded } from '../../src/scripts/home/businessProcess';
 
 const markup = () => {
   const root = document.createElement('div');
@@ -76,4 +76,24 @@ describe('business process diagram on the home page', () => {
     expect(css).toMatch(/\.business-process-canvas\s*\{[^}]*max-width:\s*1100px/);
     expect(css).toMatch(/\.business-process-canvas\s*\{[^}]*height:\s*min\(/);
   });
+});
+
+describe('the overview on a phone', () => {
+  const xml = '<definitions><process id="p"><startEvent id="a" name="開始"/><task id="b" name="處理"/><endEvent id="c" name="結果"/><sequenceFlow id="1" sourceRef="a" targetRef="b"/><sequenceFlow id="2" sourceRef="b" targetRef="c"/></process></definitions>';
+  it('is a readable list and does not load the drawing library', async () => {
+    const root = markup();
+    const createViewer = vi.fn();
+    initBusinessProcess(root, { fetch: vi.fn().mockResolvedValue({ ok: true, text: async () => xml }), createViewer, small: () => true });
+    root.querySelector('details')!.open = true;
+    await vi.waitFor(() => expect([...root.querySelectorAll('li > *')].map(e => e.textContent)).toEqual(['開始', '處理', '結果']));
+    expect(createViewer).not.toHaveBeenCalled();
+  });
+});
+
+it('leaves room around the drawing, more at the bottom for the bpmn.io mark, and keeps it in the middle', () => {
+  const box = padded({ x: 10, y: 20, width: 600, height: 1000 }, { width: 1100, height: 560 });
+  expect(box.y).toBe(-20);
+  expect(box.height).toBe(1120);
+  expect(box.x + box.width / 2).toBeCloseTo(310);
+  expect(box.width / box.height).toBeCloseTo(1100 / 560);
 });

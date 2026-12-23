@@ -49,13 +49,13 @@ describe('uploading', () => {
     vi.stubGlobal('fetch', vi.fn(async () => json({ id: ID })));
     expect(await uploadRun(file())).toBe('saved');
     vi.stubGlobal('fetch', vi.fn(async () => json({ saved: 1, route: 'none' })));
-    expect(await uploadRun(file())).toBe('indoor');
+    expect(await uploadRun(file())).toBe('noMap');
     expect(await uploadRun(file('run.gpx'))).toBe('type');
   });
 });
 
-describe('the page /run', () => {
-  const page = () => { document.body.innerHTML = readFileSync('src/pages/run/index.astro', 'utf8').split('<BaseLayout')[1].replace(/^[^>]*>/, '').split('</BaseLayout>')[0]
+describe('the page /vitality', () => {
+  const page = () => { document.body.innerHTML = readFileSync('src/pages/vitality/index.astro', 'utf8').split('<BaseLayout')[1].replace(/^[^>]*>/, '').split('</BaseLayout>')[0]
     .replace('<RunFlyover />', '<div data-run-flyover><p data-rf-status></p><div data-rf-cards></div></div>'); };
   const el = (name: string) => document.querySelector(`[data-my-${name}]`) as HTMLElement;
   const shown = (when: string) => !(document.querySelector(`.my-runs-actions[data-when=${when}]`) as HTMLElement).hidden;
@@ -92,6 +92,45 @@ describe('the page /run', () => {
     expect((document.querySelector('[data-member]') as HTMLElement).hidden).toBe(true);
     expect(el('status').textContent).toContain('同一份紀錄');
   });
+
+  it('counts a workout without a route and lets it be deleted on the second press', async () => {
+    store.token = 't';
+    const calls: string[] = [];
+    let others = [{ ...run(), activity: 'Cycling' }];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push(`${init?.method ?? 'GET'} ${url}`);
+      if (init?.method === 'DELETE') others = [];
+      return json({ founder: false, runs: [], others });
+    }));
+    page(); initMyRuns();
+    await vi.waitFor(() => expect(el('others').hidden).toBe(false));
+    expect(el('others').textContent).toContain('單車');
+    expect((document.querySelector('[data-member]') as HTMLElement).hidden).toBe(false);
+    const press = () => (document.querySelector('[data-remove-other]') as HTMLButtonElement).click();
+    press();
+    expect(calls.some(call => call.startsWith('DELETE'))).toBe(false);
+    press();
+    await vi.waitFor(() => expect(el('others').hidden).toBe(true));
+    expect(calls.some(call => call.startsWith('DELETE') && call.includes('/my-runs/'))).toBe(true);
+  });
+
+  it('draws a member’s figures from their own answer and a visitor’s from the founder’s', async () => {
+    const panel = '<section data-health-record data-health-hold="true"><p data-health-status hidden></p><div data-health-body></div></section>';
+    const urls: string[] = [];
+    const empty = { running: { runs: 0, totalKm: 0, peakDay: null, fastest: null, thisWeekKm: 0, peakWeek: null, weeks: [], lastRun: null }, workouts: [] };
+    const answer = async (url: string) => { urls.push(url); return json(url.endsWith('/my-runs') ? { founder: false, runs: [run()] } : url.endsWith('/routes') ? [run()] : empty); };
+    vi.stubGlobal('fetch', vi.fn(answer));
+    page(); document.querySelector('[data-my-runs]')!.insertAdjacentHTML('beforeend', panel); initMyRuns();
+    await vi.waitFor(() => expect(urls.some(url => url.endsWith('/health-data/summary'))).toBe(true));
+    expect(el('stats-heading').textContent).toBe('範例：創辦人的活力指標');
+    store.token = 't';
+    document.dispatchEvent(new Event('astro:before-swap'));   // the visitor's page is left
+    urls.length = 0;
+    page(); document.querySelector('[data-my-runs]')!.insertAdjacentHTML('beforeend', panel); initMyRuns();
+    await vi.waitFor(() => expect(urls.some(url => url.endsWith('/my-runs/stats'))).toBe(true));
+    expect(urls.filter(url => url.endsWith('/health-data/summary'))).toEqual([]);
+    expect(el('stats-heading').textContent).toBe('我的活力指標');
+  });
 });
 
 describe('the invitation on the home page', () => {
@@ -99,7 +138,7 @@ describe('the invitation on the home page', () => {
   it('invites visitors, shows members their latest run and stays away from the founder', async () => {
     const visitor = card();
     await vi.waitFor(() => expect(visitor.hidden).toBe(false));
-    expect(visitor.textContent).toContain('你也可以建立自己的 3D 跑步地圖');
+    expect(visitor.textContent).toContain('你也可以有自己的活力頁');
     store.token = 't';
     vi.stubGlobal('fetch', vi.fn(async () => json({ founder: false, runs: [run()] })));
     const member = card();
@@ -204,7 +243,7 @@ describe('the address of a shared member run', () => {
 
 it('keeps ads away from the page and describes the stored data', async () => {
   const { showsPublisherAds } = await import('../../src/scripts/ads/placement');
-  expect([showsPublisherAds('/run'), showsPublisherAds('/run/'), showsPublisherAds('/my-assets'), showsPublisherAds(`/run/${ID}`)]).toEqual([false, false, false, true]);
+  expect([showsPublisherAds('/run'), showsPublisherAds('/vitality'), showsPublisherAds('/my-assets'), showsPublisherAds(`/run/${ID}`)]).toEqual([false, false, false, true]);
   const privacy = readFileSync('src/pages/privacy.astro', 'utf8');
-  for (const word of ['從起點到終點完整保存', '包含起點和終點', '心率', '刪除單筆或全部', '/run']) expect(privacy).toContain(word);
+  for (const word of ['從起點到終點完整保存', '包含起點和終點', '心率', '刪除單筆或全部', '/vitality', '每 100 公尺的配速與心率']) expect(privacy).toContain(word);
 });

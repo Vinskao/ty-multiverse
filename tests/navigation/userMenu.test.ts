@@ -33,6 +33,6 @@ it('signs out with the existing sign-out button', () => {
 
 it('leads to the running maps from every page, also in the phone menu', () => {
   const nav = readFileSync('src/components/Nav.astro', 'utf8');
-  expect(nav.match(/href="\/run"/g)).toHaveLength(2);
+  expect(nav.match(/href="\/vitality"/g)).toHaveLength(2);
   expect(nav).toContain('nav-item-phone');
 });

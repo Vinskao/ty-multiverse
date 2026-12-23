@@ -99,9 +99,9 @@
     "wildland": { "en": "Wildland", "zh": "荒野" },
     "palais": { "en": "Palais", "zh": "皇宮" },
     "socials": { "en": "Social media", "zh": "社群連結" },
-    "run": { "en": "3D runs", "zh": "3D 跑步" },
+    "run": { "en": "Vitality", "zh": "活力" },
     "myAssets": { "en": "My assets", "zh": "我的資產" },
-    "myRuns": { "en": "My 3D running maps", "zh": "我的 3D 跑步地圖" },
+    "myRuns": { "en": "My vitality", "zh": "我的活力" },
     "accountSettings": { "en": "Account settings", "zh": "帳號設定" }
   },
   "brokerAccount": {

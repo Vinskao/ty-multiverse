@@ -1,25 +1,28 @@
 ---
 import RunFlyover from './RunFlyover.astro';
 // Apple Health statistics from the backend (ty-multiverse-backend docs/HEALTH_DATA.md); hidden until there is data.
+// `bare` is the panel alone on /vitality, where the page decides whose figures it shows (src/scripts/home/myRuns.ts).
+const { bare = false } = Astro.props as { bare?: boolean };
 ---
-<section class="health-record" data-health-record aria-labelledby="health-record-title">
-  <h3 id="health-record-title">創辦人活力指數</h3>
+<section class="health-record" data-health-record data-health-hold={bare ? 'true' : undefined} aria-labelledby={bare ? 'my-stats-heading' : 'health-record-title'}>
+  {!bare && <h3 id="health-record-title">創辦人活力指數</h3>}
   <p class="health-status" data-health-status role="status" hidden></p>
-  <RunFlyover />
-  <a class="run-invite" href="/run" data-run-invite hidden>
+  {!bare && <RunFlyover />}
+  {!bare && <a class="run-invite" href="/vitality" data-run-invite hidden>
     <span><b data-invite-title></b><small data-invite-text></small></span>
     <span class="run-invite-go" data-invite-action></span>
-  </a>
+  </a>}
   <div data-health-body></div>
-  <p class="health-credit">Powered by Apple Health and WorkOutDoors</p>
+  {!bare && <p class="health-credit">Powered by Apple Health and WorkOutDoors</p>}
 </section>
 
 <script>
   import { initHealthRecord } from '../scripts/home/healthRecord';
   import { initRunInvite } from '../scripts/home/myRuns';
-  initHealthRecord();
+  const startHealth = () => { if (!document.querySelector('[data-health-hold]')) initHealthRecord(); };
+  startHealth();
   initRunInvite();
-  document.addEventListener('astro:page-load', () => { initHealthRecord(); initRunInvite(); });
+  document.addEventListener('astro:page-load', () => { startHealth(); initRunInvite(); });
 </script>
 
 <style is:global>
@@ -158,7 +161,7 @@ import RunFlyover from './RunFlyover.astro';
   .hp-day-readout { margin: .5rem 0 0; color: var(--gray-300); font-size: .75rem; }
   .hr-panel { margin-top: 1.4rem; }
   .hr-chips { margin-bottom: .6rem; }
-  .hr-split { display: grid; grid-template-columns: 2.4rem 3.4rem minmax(0, 1fr) 2.6rem 2.8rem; gap: .5rem; align-items: center; padding: .28rem 0;
+  .hr-split { display: grid; grid-template-columns: 3.6rem 3.4rem minmax(0, 1fr) 2.6rem 2.8rem; gap: .5rem; align-items: center; padding: .28rem 0;
     font-size: .85rem; font-variant-numeric: tabular-nums; }
   .hr-split > :nth-child(1), .hr-split > :nth-child(2) { color: var(--gray-0); }
   .hr-split > :nth-child(4), .hr-split > :nth-child(5) { text-align: end; color: var(--gray-300); }

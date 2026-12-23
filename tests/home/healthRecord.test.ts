@@ -58,7 +58,7 @@ describe('health record', () => {
     expect(steps).toMatchObject({ label: 'Steps', value: '8,000', note: '2026-11-02; 30-day average —; peak 30,000 (2026-11-01)' });
     expect(steps.days.map(d => d.h)).toEqual([100, (8000 / 30000) * 100]);
     expect(steps.days[0].text).toBe('2026-11-01：Steps 30,000');
-    expect(activityBars(other, 'zh')).toEqual([{ label: 'Core Training', text: '2 次 · 1.50 h', h: 100 }]);
+    expect(activityBars(other, 'zh')).toEqual([{ label: '核心訓練', text: '2 次 · 1.50 h', h: 100 }]);
   });
   it('shows the other health data to everyone, without any login', async () => {
     const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ data: { ...summary, other } }) }));

@@ -160,12 +160,13 @@ export function metricCharts({ metrics, series }: HealthOther, lang: Lang): Metr
   });
 }
 
+const SPORTS: Record<string, [string, string]> = { Hiking: ['健行', 'Hiking'], Cycling: ['單車', 'Cycling'], Walking: ['走路', 'Walking'], Swimming: ['游泳', 'Swimming'], CoreTraining: ['核心訓練', 'Core Training'], Other: ['其他運動', 'Other'] };
 /** Other sports as horizontal bars sized by time spent. */
 export function activityBars({ activities }: HealthOther, lang: Lang): ActivityBar[] {
   const t = (zh: string, en: string) => (lang === 'zh' ? zh : en);
   const rows = activities.filter(a => a.activity !== 'Running');
   const max = Math.max(...rows.map(a => a.hours), 0.01);
-  return rows.map(a => ({ label: readable(a.activity),
+  return rows.map(a => ({ label: SPORTS[a.activity]?.[lang === 'zh' ? 0 : 1] ?? readable(a.activity),
     text: [t(`${formatNumber(a.sessions, 'count')} 次`, `${formatNumber(a.sessions, 'count')} sessions`), a.km > 0 ? km(a.km) : '',
       `${formatNumber(a.hours, 'decimal')} h`].filter(Boolean).join(' · '),
     h: (a.hours / max) * 100 }));
@@ -234,14 +235,27 @@ function element(tag: string, className: string, text = ''): HTMLElement {
   return el;
 }
 
-/** Loads the public summary directly, or when a surrounding disclosure opens. */
-export function initHealthRecord(root: ParentNode = document, deps: Deps = defaults, base: string = import.meta.env.PUBLIC_TYMB_URL): void {
+/** Where the figures come from: the founder's public summary, or a member's own (`personal` hides the founder's training goal). */
+export type HealthSource = { get: () => Promise<HealthSummary>; personal: boolean };
+
+/**
+ * Loads the public summary directly, or when a surrounding disclosure opens. A section with data-health-hold waits for the
+ * returned function to say whose figures to show; it may be called again when the person signs in or uploads.
+ */
+export function initHealthRecord(root: ParentNode = document, deps: Deps = defaults, base: string = import.meta.env.PUBLIC_TYMB_URL): ((source: HealthSource) => void) | undefined {
   const section = root.querySelector<HTMLElement>('[data-health-record]');
   const details = section?.closest('details');
   const status = section?.querySelector<HTMLElement>('[data-health-status]');
   const body = section?.querySelector<HTMLElement>('[data-health-body]');
   if (!section || !status || !body || !base || section.dataset.bound) return;
   section.dataset.bound = 'true';
+  let source: HealthSource = { personal: false, get: async () => {
+    const response = await deps.fetch(`${base}/health-data/summary`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return (await response.json()).data;
+  } };
+  const publicSource = source;
+  let turn = 0;
   let data: HealthSummary | undefined;
   let state: 'idle' | 'loading' | 'done' = 'idle';
   let failed = false;
@@ -639,11 +653,11 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
       }
       const goalPace = formatPace(MARATHON_GOAL_SECONDS / MARATHON_KM);
       blocks.push(block(t('本週跑步訓練', 'Running this week'),
-        t(`全馬 6 小時平均配速約 ${goalPace}。週跑量為訓練參考。`, `A six-hour marathon averages about ${goalPace}. Weekly mileage is a training benchmark.`),
+        source.personal ? t('週一起算，只計跑步', 'From Monday, running only') : t(`全馬 6 小時平均配速約 ${goalPace}。週跑量為訓練參考。`, `A six-hour marathon averages about ${goalPace}. Weekly mileage is a training benchmark.`),
         tiles([
           { label: t('已累積', 'Run so far'), value: km(week.totalKm), note: t('週一起算，只計跑步', 'From Monday, running only') },
-          { label: t('週跑量目標', 'Weekly mileage goal'), value: km(week.targetKm), note: t('訓練參考', 'Training benchmark') },
-          { label: t('距週目標還差', 'Left to weekly goal'), value: km(week.remainingKm), note: week.remainingKm === 0 ? t('已達週目標', 'Weekly goal reached') : '' },
+          ...(source.personal ? [] : [{ label: t('週跑量目標', 'Weekly mileage goal'), value: km(week.targetKm), note: t('訓練參考', 'Training benchmark') },
+          { label: t('距週目標還差', 'Left to weekly goal'), value: km(week.remainingKm), note: week.remainingKm === 0 ? t('已達週目標', 'Weekly goal reached') : '' }]),
         ]),
         element('p', 'health-caption', t('每日跑量（公里）', 'Daily running distance (km)')), daily));
     }
@@ -658,8 +672,8 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     if (streaks.length) {
       blocks.push(block(t('連續紀錄', 'Streaks'), t('目前正在持續中的紀錄，附歷史最佳', 'Streaks still going, with the best ever'), tiles(streaks)));
     }
-    if (data.other) {
-      blocks.push(block(t('日常活動', 'Daily activity'), t('其他運動的時間，以及近 30 天每天的步數、距離、爬樓、運動時間與熱量', 'Time spent in other sports, and the last 30 days of steps, distance, flights, exercise and energy'),
+    if (data.other && (data.other.metrics.length || data.other.activities.length)) {
+      blocks.push(block(t('日常活動', 'Daily activity'), data.other.metrics.length ? t('其他運動的時間，以及近 30 天每天的步數、距離、爬樓、運動時間與熱量', 'Time spent in other sports, and the last 30 days of steps, distance, flights, exercise and energy') : t('跑步以外的運動時間', 'Time spent in sports other than running'),
         activities(data.other, lang), sparks(data.other, lang)));
     }
     if (pair.length) { const row = element('div', 'health-pair'); row.append(...pair); blocks.splice(data.workouts?.length ? 1 : 0, 0, row); }
@@ -668,31 +682,43 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
   const load = async () => {
     if ((details && !details.open) || state !== 'idle') return;
     state = 'loading';
+    const mine = ++turn;
     failed = false;
     section.hidden = false;
     status.hidden = false;
     status.setAttribute('aria-busy', 'true');
     render();
     try {
-      const response = await deps.fetch(`${base}/health-data/summary`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      data = (await response.json()).data as HealthSummary;
+      const answer = await source.get();
+      if (mine !== turn) return;
+      data = answer;
       state = 'done';
-      section.hidden = !data.running.runs && !data.records?.prs.length && !data.other?.metrics.length;
+      section.hidden = !data.running.runs && !data.records?.prs.length && !data.other?.metrics.length && !data.workouts?.length;
       render();
     } catch {
+      if (mine !== turn) return;
       // Closing and reopening the block tries again.
       data = undefined;
       state = 'idle';
       section.hidden = Boolean(details);
       failed = true;
     } finally {
+      if (mine === turn) {
       status.hidden = !failed || Boolean(details);
       if (failed && !details) status.textContent = deps.lang() === 'zh' ? '活動紀錄暫時無法載入。' : 'Activity records could not be loaded.';
       status.removeAttribute('aria-busy');
+      }
     }
   };
   details?.addEventListener('toggle', event => { if (event.target === details) void load(); });
   deps.onLang(render);
-  void load();
+  if (!section.dataset.healthHold) void load();
+  return next => {
+    source = next.personal ? next : publicSource;
+    turn++;
+    state = 'idle';
+    data = undefined;
+    body.replaceChildren();
+    void load();
+  };
 }

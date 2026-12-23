@@ -2571,6 +2571,9 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .home-fold[open] > summary { margin-bottom:1rem; }
 .home-fold > summary:focus-visible { outline:2px solid var(--accent-regular); outline-offset:4px; border-radius:.5rem; }
 .home-fold--about { padding:clamp(.85rem, 2vw, 1.25rem); border:1px solid var(--gray-800); border-radius:1rem; text-align:left; }
+/* One card around the product story: the blocks inside are rows, not cards in cards. */
+.home-fold--about .home-zone { padding:0; border:0; }
+.home-fold--about .home-transparency { padding:.85rem 0; border:0; border-top:1px solid var(--gray-800); border-radius:0; background:none; }
 .home-page[data-view] .home-fold > summary { pointer-events:none; }
 .home-page[data-view] .home-fold > summary::before { display:none; }
 .market-report-more { width:100%; margin-top:1rem; padding:.75rem; border:1px solid var(--gray-700); border-radius:999px; background:transparent; color:var(--gray-0); font:inherit; cursor:pointer; }

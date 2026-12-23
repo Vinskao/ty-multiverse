@@ -3,12 +3,12 @@
 ---
 <details class="home-transparency business-process" data-business-process>
   <summary>業務流程圖（BPMN）</summary>
-  <p class="business-process-note">Gateway 與 Backend 的業務流程概覽，可拖曳、滾輪縮放。細部規則以各模組文件為準。</p>
+  <p class="business-process-note">每一列是一種請求：從哪裡開始、網站做什麼、最後得到什麼。<span class="business-process-drag">可拖曳，按住 Ctrl 轉滾輪縮放。</span></p>
   <label class="business-process-picker">
     <span>流程</span>
     <select data-business-process-picker>
-      <option value="gateway">Gateway</option>
-      <option value="backend">Backend</option>
+      <option value="gateway">入口與權限（Gateway）</option>
+      <option value="backend">業務功能（Backend）</option>
     </select>
   </label>
   <p class="business-process-status" data-business-process-status role="status" hidden></p>
@@ -23,7 +23,7 @@
 
 <style>
   .business-process-picker { display: flex; gap: .5rem; align-items: center; margin: .75rem 0; }
-  .business-process-picker select { min-height: 44px; max-width: 100%; color: var(--gray-100); background: var(--gray-999); }
+  .business-process-picker select { min-height: 44px; max-width: 100%; padding: 0 .75rem; border: 1px solid var(--gray-500); border-radius: 999px; font: inherit; font-size: .9rem; color: var(--gray-100); background: var(--gray-999); }
   .business-process-note { color: var(--gray-400); font-size: .85rem; margin: .5rem 0; }
   .business-process-status { font-size: .9rem; display: flex; align-items: center; gap: .5rem; }
   .business-process-status[hidden] { display: none; }
@@ -38,5 +38,12 @@
     max-width: 1100px; height: min(70vh, 560px); margin: 0 auto;
     background: #fff; border: 1px solid var(--gray-700, #444); border-radius: 8px; overflow: hidden;
   }
-  @media (max-width: 640px) { .business-process-canvas { height: min(60vh, 420px); } }
+  .business-process[data-view='list'] .business-process-canvas { height: auto; background: none; border: 0; }
+  .business-process :global(.business-process-list) { list-style: none; margin: 0; padding: 0; }
+  .business-process :global(.business-process-list li) { padding: .75rem 0; border-top: 1px solid var(--gray-700); font-size: .9rem; line-height: 1.5; }
+  .business-process :global(.business-process-list b), .business-process :global(.business-process-list span) { display: block; }
+  .business-process :global(.business-process-list b) { color: var(--gray-0); }
+  .business-process :global(.business-process-list span) { position: relative; padding-left: 1.5rem; color: var(--gray-300); }
+  .business-process :global(.business-process-list span::before) { content: '↓'; position: absolute; left: .25rem; }
+  @media (max-width: 640px) { .business-process-canvas { height: min(60vh, 420px); } .business-process-drag { display: none; } }
 </style>

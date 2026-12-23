@@ -1,8 +1,9 @@
 import { callWithSignIn, signInToken, SignedOut } from '../auth/callWithSignIn';
 import { formatNumber } from '../format/numbers';
+import { initHealthRecord, type HealthSummary } from './healthRecord';
 import { initRunFlyover, type MineSource, type OwnRun } from './runFlyoverPanel';
 
-// The signed-in person's own runs (page /run and the invitation on the home page). Who they are is decided by the server
+// The signed-in person's own runs (page /vitality and the invitation on the home page). Who they are is decided by the server
 // from the sign-in alone; the founder's account gets the founder's records, the same ones the phone uploads to.
 
 const LIMIT_MB = 30;
@@ -17,7 +18,9 @@ async function ask(path = '', init?: RequestInit): Promise<any> {
   if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
   return (await answer.json()).data;
 }
-export const listMine = (): Promise<{ founder: boolean; runs: OwnRun[] }> => ask();
+export const listMine = (): Promise<{ founder: boolean; runs: OwnRun[]; others?: OwnRun[] }> => ask();
+const myFigures = (): Promise<HealthSummary> => ask('/stats');
+const ACTIVITY: Record<string, [string, string]> = { Running: ['跑步', 'Running'], Hiking: ['健行', 'Hiking'], Cycling: ['單車', 'Cycling'] };
 
 const one = (id: string) => `/${encodeURIComponent(id)}`;
 export const mineSource = (founder: boolean, runs: OwnRun[], removed: () => void): MineSource => ({
@@ -27,28 +30,29 @@ export const mineSource = (founder: boolean, runs: OwnRun[], removed: () => void
   remove: id => ask(one(id), { method: 'DELETE' }),
 });
 
-export type UploadResult = 'saved' | 'type' | 'unreadable' | 'full' | 'big' | 'indoor' | 'often' | 'failed';
+export type UploadResult = 'saved' | 'noMap' | 'type' | 'unreadable' | 'full' | 'big' | 'indoor' | 'often' | 'failed';
 export async function uploadRun(file: File): Promise<UploadResult> {
   if (!/\.tcx$/i.test(file.name)) return 'type';
   if (file.size > LIMIT_MB * 1024 * 1024) return 'big';
   const answer = await callWithSignIn('/api/my-runs', { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } });
   if (!answer.ok) return ({ 400: 'unreadable', 409: 'full', 413: 'big', 422: 'indoor', 429: 'often' } as Record<number, UploadResult>)[answer.status] ?? 'failed';
   const saved = (await answer.json().catch(() => null))?.data;
-  return saved?.route === 'none' ? 'indoor' : saved?.route === 'failed' ? 'failed' : 'saved';   // only the founder's answer names the route
+  return saved?.route === 'none' ? 'noMap' : saved?.route === 'failed' ? 'failed' : 'saved';   // only the founder's answer names the route
 }
 
 const words = (result: UploadResult) => ({
   saved: t('已存好', 'saved'),
+  noMap: t('已存好，算進指標；沒有戶外路線，所以沒有地圖', 'saved and counted in your figures; there is no outdoor route, so no map'),
   type: t('這不是 TCX 檔', 'this is not a TCX file'),
   unreadable: t('讀不懂這個檔案', 'the file could not be read'),
-  full: t('已經存滿 200 筆，請先刪掉不要的', 'you already have 200 runs; delete some first'),
+  full: t('已經存滿 200 筆，請先刪掉不要的', 'you already have 200 workouts; delete some first'),
   big: t(`檔案超過 ${LIMIT_MB} MB`, `the file is over ${LIMIT_MB} MB`),
-  indoor: t('沒有戶外路線，或不到 100 公尺', 'no outdoor route, or shorter than 100 m'),
+  indoor: t('不到 100 公尺，也不到 5 分鐘', 'shorter than 100 m and 5 minutes'),
   often: t('這一小時傳太多次了，請晚點再傳', 'too many uploads this hour; try again later'),
   failed: t('網站暫時沒有回應，請再試一次', 'the site did not answer; please try again'),
 }[result]);
 
-/** The page /run: a guide and a sample for visitors, their own maps once signed in. */
+/** The page /vitality: a guide and a sample for visitors, their own maps once signed in. */
 export function initMyRuns(root: ParentNode = document): void {
   const page = root.querySelector<HTMLElement>('[data-my-runs]');
   if (!page || page.dataset.bound) return;
@@ -60,6 +64,9 @@ export function initMyRuns(root: ParentNode = document): void {
   let state: 'loading' | 'out' | 'expired' | 'in' | 'failed' = 'loading';
   let founder = false;
   let count = 0;
+  let others: OwnRun[] = [];
+  let removing = '';
+  const showFigures = initHealthRecord(page, undefined, BASE);
   let uploading: { at: number; of: number } | null = null;
   let results: [string, UploadResult][] = [];
   let erasing: '' | 'sure' | 'busy' | 'failed' = '';
@@ -72,13 +79,30 @@ export function initMyRuns(root: ParentNode = document): void {
     page.querySelectorAll<HTMLElement>('[data-when]').forEach(element => {
       element.hidden = !element.dataset.when!.split(' ').includes(state === 'expired' ? 'out' : state);
     });
-    page.querySelectorAll<HTMLElement>('[data-member]').forEach(element => { element.hidden = state !== 'in' || founder || !count; });
+    page.querySelectorAll<HTMLElement>('[data-member]').forEach(element => { element.hidden = state !== 'in' || founder || !(count + others.length); });
     status.textContent = { loading: t('載入中…', 'Loading…'), out: '', in: founder && count ? t('這是創辦人帳號：手機和這一頁傳的都存在同一份紀錄，並公開在首頁。', 'This is the founder account: the phone and this page write to the same records, which are public on the home page.') : '',
       expired: t('登入已經過期，請再登入一次。', 'Your sign-in has expired. Please sign in again.'),
       failed: t('你的紀錄暫時無法載入，請重新整理再試。', 'Your runs could not be loaded. Please reload the page.') }[state];
     status.hidden = !status.textContent;
     status.setAttribute('aria-busy', String(state === 'loading'));
     part('heading').textContent = state === 'in' && count ? t(`我的紀錄（${count} 筆）`, `My runs (${count})`) : t('範例：創辦人最近一次跑步', 'Example: the founder’s latest run');
+    const own = state === 'in' && !founder && count + others.length > 0;
+    part('stats-heading').textContent = own ? t('我的活力指標', 'My figures') : state === 'in' && founder ? t('活力指標', 'Figures') : t('範例：創辦人的活力指標', 'Example: the founder’s figures');
+    part('others').hidden = state !== 'in' || !others.length;
+    part('others-list').replaceChildren(...others.map(run => {
+      const line = document.createElement('li');
+      const what = document.createElement('span');
+      const name = ACTIVITY[run.activity ?? ''];
+      what.textContent = `${run.day} · ${name ? t(...name) : t('其他運動', 'Other')} · ${formatNumber(run.km, 'decimal')} km · ${Math.round(run.seconds / 60)} ${t('分鐘', 'min')}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'my-runs-button';
+      button.dataset.removeOther = run.id;
+      button.disabled = removing === `busy ${run.id}`;
+      button.textContent = button.disabled ? t('刪除中…', 'Deleting…') : removing === run.id ? t('確定刪除？再按一次', 'Delete? Press again') : t('刪除', 'Delete');
+      line.append(what, button);
+      return line;
+    }));
     pick.disabled = Boolean(uploading);
     pick.textContent = uploading ? t(`上傳中 ${uploading.at}/${uploading.of}…`, `Uploading ${uploading.at}/${uploading.of}…`) : t('選擇 TCX 檔', 'Choose TCX files');
     pick.setAttribute('aria-busy', String(Boolean(uploading)));
@@ -92,27 +116,31 @@ export function initMyRuns(root: ParentNode = document): void {
     flyover.dataset.rfNewest = '';
     drop = initRunFlyover(page, BASE);
   };
+  const figures = () => showFigures?.({ personal: state === 'in' && !founder && count + others.length > 0, get: myFigures });
   const load = async () => {
     const mine = ++turn;
-    if (!token()) { state = state === 'in' || state === 'expired' ? 'expired' : 'out'; count = 0; guide.open = true; label(); showSample(); return; }
+    if (!token()) { state = state === 'in' || state === 'expired' ? 'expired' : 'out'; count = 0; others = []; guide.open = true; label(); showSample(); figures(); return; }
     try {
       const answer = await listMine();
       if (mine !== turn || gone) return;
       founder = answer.founder;
       count = answer.runs.length;
+      others = answer.others ?? [];
       state = 'in';
       label();
-      if (!count) { guide.open = true; showSample(); return; }
+      figures();
+      if (!count) { guide.open = !others.length; showSample(); return; }
       guide.open = false;
       drop();
       delete flyover.dataset.rfNewest;
-      drop = initRunFlyover(page, BASE, undefined, mineSource(founder, answer.runs, () => { count--; label(); if (!count) void load(); }));
+      drop = initRunFlyover(page, BASE, undefined, mineSource(founder, answer.runs, () => { count--; label(); if (count) figures(); else void load(); }));
     } catch (error) {
       if (mine !== turn || gone) return;
       state = error instanceof SignedOut ? 'expired' : 'failed';
       count = 0;
+      others = [];
       label();
-      if (state === 'expired') { guide.open = true; showSample(); } else console.warn('My runs unavailable', error);
+      if (state === 'expired') { guide.open = true; showSample(); figures(); } else console.warn('My runs unavailable', error);
     }
   };
 
@@ -133,13 +161,23 @@ export function initMyRuns(root: ParentNode = document): void {
     }
     uploading = null;
     label();
-    if (results.some(([, how]) => how === 'saved')) { await load(); tip.open = true; }
+    if (results.some(([, how]) => how === 'saved' || how === 'noMap')) { await load(); tip.open = true; }
   });
   erase.addEventListener('click', async () => {
     if (erasing === '') { erasing = 'sure'; label(); setTimeout(() => { if (erasing === 'sure') { erasing = ''; label(); } }, 6000); return; }
     erasing = 'busy';
     label();
     try { await ask('', { method: 'DELETE' }); erasing = ''; results = []; await load(); } catch (error) { console.warn('Runs not deleted', error); erasing = 'failed'; }
+    label();
+  });
+
+  part('others-list').addEventListener('click', async event => {
+    const id = (event.target as HTMLElement).closest<HTMLElement>('[data-remove-other]')?.dataset.removeOther;
+    if (!id || removing.startsWith('busy')) return;
+    if (removing !== id) { removing = id; label(); return; }
+    removing = `busy ${id}`;
+    label();
+    try { await ask(one(id), { method: 'DELETE' }); removing = ''; await load(); } catch (error) { console.warn('Workout not deleted', error); removing = ''; }
     label();
   });
 
@@ -160,9 +198,9 @@ export function initRunInvite(root: ParentNode = document): void {
   const [title, text, action] = ['title', 'text', 'action'].map(name => card.querySelector<HTMLElement>(`[data-invite-${name}]`)!);
   let latest: OwnRun | null = null;
   const label = () => {
-    title.textContent = latest ? t(`你的最近一次：${formatNumber(latest.km, 'decimal')} 公里`, `Your latest: ${formatNumber(latest.km, 'decimal')} km`) : t('你也可以建立自己的 3D 跑步地圖', 'Make a 3D map of your own runs');
-    text.textContent = latest ? t(`${latest.day}，在 3D 地圖上再看一次`, `${latest.day}, see it again on the 3D map`) : t('上傳跑步 App 匯出的 TCX 檔，只有你自己看得到', 'Upload the TCX file from your running app. Only you can see it');
-    action.textContent = latest ? t('看我的地圖', 'Open my map') : t('開始', 'Start');
+    title.textContent = latest ? t(`你的最近一次：${formatNumber(latest.km, 'decimal')} 公里`, `Your latest: ${formatNumber(latest.km, 'decimal')} km`) : t('你也可以有自己的活力頁', 'Get your own vitality page');
+    text.textContent = latest ? t(`${latest.day}，在 3D 地圖上再看一次`, `${latest.day}, see it again on the 3D map`) : t('3D 路線、個人紀錄、連續週數、完賽預測，只有你自己看得到', '3D routes, records, streaks and race predictions. Only you can see them');
+    action.textContent = latest ? t('看我的活力', 'Open my page') : t('開始', 'Start');
   };
   const load = async () => {
     latest = null;
