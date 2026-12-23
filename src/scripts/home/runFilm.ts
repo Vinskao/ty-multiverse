@@ -7,7 +7,7 @@ import { FLIGHT_S, flightAt, flightZoom, storyState } from './runShare';
 import { drawNumbers, drawRunner, drawShade, HEIGHT, WIDTH } from './runVideo';
 
 const FPS = 30;
-const BITRATE = 8_000_000;
+const BITRATE = 6_000_000;
 /** The map is laid out at half size with two pixels per point, so names and lines keep their usual size. */
 const SCALE = 2;
 const LOAD_MS = 25000;

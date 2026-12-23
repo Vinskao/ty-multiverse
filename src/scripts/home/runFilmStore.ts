@@ -1,0 +1,57 @@
+// A finished 3D share video is kept, so the same one is never made twice: on this device for whoever made it, and on
+// the site when the owner made it, where every other phone and visitor finds it (maya-sawa api/run_film.py).
+import type { RunRoute } from './runFlyover';
+
+const SHELF = 'run-films';
+/** How many films stay on one phone (about 15 MB each). */
+const KEEP = 8;
+/** Raise this when the film looks different: every stored film is then made again. */
+const DRAWING = 2;
+const ANSWER_MS = 8000;
+
+/** The address of a film. A corrected run has other totals, so it gets a new film. */
+export const filmUrl = (route: Pick<RunRoute, 'id' | 'km' | 'seconds'>, zh: boolean) =>
+  `/maya-sawa/run-film/${encodeURIComponent(route.id)}/${zh ? 'zh' : 'en'}?v=${DRAWING}-${route.km}-${Math.round(route.seconds)}`;
+
+const shelf = () => (typeof caches === 'undefined' ? Promise.resolve(null) : caches.open(SHELF).catch(() => null));
+
+async function putOnShelf(url: string, film: Blob) {
+  const store = await shelf();
+  if (!store) return;
+  try {
+    // The older film of this run is out of date; beyond that the longest-kept ones make room.
+    const base = url.split('?')[0];
+    const kept = await store.keys();
+    const stale = kept.filter(request => new URL(request.url).pathname === base);
+    const others = kept.filter(request => !stale.includes(request));
+    await Promise.all([...stale, ...others.slice(0, Math.max(0, others.length - KEEP + 1))].map(request => store.delete(request)));
+    await store.put(url, new Response(film, { headers: { 'Content-Type': 'video/mp4' } }));
+  } catch (error) { console.warn('Run film not kept on this device', error); }
+}
+
+/** The film made earlier, from this device or from the site; null when it still has to be made. */
+export async function storedFilm(route: RunRoute, zh: boolean, signal: AbortSignal): Promise<File | null> {
+  const url = filmUrl(route, zh);
+  const file = (film: Blob) => new File([film], `run-${route.day}.mp4`, { type: 'video/mp4' });
+  const here = await shelf().then(store => store?.match(url)).catch(() => undefined);
+  if (here) return file(await here.blob());
+  const slow = new AbortController();
+  const timer = setTimeout(() => slow.abort(), ANSWER_MS);   // until the answer starts; the download itself may take longer
+  try {
+    const answer = await fetch(url, { signal: AbortSignal.any([signal, slow.signal]) });
+    clearTimeout(timer);
+    if (!answer.ok || !answer.headers.get('content-type')?.startsWith('video/')) return null;
+    const film = await answer.blob();
+    await putOnShelf(url, film);
+    return file(film);
+  } catch { signal.throwIfAborted(); return null; } finally { clearTimeout(timer); }
+}
+
+/** Keeps a film that was just made. Only the owner may store it on the site; for anybody else that request is not sent. */
+export async function keepFilm(route: RunRoute, zh: boolean, film: File, token: string | null): Promise<void> {
+  const url = filmUrl(route, zh);
+  await putOnShelf(url, film);
+  if (!token) return;
+  const answer = await fetch(url, { method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'video/mp4' }, body: film }).catch(() => null);
+  if (!answer?.ok) console.warn('Run film not stored on the site', answer?.status ?? 'offline');
+}

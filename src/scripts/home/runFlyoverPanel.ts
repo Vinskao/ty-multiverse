@@ -5,6 +5,7 @@ import type { FlyoverMap } from './runFlyoverMap';
 import { iconPaths } from '../../components/IconPaths';
 import { handOver, NETWORKS, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
 // Part of the page code on purpose: loaded on demand, its file is gone for a tab opened before an update.
+import { keepFilm, storedFilm } from './runFilmStore';
 import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
 
 type Lang = 'zh' | 'en';
@@ -100,14 +101,13 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   picker.type = 'file';
   picker.accept = 'image/*';
   picker.hidden = true;
-  let state: 'idle' | 'making' | 'ready' | 'failed' | 'unsupported' | 'uploading' | 'photo-failed' = 'idle';
+  let state: 'idle' | 'looking' | 'making' | 'ready' | 'failed' | 'unsupported' | 'uploading' | 'photo-failed' = 'idle';
   let share = 0;
   let target: NetworkId | null = null;
   let sent = false;
   let file: File | null = null;
   let preview: HTMLVideoElement | null = null;
   let owner = false;
-  let asked = false;
   let stamp = 0;
   let look: 'map' | 'photo' = 'map';
   /** A visitor's own picture: used for this video only and never uploaded. */
@@ -127,7 +127,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     return b;
   });
   const relabel = () => {
-    const busy = state === 'making' || state === 'uploading';
+    const busy = state === 'looking' || state === 'making' || state === 'uploading';
     const name = NETWORKS.find(network => network.id === target)?.name;
     const plan = target && file ? device(target) : null;
     icons.forEach((b, i) => {
@@ -154,7 +154,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     send.hidden = !plan;
     save.hidden = !file || (plan?.way === 'download' && !plan.open);
     note.setAttribute('aria-busy', String(busy));
-    note.textContent = { idle: t('準備中…', 'Getting ready…'), making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
+    note.textContent = { idle: t('準備中…', 'Getting ready…'), looking: t('正在讀取做好的影片…', 'Fetching the finished video…'), making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
       ready: sent && plan?.open ? t(`影片已下載。在 ${name} 按「新增影片」，選剛下載的檔案就會播放。`, `The video is saved. On ${name}, add a video and choose the file you just downloaded.`)
         : target ? t('影片做好了，按下面的按鈕發出去。', 'The video is ready. Use the button below to post it.')
         : flat ? t('這個瀏覽器錄不了立體地圖，這支先用空拍圖。選一個要發的地方。', 'This browser could not film the 3D map, so this video uses the aerial photo. Choose where to post it.')
@@ -191,9 +191,9 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     const found = await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
     thumb.src = ownPhoto || storyPhoto(found, stamp);
   };
-  const askOwner = async () => {
-    if (asked || !token()) return;
-    asked = true;
+  let asking: Promise<void> | null = null;
+  const askOwner = () => (token() ? asking ??= checkOwner() : Promise.resolve());
+  const checkOwner = async () => {
     const answer = await fetch('/api/market/auth-status', { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' }).catch(() => null);
     owner = Boolean(answer?.ok);
     relabel();
@@ -203,7 +203,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     if (!shown) return;
     work?.abort();   // another look was chosen while a video was being made
     const mine = work = new AbortController();
-    state = 'making';
+    state = look === 'map' ? 'looking' : 'making';
     flat = false;
     share = 0;
     sent = false;
@@ -218,10 +218,19 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       };
       let made: File | null = null;
       if (look === 'map') {
-        try { made = await (await import('./runFilm')).filmRun(shown, zh, progress, mine.signal); } catch (error) {
+        try {
+          made = await storedFilm(shown, zh, mine.signal);
+          if (!made) {
+            state = 'making';
+            relabel();
+            made = await (await import('./runFilm')).filmRun(shown, zh, progress, mine.signal);
+            void askOwner().then(() => keepFilm(shown, zh, made!, owner ? token() : null));
+          }
+        } catch (error) {
           mine.signal.throwIfAborted();
           console.warn('3D film failed', error);
           flat = true;
+          state = 'making';
         }
       }
       if (!made) {
