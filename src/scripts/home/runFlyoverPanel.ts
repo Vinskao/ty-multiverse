@@ -9,6 +9,17 @@ import { filmArrives, keepFilm, makeOrReceive, saveOnSite, storedFilm } from './
 import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
 
 type Lang = 'zh' | 'en';
+export type OwnRun = RouteSummary & { shared?: boolean };
+/** The signed-in person's own runs, shown instead of the founder's public ones (src/scripts/home/myRuns.ts). */
+export type MineSource = {
+  /** The founder's runs are public already, so they have no sharing or delete buttons here. */
+  founder: boolean;
+  runs: OwnRun[];
+  route: (id: string) => Promise<unknown>;
+  share: (id: string, shared: boolean) => Promise<unknown>;
+  remove: (id: string) => Promise<unknown>;
+  removed: () => void;
+};
 export type FlyoverDeps = {
   fetch: typeof fetch;
   lang: () => Lang;
@@ -74,8 +85,9 @@ const token = () => { try { return localStorage.getItem('token') || localStorage
 const REPLAY_MS = 45000;
 const OVERVIEW_MS = 1400;
 
+/** `member`: a run of somebody other than the founder. The site keeps no film of it and never shows the founder's photo behind it. */
 /** The video of a run, made in this browser as soon as the menu opens: the 3D flight (runFilm.ts), or a photo with the route drawn on it (runVideo.ts). */
-function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: string, en: string) => string, pauseMap: () => void) {
+function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: string, en: string) => string, pauseMap: () => void, member: boolean) {
   const button = (className = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = className; return b; };
   const icons = NETWORKS.map(network => {
     const b = button('rf-network');
@@ -101,7 +113,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   picker.type = 'file';
   picker.accept = 'image/*';
   picker.hidden = true;
-  let state: 'idle' | 'looking' | 'making' | 'ready' | 'failed' | 'unsupported' | 'uploading' | 'photo-failed' = 'idle';
+  let state: 'idle' | 'looking' | 'making' | 'ready' | 'failed' | 'unsupported' | 'uploading' | 'photo-failed' | 'pick' = 'idle';
   let share = 0;
   let target: NetworkId | null = null;
   let sent = false;
@@ -148,7 +160,8 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     send.textContent = plan?.way === 'sheet' ? t(`分享到 ${name}`, `Share to ${name}`) : plan?.open ? t(`下載影片並開啟 ${name}`, `Download and open ${name}`) : t('下載影片', 'Download video');
     save.textContent = t('下載影片', 'Download video');
     photo.textContent = t('選自己的照片', 'Choose my photo');
-    about.textContent = owner ? t('目前的背景照片。換掉後，連結預覽圖也會一起換。', 'The current background photo. A new one also changes the link preview.')
+    about.textContent = member && !ownPhoto ? t('選一張你的照片當背景。照片只用在這支影片，不會上傳。', 'Choose a photo of yours for the background. It is only used in this video and is not uploaded.')
+      : owner ? t('目前的背景照片。換掉後，連結預覽圖也會一起換。', 'The current background photo. A new one also changes the link preview.')
       : t('目前的背景照片。你選的照片只用在這支影片，不會上傳。', 'The current background photo. Your picture is only used in this video and is not uploaded.');
     photo.disabled = state === 'uploading';
     photoRow.hidden = look !== 'photo';
@@ -157,11 +170,13 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     note.setAttribute('aria-busy', String(busy));
     note.textContent = { idle: t('準備中…', 'Getting ready…'), looking: t('正在讀取做好的影片…', 'Fetching the finished video…'), making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
       ready: sent && plan?.open ? t(`影片已下載。在 ${name} 按「新增影片」，選剛下載的檔案就會播放。`, `The video is saved. On ${name}, add a video and choose the file you just downloaded.`)
+        : flat && member ? t(`這是平面版：${why}。用電腦的瀏覽器開這一頁再按「分享」，可以做立體版。`, `This is the flat version: ${why}. Open this page in a computer browser and share again to get the 3D version.`)
         : flat ? t(`這是平面版：${why}。網站會自動做好立體版，通常在上傳後一兩個小時內；停在這頁會自動換上，或晚點再按「分享」。`, `This is the flat version: ${why}. The site makes the 3D version by itself, usually within an hour or two of a new record. It appears here when ready, or share again later.`)
         : target ? t('影片做好了，按下面的按鈕發出去。', 'The video is ready. Use the button below to post it.')
         : t('影片做好了，選一個要發的地方。', 'The video is ready. Choose where to post it.'),
       failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
       unsupported: t('這個瀏覽器不能錄製影片，請改用新版 Safari 或 Chrome。', 'This browser cannot record video. Please use a recent Safari or Chrome.'),
+      pick: t('先選一張照片，影片會自動開始做。', 'Choose a photo first; the video then starts by itself.'),
       uploading: t('照片上傳中…', 'Uploading the photo…'), 'photo-failed': t('照片沒有上傳成功，請重新登入後再試。', 'The photo was not uploaded. Please sign in again and retry.') }[state];
   };
   const device = (id: NetworkId) => handOver(id, { canShareFile: Boolean(file && navigator.canShare?.({ files: [file] })),
@@ -189,12 +204,14 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     if (file && state === 'ready') { relabel(); deliver(); } else { relabel(); if (state === 'failed') void record(); }
   };
   const showPhoto = async () => {
+    thumb.hidden = member && !ownPhoto;
+    if (member) { if (ownPhoto) thumb.src = ownPhoto; return; }
     const found = await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
     thumb.src = ownPhoto || storyPhoto(found, stamp);
   };
   let asking: Promise<void> | null = null;
   /** Only a yes is remembered: just after opening the page the sign-in may still be renewing, and then the answer is no. */
-  const askOwner = () => (token() && !owner ? asking ??= checkOwner().finally(() => { asking = null; }) : Promise.resolve());
+  const askOwner = () => (!member && token() && !owner ? asking ??= checkOwner().finally(() => { asking = null; }) : Promise.resolve());
   const ownerToken = async () => { await askOwner(); return owner ? token() : null; };
   const checkOwner = async () => {
     const answer = await fetch('/api/market/auth-status', { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' }).catch(() => null);
@@ -221,6 +238,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     sent = false;
     file = null;
     if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); preview = null; }
+    if (look === 'photo' && member && !ownPhoto) { state = 'pick'; relabel(); return; }
     pauseMap();   // recording and a flying 3D map at once starve each other on a phone
     relabel();
     try {
@@ -233,14 +251,14 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
         try {
           made = await storedFilm(shown, zh, mine.signal);
           if (made) {
-            if (token()) void saveOnSite(shown, zh, made, ownerToken);
+            if (token() && !member) void saveOnSite(shown, zh, made, ownerToken);
           } else {
             state = 'making';
             relabel();
             const { filmRun } = await import('./runFilm');
             const { film, madeHere } = await makeOrReceive(shown, zh, mine.signal, signal => filmRun(shown, zh, progress, signal));
             made = film;
-            if (madeHere) void keepFilm(shown, zh, film, token() ? ownerToken : null);
+            if (madeHere) void keepFilm(shown, zh, film, token() && !member ? ownerToken : null);
           }
         } catch (error) {
           mine.signal.throwIfAborted();
@@ -261,7 +279,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       mine.signal.throwIfAborted();
       present(made);
       // The flat version is only for the meantime: the 3D one takes its place as soon as the site has it.
-      if (flat) void filmArrives(shown, zh, mine.signal).then(film => { flat = false; sent = false; present(film); relabel(); });
+      if (flat && !member) void filmArrives(shown, zh, mine.signal).then(film => { flat = false; sent = false; present(film); relabel(); });
     } catch (error) {
       if (mine.signal.aborted) return;
       console.warn('Run video failed', error);
@@ -280,6 +298,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       if (ownPhoto) URL.revokeObjectURL(ownPhoto);
       ownPhoto = URL.createObjectURL(chosen);
       thumb.src = ownPhoto;
+      thumb.hidden = false;
       await record();
       return;
     }
@@ -313,10 +332,11 @@ type Card = { el: HTMLElement; open: () => Promise<void>; close: () => void; rel
 /**
  * One card per run on the home page. The list is requested on load; a card's route and map only when the card
  * comes into view, and the map is freed again when it leaves, so a long list never holds many WebGL contexts.
+ * Returns how to take the cards away again, for a page that changes between the sample and the visitor's own runs.
  */
-export function initRunFlyover(root: ParentNode = document, base: string = import.meta.env.PUBLIC_TYMB_URL, deps: FlyoverDeps = defaults): void {
+export function initRunFlyover(root: ParentNode = document, base: string = import.meta.env.PUBLIC_TYMB_URL, deps: FlyoverDeps = defaults, source?: MineSource): () => void {
   const box = root.querySelector<HTMLElement>('[data-run-flyover]');
-  if (!box || !base || box.dataset.bound) return;
+  if (!box || !base || box.dataset.bound) return () => {};
   box.dataset.bound = 'true';
   const status = box.querySelector<HTMLElement>('[data-rf-status]')!;
   const list = box.querySelector<HTMLElement>('[data-rf-cards]')!;
@@ -328,6 +348,8 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
   let olderCount = 0;
   let listMessage: 'loading' | 'empty' | 'failed' | '' = 'loading';
   let disposed = false;
+  /** A shared address of a run that is not the founder's. */
+  let memberRun = false;
 
   const get = async (path: string) => {
     const response = await deps.fetch(`${base}/health-data/${path}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
@@ -335,7 +357,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     return (await response.json()).data;
   };
 
-  const makeCard = (run: RouteSummary): Card => {
+  const makeCard = (run: OwnRun): Card => {
     const el = document.createElement('article');
     el.className = 'rf-card';
     el.setAttribute('data-rf-card', run.id);
@@ -359,8 +381,21 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     let copied = 0;
     const link = () => `${location.origin}${runPath(run.id)}`;
     const closeMenu = () => { menu.hidden = true; share.setAttribute('aria-expanded', 'false'); };
+    /** Own runs are private until this button makes one public. */
+    const owned = source && !source.founder ? source : null;
+    let ownState: '' | 'saving' | 'failed' | 'press' | 'sure' = '';
+    const setShared = async (shared: boolean) => {
+      ownState = 'saving';
+      label();
+      try { await owned!.share(run.id, shared); run.shared = shared; ownState = ''; } catch (error) { console.warn('Sharing not changed', error); ownState = 'failed'; }
+      label();
+      return !ownState;
+    };
     const copy = async () => {
-      try { await navigator.clipboard.writeText(link()); } catch { return; }
+      if (owned && !run.shared && !await setShared(true)) return;
+      // Safari only copies right after a tap, and the tap is over once the server has answered.
+      try { await navigator.clipboard.writeText(link()); } catch { if (owned) { ownState = 'press'; label(); } return; }
+      ownState = '';
       clearTimeout(copied);
       copied = window.setTimeout(() => { copied = 0; label(); }, 2000);
       label();
@@ -370,16 +405,40 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     copyButton.className = 'rf-share-copy';
     copyButton.addEventListener('click', () => { void copy(); closeMenu(); });
     const buildMenu = () => {
-      copyButton.textContent = t('複製 3D 路線網址', 'Copy the 3D route address');
+      copyButton.textContent = owned && !run.shared ? t('公開並複製 3D 路線網址', 'Make public and copy the address') : t('複製 3D 路線網址', 'Copy the 3D route address');
       if (!story.box.isConnected) menu.replaceChildren(...story.icons, copyButton, story.box);
       story.show();
     };
-    const story = makeStory(run, () => route, t, () => { stop(); label(); });
+    const story = makeStory(run, () => route, t, () => { stop(); label(); }, Boolean(owned) || memberRun);
     share.addEventListener('click', () => {
       if (menu.hidden) { buildMenu(); menu.hidden = false; share.setAttribute('aria-expanded', 'true'); } else closeMenu();
     });
     el.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) { closeMenu(); share.focus(); } });
     document.addEventListener('click', event => { if (!menu.hidden && !el.contains(event.target as Node)) closeMenu(); });
+    const ownRow = owned ? el$('div', 'rf-own') : null;
+    const ownText = document.createElement('span');
+    ownText.setAttribute('role', 'status');
+    const [hide, erase] = [document.createElement('button'), document.createElement('button')];
+    hide.type = erase.type = 'button';
+    ownRow?.append(ownText, hide, erase);
+    hide.addEventListener('click', () => { void setShared(false); });
+    erase.addEventListener('click', async () => {
+      if (ownState !== 'sure') {
+        ownState = 'sure';
+        label();
+        setTimeout(() => { if (ownState === 'sure') { ownState = ''; label(); } }, 6000);
+        return;
+      }
+      ownState = 'saving';
+      label();
+      try { await owned!.remove(run.id); } catch (error) { console.warn('Run not deleted', error); ownState = 'failed'; label(); return; }
+      close();
+      seen?.unobserve(el);
+      cards.delete(el);
+      el.remove();
+      if (older) { olderCount = older.querySelectorAll('.rf-card').length; older.hidden = !olderCount; relabelList(); }
+      owned!.removed();
+    });
     const note = el$('p', 'health-status rf-card-status');
     note.hidden = true;
     const stage = el$('div', 'rf-stage');
@@ -443,6 +502,13 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       share.textContent = copied ? t('已複製連結', 'Link copied') : t('分享', 'Share');
       share.setAttribute('aria-label', t(`分享 ${run.day} 的路線`, `Share the route of ${run.day}`));
       if (!menu.hidden) buildMenu();
+      ownText.textContent = { saving: t('儲存中…', 'Saving…'), failed: t('沒有存成功，請再試一次。', 'Not saved. Please try again.'), sure: t('刪除後不能復原。', 'This cannot be undone.'),
+        press: t('已公開。再按一次「分享」裡的「複製 3D 路線網址」。', 'It is public now. Press “Copy the 3D route address” under Share once more.'),
+        '': run.shared ? t('已公開：有網址的人都看得到', 'Public: anyone with the address can see it') : t('只有你看得到', 'Only you can see this') }[ownState];
+      hide.textContent = t('改回只有我看得到', 'Make it private');
+      hide.hidden = !run.shared;
+      erase.textContent = ownState === 'sure' ? t('確定刪除', 'Delete it') : t('刪除', 'Delete');
+      hide.disabled = erase.disabled = ownState === 'saving';
       canvas.setAttribute('aria-label', t(`${run.day} 跑步路線地圖`, `Map of the run on ${run.day}`));
     };
 
@@ -525,7 +591,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       label();
       try {
         if (!route) {
-          const loaded = await get(`routes/${encodeURIComponent(run.id)}`);
+          const loaded = await (source ? source.route(run.id) : get(`routes/${encodeURIComponent(run.id)}`));
           if (mine !== ticket) return;
           if (!validRoute(loaded)) throw new Error('Unreadable route');
           route = loaded;
@@ -559,6 +625,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     status.setAttribute('aria-busy', String(listMessage === 'loading'));
   };
 
+  const relabelList = () => label();
   const seen = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
     for (const entry of entries) {
       const card = cards.get(entry.target);
@@ -592,8 +659,15 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
 
   void (async () => {
     try {
-      const listed = await get('routes') as RouteSummary[];
-      const runs = box.dataset.rfOnly ? listed.filter(run => run.id === box.dataset.rfOnly) : listed;
+      const only = box.dataset.rfOnly;
+      let runs = source ? source.runs : await get('routes') as OwnRun[];
+      if (box.dataset.rfNewest !== undefined) runs = runs.slice(0, 1);
+      if (only) {
+        runs = runs.filter(run => run.id === only);
+        // Not one of the founder's runs: somebody else may have shared it.
+        const shared = runs.length ? null : await get(`routes/${encodeURIComponent(only)}`).catch(error => { if (/404/.test(error.message)) return null; throw error; });
+        if (validRoute(shared)) { runs = [shared]; memberRun = true; }
+      }
       if (disposed) return;
       listMessage = runs.length ? '' : 'empty';
       label();
@@ -632,4 +706,11 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       label();
     }
   })();
+  return () => {
+    document.removeEventListener('astro:before-swap', stopAll);
+    stopAll();
+    cards.clear();
+    list.replaceChildren();
+    delete box.dataset.bound;
+  };
 }

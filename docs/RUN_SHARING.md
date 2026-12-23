@@ -47,6 +47,8 @@ flowchart TD
 - **預設照片**：`/about` 創辦人影片第 2 秒，直式 `public/assets/run-photo-story.jpg`、橫式 `src/assets/run-photo-card.jpg`；上傳的照片會蓋掉它。
 - **照片**：存 maya-sawa 資料庫一張，換了就覆蓋。上傳前縮到 1920 px，伺服器會刪掉拍攝地點等附加資訊。照片和預覽圖都是公開的。
 
+其他人自己的跑步見 [MY_RUNS.md](MY_RUNS.md)。
+
 ## 檔案
 
 | 檔案 | 內容 |

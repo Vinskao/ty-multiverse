@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RunFlyover from '../../components/RunFlyover.astro';
+
+// Everybody's own running maps (docs/MY_RUNS.md): a guide and a sample for visitors, one's own runs after signing in.
+---
+<BaseLayout title="我的 3D 跑步地圖 | TY Multiverse" description="上傳跑步 App 匯出的 TCX 檔，就能看到自己的路線在 3D 地圖上重播。預設只有自己看得到。" lang="zh-TW">
+  <link slot="head" rel="manifest" href="/run.webmanifest" />
+  <main class="wrapper my-runs" data-my-runs data-state="loading">
+    <header>
+      <h1>我的 3D 跑步地圖</h1>
+      <p>上傳跑步 App 匯出的 TCX 檔，路線就會在 3D 地圖上重播，還能做成影片分享。</p>
+    </header>
+
+    <div class="my-runs-actions" data-when="out" hidden>
+      <a class="my-runs-primary" href="/login?provider=google&redirect=%2Frun" data-astro-reload>用 Google 登入</a>
+      <a class="my-runs-button" href="/login?redirect=%2Frun" data-astro-reload>其他登入方式</a>
+      <p>免費。你的紀錄預設只有你看得到，按「公開」的那一次才有網址。</p>
+    </div>
+    <div class="my-runs-actions" data-when="in" hidden>
+      <button type="button" class="my-runs-primary" data-my-pick>選擇 TCX 檔</button>
+      <input type="file" multiple hidden data-my-file aria-label="選擇 TCX 檔" />
+      <p>可以一次選很多個。同一次跑步重複上傳，只會留一筆。</p>
+      <ul data-my-result role="status"></ul>
+    </div>
+    <p class="health-status" data-my-status role="status">載入中…</p>
+
+    <details class="my-runs-fold" data-my-guide open>
+      <summary>怎麼把跑步放上來：三個步驟</summary>
+      <ol class="my-runs-steps">
+        <li>
+          <svg viewBox="34 0 52 80" aria-hidden="true"><rect x="42" y="16" width="36" height="48" rx="10" /><path d="M48 16V6h24v10M48 64v10h24V64" /><path class="route" d="M51 50c4-16 10 2 14-10s4-12 6-14" /></svg>
+          <h2>記錄</h2>
+          <p>戴 Apple Watch，用 <a href="https://apps.apple.com/tw/app/workoutdoors/id1241909999" rel="noopener noreferrer" target="_blank">WorkOutDoors</a>（付費 App）跑步。其他能匯出 TCX 的 App 或網站也可以。Apple 內建的「體能訓練」不能匯出。</p>
+        </li>
+        <li>
+          <svg viewBox="34 0 52 80" aria-hidden="true"><path d="M40 34v34h40V34" /><path class="route" d="M60 52V10M48 22l12-12 12 12" /></svg>
+          <h2>匯出</h2>
+          <p>在 iPhone 的 WorkOutDoors 打開那一次運動，按 Export，再按 Share TCX file，選「儲存到檔案」。</p>
+        </li>
+        <li>
+          <svg viewBox="34 0 52 80" aria-hidden="true"><path d="M38 8h30l14 14v50H38z" /><path d="M68 8v14h14" /><path class="route" d="M46 60c8-20 14 4 20-12s6-8 8-14" /></svg>
+          <h2>上傳</h2>
+          <p>回到這一頁，登入後按「選擇 TCX 檔」，選剛才存的檔案。幾秒後就會出現 3D 地圖。</p>
+        </li>
+      </ol>
+      <p class="my-runs-note">起點和終點各 300 公尺不會存進網站，避免看出住家位置。公開時不顯示心率。</p>
+    </details>
+
+    <section aria-labelledby="my-runs-heading">
+      <h2 id="my-runs-heading" data-my-heading>範例：創辦人最近一次跑步</h2>
+      <RunFlyover />
+    </section>
+
+    <details class="my-runs-fold" data-when="in" data-my-tip hidden>
+      <summary>把這一頁放到手機主畫面</summary>
+      <p>iPhone：在 Safari 按分享鈕，選「加入主畫面」。Android：在 Chrome 的選單選「加到主畫面」。下次點圖示就會直接打開你的地圖。</p>
+    </details>
+    <details class="my-runs-fold" data-member hidden>
+      <summary>刪除資料</summary>
+      <p>每一筆都有自己的「刪除」。也可以一次全部刪掉：</p>
+      <p><button type="button" class="my-runs-button" data-my-erase>刪除我的全部紀錄</button></p>
+    </details>
+  </main>
+</BaseLayout>
+
+<script>
+  import { initMyRuns } from '../../scripts/home/myRuns';
+  initMyRuns();
+  document.addEventListener('astro:page-load', () => initMyRuns());
+</script>
+
+<style>
+  .my-runs { display: grid; gap: 1.5rem; padding-block: 2rem 4rem; }
+  .my-runs > * { min-width: 0; }
+  .my-runs h1 { margin: 0 0 .5rem; font-size: 1.75rem; }
+  .my-runs h2 { margin: 0; font-size: 1.05rem; }
+  .my-runs p { margin: 0; color: var(--gray-300); max-width: 70ch; }
+  .my-runs [hidden] { display: none !important; }
+  .my-runs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .my-runs-actions p { flex: 1 1 18rem; font-size: .9rem; }
+  .my-runs-actions ul { flex-basis: 100%; margin: 0; padding: 0; list-style: none; font-size: .9rem; overflow-wrap: anywhere; }
+  .my-runs-actions ul:empty { display: none; }
+  .my-runs-primary, .my-runs-button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; box-sizing: border-box; padding: .5rem 1.5rem; border: 1px solid var(--gray-0); border-radius: 999px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .my-runs-primary { background: var(--gray-0); color: var(--gray-999); }
+  .my-runs-button { background: transparent; color: var(--gray-0); border-color: var(--gray-500); }
+  .my-runs-primary:disabled, .my-runs-button:disabled { opacity: .55; cursor: default; }
+  .my-runs-primary:focus-visible, .my-runs-button:focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 3px; }
+  .my-runs-fold { border: 1px solid var(--gray-700); border-radius: .75rem; padding: 0 1rem; }
+  .my-runs-fold > summary { padding: .75rem 0; cursor: pointer; font-weight: 600; color: var(--gray-0); }
+  .my-runs-fold > p { padding-bottom: 1rem; }
+  .my-runs-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: .5rem 0 1rem; padding: 0; list-style: none; counter-reset: step; }
+  .my-runs-steps li { counter-increment: step; }
+  .my-runs-steps h2::before { content: counter(step) '. '; }
+  .my-runs-steps h2 { margin: .5rem 0 .25rem; }
+  .my-runs-steps p { font-size: .9rem; }
+  .my-runs-steps a { margin-inline-end: .25em; }
+  .my-runs-steps svg { width: 3.25rem; height: 5rem; fill: none; stroke: var(--gray-300); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .my-runs-steps svg .route { stroke: #fc5200; stroke-width: 4; }
+  .my-runs :global(.run-flyover) { margin: .75rem 0 0; }
+  @media (max-width: 48em) {
+    .my-runs-steps { grid-template-columns: minmax(0, 1fr); }
+    .my-runs-steps li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); column-gap: 1rem; align-items: center; }
+    .my-runs-steps svg { grid-row: 1 / 3; width: 3rem; height: 3.5rem; }
+    .my-runs-steps h2, .my-runs-steps p { grid-column: 2; }
+  }
+</style>

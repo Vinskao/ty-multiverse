@@ -98,7 +98,10 @@
     "control": { "en": "Control", "zh": "主控室" },
     "wildland": { "en": "Wildland", "zh": "荒野" },
     "palais": { "en": "Palais", "zh": "皇宮" },
-    "socials": { "en": "Social media", "zh": "社群連結" }
+    "socials": { "en": "Social media", "zh": "社群連結" },
+    "run": { "en": "3D runs", "zh": "3D 跑步" },
+    "myRuns": { "en": "My 3D running maps", "zh": "我的 3D 跑步地圖" },
+    "accountSettings": { "en": "Account settings", "zh": "帳號設定" }
   },
   "brokerAccount": {
     "title": { "en": "Schwab account", "zh": "嘉信 Schwab 帳戶" },

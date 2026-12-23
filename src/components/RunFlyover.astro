@@ -10,8 +10,10 @@ const { only } = Astro.props;
 
 <script>
   import { initRunFlyover } from '../scripts/home/runFlyoverPanel';
-  initRunFlyover();
-  document.addEventListener('astro:page-load', () => initRunFlyover());
+  // The page /run decides itself whose runs to show (src/scripts/home/myRuns.ts).
+  const start = () => { if (!document.querySelector('[data-my-runs]')) initRunFlyover(); };
+  start();
+  document.addEventListener('astro:page-load', start);
 </script>
 
 <style is:global>
@@ -49,6 +51,13 @@ const { only } = Astro.props;
   .rf-share-menu { display: flex; flex-wrap: wrap; gap: .4rem; padding: .6rem 1.2rem; border-bottom: 1px solid var(--gray-700); }
   .rf-share-menu[hidden] { display: none; }
   .rf-share-menu a, .rf-share-menu button { padding: .35rem .85rem; border: 1px solid var(--gray-500); border-radius: 999px; }
+  .rf-own { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 1.2rem; border-bottom: 1px solid var(--gray-700); font-size: .85rem; color: var(--gray-300); }
+  .rf-own span { flex: 1 1 12rem; }
+  .rf-own button { min-height: 2.25rem; padding: .25rem .75rem; border: 1px solid var(--gray-500); border-radius: 999px; font: inherit; color: var(--gray-0); background: transparent; cursor: pointer; }
+  .rf-own button:hover { background: color-mix(in srgb, var(--gray-0) 10%, transparent); }
+  .rf-own button:focus-visible { outline: 2px solid #fc5200; outline-offset: 2px; }
+  .rf-own button[hidden] { display: none; }
+  .rf-photo img[hidden] { display: none; }
   .rf-older { margin-top: 1.5rem; }
   .rf-older > summary { cursor: pointer; padding: .9rem 1.2rem; border: 1px solid var(--gray-700); border-radius: 1rem; font-weight: 600; color: var(--gray-0); }
   .rf-older[open] > summary { margin-bottom: 1.5rem; }

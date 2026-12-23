@@ -43,6 +43,8 @@ export function syncAuthNavControls(
   name.hidden = !loggedIn;
   logoutButton.hidden = !loggedIn;
   name.textContent = fullName;
+  const menu = container.querySelector<HTMLElement>('[data-user-menu]');
+  if (menu && !loggedIn) menu.hidden = true;
   updateAuthNavLabel(loginLink, false, language);
 
   const locale = language.toLowerCase().startsWith('zh') ? 'zh' : 'en';

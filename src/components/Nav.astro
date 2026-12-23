@@ -186,6 +186,7 @@ const pageLabel = textLinks.find((link) => link.i18nKey === pageKey)?.label ?? (
           </li>
         ))
       }
+      <li class="nav-item-phone"><a class="link" href="/run" data-i18n="nav.run">3D runs</a></li>
     </ul>
     <div class="menu-footer">
       <div class="social-dropdown">
@@ -225,10 +226,15 @@ const pageLabel = textLinks.find((link) => link.i18nKey === pageKey)?.label ?? (
         <CookieConsent isLoggedIn={isLoggedIn} />
         <div class="nav-auth" data-auth-logged-in={isLoggedIn ? "true" : "false"}>
           <a class="link nav-auth-trigger" data-auth-link data-astro-reload href={`/login?redirect=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`} data-i18n="nav.login" hidden={isLoggedIn}>Login</a>
-          <span class="nav-user-name" data-auth-user-name hidden={!isLoggedIn}>{isLoggedIn ? username : ""}</span>
+          <button class="nav-user-name" data-auth-user-name type="button" aria-haspopup="true" aria-expanded="false" hidden={!isLoggedIn}>{isLoggedIn ? username : ""}</button>
           <button class="nav-logout-button" data-auth-logout type="button" aria-label="Logout" title="Logout" hidden={!isLoggedIn}>
             <Icon icon="sign-out" size="1.15em" />
           </button>
+          <div class="nav-user-menu" data-user-menu hidden>
+            <a href="/run" data-i18n="nav.myRuns">My 3D running maps</a>
+            <a href="/account-settings" data-i18n="nav.accountSettings">Account settings</a>
+            <button type="button" data-user-menu-logout data-i18n="nav.logout">Logout</button>
+          </div>
           <div class="nav-auth-popover">
             <a data-google-login data-astro-reload href={`/login?provider=google&redirect=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`}><span class="nav-google-mark" aria-hidden="true">G</span><span class="nav-google-label">使用 Google 登入</span></a>
           </div>
@@ -243,6 +249,9 @@ const pageLabel = textLinks.find((link) => link.i18nKey === pageKey)?.label ?? (
   import i18nData from "../storages/i18n.json";
   import { langToggleState } from "../scripts/lang/toggle";
   import { applySocialToggleLabel } from "../scripts/navigation/socialDropdown";
+  import { initUserMenu } from "../scripts/navigation/userMenu";
+
+  initUserMenu();
 
   let _langCleanup: (() => void) | null = null;
 

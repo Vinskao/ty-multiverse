@@ -1,0 +1,13 @@
+{
+  "name": "3D 跑步地圖 | TY Multiverse",
+  "short_name": "3D 跑步",
+  "start_url": "/run",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#131b2c",
+  "theme_color": "#131b2c",
+  "icons": [
+    { "src": "/icons/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/app-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

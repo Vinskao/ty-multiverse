@@ -6,19 +6,32 @@ import RunFlyover from './RunFlyover.astro';
   <h3 id="health-record-title">創辦人活力指數</h3>
   <p class="health-status" data-health-status role="status" hidden></p>
   <RunFlyover />
+  <a class="run-invite" href="/run" data-run-invite hidden>
+    <span><b data-invite-title></b><small data-invite-text></small></span>
+    <span class="run-invite-go" data-invite-action></span>
+  </a>
   <div data-health-body></div>
   <p class="health-credit">Powered by Apple Health and WorkOutDoors</p>
 </section>
 
 <script>
   import { initHealthRecord } from '../scripts/home/healthRecord';
+  import { initRunInvite } from '../scripts/home/myRuns';
   initHealthRecord();
-  document.addEventListener('astro:page-load', () => initHealthRecord());
+  initRunInvite();
+  document.addEventListener('astro:page-load', () => { initHealthRecord(); initRunInvite(); });
 </script>
 
 <style is:global>
   .health-record { margin: 1rem 0; width: 100%; min-width: 0; }
   .health-record h3 { font-size: var(--text-lg); margin-bottom: .6rem; }
+  .run-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin: 0 0 1.5rem; padding: 1rem; border: 1px solid var(--gray-700); border-radius: .75rem; color: var(--gray-0); text-decoration: none; }
+  .run-invite[hidden] { display: none; }
+  .run-invite b, .run-invite small { display: block; }
+  .run-invite small { color: var(--gray-300); font-size: .85rem; }
+  .run-invite-go { min-height: 2.75rem; box-sizing: border-box; display: inline-flex; align-items: center; padding: .5rem 1.5rem; border: 1px solid var(--gray-500); border-radius: 999px; font-weight: 600; }
+  .run-invite:hover .run-invite-go { background: color-mix(in srgb, var(--gray-0) 10%, transparent); }
+  .run-invite:focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 3px; }
   .health-tiles { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 .8rem; }  /* the last row stretches: no blank cell */
   .health-tile { flex: 1 1 150px; padding: .7rem .8rem; border: 1px solid var(--gray-700); border-radius: var(--surface-radius-small); }
   .health-running-days {

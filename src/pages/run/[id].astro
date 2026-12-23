@@ -22,7 +22,7 @@ const description = run ? `時間 ${clock(run.seconds)}，平均配速 ${pace(ru
       <p><span>時間</span> {clock(run.seconds)} · <span>平均配速</span> {pace(run)} <span>/公里</span></p>
     </> : <h1>{description}</h1>}
     <RunFlyover only={id} />
-    <p><a href="/#health-record-title">看所有跑步紀錄</a></p>
+    <p><a href="/#health-record-title">看所有跑步紀錄</a> · <a href="/run">建立自己的 3D 跑步地圖</a></p>
   </main>
 </BaseLayout>
 <style>

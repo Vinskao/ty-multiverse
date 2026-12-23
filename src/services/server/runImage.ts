@@ -10,21 +10,25 @@ const maya = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INT
 export const RUN_ID = /^[0-9a-f-]{36}$/i;
 export const RUN_IMAGE = { width: 1200, height: 630 };
 
-async function read(path: string): Promise<unknown> {
+async function read(path: string, mayBeMissing = false): Promise<unknown> {
   const response = await fetch(`${tymb()}/health-data/${path}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+  if (mayBeMissing && response.status === 404) return null;
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return (await response.json()).data;
 }
 
-/** null when the run does not exist or is private; throws when the backend is down. */
-export async function findRun(id: string): Promise<RouteSummary | null> {
+/** null when the run does not exist or is private; throws when the backend is down. `member`: shared by somebody other than the founder. */
+export async function findRun(id: string): Promise<(RouteSummary & { member?: boolean }) | null> {
   if (!RUN_ID.test(id)) return null;
   const runs = await read('routes') as RouteSummary[];
-  return runs.find(run => run.id === id) ?? null;
+  const known = runs.find(run => run.id === id);
+  if (known) return known;
+  const shared = await readRoute(id);
+  return shared && { id: shared.id, day: shared.day, km: shared.km, seconds: shared.seconds, ascentM: shared.ascentM, member: true };
 }
 
 export async function readRoute(id: string): Promise<RunRoute | null> {
-  const route = await read(`routes/${encodeURIComponent(id)}`);
+  const route = await read(`routes/${encodeURIComponent(id)}`, true);
   return validRoute(route) ? route : null;
 }
 
@@ -73,7 +77,9 @@ async function photo(): Promise<Buffer> {
   return Buffer.from(defaultCard.slice(defaultCard.indexOf(',') + 1), 'base64');
 }
 
-export async function runImage(route: RunRoute): Promise<Buffer> {
+/** `member`: the founder's photo does not belong behind another person's run, so the picture is plain. */
+export async function runImage(route: RunRoute, member = false): Promise<Buffer> {
+  if (member) return sharp(Buffer.from(runImageSvg(route, false))).png({ palette: true }).toBuffer();
   const back = await photo();
   const overlay = Buffer.from(runImageSvg(route, true));
   return sharp(back).resize(RUN_IMAGE.width, RUN_IMAGE.height, { fit: 'cover', position: 'attention' }).composite([{ input: overlay }]).png({ palette: true }).toBuffer();
