@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
-import { handOver, pictureView, runPath, storyPhoto, storyState } from '../../src/scripts/home/runShare';
+import { FLIGHT_S, flightAt, flightZoom, handOver, pictureView, runPath, storyPhoto, storyState } from '../../src/scripts/home/runShare';
 import { findRun, runImage, runImageSvg } from '../../src/services/server/runImage';
 
 const id = '46fe8ae8-0177-45f4-b31a-6b516857b0a2';
@@ -72,6 +72,35 @@ it('gives a shared run its own address, title and picture', () => {
   const page = readFileSync('src/pages/run/[id].astro', 'utf8');
   expect(page).toContain('/api/run-image/${id}.png');
   expect(readFileSync('src/components/MainHead.astro', 'utf8')).toContain('og:image" content={socialImage}');
+});
+
+// 2026-12-23: the shared video is the 3D flight itself, not a flat line on a picture.
+it('films the whole route, the flight along it, and the whole route again', () => {
+  expect(flightAt(0)).toEqual({ progress: 0, near: 0 });
+  expect(flightAt(FLIGHT_S / 2).near).toBe(1);
+  expect(flightAt(FLIGHT_S / 2).progress).toBeGreaterThan(0.4);
+  expect(flightAt(FLIGHT_S)).toEqual({ progress: 1, near: 0 });
+  let before = { progress: 0, near: 0 };
+  for (let s = 0; s <= FLIGHT_S; s += 1 / 30) {
+    const now = flightAt(s);
+    expect(now.progress).toBeGreaterThanOrEqual(before.progress);
+    expect(Math.abs(now.near - before.near)).toBeLessThan(0.06);   // the camera never jumps
+    if (now.progress > 0 && now.progress < 1) expect(now.near).toBe(1);   // the numbers only run while the camera follows
+    before = now;
+  }
+});
+
+it('flies further from the ground on a longer run, so the ground does not rush past', () => {
+  expect(flightZoom(2000)).toBeLessThanOrEqual(15.6);
+  expect(flightZoom(42195)).toBeLessThan(flightZoom(6000));
+  expect(flightZoom(100000)).toBeGreaterThanOrEqual(12.5);
+});
+
+it('makes the 3D video by default and keeps the picture as a choice for every visitor', () => {
+  const panel = readFileSync('src/scripts/home/runFlyoverPanel.ts', 'utf8');
+  expect(panel).toMatch(/let look: 'map' \| 'photo' = 'map'/);
+  expect(panel).toContain("import('./runFilm')");
+  expect(readFileSync('src/scripts/home/runFilm.ts', 'utf8')).toContain('影像：內政部國土測繪中心');
 });
 
 it('hands the finished video over: the phone sheet, or a download plus the upload page of that network', () => {

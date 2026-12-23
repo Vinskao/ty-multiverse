@@ -4,8 +4,8 @@ import { insideTaiwan, routeLines, type LngLat, type RunRoute } from './runFlyov
 import { pictureView, storyState } from './runShare';
 
 /** Story format; every network accepts it. */
-const WIDTH = 1080;
-const HEIGHT = 1920;
+export const WIDTH = 1080;
+export const HEIGHT = 1920;
 const INTRO_S = 0.6;
 const RUN_S = 8;
 const OUTRO_S = 2.4;
@@ -32,6 +32,52 @@ const clock = (seconds: number) => {
   return s >= 3600 ? `${Math.floor(s / 3600)}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
 };
 
+const font = (size: number, weight = 700) => `${weight} ${size}px -apple-system, "Noto Sans TC", "PingFang TC", system-ui, sans-serif`;
+
+/** Darkens the top and bottom so the white numbers stay readable on any picture. */
+export function drawShade(ctx: CanvasRenderingContext2D) {
+  for (const [from, to, y, height] of [['rgba(0,0,0,.72)', 'rgba(0,0,0,0)', 0, 760], ['rgba(0,0,0,0)', 'rgba(0,0,0,.72)', HEIGHT - 520, 520]] as const) {
+    const shade = ctx.createLinearGradient(0, y, 0, y + height);
+    shade.addColorStop(0, from);
+    shade.addColorStop(1, to);
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, y, WIDTH, height);
+  }
+}
+
+export function drawRunner(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#7ddb3c';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+}
+
+export function drawNumbers(ctx: CanvasRenderingContext2D, route: RunRoute, state: ReturnType<typeof storyState>, zh: boolean, credit: string) {
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'left';
+  ctx.font = font(230, 800);
+  const km = formatNumber(state.km, 'decimal', { digits: 2 });
+  ctx.fillText(km, 80, 400);
+  const after = 80 + ctx.measureText(km).width + 26;
+  ctx.font = font(64);
+  ctx.fillText(zh ? '公里' : 'km', after, 400);
+  [[zh ? '時間' : 'Time', clock(state.seconds)], [zh ? '配速' : 'Pace', state.pace && Number.isFinite(state.pace) ? `${formatSplitPace(state.pace)} ${zh ? '/公里' : '/km'}` : '—']]
+    .forEach(([name, value], i) => {
+      ctx.font = font(38, 500);
+      ctx.fillText(name, 80 + i * 400, 500);
+      ctx.font = font(74);
+      ctx.fillText(value, 80 + i * 400, 580);
+    });
+  ctx.font = font(46);
+  ctx.fillText(route.day, 80, HEIGHT - 170);
+  ctx.font = font(38, 500);
+  ctx.fillText('tymultiverse.cc', 80, HEIGHT - 110);
+  if (credit) { ctx.font = font(24, 400); ctx.fillText(credit, 80, HEIGHT - 60, WIDTH - 160); }
+}
+
 /** Draws the parts that never change once: the owner's photo, or the aerial photo of the place, or a plain colour. */
 async function background(route: RunRoute, photo: HTMLImageElement | null, view: ReturnType<typeof pictureView>) {
   const canvas = document.createElement('canvas');
@@ -51,18 +97,12 @@ async function background(route: RunRoute, photo: HTMLImageElement | null, view:
     ctx.fillStyle = 'rgba(8,14,26,.38)';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
   }
-  for (const [from, to, y, height] of [['rgba(0,0,0,.72)', 'rgba(0,0,0,0)', 0, 760], ['rgba(0,0,0,0)', 'rgba(0,0,0,.72)', HEIGHT - 520, 520]] as const) {
-    const shade = ctx.createLinearGradient(0, y, 0, y + height);
-    shade.addColorStop(0, from);
-    shade.addColorStop(1, to);
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, y, WIDTH, height);
-  }
+  drawShade(ctx);
   return { canvas, credit };
 }
 
 /** Records the run as a short vertical video in this browser: nothing is uploaded. */
-export async function recordRunVideo(route: RunRoute, photoUrl: string | null, zh: boolean, onProgress: (share: number) => void): Promise<File> {
+export async function recordRunVideo(route: RunRoute, photoUrl: string | null, zh: boolean, onProgress: (share: number) => void, signal?: AbortSignal): Promise<File> {
   const type = videoType();
   if (!type) throw new Error('Video recording is not supported');
   const photo = photoUrl ? await image(photoUrl) : null;
@@ -73,7 +113,6 @@ export async function recordRunVideo(route: RunRoute, photoUrl: string | null, z
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const ctx = canvas.getContext('2d', { alpha: false })!;
-  const font = (size: number, weight = 700) => `${weight} ${size}px -apple-system, "Noto Sans TC", "PingFang TC", system-ui, sans-serif`;
   const line = (points: LngLat[][], colour: string, width: number) => {
     ctx.beginPath();
     for (const part of points) part.forEach((p, i) => { const [x, y] = view.project(p); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
@@ -83,6 +122,7 @@ export async function recordRunVideo(route: RunRoute, photoUrl: string | null, z
     ctx.stroke();
   };
   const whole = routeLines(route.segments);
+  const total = storyState(route, 1);
   const draw = (second: number) => {
     const progress = Math.min(1, Math.max(0, (second - INTRO_S) / RUN_S));
     const state = storyState(route, progress);
@@ -92,33 +132,8 @@ export async function recordRunVideo(route: RunRoute, photoUrl: string | null, z
     line(whole, 'rgba(255,255,255,.65)', thick - 3);
     line(state.lines, '#fc5200', thick);
     const [x, y] = view.project(state.now.position);
-    ctx.beginPath();
-    ctx.arc(x, y, thick * 1.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#7ddb3c';
-    ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#fff';
-    ctx.stroke();
-    ctx.fillStyle = '#fff';
-    ctx.textAlign = 'left';
-    ctx.font = font(230, 800);
-    const km = formatNumber(state.km, 'decimal', { digits: 2 });
-    ctx.fillText(km, 80, 400);
-    const after = 80 + ctx.measureText(km).width + 26;
-    ctx.font = font(64);
-    ctx.fillText(zh ? '公里' : 'km', after, 400);
-    [[zh ? '時間' : 'Time', clock(state.seconds)], [zh ? '配速' : 'Pace', state.pace && Number.isFinite(state.pace) ? `${formatSplitPace(state.pace)} ${zh ? '/公里' : '/km'}` : '—']]
-      .forEach(([name, value], i) => {
-        ctx.font = font(38, 500);
-        ctx.fillText(name, 80 + i * 400, 500);
-        ctx.font = font(74);
-        ctx.fillText(value, 80 + i * 400, 580);
-      });
-    ctx.font = font(46);
-    ctx.fillText(route.day, 80, HEIGHT - 170);
-    ctx.font = font(38, 500);
-    ctx.fillText('tymultiverse.cc', 80, HEIGHT - 110);
-    if (credit) { ctx.font = font(24, 400); ctx.fillText(credit, 80, HEIGHT - 60); }
+    drawRunner(ctx, x, y, thick * 1.5);
+    drawNumbers(ctx, route, progress > 0 ? state : total, zh, credit);   // the first frame is the cover: show the result
   };
   draw(0);
   const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 7_000_000 });
@@ -135,12 +150,13 @@ export async function recordRunVideo(route: RunRoute, photoUrl: string | null, z
       last = now;
       draw(second);
       onProgress(Math.min(1, second / TOTAL_S));
-      if (second < TOTAL_S) requestAnimationFrame(step); else resolve();
+      if (second < TOTAL_S && !signal?.aborted) requestAnimationFrame(step); else resolve();
     };
     requestAnimationFrame(step);
   });
   recorder.stop();
   await stopped;
+  signal?.throwIfAborted();
   const mime = type.split(';')[0];
   return new File(parts, `run-${route.day}.${mime.endsWith('mp4') ? 'mp4' : 'webm'}`, { type: mime });
 }

@@ -122,7 +122,7 @@ describe('running cards', () => {
     const map = vi.fn(async (_: unknown, __: unknown, ___: unknown, light: boolean) => {
       lights.push(light);
       if (lights.length < 3) throw new Error('slow network');
-      return { show: vi.fn(), overview: vi.fn(), destroy: vi.fn(), settle: async () => {} };
+      return { show: vi.fn(), overview: vi.fn(), destroy: vi.fn() };
     });
     setup([two[0]], { map: map as any, retryMs: [60, 60, 60] });
     await vi.waitFor(() => expect(document.querySelector('.rf-flat')).not.toBeNull());
@@ -183,6 +183,28 @@ describe('running cards', () => {
   it('keeps the recorder in the page code, so a tab opened before an update can still make a video', () => {
     expect(readFileSync('src/scripts/home/runFlyoverPanel.ts', 'utf8')).not.toContain("import('./runVideo')");
   });
+  it('starts with the 3D map; a visitor can use a photo of their own, which is never uploaded', async () => {
+    vi.stubGlobal('navigator', {});
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => { calls.push(`${init?.method ?? 'GET'} ${url}`); return { ok: false }; }));
+    setup(two);
+    const menu = await openShare();
+    const looks = [...menu.querySelectorAll<HTMLButtonElement>('.rf-look')];
+    expect(looks.map(b => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([['立體地圖', 'true'], ['照片', 'false']]);
+    const row = menu.querySelector('.rf-photo') as HTMLElement;
+    expect(row.hidden).toBe(true);
+    looks[1].click();
+    expect(row.hidden).toBe(false);
+    expect(row.textContent).toContain('不會上傳');
+    const url = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mine');
+    const picker = menu.querySelector('input[type=file]') as HTMLInputElement;
+    Object.defineProperty(picker, 'files', { value: [new File(['x'], 'me.jpg', { type: 'image/jpeg' })] });
+    picker.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(row.querySelector('img')!.getAttribute('src')).toBe('blob:mine'));
+    expect(calls.filter(call => call.startsWith('PUT'))).toEqual([]);
+    url.mockRestore();
+    vi.unstubAllGlobals();
+  });
   it('tells the owner what the background photo is for and shows the current one', async () => {
     vi.stubGlobal('navigator', {});
     vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: url.includes('auth-status') })));
@@ -190,12 +212,11 @@ describe('running cards', () => {
     await vi.waitFor(() => expect(document.querySelectorAll('.rf-share')).toHaveLength(2));
     vi.stubGlobal('localStorage', { getItem: (key: string) => (key === 'token' ? 't' : null), setItem: () => {}, removeItem: () => {} });
     (document.querySelector('.rf-share') as HTMLButtonElement).click();
-    await vi.waitFor(() => expect((document.querySelector('.rf-photo') as HTMLElement).hidden).toBe(false));
+    (document.querySelector('[data-look=photo]') as HTMLButtonElement).click();
     const row = document.querySelector('.rf-photo')!;
-    expect(row.textContent).toContain('影片和連結預覽的背景照片');
-    expect(row.textContent).toContain('只有你看得到');
-    expect(row.querySelector('button')!.textContent).toBe('換成別張照片');
-    expect(row.querySelector('img')!.getAttribute('src')).toBe('/assets/run-photo-story.jpg');   // nothing uploaded yet
+    await vi.waitFor(() => expect(row.textContent).toContain('連結預覽圖也會一起換'));
+    expect(row.querySelector('button')!.textContent).toBe('選自己的照片');
+    await vi.waitFor(() => expect(row.querySelector('img')!.getAttribute('src')).toBe('/assets/run-photo-story.jpg'));   // nothing uploaded yet
     vi.unstubAllGlobals();
   });
   it('still copies the address of the 3D route', async () => {

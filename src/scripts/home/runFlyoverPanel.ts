@@ -61,7 +61,6 @@ function flatMap(container: HTMLElement, route: RunRoute): FlyoverMap {
       dot.setAttribute('cy', String(y));
     },
     overview() {},
-    settle: async () => {},
     destroy() { container.replaceChildren(); },
   };
 }
@@ -74,7 +73,7 @@ const token = () => { try { return localStorage.getItem('token') || localStorage
 const REPLAY_MS = 45000;
 const OVERVIEW_MS = 1400;
 
-/** The video of a run, made in this browser as soon as the menu opens (runVideo.ts), and the owner's background photo. */
+/** The video of a run, made in this browser as soon as the menu opens: the 3D flight (runFilm.ts), or a photo with the route drawn on it (runVideo.ts). */
 function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: string, en: string) => string, pauseMap: () => void) {
   const button = (className = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = className; return b; };
   const icons = NETWORKS.map(network => {
@@ -110,6 +109,23 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   let owner = false;
   let asked = false;
   let stamp = 0;
+  let look: 'map' | 'photo' = 'map';
+  /** A visitor's own picture: used for this video only and never uploaded. */
+  let ownPhoto = '';
+  /** The 3D flight could not be filmed here, so the route is on the flat aerial photo. */
+  let flat = false;
+  let work: AbortController | null = null;
+  const looks = (['map', 'photo'] as const).map(kind => {
+    const b = button('rf-look');
+    b.dataset.look = kind;
+    b.addEventListener('click', () => {
+      if (look === kind && state !== 'failed') return;
+      look = kind;
+      if (kind === 'photo') void showPhoto();
+      void record();
+    });
+    return b;
+  });
   const relabel = () => {
     const busy = state === 'making' || state === 'uploading';
     const name = NETWORKS.find(network => network.id === target)?.name;
@@ -121,20 +137,28 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       b.setAttribute('aria-pressed', String(NETWORKS[i].id === target));
       b.disabled = state === 'unsupported';
     });
+    looks.forEach(b => {
+      b.textContent = b.dataset.look === 'map' ? t('立體地圖', '3D map') : t('照片', 'Photo');
+      b.setAttribute('aria-pressed', String(b.dataset.look === look));
+      b.disabled = state === 'uploading' || state === 'unsupported';
+    });
     make.textContent = t('重做影片', 'Make it again');
     make.hidden = state !== 'failed';
     send.textContent = plan?.way === 'sheet' ? t(`分享到 ${name}`, `Share to ${name}`) : plan?.open ? t(`下載影片並開啟 ${name}`, `Download and open ${name}`) : t('下載影片', 'Download video');
     save.textContent = t('下載影片', 'Download video');
-    photo.textContent = t('換成別張照片', 'Use another photo');
-    about.textContent = t('影片和連結預覽的背景照片（左邊是目前這張，只有你看得到這一列）', 'Background photo of the video and the link preview (the current one is on the left; only you see this row)');
-    photo.disabled = busy;
-    photoRow.hidden = !owner;
+    photo.textContent = t('選自己的照片', 'Choose my photo');
+    about.textContent = owner ? t('目前的背景照片。換掉後，連結預覽圖也會一起換。', 'The current background photo. A new one also changes the link preview.')
+      : t('目前的背景照片。你選的照片只用在這支影片，不會上傳。', 'The current background photo. Your picture is only used in this video and is not uploaded.');
+    photo.disabled = state === 'uploading';
+    photoRow.hidden = look !== 'photo';
     send.hidden = !plan;
     save.hidden = !file || (plan?.way === 'download' && !plan.open);
     note.setAttribute('aria-busy', String(busy));
     note.textContent = { idle: t('準備中…', 'Getting ready…'), making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
       ready: sent && plan?.open ? t(`影片已下載。在 ${name} 按「新增影片」，選剛下載的檔案就會播放。`, `The video is saved. On ${name}, add a video and choose the file you just downloaded.`)
-        : target ? t('影片做好了，按下面的按鈕發出去。', 'The video is ready. Use the button below to post it.') : t('影片做好了，選一個要發的地方。', 'The video is ready. Choose where to post it.'),
+        : target ? t('影片做好了，按下面的按鈕發出去。', 'The video is ready. Use the button below to post it.')
+        : flat ? t('這個瀏覽器錄不了立體地圖，這支先用空拍圖。選一個要發的地方。', 'This browser could not film the 3D map, so this video uses the aerial photo. Choose where to post it.')
+        : t('影片做好了，選一個要發的地方。', 'The video is ready. Choose where to post it.'),
       failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
       unsupported: t('這個瀏覽器不能錄製影片，請改用新版 Safari 或 Chrome。', 'This browser cannot record video. Please use a recent Safari or Chrome.'),
       uploading: t('照片上傳中…', 'Uploading the photo…'), 'photo-failed': t('照片沒有上傳成功，請重新登入後再試。', 'The photo was not uploaded. Please sign in again and retry.') }[state];
@@ -165,40 +189,57 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   };
   const showPhoto = async () => {
     const found = await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
-    thumb.src = storyPhoto(found, stamp);
+    thumb.src = ownPhoto || storyPhoto(found, stamp);
   };
   const askOwner = async () => {
     if (asked || !token()) return;
     asked = true;
     const answer = await fetch('/api/market/auth-status', { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' }).catch(() => null);
     owner = Boolean(answer?.ok);
-    if (owner) await showPhoto();
     relabel();
   };
   const record = async () => {
     const shown = route();
-    if (!shown || state === 'making') return;
+    if (!shown) return;
+    work?.abort();   // another look was chosen while a video was being made
+    const mine = work = new AbortController();
     state = 'making';
+    flat = false;
     share = 0;
     sent = false;
+    file = null;
+    if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); preview = null; }
     pauseMap();   // recording and a flying 3D map at once starve each other on a phone
     relabel();
     try {
-      if (!videoType()) { state = 'unsupported'; return; }
       const zh = t('zh', 'en') === 'zh';
-      const found = await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
-      file = await recordRunVideo(shown, storyPhoto(found, stamp), zh, now => {
-        if (Math.round(now * 100) !== Math.round(share * 100)) { share = now; relabel(); }
-      });
-      if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); }
+      const progress = (now: number) => {
+        if (!mine.signal.aborted && Math.round(now * 100) !== Math.round(share * 100)) { share = now; relabel(); }
+      };
+      let made: File | null = null;
+      if (look === 'map') {
+        try { made = await (await import('./runFilm')).filmRun(shown, zh, progress, mine.signal); } catch (error) {
+          mine.signal.throwIfAborted();
+          console.warn('3D film failed', error);
+          flat = true;
+        }
+      }
+      if (!made) {
+        if (!videoType()) { state = 'unsupported'; return; }
+        const found = look === 'photo' && !ownPhoto && await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
+        made = await recordRunVideo(shown, look === 'photo' ? ownPhoto || storyPhoto(found, stamp) : null, zh, progress, mine.signal);
+      }
+      mine.signal.throwIfAborted();
+      file = made;
       preview = document.createElement('video');
       Object.assign(preview, { src: URL.createObjectURL(file), muted: true, loop: true, playsInline: true, autoplay: true, controls: true });
       box.prepend(preview);
       state = 'ready';
     } catch (error) {
+      if (mine.signal.aborted) return;
       console.warn('Run video failed', error);
       state = 'failed';
-    } finally { relabel(); }
+    } finally { if (!mine.signal.aborted) relabel(); }
   };
   make.addEventListener('click', () => { void record(); });
   send.addEventListener('click', deliver);
@@ -208,6 +249,14 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     const chosen = picker.files?.[0];
     picker.value = '';
     if (!chosen) return;
+    if (!owner) {
+      if (ownPhoto) URL.revokeObjectURL(ownPhoto);
+      ownPhoto = URL.createObjectURL(chosen);
+      thumb.src = ownPhoto;
+      await record();
+      return;
+    }
+    work?.abort();
     state = 'uploading';
     relabel();
     try {
@@ -226,7 +275,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   photoRow.append(thumb, about, photo);
   const side = document.createElement('div');
   side.className = 'rf-story-side';
-  side.append(note, send, save, make);
+  side.append(...looks, note, send, save, make);
   box.append(side, photoRow, picker);
   /** Called whenever the open menu is drawn: the first time the route is there, the video starts by itself. */
   return { icons, box, show: () => { relabel(); void askOwner(); if (state === 'idle' && !file) void record(); } };

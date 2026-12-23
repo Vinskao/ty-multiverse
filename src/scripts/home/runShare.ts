@@ -56,6 +56,24 @@ export function storyState(route: RunRoute, progress: number) {
   return { now, lines: routeLines(route.segments, now), km, seconds, pace: km >= 0.1 && seconds > 0 ? seconds / km : null };
 }
 
+/** The 3D video: the whole route, down to the runner, along the route, and back up to the whole route. */
+const FLIGHT = { look: 1, dive: 1.4, run: 14, rise: 1.4, end: 2.2 };
+export const FLIGHT_S = Object.values(FLIGHT).reduce((sum, s) => sum + s, 0);
+const smooth = (x: number) => { const v = Math.min(1, Math.max(0, x)); return v * v * (3 - 2 * v); };
+
+/** progress: share of the run; near: 0 sees the whole route, 1 follows the runner. */
+export function flightAt(second: number): { progress: number; near: number } {
+  const start = FLIGHT.look + FLIGHT.dive;
+  const stop = start + FLIGHT.run;
+  return {
+    progress: Math.min(1, Math.max(0, (second - start) / FLIGHT.run)),
+    near: second < stop ? smooth((second - FLIGHT.look) / FLIGHT.dive) : 1 - smooth((second - stop) / FLIGHT.rise),
+  };
+}
+
+/** The page replay follows at zoom 15.6 for 45 s; the shorter video looks from higher up instead of rushing. */
+export const flightZoom = (metres: number) => Math.min(15.6, Math.max(12.5, 15.9 - Math.log2(Math.max(1, metres / FLIGHT.run / 133))));
+
 /** Networks that take the video, with the page a computer can upload it on (LINE has none). */
 export const NETWORKS = [
   { id: 'facebook', name: 'Facebook', upload: 'https://www.facebook.com/reels/create' },

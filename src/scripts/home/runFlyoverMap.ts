@@ -10,6 +10,8 @@ const OPEN_MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 // The worker is a separate download; on a slow line 20 s was not enough and visitors got the flat drawing (2026-12-23).
 const LOAD_TIMEOUT_MS = 45000;
 
+export const runMapStyle = (segments: RouteSegment[], zh: boolean) => (insideTaiwan(segments) ? taiwanStyle(zh) : OPEN_MAP_STYLE);
+
 const taiwanStyle = (zh: boolean): StyleSpecification => ({
   version: 8,
   glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
@@ -31,14 +33,25 @@ const taiwanStyle = (zh: boolean): StyleSpecification => ({
   ],
 });
 
-const lineData = (lines: LngLat[][]) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'MultiLineString' as const, coordinates: lines } });
+export const lineData = (lines: LngLat[][]) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'MultiLineString' as const, coordinates: lines } });
+
+/** Hills, sky and the two route lines; the page and the video (runFilm.ts) show the same scene. */
+export function dressMap(map: MapLibreMap, segments: RouteSegment[], width = 1) {
+  // Zoom 11 (about 70 m per pixel) keeps the hills; finer tiles include buildings, whose bumps hide parts of the route.
+  map.addSource('elevation', { type: 'raster-dem', tiles: [ELEVATION], encoding: 'terrarium', tileSize: 256, maxzoom: 11,
+    attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>' });
+  map.setTerrain({ source: 'elevation', exaggeration: 1.2 });
+  map.setSky({ 'sky-color': '#26406e', 'horizon-color': '#a9c4e4', 'fog-color': '#c5d5e8', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.85 });
+  map.addSource('route', { type: 'geojson', data: lineData(routeLines(segments)) });
+  map.addSource('done', { type: 'geojson', data: lineData([]) });
+  const round = { 'line-cap': 'round' as const, 'line-join': 'round' as const };
+  map.addLayer({ id: 'route', type: 'line', source: 'route', layout: round, paint: { 'line-color': '#ffffff', 'line-width': 4 * width, 'line-opacity': 0.55 } });
+  map.addLayer({ id: 'done', type: 'line', source: 'done', layout: round, paint: { 'line-color': '#fc5200', 'line-width': 5 * width } });
+}
 
 export type FlyoverMap = {
   /** follow: the next frame of a replay (the camera turns gently); otherwise a jump. */
   show: (moment: Moment, follow: boolean, turn?: number) => void;
-  /** Resolves once the tiles for the current view are drawn (the video recorder waits for it before each frame). */
-  settle: () => Promise<void>;
-  /** Show the whole route immediately. */
   /** The whole route; animate = false jumps there at once (the first view of a card). */
   overview: (animate?: boolean) => void;
   destroy: () => void;
@@ -49,7 +62,7 @@ export function createFlyoverMap(container: HTMLElement, segments: RouteSegment[
   setWorkerUrl(workerUrl);
   const bounds = routeBounds(segments);
   const map = new MapLibreMap({
-    container, style: insideTaiwan(segments) ? taiwanStyle(zh) : OPEN_MAP_STYLE,
+    container, style: runMapStyle(segments, zh),
     bounds, fitBoundsOptions: { padding: 50 }, maxPitch: 75, pixelRatio: light ? 1 : Math.min(window.devicePixelRatio || 1, 2),
     attributionControl: { compact: true }, cooperativeGestures: true,
     locale: zh ? {
@@ -63,16 +76,7 @@ export function createFlyoverMap(container: HTMLElement, segments: RouteSegment[
     // The style is ready before the tiles, so one slow tile server cannot block the replay.
     map.once('style.load', () => {
       clearTimeout(timer);
-      // Zoom 11 (about 70 m per pixel) keeps the hills; finer tiles include buildings, whose bumps hide parts of the route.
-      map.addSource('elevation', { type: 'raster-dem', tiles: [ELEVATION], encoding: 'terrarium', tileSize: 256, maxzoom: 11,
-        attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>' });
-      map.setTerrain({ source: 'elevation', exaggeration: 1.2 });
-      map.setSky({ 'sky-color': '#26406e', 'horizon-color': '#a9c4e4', 'fog-color': '#c5d5e8', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.85 });
-      map.addSource('route', { type: 'geojson', data: lineData(routeLines(segments)) });
-      map.addSource('done', { type: 'geojson', data: lineData([]) });
-      const round = { 'line-cap': 'round' as const, 'line-join': 'round' as const };
-      map.addLayer({ id: 'route', type: 'line', source: 'route', layout: round, paint: { 'line-color': '#ffffff', 'line-width': 4, 'line-opacity': 0.55 } });
-      map.addLayer({ id: 'done', type: 'line', source: 'done', layout: round, paint: { 'line-color': '#fc5200', 'line-width': 5 } });
+      dressMap(map, segments);
       const dot = document.createElement('span');
       dot.className = 'rf-dot';
       const runner = new Marker({ element: dot }).setLngLat([segments[0].lon[0], segments[0].lat[0]]).addTo(map);
@@ -90,7 +94,6 @@ export function createFlyoverMap(container: HTMLElement, segments: RouteSegment[
           map.jumpTo({ center: moment.position, bearing, pitch: 62, zoom: 15.6 });
         },
         overview(animate = true) { map.fitBounds(bounds, { padding: 60, pitch: 50, bearing: 0, duration: animate ? 2500 : 0 }); },
-        settle: () => new Promise<void>(done => { map.once('idle', () => done()); map.triggerRepaint(); }),
         destroy() { map.remove(); },
       });
     });
