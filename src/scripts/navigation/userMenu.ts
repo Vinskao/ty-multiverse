@@ -3,7 +3,7 @@ export function initUserMenu(doc: Document = document): void {
   const root = doc.documentElement;
   if (root.dataset.userMenuBound) return;
   root.dataset.userMenuBound = 'true';
-  const parts = () => [...doc.querySelectorAll<HTMLElement>('.nav-auth')].map(box => ({ box, button: box.querySelector<HTMLElement>('[data-auth-user-name]'), menu: box.querySelector<HTMLElement>('[data-user-menu]') }));
+  const parts = () => [...doc.querySelectorAll<HTMLElement>('.nav-auth')].map(box => ({ box, button: box.querySelector<HTMLElement>('[data-auth-user-name]'), menu: box.parentElement?.querySelector<HTMLElement>('[data-user-menu]') ?? null }));
   const set = (button: HTMLElement | null, menu: HTMLElement | null, open: boolean) => {
     if (menu) menu.hidden = !open;
     button?.setAttribute('aria-expanded', String(open));
@@ -11,7 +11,7 @@ export function initUserMenu(doc: Document = document): void {
   doc.addEventListener('click', event => {
     const target = event.target as Element;
     for (const { box, button, menu } of parts()) {
-      if (target.closest('[data-user-menu-logout]') && box.contains(target)) box.querySelector<HTMLElement>('[data-auth-logout]')?.click();
+      if (target.closest('[data-user-menu-logout]') && menu?.contains(target)) box.querySelector<HTMLElement>('[data-auth-logout]')?.click();
       set(button, menu, Boolean(button?.contains(target)) && Boolean(menu?.hidden));
     }
   });

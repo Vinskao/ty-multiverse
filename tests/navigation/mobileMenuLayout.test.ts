@@ -16,6 +16,15 @@ describe('mobile navigation layout', () => {
     expect(navCss).toMatch(/\.nav-auth\[data-auth-logged-in="true"\]\s*\{[^}]*flex:\s*1 1 0;[^}]*flex-wrap:\s*nowrap;[^}]*min-width:\s*5\.5rem/);
   });
 
+  it('opens the social, account and settings menus as a row of the drawer, never over its links', () => {
+    const phone = navCss.slice(navCss.indexOf('@media (max-width: 63.99em)'), navCss.indexOf('@media (max-width: 30em)'));
+    for (const menu of ['.social-popover', '.nav-user-menu', '.menu-footer .cookie-settings-menu']) {
+      const rule = phone.match(new RegExp(`${menu.replaceAll('.', '\\.')}\\s*\\{([^}]*)\\}`))![1];
+      expect(rule).toContain('position: static');
+      expect(rule).toContain('flex: 1 0 100%');
+    }
+  });
+
   it('uses two columns for mobile links without a large empty footer', () => {
     const mobile = navCss.split('/* 手機版 RWD 樣式 */')[1].split('/* 小螢幕手機版 RWD 樣式 */')[0];
     expect(mobile).toMatch(/\.nav-items\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);

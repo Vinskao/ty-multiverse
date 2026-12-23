@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { initUserMenu } from '../../src/scripts/navigation/userMenu';
 
 beforeEach(() => {
-  document.body.innerHTML = '<div class="nav-auth"><button data-auth-user-name aria-expanded="false">Ada</button><button data-auth-logout></button><div data-user-menu hidden><a href="#x">map</a><button data-user-menu-logout>out</button></div></div><p>page</p>';
+  document.body.innerHTML = '<div class="nav-auth"><button data-auth-user-name aria-expanded="false">Ada</button><button data-auth-logout></button></div><div data-user-menu hidden><a href="#x">map</a><button data-user-menu-logout>out</button></div><p>page</p>';
   initUserMenu();
   initUserMenu();   // bound once although every page calls it
 });
