@@ -896,15 +896,6 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
         </div>
       </section>
 
-      <details class="personality-overview">
-        <summary>{lang === "zh" ? "人格特質與職涯概覽" : "Personality & Career Overview"}</summary>
-        <div class="content personality-content">
-          {aboutData.personality[lang].split("\n\n").map((para) => (
-            <p set:html={para.replace(/\n/g, "<br>")} />
-          ))}
-        </div>
-      </details>
-
       <section class="founder-resume-tools" id="about-resume-preview" aria-label={lang === "zh" ? "履歷與專案簡介" : "Resume and project briefing"}>
         <ResumePreview lang={lang} />
       </section>

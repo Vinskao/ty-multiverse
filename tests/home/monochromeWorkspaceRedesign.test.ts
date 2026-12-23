@@ -34,7 +34,7 @@ describe('monochrome investor workspace redesign', () => {
   it('introduces a team parent and founder profile while keeping downloadable resume tools', () => {
     expect(about).toContain('class="team-section"');
     expect(about).toContain('class="team-member"');
-    expect(about).toContain('Personality & Career Overview');
+    expect(about).not.toContain('personality-overview');  // removed at the owner's request, 2026-12-23
     expect(about).toContain('<ResumePreview lang={lang} />');
     expect(about).not.toContain('<ContactCTA />');
     expect(about).toContain('class="founder-overview"');

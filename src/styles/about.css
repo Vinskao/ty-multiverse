@@ -366,24 +366,10 @@ color: var(--gray-800);
   line-height: 1;
 }
 
-/* Personality & Expertise sections */
-.personality-content,
+/* Expertise section */
 .expertise-content {
   overflow: visible;
   overflow-x: unset;
-}
-
-.personality-content p {
-  margin: 0 0 1.4rem 0;
-  padding: 0;
-  line-height: 1.9;
-  font-size: 1.05rem;
-  color: var(--gray-200, #ccc);
-  text-indent: 0;
-}
-
-.personality-content p:last-child {
-  margin-bottom: 0;
 }
 
 .expertise-content p {
@@ -2461,12 +2447,9 @@ section:nth-child(3) {
 .about-mono .team-member-heading h3 { margin:0; color:var(--gray-100); font-size:clamp(1.35rem,2.5vw,2rem); }
 .about-mono .team-member-heading p { margin:0; color:var(--gray-400); font-size:.85rem; }
 .about-mono .founder-overview { display:grid; gap:2.5rem; }
-.about-mono .personality-overview { padding-top:1rem; border-top:1px solid var(--gray-800); }
 .about-mono .career-overview { padding-top:1rem; border-top:1px solid var(--gray-800); }
 .about-mono .career-overview > summary { color:var(--gray-200); font-size:1.25rem; font-weight:700; cursor:pointer; padding:.5rem 0; }
 .about-mono .career-overview[open] > summary { margin-bottom:1rem; }
-.about-mono .personality-overview > summary { color:var(--gray-200); font-weight:650; cursor:pointer; }
-.about-mono .personality-overview[open] > summary { margin-bottom:.8rem; }
 .about-mono .exp-badge { background:color-mix(in srgb,var(--gray-800) 45%,transparent); border-color:var(--gray-700); }
 .about-mono .exp-badge strong { color:var(--gray-100); background:transparent; }
 .about-mono h3::after { background:var(--gray-500); }
