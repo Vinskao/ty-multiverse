@@ -2708,7 +2708,7 @@ function renderMarketReports(reports: MarketReport[]) {
     const claimCount = (group: (typeof reportGroups)[number]) => group.reports.reduce((sum, report) => sum + (report.claims?.length ?? 0), 0);
     const categorized = [...reportGroups].sort((a, b) => Number(claimCount(b) > 0) - Number(claimCount(a) > 0)).map((group) => {
         const claims = group.reports.flatMap((report) => report.claims ?? []);
-        const filing = { title: group.title, claims };
+        const filing = { title: group.title, publisher: group.reports[0]?.publisher, claims };
         return { group, industry: reportIndustryForReport(filing), tagId: reportTagIdForReport(filing) };
     });
     const allCategory = 'all';

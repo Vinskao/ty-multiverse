@@ -78,7 +78,7 @@ export function summarizeReports(reports: readonly MarketReport[], now: Date = n
     const received = group.reports.map(({ received_at }) => Date.parse(received_at ?? '')).filter(Number.isFinite);
     const age = received.length ? now.getTime() - Math.max(...received) : Infinity;
     if (age >= 0 && age <= WEEK_MS) addedLast7Days += 1;
-    const tagId = reportTagIdForReport({ title: group.title, claims: groupClaims });
+    const tagId = reportTagIdForReport({ title: group.title, publisher: group.reports[0]?.publisher, claims: groupClaims });
     if (tagId === 'other') continue;
     const topic = byTopic.get(tagId) ?? {
       tagId, reports: 0, claims: 0, tailwind: 0, neutral: 0, headwind: 0,

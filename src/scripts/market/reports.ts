@@ -82,6 +82,9 @@ const BENCHMARK_ROLE: Record<string, ResearchTagId> = Object.fromEntries([
 ]);
 const BENCHMARK_ANNUAL = /^(.+?) (\d{4}) 年股東(?:會)?年報[|｜]/;
 
+/** Companies known by their own SEC filings (titled "<company> <form>｜<chapter>"), one report per chapter. */
+const FILING_ROLE: Record<string, ResearchTagId> = { 'Anthropic, PBC': 'ai-models' };
+
 export function benchmarkAnnualFiscalYear(report: Pick<MarketReport, 'title'>): number | null {
   const year = BENCHMARK_ANNUAL.exec(report.title)?.[2];
   return year ? Number(year) : null;
@@ -92,15 +95,20 @@ export function reportIsBenchmarkAnnual(report: Pick<MarketReport, 'title'>): bo
   return BENCHMARK_ANNUAL.test(report.title);
 }
 
-export function reportTagIdForReport(report: Pick<MarketReport, 'title' | 'claims'>): ResearchTagId {
+export function reportTagIdForReport(report: Pick<MarketReport, 'title' | 'claims'> & { publisher?: string | null }): ResearchTagId {
   const company = BENCHMARK_ANNUAL.exec(report.title)?.[1];
   if (company) return BENCHMARK_ROLE[company] ?? 'semiconductor';
   // The BIS rule applies across the supply chain, including before claims are indexed.
   if (report.title.trim().toLowerCase() === 'addressing remote access to advanced semiconductors') return 'macro';
-  if (report.claims?.some(({ segment }) => segment === 'macro')) return 'macro';
-  const text = `${report.title} ${(report.claims ?? []).map(({ claim, segment }) => `${segment} ${claim}`).join(' ')}`;
+  // A company's own filing describes that company even where it mentions the economy.
+  const isFiling = report.publisher === 'SEC EDGAR';
+  const filer = isFiling && Object.keys(FILING_ROLE).find((name) => report.title.startsWith(name));
+  if (filer) return FILING_ROLE[filer];
+  if (!isFiling && report.claims?.some(({ segment }) => segment === 'macro')) return 'macro';
+  const claims = (report.claims ?? []).filter(({ segment }) => !isFiling || segment !== 'macro');
+  const text = `${report.title} ${claims.map(({ claim, segment }) => `${segment} ${claim}`).join(' ')}`;
   if (researchTagIdsForText(text).includes('cpo')) return 'cpo';
-  const claimTags = researchTagIdsForSegments((report.claims ?? []).map(({ segment }) => segment));
+  const claimTags = researchTagIdsForSegments(claims.map(({ segment }) => segment));
   return claimTags[0] ?? researchTagIdsForText(text)[0] ?? 'other';
 }
 
@@ -109,7 +117,7 @@ export function reportIndustryCategory(segments: string[]): string {
   return researchTagLabel(researchTagIdForSegments(segments), 'zh');
 }
 
-export function reportIndustryForReport(report: Pick<MarketReport, 'title' | 'claims'>): string {
+export function reportIndustryForReport(report: Parameters<typeof reportTagIdForReport>[0]): string {
   return researchTagLabel(reportTagIdForReport(report), 'zh');
 }
 

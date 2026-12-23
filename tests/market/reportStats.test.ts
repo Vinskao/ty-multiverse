@@ -139,6 +139,13 @@ describe('time-weighted report direction', () => {
     expect(['ap', 'dash', 'iso', 'dart', 'number', 'month13'].map((id) => weights.get(id)!.ageDays)).toEqual([143, 54, 8, 54, null, null]);
   });
 
+  it('counts a company filing under its own topic on the homepage too', () => {
+    const { ranking } = summarizeReports([annual(), report({ id: 's1', title: 'Anthropic, PBC S-1｜募資用途', publisher: 'SEC EDGAR',
+      published_at: '2026-10-26', claims: [claim('macro', 'tailwind'), claim('csp', 'tailwind')] })], NOW);
+    expect(ranking.map(({ tagId }) => tagId)).toContain('ai-models');
+    expect(ranking.map(({ tagId }) => tagId)).not.toContain('macro');
+  });
+
   it('starts at the first annual report with a known date, and still counts annual reports without one', () => {
     const [topic] = summarizeReports([
       annual({ published_at: null, received_at: '2026-11-10T01:00:00Z', claims: [claim('foundry', 'tailwind')] }),

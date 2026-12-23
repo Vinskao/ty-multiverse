@@ -76,6 +76,17 @@ describe('report industry categories', () => {
     expect(filterMarketReports([nist, plain], 'cybersecurity', '')).toEqual([nist]);
   });
 
+  // 2026-12-23: seven parts of Anthropic's S-1 sat under macro because each held at least one macro claim, and made up
+  // about 40% of the macro tailwinds.
+  it('files a company filing under what the company does, not under macro', () => {
+    const filing = (title: string, segments: string[]) => ({ id: title, title, publisher: 'SEC EDGAR',
+      claims: segments.map((segment) => ({ segment, claim: 'Revenue grew', codes: [] })) }) as unknown as MarketReport;
+    expect(reportTagIdForReport(filing('Anthropic, PBC S-1｜管理層討論與分析（5/5）', ['macro']))).toBe('ai-models');
+    expect(reportTagIdForReport(filing('Anthropic, PBC S-1｜管理層討論與分析（2/5）', ['macro', 'macro', 'csp']))).toBe('ai-models');
+    expect(reportTagIdForReport(filing('Example Corp 10-K｜Risk factors', ['macro', 'macro', 'memory']))).toBe('semiconductor');
+    expect(reportTagIdForReport({ ...filing('Rates outlook', ['macro', 'memory']), publisher: 'MacroMicro 財經M平方' })).toBe('macro');
+  });
+
   it('keeps unclassified reports in a catch-all category', () => {
     expect(reportIndustryCategory([])).toBe('其他產業');
     expect(reportIndustryCategory(['macroeconomics'])).toBe('其他產業');
