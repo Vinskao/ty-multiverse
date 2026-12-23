@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { openFirstTile, renderCategoryBoard } from '../../src/scripts/market/categoryBoard';
+import { markOpenTile, openFirstTile, renderCategoryBoard } from '../../src/scripts/market/categoryBoard';
 
 const row = (code: string, up: boolean) => `<button class="market-watch-row ${up ? 'market-holding-up' : 'market-holding-down'}" data-market-code="${code}">
   <span class="market-watch-instrument"><strong>${code}</strong><small>名稱${code}</small></span>
@@ -44,6 +44,15 @@ describe('category board beside the holdings list', () => {
         expect(css).not.toMatch(/:has\(#market-instrument-detail:not\(\[hidden\]\)\) #market-category-board\s*\{\s*display:\s*none/);
         expect(css).toMatch(/\.market-category-board\s*\{[^}]*grid-auto-flow:\s*column[^}]*overflow-x:\s*auto[^}]*position:\s*sticky[^}]*order:\s*-1/);
         expect(css).toMatch(/@media \(max-width: 768px\)\s*\{[^}]*#market-category-board\s*\{\s*display:\s*none/);
+    });
+    it('moves the mark when another item opens, without redrawing the row', () => {
+        renderCategoryBoard(document);
+        const tiles = [...board().querySelectorAll('button')];
+        document.querySelector('[data-market-code="UIFA7"]')!.setAttribute('aria-expanded', 'true');
+        markOpenTile(document);
+        expect(tiles.map((tile) => tile.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+        expect(board().querySelector('button')).toBe(tiles[0]);
+        expect(readFileSync(resolve(process.cwd(), 'src/scripts/index.ts'), 'utf8').match(/markOpenTile\(\)/g)).toHaveLength(3);
     });
     it('opens the first item so the space below is never empty, and a second tap does not close it', () => {
         const clicked: string[] = [];

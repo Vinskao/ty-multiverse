@@ -20,6 +20,12 @@ export function renderCategoryBoard(root: Document = document) {
     }));
 }
 
+/** Marks the tile whose details are open; the row keeps its scroll position. */
+export function markOpenTile(root: Document = document) {
+    const open = root.querySelector<HTMLElement>('#market-auto-list [data-market-code][aria-expanded="true"]')?.dataset.marketCode;
+    root.querySelectorAll<HTMLElement>('#market-category-board .market-board-tile').forEach((tile) => tile.setAttribute('aria-pressed', String(tile.dataset.code === open)));
+}
+
 /** Opens the first item when nothing is open, so the space under the row always shows something. */
 export function openFirstTile(root: Document = document) {
     if (root.querySelector('[data-market-symbol="TXF"][aria-expanded="true"], #market-auto-list [data-market-code][aria-expanded="true"]')) return;

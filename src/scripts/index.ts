@@ -18,7 +18,7 @@ import { TDCC_BUCKETS, tdccBuckets, tdccChangeSeries } from './market/tdcc';
 import { formatNumber, formatWithUnit, formatAxisTick, numberKindFor, publishedDigits, type NumberKind } from './format/numbers';
 import { analysisRating } from './market/analysisRating';
 import { buyOpportunities } from './market/opportunities';
-import { openFirstTile, renderCategoryBoard } from './market/categoryBoard';
+import { markOpenTile, openFirstTile, renderCategoryBoard } from './market/categoryBoard';
 import { isTaiwanInstrument, analysisRecordCode, instrumentMarketLabel } from './market/instrumentIdentity';
 import { companyEventSourceUrl, conferenceOtherScheduleCounts, hasStockNotice, marketEventKey, stockNotices, type StockNotice } from './market/companyEventPresentation';
 import { parseResearchRecord, researchRecordCode, industryDiagrams, industryPeers, groupsForCode, type IndustryGroup } from './market/researchMap';
@@ -149,6 +149,7 @@ function initMarketWatchlist() {
         const expanded = row.getAttribute('aria-expanded') === 'true';
         row.setAttribute('aria-expanded', String(!expanded));
         document.querySelectorAll<HTMLButtonElement>('.market-watch-row--selected').forEach((item) => item.setAttribute('aria-expanded', 'false'));
+        markOpenTile();
         detail.hidden = expanded;
         const placeholder = document.getElementById('market-chart-placeholder');
         if (placeholder) placeholder.hidden = !expanded;
@@ -1560,6 +1561,7 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
             const placeholder = document.getElementById('market-chart-placeholder');
             if (placeholder) placeholder.hidden = expanded;
             if (expanded) { setMarketDetailInstrument(instrument); placeMarketDetail(row); }
+            markOpenTile();
         });
         if (targetId === 'market-auto-list') {
             const identity = researchRecordCode({ ...instrument, underlyingCode: marketUnderlyingCode(instrument) || null });
@@ -1615,7 +1617,7 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
     }
     // Restore the open instrument after the rebuild, without scrolling the page.
     const reopened = openCode ? Array.from(target.querySelectorAll<HTMLElement>('[data-market-code]')).find((row) => row.dataset.marketCode === openCode) : undefined;
-    if (reopened) { reopened.setAttribute('aria-expanded', 'true'); placeMarketDetail(reopened, false); }
+    if (reopened) { reopened.setAttribute('aria-expanded', 'true'); placeMarketDetail(reopened, false); markOpenTile(); }
     if (targetId === 'market-auto-list' && !stockDeepLinkDone) {
         const link = stockDeepLink(window.location.search);
         const row = link ? Array.from(target.querySelectorAll<HTMLElement>('[data-market-code]')).find((item) => item.dataset.marketCode === link.code) : undefined;

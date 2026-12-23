@@ -20,7 +20,7 @@
   // @ts-ignore
   import { loadSelectorAvatar } from '../scripts/qabot/selectorAvatar';
   import { loadForLatestToken } from '../scripts/qabot/latestToken';
-  import topicPrompts from "../storages/topics.json";
+  import { fillSuggestions } from "../scripts/qabot/pageSuggestions";
   import { REMINDER_DELAY_MS, loadGreetingNames, loadGreetings, shouldRemind } from "../scripts/qabot/greetings";
   // @ts-ignore
   import { asksAboutPageByDefault, visiblePageText } from "../scripts/pageContext";
@@ -799,10 +799,7 @@
       document.addEventListener("click", (e) => {
         const target = e.target as HTMLElement;
         if (target?.classList.contains("suggestion-btn")) {
-          const topic = target.getAttribute("data-topic");
-          if (topic) {
-            this.handleTopicSuggestion(topic);
-          }
+          this.handleSuggestion(target);
         }
       });
 
@@ -971,52 +968,11 @@
         const topicSuggestions = document.createElement("div");
         topicSuggestions.className = "topic-suggestions";
 
-        const suggestionsTitle = document.createElement("h4");
-        suggestionsTitle.textContent =
-          this.state.currentLanguage === "chinese"
-            ? "💡 建議主題："
-            : "💡 Suggested Topics:";
-        topicSuggestions.appendChild(suggestionsTitle);
-
-        const suggestionButtons = document.createElement("div");
-        suggestionButtons.className = "suggestion-buttons";
-
-        const topics =
-          this.state.currentLanguage === "chinese"
-            ? [
-                { key: "Java", text: "Java 開發" },
-                { key: "OOP及DI框架", text: "OOP及DI框架" },
-                { key: "部署實踐", text: "部署實踐" },
-                { key: "redis 及 mq 的差異", text: "Redis 與 MQ 的差異" },
-                {
-                  key: "了解妳",
-                  text:
-                    this.state.botName === "Wavo" ? "想多了解你" : "想多了解妳",
-                },
-              ]
-            : [
-                { key: "Java", text: "Java Development" },
-                { key: "OOP及DI框架", text: "OOP & DI Frameworks" },
-                { key: "部署實踐", text: "Deployment Practices" },
-                {
-                  key: "redis 及 mq 的差異",
-                  text: "Redis & MQ Differences",
-                },
-                { key: "了解妳", text: "Learn More About Maya" },
-              ];
-
-        topics.forEach((topic) => {
-          const button = document.createElement("button");
-          button.className = "suggestion-btn";
-          button.setAttribute("data-topic", topic.key);
-          button.textContent = topic.text;
-          suggestionButtons.appendChild(button);
-        });
-
-        topicSuggestions.appendChild(suggestionButtons);
+        this.elements.chatMessages.querySelector(".topic-suggestions")?.remove();
         contentDiv.appendChild(topicSuggestions);
 
         this.elements.chatMessages.appendChild(messageDiv);
+        this.refreshSuggestions();
       }, 1500);
     }
 
@@ -1042,23 +998,28 @@
       }, 3000);
     }
 
-    // 處理主題建議
-    private handleTopicSuggestion(topic: string) {
-      this.setAskPage(false); // these topics are about the character, not this page
-      const topicsData = (topicPrompts as any)[this.state.currentLanguage];
-      const suggestion = (topicsData as any)[topic];
-
-      if (suggestion) {
-        (this.elements.userInput as HTMLInputElement).value = suggestion;
-        this.updateSendButton();
-        (this.elements.userInput as HTMLInputElement).focus();
-      } else {
-        // 嘗試使用備用文本
-        const fallbackText = `請告訴我關於 ${topic} 的知識`;
-        (this.elements.userInput as HTMLInputElement).value = fallbackText;
-        this.updateSendButton();
-        (this.elements.userInput as HTMLInputElement).focus();
+    /** Questions for the page as it looks now; once a conversation has started they move below it. */
+    public refreshSuggestions() {
+      const messages = this.elements.chatMessages;
+      const box = messages.querySelector<HTMLElement>(".topic-suggestions");
+      if (!box) return; // the greeting is still loading and draws them itself
+      const zh = this.state.currentLanguage === "chinese";
+      const before = box.textContent;
+      fillSuggestions(box, location.pathname, zh, this.state.botName);
+      const last = messages.lastElementChild;
+      if (before && before !== box.textContent && last && !last.contains(box)) {
+        messages.appendChild(box);
+        this.scrollToBottom();
       }
+    }
+
+    // 建議問題：放進輸入框，並決定要不要連同本頁內容一起問
+    private handleSuggestion(button: HTMLElement) {
+      this.setAskPage(button.dataset.aboutPage === "true");
+      const input = this.elements.userInput as HTMLInputElement;
+      input.value = button.dataset.question ?? "";
+      this.updateSendButton();
+      input.focus();
     }
 
     // 格式化答案
@@ -1613,6 +1574,7 @@
     private toggleChat() {
       this.elements.qaBotContainer.classList.toggle("show");
       if (this.elements.qaBotContainer.classList.contains("show")) {
+        this.refreshSuggestions();
         (this.elements.userInput as HTMLInputElement).focus({ preventScroll: true });
       }
     }
@@ -1711,6 +1673,7 @@
 
     if (sameDom) {
       existingInstance.setAskPage(asksAboutPageByDefault(location.pathname));
+      existingInstance.refreshSuggestions();
       return;
     }
 
