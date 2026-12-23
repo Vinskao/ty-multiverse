@@ -13,6 +13,8 @@ const SCALE = 2;
 const LOAD_MS = 25000;
 /** One slow tile must not stop the film: after this long the frame is taken with what has arrived. */
 const FRAME_MS = 2500;
+/** The cloud job has time: it waits until the picture is really complete. */
+const PATIENT_FRAME_MS = 20000;
 
 
 const pause = (ms: number) => new Promise<void>(done => setTimeout(done, ms));
@@ -65,6 +67,7 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
     map.on('webglcontextlost', () => { lost = true; });
     const taken: number[] = [performance.now()];
     const patience = filmPatience();
+    const frameMs = patience > 600000 ? PATIENT_FRAME_MS : FRAME_MS;
     let heading: number | null = null;
     for (let i = 0; i < frames; i++) {
       signal.throwIfAborted();
@@ -77,7 +80,7 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
       map.jumpTo({ center: [mix(far.center.lng, lng, near), mix(far.center.lat, lat, near)], zoom: mix(far.zoom, close.zoom, near),
         pitch: mix(far.pitch, close.pitch, near), bearing: turnTowards(0, heading, near) });
       if (i === 0 || (progress > 0 && progress < 1) || state.km === route.km) await done.setData(lineData(progress > 0 ? routeLines(segments, state.now) : []));
-      const until = performance.now() + (i === 0 ? LOAD_MS : FRAME_MS);
+      const until = performance.now() + (i === 0 ? LOAD_MS : frameMs);
       map.redraw();
       while (!(map.areTilesLoaded() && map.isSourceLoaded('done')) && performance.now() < until) { await pause(4); map.redraw(); }
       // Taken in the same task as the drawing: a WebGL canvas is empty afterwards.

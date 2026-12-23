@@ -35,16 +35,40 @@ export async function storedFilm(route: RunRoute, zh: boolean, signal: AbortSign
   const file = (film: Blob) => new File([film], `run-${route.day}.mp4`, { type: 'video/mp4' });
   const here = await shelf().then(store => store?.match(url)).catch(() => undefined);
   if (here) return file(await here.blob());
-  const slow = new AbortController();
+  const slow = new AbortController();   // not AbortSignal.any: iPhones before iOS 17.4 lack it
+  signal.addEventListener('abort', () => slow.abort());
   const timer = setTimeout(() => slow.abort(), ANSWER_MS);   // until the answer starts; the download itself may take longer
   try {
-    const answer = await fetch(url, { signal: AbortSignal.any([signal, slow.signal]) });
+    const answer = await fetch(url, { signal: slow.signal });
     clearTimeout(timer);
     if (!answer.ok || !answer.headers.get('content-type')?.startsWith('video/')) return null;
     const film = await answer.blob();
     await putOnShelf(url, film);
     return file(film);
   } catch { signal.throwIfAborted(); return null; } finally { clearTimeout(timer); }
+}
+
+/** Resolves when the site has the film: the cloud job starts within minutes of a new record. Never resolves once aborted. */
+export function filmArrives(route: RunRoute, zh: boolean, signal: AbortSignal, everyMs = 20000): Promise<File> {
+  return new Promise(resolve => {
+    const look = async () => {
+      const film = signal.aborted ? null : await storedFilm(route, zh, signal).catch(() => null);
+      if (signal.aborted) return;
+      if (film) resolve(film); else timer = setTimeout(look, everyMs);
+    };
+    let timer = setTimeout(look, everyMs);
+    signal.addEventListener('abort', () => clearTimeout(timer));
+  });
+}
+
+/** Makes the film here unless the site's film arrives first; then this phone stops working on it. */
+export async function makeOrReceive(route: RunRoute, zh: boolean, signal: AbortSignal, make: (signal: AbortSignal) => Promise<File>, everyMs?: number): Promise<{ film: File; madeHere: boolean }> {
+  const own = new AbortController();
+  signal.addEventListener('abort', () => own.abort());
+  try {
+    return await Promise.race([make(own.signal).then(film => ({ film, madeHere: true })),
+      filmArrives(route, zh, own.signal, everyMs).then(film => ({ film, madeHere: false }))]);
+  } finally { own.abort(); }
 }
 
 /** Keeps a film that was just made. Only the owner may store it on the site; for anybody else that request is not sent. */

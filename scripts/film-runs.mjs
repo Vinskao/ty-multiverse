@@ -4,7 +4,8 @@ import { appendFileSync, writeFileSync } from 'node:fs';
 import { filmUrl } from '../src/scripts/home/runFilmStore.ts';
 
 const [site = 'https://tymultiverse.cc', mode = 'check'] = process.argv.slice(2);
-const FILM_MS = 25 * 60000;
+/** Drawing without a graphics card takes 20 to 40 minutes a film; nobody is waiting for it. */
+const FILM_MS = 90 * 60000;
 /** Newest first, and a few per visit: the next visit goes on with the rest. */
 const PER_VISIT = 3;
 
@@ -15,6 +16,7 @@ const missing = [];
 for (const zh of [true, false]) for (const run of runs) {
   const url = filmUrl(run, zh);
   const found = await fetch(site + url, { method: 'HEAD', signal: AbortSignal.timeout(30000) });
+  if (found.status === 405) { console.log('The site cannot store films yet'); process.exit(0); }
   if (found.status === 404) missing.push({ run, zh, url });
   else if (!found.ok) throw new Error(`Film ${run.day}: HTTP ${found.status}`);
 }

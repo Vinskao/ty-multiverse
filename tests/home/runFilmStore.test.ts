@@ -1,6 +1,6 @@
 import { File as NodeFile } from 'node:buffer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { filmUrl, keepFilm, storedFilm } from '../../src/scripts/home/runFilmStore';
+import { filmUrl, keepFilm, makeOrReceive, storedFilm } from '../../src/scripts/home/runFilmStore';
 import type { RunRoute } from '../../src/scripts/home/runFlyover';
 
 const run = (id: string, km = 12.39) => ({ id, day: '2026-12-19', km, seconds: 12824, ascentM: null, segments: [] }) as RunRoute;
@@ -58,6 +58,20 @@ describe('a finished run film is kept', () => {
     for (let i = 0; i < 11; i++) await keepFilm(run(`r${i}`), true, film(), null);
     expect(device.kept.size).toBe(8);
     expect(await storedFilm(run('r10'), true, go())).not.toBeNull();
+  });
+
+  it("uses the site's film when it arrives while this phone is still working, and stops working", async () => {
+    let working: AbortSignal | undefined;
+    const never = (signal: AbortSignal) => { working = signal; return new Promise<File>(() => { /* a slow phone */ }); };
+    let asked = 0;
+    site.mockImplementation(async () => (++asked < 3 ? new Response('', { status: 404 }) : new Response('from site', { headers: { 'Content-Type': 'video/mp4' } })));
+    const { film: got, madeHere } = await makeOrReceive(run('a'), true, go(), never, 5);
+    expect([await got.text(), madeHere, working!.aborted, asked]).toEqual(['from site', false, true, 3]);
+  });
+
+  it('keeps its own film when it is first, and passes a failure on', async () => {
+    expect((await makeOrReceive(run('a'), true, go(), async () => film(), 5)).madeHere).toBe(true);
+    await expect(makeOrReceive(run('a'), true, go(), async () => { throw new Error('Too slow to film'); }, 5)).rejects.toThrow('Too slow');
   });
 
   it('never blocks sharing: no storage, no network or a wrong answer means the film is simply made', async () => {

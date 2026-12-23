@@ -5,7 +5,7 @@ import type { FlyoverMap } from './runFlyoverMap';
 import { iconPaths } from '../../components/IconPaths';
 import { handOver, NETWORKS, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
 // Part of the page code on purpose: loaded on demand, its file is gone for a tab opened before an update.
-import { keepFilm, storedFilm } from './runFilmStore';
+import { filmArrives, keepFilm, makeOrReceive, storedFilm } from './runFilmStore';
 import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
 
 type Lang = 'zh' | 'en';
@@ -157,7 +157,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     note.setAttribute('aria-busy', String(busy));
     note.textContent = { idle: t('準備中…', 'Getting ready…'), looking: t('正在讀取做好的影片…', 'Fetching the finished video…'), making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
       ready: sent && plan?.open ? t(`影片已下載。在 ${name} 按「新增影片」，選剛下載的檔案就會播放。`, `The video is saved. On ${name}, add a video and choose the file you just downloaded.`)
-        : flat ? t(`這是平面版：${why}。立體版通常在上傳紀錄後一小時內由網站做好，之後再按「立體地圖」就有。`, `This is the flat version: ${why}. The site usually makes the 3D version within an hour of a new record; press "3D map" again later.`)
+        : flat ? t(`這是平面版：${why}。網站會自動做好立體版，通常在上傳後一兩個小時內；停在這頁會自動換上，或晚點再按「分享」。`, `This is the flat version: ${why}. The site makes the 3D version by itself, usually within an hour or two of a new record. It appears here when ready, or share again later.`)
         : target ? t('影片做好了，按下面的按鈕發出去。', 'The video is ready. Use the button below to post it.')
         : t('影片做好了，選一個要發的地方。', 'The video is ready. Choose where to post it.'),
       failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
@@ -199,6 +199,15 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     owner = Boolean(answer?.ok);
     relabel();
   };
+  const present = (film: File) => {
+    if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); }
+    file = film;
+    preview = document.createElement('video');
+    preview.dataset.film = look === 'map' && !flat ? 'map' : 'flat';
+    Object.assign(preview, { src: URL.createObjectURL(film), muted: true, loop: true, playsInline: true, autoplay: true, controls: true });
+    box.prepend(preview);
+    state = 'ready';
+  };
   const record = async () => {
     const shown = route();
     if (!shown) return;
@@ -224,8 +233,10 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
           if (!made) {
             state = 'making';
             relabel();
-            made = await (await import('./runFilm')).filmRun(shown, zh, progress, mine.signal);
-            void askOwner().then(() => keepFilm(shown, zh, made!, owner ? token() : null));
+            const { filmRun } = await import('./runFilm');
+            const { film, madeHere } = await makeOrReceive(shown, zh, mine.signal, signal => filmRun(shown, zh, progress, signal));
+            made = film;
+            if (madeHere) void askOwner().then(() => keepFilm(shown, zh, film, owner ? token() : null));
           }
         } catch (error) {
           mine.signal.throwIfAborted();
@@ -244,12 +255,9 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
         made = await recordRunVideo(shown, look === 'photo' ? ownPhoto || storyPhoto(found, stamp) : null, zh, progress, mine.signal);
       }
       mine.signal.throwIfAborted();
-      file = made;
-      preview = document.createElement('video');
-      preview.dataset.film = look === 'map' && !flat ? 'map' : 'flat';
-      Object.assign(preview, { src: URL.createObjectURL(file), muted: true, loop: true, playsInline: true, autoplay: true, controls: true });
-      box.prepend(preview);
-      state = 'ready';
+      present(made);
+      // The flat version is only for the meantime: the 3D one takes its place as soon as the site has it.
+      if (flat) void filmArrives(shown, zh, mine.signal).then(film => { flat = false; sent = false; present(film); relabel(); });
     } catch (error) {
       if (mine.signal.aborted) return;
       console.warn('Run video failed', error);
