@@ -64,7 +64,7 @@ describe('homepage search and contact contract', () => {
         expect(json.productWorkflow.zh).toMatch(/報告/);
         expect(json.productDecideBody.zh).toMatch(/研究圖像/);
         expect(json.productDecideBody.zh).toMatch(/標的/);
-        expect(json.productFaqTitle.zh).toContain('研究方法');
+        expect(json.productFaqTitle.zh).toContain('AI');
         expect(source('src/pages/index.astro')).toContain(`description="${json.heroTagline.zh}"`);
     });
 

@@ -7,7 +7,8 @@ import { insideTaiwan, routeBounds, routeLines, turnTowards, type LngLat, type M
 const AERIAL = 'https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}';
 const ELEVATION = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 const OPEN_MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
-const LOAD_TIMEOUT_MS = 20000;
+// The worker is a separate download; on a slow line 20 s was not enough and visitors got the flat drawing (2026-12-23).
+const LOAD_TIMEOUT_MS = 45000;
 
 const taiwanStyle = (zh: boolean): StyleSpecification => ({
   version: 8,
@@ -43,13 +44,13 @@ export type FlyoverMap = {
   destroy: () => void;
 };
 
-/** Builds the 3D map; rejects when WebGL is missing or the style cannot load, so the caller can draw the flat route instead. */
-export function createFlyoverMap(container: HTMLElement, segments: RouteSegment[], zh: boolean): Promise<FlyoverMap> {
+/** light: fewer pixels, for a second try on a phone short of graphics memory. Builds the 3D map; rejects when WebGL is missing or the style cannot load, so the caller can draw the flat route instead. */
+export function createFlyoverMap(container: HTMLElement, segments: RouteSegment[], zh: boolean, light = false): Promise<FlyoverMap> {
   setWorkerUrl(workerUrl);
   const bounds = routeBounds(segments);
   const map = new MapLibreMap({
     container, style: insideTaiwan(segments) ? taiwanStyle(zh) : OPEN_MAP_STYLE,
-    bounds, fitBoundsOptions: { padding: 50 }, maxPitch: 75, pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    bounds, fitBoundsOptions: { padding: 50 }, maxPitch: 75, pixelRatio: light ? 1 : Math.min(window.devicePixelRatio || 1, 2),
     attributionControl: { compact: true }, cooperativeGestures: true,
     locale: zh ? {
       'CooperativeGesturesHandler.WindowsHelpText': '按住 Ctrl 並捲動可縮放地圖',

@@ -42,7 +42,7 @@ describe('home page zones', () => {
   });
 
   // 2026-11-10: the hero search box was removed so it does not duplicate the nav bar search (Ctrl/⌘+K).
-  it('offers report search in the hero; the podcast, daily reading and company events share a later zone', () => {
+  it('offers report search in the hero; daily reading and company events share a later zone', () => {
     const header = document.querySelector('.hero-header')!;
     expect(header.querySelector('.home-product-title')).not.toBeNull();
     expect(header.querySelector('.home-product-actions')).not.toBeNull();
@@ -51,7 +51,7 @@ describe('home page zones', () => {
     expect(header.querySelector('#market-company-events')).toBeNull();
     const briefing = document.getElementById('zone-briefing')!;
     expect(briefing.querySelector('#home-daily-maya')).not.toBeNull();
-    expect(briefing.querySelector('.hero-podcast iframe')).not.toBeNull();
+    expect(briefing.querySelector('iframe')).toBeNull();   // 2026-12-23: the podcast moved to the top bar
     const events = document.getElementById('market-company-events')!;
     expect(events.closest('.home-briefing-row')).not.toBeNull();
     expect(events.closest('#market-overview')).toBeNull();

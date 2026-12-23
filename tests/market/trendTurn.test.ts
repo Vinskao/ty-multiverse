@@ -113,3 +113,13 @@ describe('markets card: numbers or chart', () => {
     expect(root.querySelector('[data-mode="chart"]')!.getAttribute('aria-pressed')).toBe('true');
   });
 });
+
+// 2026-12-23: "25,017 (12/21)" at 01:45 on 12/23 read as a stale number while New York was still trading.
+it('gives a market that is still trading its time instead of a date', () => {
+  const averages = Object.fromEntries(['20', '60', '240'].map(w => [w, { label: w, level: 1, distancePct: 1, above: true }]));
+  const market = { code: 'US_SOX', name: '費城半導體', nameEn: 'SOX', side: 'bull' as const, date: '2026-12-22', close: 9560.8, averages, order: '多頭排列', orderEn: 'stacked up', quotedAt: '2026-12-22T17:53:00+00:00', live: true };
+  const levels = { date: '2026-12-22', close: 1, averages, high60: { date: '2026-12-01', level: 1 }, low60: { date: '2026-12-01', level: 1 } };
+  const data = { state: 'bull' as const, levels, markets: [market], signals: [], counts: { bear: 0, bull: 0 } };
+  expect(trendTurnView(data as any, 'zh')!.markets[0].close).toBe('9,561（盤中，台北 01:53）');
+  expect(trendTurnView({ ...data, markets: [{ ...market, live: false }] } as any, 'en')!.markets[0].close).toBe('9,561 (12/22 close)');
+});

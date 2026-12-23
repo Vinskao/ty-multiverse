@@ -3,7 +3,7 @@
 export type Side = 'bull' | 'bear' | 'neutral';
 export interface TrendSignal { key: string; name: string; side: Side; detail: string; detailEn?: string; bearRule: string; bullRule: string }
 export interface TrendAverage { label: string; level: number; distancePct: number; above: boolean }
-export interface TrendMarket { code: string; name: string; nameEn: string; side: Side; date: string; close: number; averages: Record<string, TrendAverage>; order: string; orderEn: string }
+export interface TrendMarket { code: string; name: string; nameEn: string; side: Side; date: string; close: number; averages: Record<string, TrendAverage>; order: string; orderEn: string; quotedAt?: string | null; live?: boolean }
 export interface TrendTurn {
   state: 'bull' | 'bear' | 'turning' | 'unavailable';
   levels: { date: string; close: number; averages: Record<string, TrendAverage>; high60: { date: string; level: number }; low60: { date: string; level: number } } | null;
@@ -31,6 +31,13 @@ const RULE_EN: Record<string, [string, string]> = {
 };
 const AVERAGE_EN: Record<string, string> = { '5': '5-day', '20': '20-day', '60': '60-day', '120': '120-day', '240': '240-day' };
 const points = (value: number) => Math.round(value).toLocaleString('en-US');
+const taipeiTime = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+/** While a market trades the figure is its latest price, so it carries a time; afterwards it is that day's close. */
+const marketTime = (m: TrendMarket, zh: boolean) => {
+  if (!m.live || !m.quotedAt) return m.live === false ? `${day(m.date)} ${zh ? '收盤' : 'close'}` : day(m.date);
+  const time = taipeiTime.format(new Date(m.quotedAt)).slice(-5);
+  return zh ? `盤中，台北 ${time}` : `trading, ${time} Taipei`;
+};
 const day = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 
 export interface TrendTurnView {
@@ -114,7 +121,7 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
     modeLabels: zh ? { numbers: '數字', chart: '圖' } : { numbers: 'Numbers', chart: 'Chart' },
     markets: (data.markets ?? []).map((m) => ({
       side: m.side, sideLabel: SIDE[m.side][lang], name: zh ? m.name : m.nameEn, order: zh ? m.order : m.orderEn,
-      close: zh ? `${points(m.close)}（${day(m.date)}）` : `${points(m.close)} (${day(m.date)})`,
+      close: `${points(m.close)}${zh ? '（' : ' ('}${marketTime(m, zh)}${zh ? '）' : ')'}`,
       chart: marketChart(m, zh),
       lines: ['20', '60', '240'].filter((w) => m.averages[w]).map((w) => {
         const a = m.averages[w];

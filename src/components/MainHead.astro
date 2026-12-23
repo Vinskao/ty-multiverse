@@ -6,6 +6,9 @@ interface Props {
 	canonical?: string;
 	robots?: string;
 	lang?: string;
+	/** Absolute address of a 1200x630 picture for this page; the site card otherwise. */
+	image?: string;
+	imageAlt?: string;
 }
 
 const {
@@ -14,8 +17,10 @@ const {
 	canonical,
 	robots = 'index,follow,max-image-preview:large',
 	lang = 'en',
+	image,
+	imageAlt = 'TY 市場研究室：市場、技術、供應鏈與總體經濟研究',
 } = Astro.props;
-const socialImage = 'https://tymultiverse.cc/assets/og-market-lab.png';
+const socialImage = image ?? 'https://tymultiverse.cc/assets/og-market-lab.png';
 const ogLocale = lang.toLowerCase().startsWith('zh') ? 'zh_TW' : 'en_US';
 ---
 
@@ -28,12 +33,12 @@ const ogLocale = lang.toLowerCase().startsWith('zh') ? 'zh_TW' : 'en_US';
 <meta property="og:image" content={socialImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="TY 市場研究室：市場、技術、供應鏈與總體經濟研究" />
+<meta property="og:image:alt" content={imageAlt} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={socialImage} />
-<meta name="twitter:image:alt" content="TY 市場研究室：市場、技術、供應鏈與總體經濟研究" />
+<meta name="twitter:image:alt" content={imageAlt} />
 <meta name="robots" content={robots} />
 <meta name="monetag" content="c55e19a2bd74503d47acba679da8d1a9" />
 {canonical && <link rel="canonical" href={canonical} />}

@@ -1,12 +1,16 @@
+const PRIVATE = new Set(['ANT']);   // company names that look like a ticker
 export function reportStock(value: string) {
   const symbol = value.trim().toUpperCase();
   const match = /^([A-Z0-9.]{1,12})-(TW|US|JP|KR|HK)$/.exec(symbol);
   if (match) return { code: match[1], market: match[2] };
-  return /^\d{4}$/.test(symbol) ? { code: symbol, market: 'TW' } : null;
+  if (/^\d{4}$/.test(symbol)) return { code: symbol, market: 'TW' };
+  // Reports write US stocks as a bare ticker (NVDA); same rule as maya-sawa's price_fallback.report_instruments.
+  return /^[A-Z]{1,5}$/.test(symbol) && !PRIVATE.has(symbol) ? { code: symbol, market: 'US' } : null;
 }
 
 export type DailyBar = { date: string; close: number; high?: number; low?: number; volume?: number };
 export type TechnicalTone = 'strong' | 'neutral' | 'weak';
+const MAX_MISSING_DAYS = 3;
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const positive = (value: number | undefined): value is number => Number.isFinite(value) && Number(value) > 0;
 
@@ -38,9 +42,15 @@ export function classifyTechnical(input: DailyBar[], benchmark: ReadonlyMap<stri
   const days = [...benchmark.keys()].filter(day => day <= today && day <= stockLast && positive(benchmark.get(day))).sort().slice(-60);
   const last = days.at(-1);
   if (!last || days.length < 60 || Date.parse(today) - Date.parse(last) > 7 * 86400000) return null;
-  const bars = days.map(day => byDay.get(day));
-  if (bars.some(bar => !bar)) return null;
-  const complete = bars as DailyBar[];
+  // A trading halt or one day a source missed keeps the previous close; more gaps than that and there is no reading.
+  const complete: DailyBar[] = [];
+  let missing = 0;
+  for (const day of days) {
+    const bar = byDay.get(day);
+    if (bar) complete.push(bar);
+    else if (complete.length && ++missing <= MAX_MISSING_DAYS) complete.push({ date: day, close: complete.at(-1)!.close });
+    else return null;
+  }
   const closes = complete.map(bar => bar.close);
   const close = closes[59];
   const relative = close / closes[39] - benchmark.get(last)! / benchmark.get(days[39])!;

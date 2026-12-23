@@ -4,7 +4,8 @@ import { classifyTechnical, reportStock } from '../../src/scripts/market/topicTe
 it('keeps same-number stocks in different markets separate', () => {
   expect(reportStock('6857')).toEqual({ code: '6857', market: 'TW' });
   expect(reportStock('6857-JP')).toEqual({ code: '6857', market: 'JP' });
-  expect(reportStock('AAPL')).toBeNull();
+  expect(reportStock('AAPL')).toEqual({ code: 'AAPL', market: 'US' });
+  for (const other of ['ANT', 'SPACEX', '285A', '300308']) expect(reportStock(other)).toBeNull();
 });
 
 it('requires current aligned history and distinguishes strength from mixed evidence', () => {
@@ -15,7 +16,9 @@ it('requires current aligned history and distinguishes strength from mixed evide
   expect(classifyTechnical(bars, benchmark, '2026-10-31')).toBe('strong');
   expect(classifyTechnical(bars, new Map(bars.map(({ date, close }) => [date, close * close])), '2026-10-31')).toBe('neutral');
   expect(classifyTechnical(bars, benchmark, '2026-11-10')).toBeNull();
-  bars.splice(55, 1);
+  bars.splice(50, 3);   // a halt of three days still leaves enough to judge
+  expect(classifyTechnical(bars, benchmark, '2026-10-31')).toBe('strong');
+  bars.splice(45, 1);
   expect(classifyTechnical(bars, benchmark, '2026-10-31')).toBeNull();
 });
 

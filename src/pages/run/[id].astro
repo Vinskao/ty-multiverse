@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RunFlyover from '../../components/RunFlyover.astro';
+import { formatNumber } from '../../scripts/format/numbers';
+import { clock, findRun, pace } from '../../services/server/runImage';
+
+// The address a shared run opens: its own title and picture for link previews, and the 3D route on the page.
+const { id = '' } = Astro.params;
+let run = null;
+let down = false;
+try { run = await findRun(id); } catch { down = true; }
+if (!run && !down) return Astro.redirect('/', 302);
+if (down) Astro.response.status = 503;
+const title = run ? `${run.day} 跑步 ${formatNumber(run.km, 'decimal')} 公里` : '跑步路線';
+const description = run ? `時間 ${clock(run.seconds)}，平均配速 ${pace(run)} /公里。看 3D 路線。` : '路線暫時無法載入。';
+---
+<BaseLayout title={`${title} | TY Multiverse`} description={description} lang="zh-TW" indexable={false}
+  image={run ? `https://tymultiverse.cc/api/run-image/${id}.png` : undefined} imageAlt={title}>
+  <main class="wrapper run-page">
+    {run ? <>
+      <h1>{run.day} <span>跑步</span> <b>{formatNumber(run.km, 'decimal')} <span>公里</span></b></h1>
+      <p><span>時間</span> {clock(run.seconds)} · <span>平均配速</span> {pace(run)} <span>/公里</span></p>
+    </> : <h1>{description}</h1>}
+    <RunFlyover only={id} />
+    <p><a href="/#health-record-title">看所有跑步紀錄</a></p>
+  </main>
+</BaseLayout>
+<style>
+  .run-page { padding-block: 2rem 4rem; }
+  .run-page h1 { margin: 0 0 .5rem; font-size: 1.75rem; }
+  .run-page h1 b { font-weight: inherit; white-space: nowrap; }
+  .run-page p { margin: 0; color: var(--gray-300); }
+</style>

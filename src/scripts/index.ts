@@ -1712,7 +1712,7 @@ async function fetchMarketCompanyEvents() {
         }
         for (const event of events) {
             const row = document.createElement('tr');
-            const dateCell = document.createElement('td'); dateCell.textContent = event.dateTime || event.date;
+            const dateCell = document.createElement('td'); dateCell.className = 'event-date'; dateCell.textContent = event.dateTime || event.date;
             const typeCell = document.createElement('td'); typeCell.textContent = marketEventLabel(event.type);
             const otherSchedules = event.type === 'investor_conference' ? otherConferenceSchedules.get(event.code) : undefined;
             if (otherSchedules) {
@@ -1733,7 +1733,7 @@ async function fetchMarketCompanyEvents() {
             }
             const codeCell = document.createElement('td');
             const target = document.createElement('button'); target.type = 'button'; target.className = 'market-company-event-link';
-            target.textContent = `${event.code} ${event.name}`;
+            target.textContent = event.name && event.name !== event.code ? `${event.code} ${event.name}` : event.code;
             target.addEventListener('click', () => {
                 const instrument = marketEventInstruments.get(marketEventKey(event.code, event.market));
                 if (!instrument) return;
@@ -1747,6 +1747,7 @@ async function fetchMarketCompanyEvents() {
             });
             codeCell.append(target);
             const periodCell = document.createElement('td'); periodCell.textContent = event.period || (event.status === 'upcoming' ? marketI18n('marketEventsScheduled', 'Scheduled') : marketI18n('marketEventsReleased', 'Released'));
+            typeCell.className = 'event-type'; codeCell.className = 'event-code'; periodCell.className = 'event-period';
             row.append(dateCell, typeCell, codeCell, periodCell);
             if (event.source && event.sourceUrl) row.title = `${event.source}: ${event.sourceUrl}`;
             body.append(row);

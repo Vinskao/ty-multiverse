@@ -49,9 +49,11 @@ interface Props {
 	canonical?: string;
 	lang?: string;
 	indexable?: boolean;
+	image?: string;
+	imageAlt?: string;
 }
 
-const { title, description, canonical, lang = 'en', indexable = true } = Astro.props;
+const { title, description, canonical, lang = 'en', indexable = true, image, imageAlt } = Astro.props;
 const pageMetadata = resolvePageMetadata(Astro.url.pathname, { canonical, indexable });
 const websiteStructuredData = Astro.url.pathname === '/' ? {
 	'@context': 'https://schema.org',
@@ -220,7 +222,7 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 		<link rel="stylesheet" href={marketMacroCssUrl} />
 		<link rel="stylesheet" href={liquidGlassCssUrl} />
 		<slot name="head" />
-		<MainHead title={title} description={description} canonical={pageMetadata.canonical} robots={pageMetadata.robots} lang={lang} />
+		<MainHead title={title} description={description} canonical={pageMetadata.canonical} robots={pageMetadata.robots} lang={lang} image={image} imageAlt={imageAlt} />
 		{websiteStructuredData && <script type="application/ld+json" set:html={JSON.stringify(websiteStructuredData).replace(/</g, '\\u003c')} />}
 		<ClientRouter />
 	</head>

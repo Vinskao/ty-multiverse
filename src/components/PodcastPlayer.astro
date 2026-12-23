@@ -1,0 +1,27 @@
+---
+// Podcast button in the top bar. The panel keeps playing across pages (transition:persist). Behaviour: scripts/navigation/podcastPlayer.ts.
+---
+<div class="podcast" id="podcast-player" transition:persist="podcast-player">
+	<button type="button" class="podcast-open" data-podcast-open aria-haspopup="dialog" aria-expanded="false" aria-controls="podcast-panel" aria-label="Podcast">
+		<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+		<span>Podcast</span>
+	</button>
+	<div class="podcast-panel" id="podcast-panel" role="dialog" aria-label="每日市場精讀 Podcast" hidden>
+		<div class="podcast-now">
+			<img data-podcast-face src="/assets/presenter-chin.webp" alt="" width="48" height="48" hidden />
+			<div><p class="podcast-day" data-podcast-day></p><p class="podcast-title" data-podcast-title role="status">載入節目中…</p></div>
+		</div>
+		<audio data-podcast-audio controls preload="none"></audio>
+		<div class="podcast-steps">
+			<button type="button" data-podcast-older>上一集</button>
+			<button type="button" data-podcast-newer>下一集</button>
+			<a href="https://open.spotify.com/show/6c674Xq9as5ugqva8aqimV" target="_blank" rel="noopener noreferrer">Spotify</a>
+		</div>
+		<details class="podcast-more"><summary>其他集數</summary><ol data-podcast-list></ol></details>
+	</div>
+</div>
+<script>
+	import { initPodcastPlayer } from '../scripts/navigation/podcastPlayer';
+	initPodcastPlayer();
+	document.addEventListener('astro:page-load', () => initPodcastPlayer());
+</script>

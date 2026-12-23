@@ -20,6 +20,12 @@ export function dailyPresenterName(day: string | null | undefined): string {
   return WEEKDAY_PRESENTERS[(date.getUTCDay() + 6) % 7];
 }
 
+/** Name and small portrait of the day's presenter. */
+export function dailyPresenter(day: string | null | undefined): { name: string; image: string } {
+  const name = dailyPresenterName(day);
+  return { name, image: name === 'Uiobbeci' ? '/assets/presenter-uiobbeci.webp' : '/assets/presenter-chin.webp' };
+}
+
 export type DailyReadingBlock = { kind: 'heading' | 'paragraph'; text: string };
 
 const SENTENCES_PER_PARAGRAPH = 3;

@@ -115,11 +115,43 @@ describe('running cards', () => {
     await vi.waitFor(() => expect(page.maps).toHaveLength(2));
     expect(document.querySelector('[data-rf-play], [data-rf-speed]')).toBeNull();
   });
-  it('draws the route flat when the map is unavailable', async () => {
-    const page = setup(two, { map: async () => { throw new Error('no WebGL'); } });
-    await page.openOlder();
-    await vi.waitFor(() => expect(document.querySelectorAll('.rf-flat')).toHaveLength(2));
-    expect(document.body.textContent).toContain('簡化路線');
+  // 2026-12-23: a phone was left on the flat drawing for good after one slow download.
+  it('keeps trying for the 3D map and shows the flat route only meanwhile', async () => {
+    const lights: boolean[] = [];
+    const map = vi.fn(async (_: unknown, __: unknown, ___: unknown, light: boolean) => {
+      lights.push(light);
+      if (lights.length < 3) throw new Error('slow network');
+      return { show: vi.fn(), overview: vi.fn(), destroy: vi.fn(), settle: async () => {} };
+    });
+    setup([two[0]], { map: map as any, retryMs: [60, 60, 60] });
+    await vi.waitFor(() => expect(document.querySelector('.rf-flat')).not.toBeNull());
+    expect(document.body.textContent).toContain('3D 地圖載入中');
+    await vi.waitFor(() => expect(map).toHaveBeenCalledTimes(3));
+    await vi.waitFor(() => expect(document.querySelector('.rf-flat')).toBeNull());
+    expect(lights).toEqual([false, true, true]);
+    expect((document.querySelector('.rf-card-status') as HTMLElement).hidden).toBe(true);
+  });
+  it('says why there is no 3D map after the last try and lets the visitor try again', async () => {
+    const map = vi.fn(async () => { throw new Error('no WebGL'); });
+    setup([two[0]], { map: map as any, retryMs: [] });
+    await vi.waitFor(() => expect(document.querySelector('.rf-retry')).not.toBeNull());
+    expect(document.body.textContent).toContain('關閉了 3D 繪圖');
+    (document.querySelector('.rf-retry') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(map).toHaveBeenCalledTimes(2));
+    expect(document.querySelectorAll('.rf-flat')).toHaveLength(1);
+  });
+  it('shows a single run on its own page', async () => {
+    setup(two);
+    document.dispatchEvent(new Event('astro:before-swap'));
+    const box = document.querySelector('[data-run-flyover]') as HTMLElement;
+    box.dataset.rfOnly = 'old';
+    delete box.dataset.bound;
+    box.querySelector('[data-rf-cards]')!.replaceChildren();
+    initRunFlyover(document, 'https://x/tymb', { fetch: (async () => ({ ok: true, json: async () => ({ data: two }) })) as any, lang: () => 'zh', onLang: () => {},
+      map: (async () => ({ show: vi.fn(), overview: vi.fn(), destroy: vi.fn() })) as any, calm: () => true });
+    await vi.waitFor(() => expect(document.querySelectorAll('.rf-card')).toHaveLength(1));
+    expect(document.querySelector('.rf-card')!.id).toBe('run-old');
+    expect(document.querySelector('details.rf-older')).toBeNull();
   });
   it('says so when there is no route or the server fails', async () => {
     setup([]);
@@ -134,9 +166,12 @@ describe('running cards', () => {
     setup(two);
     await vi.waitFor(() => expect(document.querySelectorAll('.rf-share')).toHaveLength(2));
     (document.querySelectorAll('.rf-share')[1] as HTMLButtonElement).click();
+    const menu = document.querySelector('.rf-share-menu:not([hidden])')!;
+    expect(menu.firstElementChild!.textContent).toBe('限時動態影片');
+    (menu.querySelector('.rf-share-link') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(share).toHaveBeenCalled());
-    expect((share.mock.calls[0] as any)[0].url).toMatch(/#run-old$/);
-    expect(document.querySelector('.rf-share-menu:not([hidden])')).toBeNull();
+    expect((share.mock.calls[0] as any)[0].url).toMatch(/\/run\/old$/);
+    await vi.waitFor(() => expect(document.querySelector('.rf-share-menu:not([hidden])')).toBeNull());
     vi.unstubAllGlobals();
   });
   it('offers social links and copying when there is no system sheet', async () => {
@@ -148,11 +183,11 @@ describe('running cards', () => {
     button.click();
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.rf-share-menu a')];
     expect(links.map(a => a.textContent)).toEqual(['Facebook', 'Threads', 'LINE', 'X']);
-    expect(links.every(a => a.rel.includes('noopener') && decodeURIComponent(a.href).includes('#run-new'))).toBe(true);
+    expect(links.every(a => a.rel.includes('noopener') && decodeURIComponent(a.href).includes('/run/new'))).toBe(true);
     expect(button.getAttribute('aria-expanded')).toBe('true');
     (document.querySelector('.rf-share-copy') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(button.textContent).toBe('已複製連結'));
-    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/#run-new$/));
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/run\/new$/));
     vi.unstubAllGlobals();
   });
   it('closes the share menu on Escape and on a click elsewhere', async () => {

@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ url }) => {
 - [持股籌碼摘要（Markdown）](${base}/brief.md)：每檔持股的價格、法人買賣超、融資、外資持股、集保股權分散、營收成長與毛利率。
 - [Holdings chip summary (English Markdown)](${base}/brief.md?lang=en)：同一份摘要的英文版。
 - [持股籌碼摘要（JSON）](${base}/brief.json)：同樣資料的結構化版本。
+- [研究 MCP](${base}/api-reference#research-mcp)：Claude Code 與 Codex 可直接查詢台股分析、總經快照、供應鏈驗證與每日精讀；需獲授權的帳號登入。端點 ${base}/maya-sawa/market/research/mcp
 - [網站地圖](${base}/sitemap.xml)：所有可索引的公開頁面。
 
 ## 公開頁面

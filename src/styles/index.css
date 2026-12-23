@@ -2234,11 +2234,6 @@
 /* The briefing zone sits in the centered .hero, outside the left-aligned market overview. */
 .home-page #zone-briefing { text-align: left; }
 .home-briefing-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 3vw, 2rem); align-items: start; margin-top: 1rem; }
-@media (min-width: 900px) { .home-briefing-row { grid-template-columns: minmax(18rem, 28rem) minmax(0, 1fr); } }
-.hero-podcast { min-width: 0; width: 100%; max-width: 30rem; justify-self: center; }
-.hero-podcast iframe { display: block; width: 100%; height: 232px; border: 0; border-radius: 12px; }
-@media (min-width: 900px) { .hero-podcast iframe { height: 352px; } }
-
 /* The home hero keeps report totals visible without duplicating the navigation search. */
 .home-page .hero-header { text-align: left; }
 .home-report-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0 0 1.25rem; border: 1px solid var(--gray-800); border-radius: .85rem; background: var(--gray-800); overflow: hidden; }
@@ -2381,7 +2376,6 @@
 
 .market-history-legend button { min-height: 40px; color: inherit; background: transparent; border: 1px solid var(--gray-700); border-radius: .35rem; cursor: pointer; }
 .market-history-legend button[aria-pressed="false"] { text-decoration: line-through; }
-.home-topic-technical-note { margin: 0 0 .75rem; color: var(--home-muted); font-size: .82rem; }
 [data-topic-technical-loading]:not([hidden])::before {
   content: '';
   display: inline-block;
@@ -2571,3 +2565,30 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .home-page[data-view] .market-overview, .home-page[data-view] .home-zone, .home-page[data-view="reports"] .market-reports { padding:0; border:0; background:transparent; box-shadow:none; }
 .home-page[data-view="reports"] .home-fold > summary { display:none; }
 .feature-wall-title { text-align:left; }
+
+/* Rules and method notes stay folded: one short line until someone wants the detail (ui-consistency rule 8). */
+.ui-rule { font-size: .82rem; color: var(--gray-400); }
+.ui-rule > summary { width: fit-content; cursor: pointer; }
+.ui-rule > p, .ui-rule > ol { max-width: 70ch; margin: .5rem 0 0; line-height: 1.7; }
+.home-presenter { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.home-presenter img { flex: none; width: 3rem; height: 3rem; border-radius: 999px; object-fit: cover; }
+.home-presenter h3 { margin: 0; }
+.home-ai-address { margin: .75rem 0; padding: .75rem; overflow-x: auto; border: 1px solid var(--gray-700); border-radius: .75rem; user-select: all; }
+.home-ai-links { margin: 0; padding-inline-start: 1.25rem; line-height: 1.9; }
+
+/* Company events: words are never broken one character per line. On a phone each event is one block instead of four columns. */
+.market-company-events-table .event-date, .market-company-events-table .event-code { white-space: nowrap; }
+.market-company-events-table .market-company-event-link { white-space: nowrap; }
+@media (max-width: 768px) {
+  .market-company-events-table, .hero-events .market-company-events-table { min-width: 0; }
+  .market-company-events-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .market-company-events-table tbody tr:has(> .event-date) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .75rem; padding: .75rem 0; border-bottom: 1px solid var(--gray-800); }
+  .market-company-events-table tbody tr:has(> .event-date):last-child { border-bottom: 0; }
+  .market-company-events-table tr > .event-date, .market-company-events-table tr > .event-code, .market-company-events-table tr > .event-type, .market-company-events-table tr > .event-period { display: block; padding: 0; border: 0; }
+  .market-company-events-table .event-code { order: 1; font-size: 1rem; }
+  .market-company-events-table .event-date { order: 2; color: var(--gray-400); }
+  .market-company-events-table .event-type { order: 3; grid-column: 1 / -1; }
+  .market-company-events-table .event-type br { display: none; }
+  .market-company-events-table .event-type > * { margin-inline-start: .5rem; }
+  .market-company-events-table .event-period { order: 4; grid-column: 1 / -1; color: var(--gray-300); }
+}

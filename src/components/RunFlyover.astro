@@ -1,0 +1,78 @@
+---
+// Cards with the 3D route of each run (docs/RUN_FLYOVER_PLAN.md); `only` shows a single run (src/pages/run/[id].astro).
+interface Props { only?: string }
+const { only } = Astro.props;
+---
+<div class="run-flyover" data-run-flyover data-rf-only={only}>
+  <p class="health-status" data-rf-status role="status" hidden></p>
+  <div class="rf-cards" data-rf-cards></div>
+</div>
+
+<script>
+  import { initRunFlyover } from '../scripts/home/runFlyoverPanel';
+  initRunFlyover();
+  document.addEventListener('astro:page-load', () => initRunFlyover());
+</script>
+
+<style is:global>
+  .health-status[aria-busy="true"]::before {
+    content: ''; display: inline-block; width: 1em; height: 1em; margin-inline-end: .5rem; border-radius: 50%;
+    border: 2px solid currentColor; border-right-color: transparent; animation: health-spin .8s linear infinite;
+  }
+  @keyframes health-spin { to { transform: rotate(360deg); } }
+  .run-flyover { margin: 1.4rem 0 2rem; }
+  .run-flyover > .health-status { margin: .7rem 0 0; }
+  .rf-cards { display: grid; gap: 1.5rem; }
+  .rf-card { min-width: 0; border: 1px solid var(--gray-700); border-radius: 1rem; overflow: hidden; }
+  .rf-card-heading { display: flex; align-items: baseline; justify-content: space-between; padding: 1rem 1.2rem; gap: .75rem; }
+  .rf-card-heading h4 { margin: 0; font-size: 1.05rem; }
+  .rf-card-heading time { color: var(--gray-400); font-size: .9rem; }
+  .rf-card.is-visible { animation: rf-rise .6s ease-out both; }
+  @keyframes rf-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { .rf-card.is-visible { animation: none; } }
+  .rf-card { background: color-mix(in srgb, var(--gray-0) 3%, transparent); box-shadow: 0 .6rem 1.8rem #0003; }
+  .rf-card-heading { border-bottom: 1px solid var(--gray-700); }
+  .rf-card-heading h4 { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .rf-card-heading time { font-variant-numeric: tabular-nums; }
+  .rf-card-heading { flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--gray-700); }
+  .rf-card-heading time { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+  .rf-card { box-shadow: 0 .6rem 1.8rem #0003; }
+  .rf-replay { position: absolute; z-index: 2; inset: auto auto 1.1rem 1.1rem; padding: .55rem 1.1rem; border: 0; border-radius: 999px; cursor: pointer;
+    background: #fc5200; color: #fff; font: inherit; font-weight: 600; box-shadow: 0 2px 10px #0006; }
+  .rf-replay:hover { background: #e04a00; }
+  .rf-replay[hidden] { display: none; }
+  .rf-replay:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .rf-share, .rf-share-menu button, .rf-share-menu a { font: inherit; font-size: .85rem; color: var(--gray-0); background: transparent; cursor: pointer; text-decoration: none; }
+  .rf-share { padding: .3rem .85rem; border: 1px solid var(--gray-500); border-radius: 999px; }
+  .rf-share:hover, .rf-share-menu a:hover, .rf-share-menu button:hover { background: color-mix(in srgb, var(--gray-0) 10%, transparent); }
+  .rf-share:focus-visible, .rf-share-menu a:focus-visible, .rf-share-menu button:focus-visible { outline: 2px solid #fc5200; outline-offset: 2px; }
+  .rf-share-menu { display: flex; flex-wrap: wrap; gap: .4rem; padding: .6rem 1.2rem; border-bottom: 1px solid var(--gray-700); }
+  .rf-share-menu[hidden] { display: none; }
+  .rf-share-menu a, .rf-share-menu button { padding: .35rem .85rem; border: 1px solid var(--gray-500); border-radius: 999px; }
+  .rf-older { margin-top: 1.5rem; }
+  .rf-older > summary { cursor: pointer; padding: .9rem 1.2rem; border: 1px solid var(--gray-700); border-radius: 1rem; font-weight: 600; color: var(--gray-0); }
+  .rf-older[open] > summary { margin-bottom: 1.5rem; }
+  .rf-card-status { padding: .5rem 1.2rem; margin: 0; border-bottom: 1px solid var(--gray-700); }
+  .rf-stage { position: relative; height: min(70vh, 36rem); min-height: 22rem; overflow: hidden; background: #26334d; }
+  .rf-map { position: absolute; inset: 0; }
+  .rf-stats { position: absolute; inset: 0 0 auto; z-index: 2; display: grid; grid-template-columns: repeat(var(--rf-columns, 3), minmax(0, 1fr)); margin: 0; padding: .9rem .5rem 1.8rem; text-align: center;
+    color: #fff; background: linear-gradient(#000a, #0000); text-shadow: 0 1px 4px #000; pointer-events: none; }
+  .rf-stats dt, .rf-stats dd { margin: 0; font-size: .78rem; color: #fff; }
+  .rf-stats dt + dd { font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .rf-dot { width: 16px; height: 16px; border-radius: 50%; background: #7ddb3c; border: 3px solid #fff; box-sizing: border-box; box-shadow: 0 0 6px #000a; }
+  .rf-map .maplibregl-ctrl-attrib, .rf-map .maplibregl-ctrl-attrib a { color: #222; }
+  .rf-flat { width: 100%; height: 100%; }
+  .rf-flat-route, .rf-flat-done { fill: none; stroke: #fff8; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+  .rf-flat-done { stroke: #fc5200; }
+  .rf-flat-dot { fill: #7ddb3c; stroke: #fff; stroke-width: 2; }
+  .rf-layer { position: absolute; inset: 0; }
+  .rf-layer[data-waiting] { opacity: 0; }
+  .rf-retry { margin-inline-start: .6rem; padding: .25rem .8rem; border: 1px solid var(--gray-500); border-radius: 999px; font: inherit; font-size: .85rem; color: var(--gray-0); background: transparent; cursor: pointer; }
+  .rf-story { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .rf-story[hidden] { display: none; }
+  .rf-story video { flex: 0 0 auto; width: 9rem; aspect-ratio: 9 / 16; border-radius: .75rem; background: #000; }
+  .rf-story p { flex: 1 1 14rem; margin: 0; font-size: .85rem; color: var(--gray-300); }
+  .rf-share-menu .rf-primary { background: #fc5200; border-color: #fc5200; color: #fff; font-weight: 600; }
+  .rf-share-menu .rf-primary:hover { background: #e04a00; }
+  .rf-share-menu button:disabled { opacity: .55; cursor: default; }
+</style>

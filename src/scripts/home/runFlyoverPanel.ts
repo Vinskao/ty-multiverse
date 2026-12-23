@@ -2,13 +2,16 @@ import { formatNumber } from '../format/numbers';
 import { formatSplitPace } from './runDetail';
 import { flatProjection, momentAt, routeLines, validRoute, type Moment, type RouteSummary, type RunRoute } from './runFlyover';
 import type { FlyoverMap } from './runFlyoverMap';
+import { RUN_PHOTO_URL, runPath } from './runShare';
 
 type Lang = 'zh' | 'en';
 export type FlyoverDeps = {
   fetch: typeof fetch;
   lang: () => Lang;
   onLang: (callback: () => void) => void;
-  map: (container: HTMLElement, route: RunRoute, zh: boolean) => Promise<FlyoverMap>;
+  map: (container: HTMLElement, route: RunRoute, zh: boolean, light: boolean) => Promise<FlyoverMap>;
+  /** Waits before another try at the 3D map. */
+  retryMs?: number[];
   /** The visitor asked for less motion: the route stays still and can be replayed with the button. */
   calm: () => boolean;
 };
@@ -18,7 +21,7 @@ const defaults: FlyoverDeps = {
   lang: () => (appLang()?.get() === 'zh' ? 'zh' : 'en'),
   onLang: callback => { appLang()?.onChange(callback); },
   // The map code is only downloaded when the first card comes into view.
-  map: async (container, route, zh) => (await import('./runFlyoverMap')).createFlyoverMap(container, route.segments, zh),
+  map: async (container, route, zh, light) => (await import('./runFlyoverMap')).createFlyoverMap(container, route.segments, zh, light),
   calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 
@@ -67,9 +70,119 @@ function flatMap(container: HTMLElement, route: RunRoute): FlyoverMap {
   };
 }
 
+const RETRY_MS = [2000, 8000, 20000];
+const hasWebGL = () => { try { return Boolean(document.createElement('canvas').getContext('webgl2')); } catch { return false; } };
+const token = () => { try { return localStorage.getItem('token') || localStorage.getItem('accessToken'); } catch { return null; } };
+
 /** The flight over a whole run lasts this long; the finished route is shown for a moment before it starts. */
 const REPLAY_MS = 45000;
 const OVERVIEW_MS = 1400;
+
+/** The story video of a run, made in this browser when asked for (runVideo.ts), and the owner's background photo. */
+function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: string, en: string) => string, pauseMap: () => void) {
+  const button = (className = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = className; return b; };
+  const make = button('rf-primary');
+  const box = document.createElement('div');
+  box.className = 'rf-story';
+  box.hidden = true;
+  const note = document.createElement('p');
+  note.setAttribute('role', 'status');
+  const send = button('rf-primary');
+  const save = button();
+  const photo = button();
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = 'image/*';
+  picker.hidden = true;
+  let state: 'idle' | 'making' | 'ready' | 'failed' | 'unsupported' | 'uploading' | 'photo-failed' = 'idle';
+  let share = 0;
+  let file: File | null = null;
+  let preview: HTMLVideoElement | null = null;
+  let owner = false;
+  let asked = false;
+  let stamp = 0;
+  const relabel = () => {
+    const busy = state === 'making' || state === 'uploading';
+    make.textContent = file ? t('重做影片', 'Make it again') : t('限時動態影片', 'Story video');
+    make.disabled = busy;
+    send.textContent = t('分享影片', 'Share video');
+    save.textContent = t('下載影片', 'Download video');
+    photo.textContent = t('更換背景照片', 'Change the background photo');
+    photo.disabled = busy;
+    photo.hidden = !owner;
+    send.hidden = !file || !navigator.canShare?.({ files: [file] });
+    save.hidden = !file;
+    note.setAttribute('aria-busy', String(busy));
+    note.textContent = { idle: '', making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
+      ready: t('影片做好了。', 'The video is ready.'), failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
+      unsupported: t('這個瀏覽器不能錄製影片，請改用新版 Safari 或 Chrome。', 'This browser cannot record video. Please use a recent Safari or Chrome.'),
+      uploading: t('照片上傳中…', 'Uploading the photo…'), 'photo-failed': t('照片沒有上傳成功，請重新登入後再試。', 'The photo was not uploaded. Please sign in again and retry.') }[state];
+    box.hidden = state === 'idle' && !owner;
+  };
+  const askOwner = async () => {
+    if (asked || !token()) return;
+    asked = true;
+    const answer = await fetch('/api/market/auth-status', { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' }).catch(() => null);
+    owner = Boolean(answer?.ok);
+    relabel();
+  };
+  const record = async () => {
+    const shown = route();
+    if (!shown || state === 'making') return;
+    pauseMap();   // recording and a flying 3D map at once starve each other on a phone
+    state = 'making';
+    share = 0;
+    relabel();
+    try {
+      const { recordRunVideo, videoType } = await import('./runVideo');
+      if (!videoType()) { state = 'unsupported'; return; }
+      const zh = t('zh', 'en') === 'zh';
+      const found = await fetch(`${RUN_PHOTO_URL}?v=${stamp}`, { method: 'GET' }).then(r => r.ok).catch(() => false);
+      file = await recordRunVideo(shown, found ? `${RUN_PHOTO_URL}?v=${stamp}` : null, zh, now => {
+        if (Math.round(now * 100) !== Math.round(share * 100)) { share = now; relabel(); }
+      });
+      if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); }
+      preview = document.createElement('video');
+      Object.assign(preview, { src: URL.createObjectURL(file), muted: true, loop: true, playsInline: true, autoplay: true, controls: true });
+      box.prepend(preview);
+      state = 'ready';
+    } catch (error) {
+      console.warn('Run video failed', error);
+      state = 'failed';
+    } finally { relabel(); }
+  };
+  make.addEventListener('click', () => { void record(); });
+  send.addEventListener('click', () => { if (file) void navigator.share({ files: [file] }).catch(() => { /* closed without sharing */ }); });
+  save.addEventListener('click', () => {
+    if (!file || !preview) return;
+    const a = document.createElement('a');
+    a.href = preview.src;
+    a.download = file.name;
+    a.click();
+  });
+  photo.addEventListener('click', () => picker.click());
+  picker.addEventListener('change', async () => {
+    const chosen = picker.files?.[0];
+    picker.value = '';
+    if (!chosen) return;
+    state = 'uploading';
+    relabel();
+    try {
+      const { photoToJpeg } = await import('./runVideo');
+      const answer = await fetch(RUN_PHOTO_URL, { method: 'PUT', headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'image/jpeg' }, body: await photoToJpeg(chosen) });
+      if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+      stamp = Date.now();
+      state = 'idle';
+      await record();
+    } catch (error) {
+      console.warn('Photo upload failed', error);
+      state = 'photo-failed';
+      relabel();
+    }
+  });
+  box.append(note, send, save, photo, picker);
+  return { make, box, relabel: () => { relabel(); void askOwner(); } };
+}
 
 type Card = { el: HTMLElement; open: () => Promise<void>; close: () => void; relabel: () => void };
 
@@ -120,7 +233,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     const menu = el$('div', 'rf-share-menu');
     menu.hidden = true;
     let copied = 0;
-    const link = () => `${location.origin}${location.pathname}#run-${run.id}`;
+    const link = () => `${location.origin}${runPath(run.id)}`;
     const text = () => t(`${run.day} 跑了 ${formatNumber(run.km, 'decimal')} 公里，來看路線`, `A ${formatNumber(run.km, 'decimal')} km run on ${run.day}: see the route`);
     const closeMenu = () => { menu.hidden = true; share.setAttribute('aria-expanded', 'false'); };
     const copy = async () => {
@@ -144,14 +257,19 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       copyButton.className = 'rf-share-copy';
       copyButton.textContent = t('複製連結', 'Copy link');
       copyButton.addEventListener('click', () => { void copy(); closeMenu(); });
-      menu.replaceChildren(...items, copyButton);
-    };
-    share.addEventListener('click', async () => {
-      // Phones and some desktops have their own share sheet, which reaches every installed app.
-      if (typeof navigator.share === 'function') {
+      const sheet = document.createElement('button');
+      sheet.type = 'button';
+      sheet.className = 'rf-share-link';
+      sheet.textContent = t('分享連結', 'Share link');
+      sheet.addEventListener('click', async () => {
         try { await navigator.share({ title: run.day, text: text(), url: link() }); } catch { /* closed without sharing */ }
-        return;
-      }
+        closeMenu();
+      });
+      menu.replaceChildren(story.make, ...(typeof navigator.share === 'function' ? [sheet] : []), ...items, copyButton, story.box);
+      story.relabel();
+    };
+    const story = makeStory(run, () => route, t, () => { stop(); label(); });
+    share.addEventListener('click', () => {
       if (menu.hidden) { buildMenu(); menu.hidden = false; share.setAttribute('aria-expanded', 'true'); } else closeMenu();
     });
     el.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) { closeMenu(); share.focus(); } });
@@ -175,8 +293,13 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     let wait = 0;
     /** Changes on every opening and closing, so a late answer for a card that has left the screen is dropped. */
     let ticket = 0;
+    let tries = 0;
+    let retry = 0;
     let opening = false;
-    let message: 'loading' | 'failed' | 'flat' | '' = '';
+    let message: 'loading' | 'failed' | 'waiting' | 'flat' | '' = '';
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'rf-retry';
 
     const hasHeight = () => !!route?.segments.some(s => s.alt.some(a => a !== null));
     const numbers = () => {
@@ -203,11 +326,14 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     const label = () => {
       summary.textContent = `${formatNumber(run.km, 'decimal')} km · ${duration(run.seconds)}`;
       note.textContent = { '': '', loading: t('載入路線中…', 'Loading the route…'), failed: t('路線暫時無法載入，捲動後會再試一次。', 'The route could not be loaded. Scroll away and back to retry.'),
-        flat: t('顯示簡化路線。', 'Showing a simplified route.') }[message];
+        waiting: t('3D 地圖載入中，先顯示平面路線…', 'Loading the 3D map; here is the flat route meanwhile…'),
+        flat: hasWebGL() ? t('3D 地圖載入失敗。', 'The 3D map could not be loaded.')
+          : t('這個瀏覽器關閉了 3D 繪圖，請改用 Safari 或 Chrome 開啟。', '3D graphics are off in this browser. Please open the page in Safari or Chrome.') }[message];
+      if (message === 'flat') { again.textContent = t('重新載入 3D', 'Load 3D again'); note.append(again); }
       note.hidden = !message;
       replay.textContent = t('重播', 'Replay');
       replay.hidden = !route || !map || playing;
-      note.setAttribute('aria-busy', String(message === 'loading'));
+      note.setAttribute('aria-busy', String(message === 'loading' || message === 'waiting'));
       share.textContent = copied ? t('已複製連結', 'Link copied') : t('分享', 'Share');
       share.setAttribute('aria-label', t(`分享 ${run.day} 的路線`, `Share the route of ${run.day}`));
       if (!menu.hidden) buildMenu();
@@ -246,6 +372,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     const close = () => {
       ticket++;
       opening = false;
+      clearTimeout(retry);
       stop();
       map?.destroy();
       map = null;
@@ -254,6 +381,36 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       numbers();
       label();
     };
+    /** The site shows runs in 3D: when the map fails, the flat drawing only fills the wait until the next try. */
+    const buildMap = async (mine: number): Promise<void> => {
+      const layer = document.createElement('div');
+      layer.className = 'rf-layer';
+      layer.dataset.waiting = '';
+      canvas.append(layer);
+      try {
+        const made = await deps.map(layer, route!, deps.lang() === 'zh', tries > 0);
+        if (mine !== ticket) { made.destroy(); layer.remove(); return; }
+        map?.destroy();
+        delete layer.dataset.waiting;
+        map = { ...made, destroy: () => { made.destroy(); layer.remove(); } };
+        message = '';
+      } catch (error) {
+        layer.remove();
+        if (mine !== ticket) return;
+        console.warn('3D map unavailable', error);
+        if (!map) {
+          const flat = document.createElement('div');
+          flat.className = 'rf-layer';
+          canvas.append(flat);
+          const drawn = flatMap(flat, route!);
+          map = { ...drawn, destroy: () => flat.remove() };
+        }
+        const wait3d = (deps.retryMs ?? RETRY_MS)[tries++];
+        message = wait3d === undefined ? 'flat' : 'waiting';
+        if (wait3d !== undefined) retry = window.setTimeout(() => { void buildMap(mine).then(() => { if (mine === ticket) { draw(false); if (!playing) map?.overview(false); label(); } }); }, wait3d);
+      }
+    };
+    again.addEventListener('click', () => { tries = 0; message = 'waiting'; label(); void buildMap(ticket).then(() => { draw(false); label(); }); });
     const open = async () => {
       if (map || opening) return;
       opening = true;
@@ -267,23 +424,13 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
           if (!validRoute(loaded)) throw new Error('Unreadable route');
           route = loaded;
         }
-        let made: FlyoverMap;
-        let flat = false;
-        try {
-          made = await deps.map(canvas, route, deps.lang() === 'zh');
-        } catch (error) {
-          if (mine !== ticket) return;
-          console.warn('3D map unavailable', error);
-          flat = true;
-          made = flatMap(canvas, route);
-        }
-        if (mine !== ticket) { made.destroy(); return; }
-        map = made;
-        message = flat ? 'flat' : '';
+        tries = 0;
+        await buildMap(mine);
+        if (mine !== ticket) return;
         // Show the whole route without playback.
         progress = 1;
         draw(false);
-        map.overview(false);
+        (map as FlyoverMap | null)?.overview(false);
         if (!deps.calm()) wait = window.setTimeout(start, OVERVIEW_MS);
       } catch (error) {
         if (mine !== ticket) return;
@@ -339,7 +486,8 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
 
   void (async () => {
     try {
-      const runs = await get('routes') as RouteSummary[];
+      const listed = await get('routes') as RouteSummary[];
+      const runs = box.dataset.rfOnly ? listed.filter(run => run.id === box.dataset.rfOnly) : listed;
       if (disposed) return;
       listMessage = runs.length ? '' : 'empty';
       label();

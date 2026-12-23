@@ -5,7 +5,7 @@ import { createServerSnapshot } from './serverSnapshot';
 const base = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
 // These are the local market indices currently available as persisted dashboard series.
 const indexCodes: Record<string, string> = { TW: 'TW_TAIEX', US: 'US_SP500' };
-type History = { daily?: DailyBar[]; points?: Array<{ date: string; sources: Record<string, DailyBar & { volume_shares?: number }> }> };
+type Bars = { items: Record<string, { bars: DailyBar[] }> };
 type Macro = { indicators?: Array<{ code: string; history?: Array<{ period: string; value: string | number }> }> };
 type Summary = { strong: number; neutral: number; weak: number; total: number };
 type Snapshot = Record<string, Summary>;
@@ -21,10 +21,10 @@ async function load(): Promise<Snapshot> {
   if (!reports) throw new Error('Report ranking unavailable');
   const signal = AbortSignal.timeout(18000);
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short' }).format(new Date());
-  const start = new Date(Date.parse(today) - 130 * 86400000).toISOString().slice(0, 10);
   const stocks = new Map<string, NonNullable<ReturnType<typeof reportStock>>>();
   const topics = new Map<string, Set<string>>();
   for (const topic of reports.ranking) {
+    if (topic.tagId === 'macro') continue; // rates and prices have no chart of their own to judge
     const keys = new Set<string>();
     for (const symbol of topic.stockCodes ?? []) {
       const stock = reportStock(symbol);
@@ -40,26 +40,17 @@ async function load(): Promise<Snapshot> {
   const indices = new Map((macro.indicators ?? []).filter(series => Object.values(indexCodes).includes(series.code))
     .map(series => [series.code, new Map((series.history ?? []).map(point => [point.period, Number(point.value)]))]));
   const results = new Map<string, TechnicalTone>();
-  let cursor = 0;
-  await Promise.all(Array.from({ length: Math.min(4, eligible.length) }, async () => {
-    while (cursor < eligible.length && !signal.aborted) {
-      const [key, stock] = eligible[cursor++];
+  if (eligible.length) {
+    // One read for all of them, from the daily bars maya-sawa keeps for every stock the reports name (docs/DATA_SOURCES.md there).
+    const codes = eligible.slice(0, 120).map(([, stock]) => `${stock.code}-${stock.market}`).join(',');
+    const { items } = await read<Bars>(`/market/dashboard/bars?days=90&codes=${encodeURIComponent(codes)}`, signal);
+    for (const [key, stock] of eligible) {
       const benchmark = indices.get(indexCodes[stock.market]);
-      if (!benchmark?.size) continue;
-      try {
-        const path = stock.market === 'TW'
-          ? '/market/dashboard/history/' + encodeURIComponent(stock.code) + '?start=' + start + '&end=' + today
-          : '/market/dashboard/overseas/' + encodeURIComponent(stock.code) + '?market=' + stock.market;
-        const history = await read<History>(path, signal);
-        const bars = history.daily ?? (history.points ?? []).flatMap(({ date, sources }) => {
-          const price = sources['twse:daily-price'] ?? sources['tpex:daily-price'];
-          return price ? [{ ...price, date, volume: price.volume_shares }] : [];
-        });
-        const tone = classifyTechnical(bars, benchmark, today);
-        if (tone) results.set(key, tone);
-      } catch { /* Unavailable tickers stay in the coverage denominator. */ }
+      const bars = items[`${stock.code}-${stock.market}`]?.bars;
+      const tone = benchmark?.size && bars ? classifyTechnical(bars, benchmark, today) : null;
+      if (tone) results.set(key, tone);
     }
-  }));
+  }
   return Object.fromEntries([...topics].map(([tag, keys]) => {
     const summary = { strong: 0, neutral: 0, weak: 0, total: keys.size };
     for (const key of keys) {

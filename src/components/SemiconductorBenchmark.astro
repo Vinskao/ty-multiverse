@@ -25,11 +25,13 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
 
 <section id="benchmark" aria-labelledby="benchmark-title" data-lineup={current ? JSON.stringify(current) : ''}>
   <h4 id="benchmark-title">半導體供應鏈 Benchmark</h4>
+  <details class="ui-rule"><summary>判斷順序：Benchmark → 總體 → 個體</summary>
   <ol class="benchmark-method">
     <li><strong>Benchmark</strong>每個環節只選龍頭一家，只讀它的股東會年報，用經營階層對需求、產能與資本支出的說法定調產業指引與景氣位置。這些公司是量尺，不是買進標的。</li>
     <li><strong><a href="/macro/">總體</a></strong>用利率、流動性與景氣循環判斷產業現在走到哪個階段，決定該偏重哪些環節。</li>
     <li><strong><a href="/stocks/">個體</a></strong>回到預計買進的公司，用 Benchmark 定下的指引與景氣位置，檢查它的營收、訂單與展望是否說得通。</li>
   </ol>
+  </details>
   <p><a href="#market-reports" data-i18n="home.zoneReports">研究報告</a> · <span>年報與年度財務報告分開查閱。</span></p>
   {current && <details class="benchmark-version">
     <summary><strong>第 {current.version} 版・{current.name}</strong></summary>

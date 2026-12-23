@@ -148,13 +148,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 					<section class="home-zone" id="zone-briefing" aria-labelledby="zone-briefing-title">
 						<header class="home-zone-head"><h3 id="zone-briefing-title" class="home-zone-title" data-i18n="home.zoneBriefing">每日精讀與公司事件</h3></header>
 					<section class="market-ai-panel" aria-labelledby="home-daily-maya-title">
-						<div class="macro-commentary-heading"><h3 id="home-daily-maya-title">主播每日精讀</h3><a href={`${import.meta.env.BASE_URL}learn`}>前往市場快報</a></div>
+						<div class="macro-commentary-heading"><div class="home-presenter"><img id="home-daily-maya-face" alt="" width="48" height="48" hidden /><h3 id="home-daily-maya-title">主播每日精讀</h3></div><a href={`${import.meta.env.BASE_URL}learn`}>前往市場快報</a></div>
 						<div id="home-daily-maya" aria-live="polite"><p class="market-updated">載入最新已審核精讀…</p></div>
 					</section>
 						<div class="home-briefing-row">
-						<div class="hero-podcast">
-							<iframe data-testid="embed-iframe" title="Birch Investments 每日市場精讀 Spotify Podcast" src="https://open.spotify.com/embed/show/6c674Xq9as5ugqva8aqimV" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-						</div>
 						<section id="market-company-events" class="market-company-events hero-events" aria-labelledby="market-company-events-title">
 							<div class="market-company-events-heading"><div><h4 id="market-company-events-title" data-i18n="home.marketEventsTitle">Recent company events</h4><p data-i18n="home.marketEventsDescription">Official revenue and financial report releases, plus upcoming investor conferences.</p></div><span id="market-company-events-updated" class="market-updated" aria-live="polite" data-i18n="home.marketEventsLoading">Loading events…</span></div>
 							<p class="market-company-events-sources">Sources: <a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE OpenAPI</a> &middot; <a href="https://mops.twse.com.tw/mops/" target="_blank" rel="noopener noreferrer">MOPS</a> &middot; <a href="https://irplatform.tdcc.com.tw/ir/event/list?lang=zh" target="_blank" rel="noopener noreferrer">TDCC IR Platform</a></p>
@@ -165,15 +162,15 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 					<HomeFeatureWall />
 					{ranking.length > 0 &&
 					<section class="home-topic-ranking" aria-labelledby="home-topic-ranking-title">
-						<div class="home-topic-ranking-head"><h2 id="home-topic-ranking-title" data-i18n="home.topicRankingTitle">研究主題排行</h2><p data-i18n="home.topicRankingNote">依主張數排序。加權順風為報告中順風主張占順逆風主張的比例，不含技術面。從去年財年首份年報日起計算，每早 90 天權重減半。點選主題可篩選下方報告。</p></div>
-						<p class="home-topic-technical-note">技術面依日線均線、相對大盤與箱型量價判讀。涵蓋有足夠資料的台股與美股。</p>
+						<div class="home-topic-ranking-head"><h2 id="home-topic-ranking-title" data-i18n="home.topicRankingTitle">研究主題排行</h2><details class="ui-rule"><summary>怎麼算的</summary><p data-i18n="home.topicRankingNote">依主張數排序。加權順風為報告中順風主張占順逆風主張的比例，不含技術面。從去年財年首份年報日起計算，每早 90 天權重減半。點選主題可篩選下方報告。</p>
+						<p>技術面依日線均線、相對大盤與箱型量價判讀，涵蓋主題內的台股與美股。總經沒有對應的個股，不列技術面。</p></details></div>
 						<ol class="home-topic-ranking-list">
 							{ranking.map((topic) => { const share = tailwindShare(topic); return (
 							<li><button type="button" data-report-topic={topic.tagId} data-label-zh={researchTagLabel(topic.tagId, 'zh')} data-label-en={researchTagLabel(topic.tagId, 'en')}>
 								<strong data-topic-label>{researchTagLabel(topic.tagId, 'zh')}</strong>
 								<span class="home-topic-counts">{formatNumber(topic.claims, 'count')} <span data-i18n="home.statClaims">項主張</span> · {formatNumber(topic.reports, 'count')} <span data-i18n="home.statReports">份報告</span></span>
 								<span class="home-topic-share"><span>加權順風</span> {formatNumber(share, 'percent', { digits: 0 })}</span>
-								<span class="home-topic-technical home-topic-share" role="status">
+								{topic.tagId !== 'macro' && <span class="home-topic-technical home-topic-share" role="status">
 									<span data-topic-technical-loading>載入技術面…</span>
 									<span data-topic-technical-empty hidden><span>技術面資料不足</span><span data-missing-coverage></span></span>
 									<span data-topic-technical-result hidden>
@@ -181,7 +178,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 										<span>中性</span> <span data-neutral></span> · <span>偏弱</span> <span data-weak></span> ·
 										<span>資料覆蓋</span> <span data-coverage></span>
 									</span>
-								</span>
+								</span>}
 								<span class="home-topic-bar" aria-hidden="true"><span style={`width:${share ?? 0}%`}></span></span>
 							</button></li>
 							); })}
@@ -597,7 +594,9 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<article><h3 data-i18n="home.productJudgeTitle">AI 連結證據與總經環境</h3><p data-i18n="home.productJudgeBody">AI 把報告證據連到公司、技術與供應鏈，再對照總經環境、催化因素與風險，讓研究結論有來源可核對。</p></article>
 							<article><h3 data-i18n="home.productDecideTitle">讀證據，自行判斷</h3><p data-i18n="home.productDecideBody">依主題與標的瀏覽主張、研究圖像與機會池，找出持股之外值得研究的標的。想推薦值得收錄的公開來源，歡迎來信。</p></article>
 						</div>
-						<details class="home-product-faq"><summary data-i18n="home.productFaqTitle">需要自己設計研究方法或寫程式嗎？</summary><p data-i18n="home.productFaqBody">不需要。研究資訊由系統主動整理，每項都附來源與資料日期，你可以直接閱讀、核對，再自行判斷。想把自己的報告或資料接進來，請以 email 說明需求與目前的做法。</p></details>
+						<details class="home-product-faq"><summary data-i18n="home.productFaqTitle">讓你的 AI 直接讀這個網站</summary><p data-i18n="home.productFaqBody">把這個網址貼給 ChatGPT、Claude 或 Gemini，它就知道有哪些公開資料、該怎麼查。</p>
+							<pre class="home-ai-address"><code>https://tymultiverse.cc/llms.txt</code></pre>
+							<ul class="home-ai-links"><li><a href="/llms.txt">給 AI 的網站說明</a></li><li><a href="/api-reference/">公開 API 規格與範例</a></li><li><a href="/api-reference/#research-mcp">接上研究 MCP（Claude Code、Codex）</a></li><li><a href="/brief.md">持股籌碼摘要（Markdown）</a></li></ul></details>
 						<div class="home-product-pricing">
 							<div class="home-product-pricing-copy"><details class="home-miner"><summary data-i18n="home.productPricingTitle">Miner · 選用的市場資料 API</summary><p data-i18n="home.productPricingBody">研究主張、市場資料與研究圖持續免費開放，首頁以廣告支持營運。Miner 是額外付費的市場資料 API，供需要程式串接的人選用。價格與開放方式尚未公布。</p><a href={mailtoHref('trial', 'zh')} data-contact-topic="trial" data-i18n="home.productContact">Email 洽詢 Miner API</a></details></div>
 							<aside class="home-product-pricing-chart research-economics-panel" aria-label="Research cost and portfolio return">
@@ -664,7 +663,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 </BaseLayout>
 
 <script>
-	import { dailyReadingTitle, dailyPresenterName, dailyReadingBlocks } from '../scripts/home/dailyReading';
+	import { dailyReadingTitle, dailyPresenter, dailyReadingBlocks } from '../scripts/home/dailyReading';
 	const root = document.querySelector<HTMLElement>('#home-daily-maya');
 	if (root) fetch(`${import.meta.env.BASE_URL}api/market/daily-maya`, { headers: { Accept: 'application/json' } })
 		.then(response => response.ok ? response.json() : Promise.reject())
@@ -674,7 +673,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 			if (!latest) { root.textContent = '目前尚無已審核的每日精讀。'; return; }
 			const title = dailyReadingTitle(latest);
 			const heading0 = document.getElementById('home-daily-maya-title');
-			if (heading0) heading0.textContent = `${dailyPresenterName(latest.day)} 主播每日精讀`;
+			const presenter = dailyPresenter(latest.day);
+			if (heading0) heading0.textContent = `${presenter.name} 主播每日精讀`;
+			const face = document.querySelector<HTMLImageElement>('#home-daily-maya-face');
+			if (face) { face.src = presenter.image; face.alt = presenter.name; face.hidden = false; }
 			const heading = document.createElement('h4'); heading.textContent = title || '';
 			const date = document.createElement('p'); date.textContent = latest.day || '';
 			// The reader version when the piece has one; the speech script is only for audio.
@@ -696,7 +698,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 
 	type Summary = { strong: number; neutral: number; weak: number; total: number };
 	document.addEventListener('astro:page-load', async () => {
-		const rows = [...document.querySelectorAll<HTMLElement>('.home-topic-ranking [data-report-topic]')];
+		const rows = [...document.querySelectorAll<HTMLElement>('.home-topic-ranking [data-report-topic]')].filter(row => row.querySelector('.home-topic-technical'));
 		if (!rows.length) return;
 		let data: Record<string, Summary> = {};
 		try {

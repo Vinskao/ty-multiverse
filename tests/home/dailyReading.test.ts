@@ -42,7 +42,7 @@ describe('presenter named on the homepage card', () => {
     const { resolve } = await import('node:path');
     const page = readFileSync(resolve(__dirname, '../../src/pages/index.astro'), 'utf8');
     expect(page).not.toContain('>Maya 主播每日精讀<');
-    expect(page).toContain('dailyPresenterName');
+    expect(page).toContain('dailyPresenter(latest.day)');
   });
 });
 
