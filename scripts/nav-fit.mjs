@@ -23,6 +23,7 @@ await Promise.all(['zh', 'en'].map(async (lang) => {
     const bad = [];
     for (let width = 800; width <= 1920; width += 20) {
       await page.setViewport({ width, height: 700 });
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 30)))); // the menu folds on a media-query event
       const problem = await page.evaluate(() => {
         const limit = document.documentElement.clientWidth;
         const boxes = [...document.querySelectorAll('nav .site-title, nav .site-page, nav .podcast-open, nav .site-search-open, nav .nav-items > li > a, nav .social-toggle-btn, nav .menu-footer button, nav .nav-user-name, nav .nav-auth-trigger')]
