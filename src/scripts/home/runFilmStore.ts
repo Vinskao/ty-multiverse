@@ -72,10 +72,32 @@ export async function makeOrReceive(route: RunRoute, zh: boolean, signal: AbortS
 }
 
 /** Keeps a film that was just made. Only the owner may store it on the site; for anybody else that request is not sent. */
-export async function keepFilm(route: RunRoute, zh: boolean, film: File, token: string | null): Promise<void> {
+export async function keepFilm(route: RunRoute, zh: boolean, film: File, ownerToken: (() => Promise<string | null>) | null): Promise<void> {
   const url = filmUrl(route, zh);
   await putOnShelf(url, film);
-  if (!token) return;
-  const answer = await fetch(url, { method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'video/mp4' }, body: film }).catch(() => null);
-  if (!answer?.ok) console.warn('Run film not stored on the site', answer?.status ?? 'offline');
+  if (ownerToken) await saveOnSite(route, zh, film, ownerToken);
+}
+
+/**
+ * Stores the owner's film on the site unless it is there already. Also asked for a film this device kept from before:
+ * on 2026-12-23 the sign-in was just being renewed when a film was finished, and the film then stayed on that computer.
+ * The token is therefore asked for again before every attempt.
+ */
+export async function saveOnSite(route: RunRoute, zh: boolean, film: File, ownerToken: () => Promise<string | null>, waitMs = 30000): Promise<boolean> {
+  const url = filmUrl(route, zh);
+  let status: number | string = 'offline';
+  for (let turn = 0; turn < 6; turn++) {
+    if (turn) await new Promise(done => setTimeout(done, waitMs));
+    const there = await fetch(url, { method: 'HEAD' }).catch(() => null);
+    if (there?.ok) return true;
+    if (there?.status !== 404) { status = there?.status ?? 'offline'; continue; }
+    const token = await ownerToken();
+    if (!token) { status = 'not signed in as the owner'; continue; }
+    const answer = await fetch(url, { method: 'PUT', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'video/mp4' }, body: film }).catch(() => null);
+    if (answer?.ok) return true;
+    status = answer?.status ?? 'offline';
+    if (answer && answer.status < 500 && answer.status !== 401) break;
+  }
+  console.warn('Run film not stored on the site', status);
+  return false;
 }

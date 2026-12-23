@@ -5,7 +5,7 @@ import type { FlyoverMap } from './runFlyoverMap';
 import { iconPaths } from '../../components/IconPaths';
 import { handOver, NETWORKS, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
 // Part of the page code on purpose: loaded on demand, its file is gone for a tab opened before an update.
-import { filmArrives, keepFilm, makeOrReceive, storedFilm } from './runFilmStore';
+import { filmArrives, keepFilm, makeOrReceive, saveOnSite, storedFilm } from './runFilmStore';
 import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
 
 type Lang = 'zh' | 'en';
@@ -193,7 +193,9 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     thumb.src = ownPhoto || storyPhoto(found, stamp);
   };
   let asking: Promise<void> | null = null;
-  const askOwner = () => (token() ? asking ??= checkOwner() : Promise.resolve());
+  /** Only a yes is remembered: just after opening the page the sign-in may still be renewing, and then the answer is no. */
+  const askOwner = () => (token() && !owner ? asking ??= checkOwner().finally(() => { asking = null; }) : Promise.resolve());
+  const ownerToken = async () => { await askOwner(); return owner ? token() : null; };
   const checkOwner = async () => {
     const answer = await fetch('/api/market/auth-status', { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' }).catch(() => null);
     owner = Boolean(answer?.ok);
@@ -230,13 +232,15 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       if (look === 'map') {
         try {
           made = await storedFilm(shown, zh, mine.signal);
-          if (!made) {
+          if (made) {
+            if (token()) void saveOnSite(shown, zh, made, ownerToken);
+          } else {
             state = 'making';
             relabel();
             const { filmRun } = await import('./runFilm');
             const { film, madeHere } = await makeOrReceive(shown, zh, mine.signal, signal => filmRun(shown, zh, progress, signal));
             made = film;
-            if (madeHere) void askOwner().then(() => keepFilm(shown, zh, film, owner ? token() : null));
+            if (madeHere) void keepFilm(shown, zh, film, token() ? ownerToken : null);
           }
         } catch (error) {
           mine.signal.throwIfAborted();

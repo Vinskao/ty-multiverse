@@ -1,6 +1,6 @@
 import { File as NodeFile } from 'node:buffer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { filmUrl, keepFilm, makeOrReceive, storedFilm } from '../../src/scripts/home/runFilmStore';
+import { filmUrl, keepFilm, makeOrReceive, saveOnSite, storedFilm } from '../../src/scripts/home/runFilmStore';
 import type { RunRoute } from '../../src/scripts/home/runFlyover';
 
 const run = (id: string, km = 12.39) => ({ id, day: '2026-12-19', km, seconds: 12824, ascentM: null, segments: [] }) as RunRoute;
@@ -38,12 +38,37 @@ describe('a finished run film is kept', () => {
   });
 
   it('is stored on the site when the owner made it, and another phone finds it there and keeps it', async () => {
-    await keepFilm(run('a'), true, film(), 'secret');
-    expect(site.mock.calls[0]).toEqual([filmUrl(run('a'), true), expect.objectContaining({ method: 'PUT', headers: expect.objectContaining({ Authorization: 'Bearer secret' }) })]);
+    await keepFilm(run('a'), true, film(), async () => 'secret');
+    expect(site.mock.calls[1]).toEqual([filmUrl(run('a'), true), expect.objectContaining({ method: 'PUT', headers: expect.objectContaining({ Authorization: 'Bearer secret' }) })]);
     device.kept.clear();
     site.mockImplementation(async () => new Response('from site', { headers: { 'Content-Type': 'video/mp4' } }));
     expect(await (await storedFilm(run('a'), true, go()))!.text()).toBe('from site');
     expect(device.kept.size).toBe(1);
+  });
+
+  it('waits for a site that is restarting instead of losing the film', async () => {
+    const answers = [500, 404, 500, 404, 200];   // HEAD down, HEAD, PUT down, HEAD, PUT stored
+    site.mockImplementation(async () => new Response(null, { status: answers.shift() }));
+    expect(await saveOnSite(run('a'), true, film(), async () => 'secret', 1)).toBe(true);
+    expect(site.mock.calls.map(([, init]) => init.method)).toEqual(['HEAD', 'HEAD', 'PUT', 'HEAD', 'PUT']);
+  });
+
+  it('stores the film once the sign-in is renewed', async () => {
+    const tokens = [null, 'old', 'new'];
+    site.mockImplementation(async (_url, init) => new Response(null, { status: init.method === 'HEAD' ? 404 : init.headers.Authorization === 'Bearer new' ? 200 : 401 }));
+    expect(await saveOnSite(run('a'), true, film(), async () => tokens.shift() ?? null, 1)).toBe(true);
+    expect(tokens).toEqual([]);
+  });
+
+  it('sends nothing when the site has the film, and does not insist when it refuses', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    site.mockImplementation(async () => new Response(null, { status: 200 }));
+    expect(await saveOnSite(run('a'), true, film(), async () => 'secret', 1)).toBe(true);
+    expect(site).toHaveBeenCalledTimes(1);
+    site.mockClear();
+    site.mockImplementation(async (_url, init) => new Response(null, { status: init.method === 'HEAD' ? 404 : 403 }));
+    expect(await saveOnSite(run('a'), true, film(), async () => 'secret', 1)).toBe(false);
+    expect(site).toHaveBeenCalledTimes(2);
   });
 
   it('is made again when the run was corrected or in the other language', async () => {
@@ -77,7 +102,8 @@ describe('a finished run film is kept', () => {
   it('never blocks sharing: no storage, no network or a wrong answer means the film is simply made', async () => {
     vi.stubGlobal('caches', undefined);
     site.mockRejectedValue(new Error('offline'));
-    await keepFilm(run('a'), true, film(), 'secret');
+    expect(await saveOnSite(run('a'), true, film(), async () => 'secret', 1)).toBe(false);
+    await keepFilm(run('a'), true, film(), null);
     expect(await storedFilm(run('a'), true, go())).toBeNull();
     site.mockResolvedValue(new Response('<html>', { headers: { 'Content-Type': 'text/html' } }));
     expect(await storedFilm(run('a'), true, go())).toBeNull();
