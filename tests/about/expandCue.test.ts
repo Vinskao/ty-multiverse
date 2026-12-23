@@ -12,3 +12,9 @@ it('puts a worded expand button under each experience card', () => {
   expect(css).toMatch(/summary\.job-header::after \{[^}]*content: attr\(data-more\)[^}]*align-self: center/);
   expect(css).toMatch(/\[open\] > summary\.job-header::after \{[^}]*content: attr\(data-less\)/);
 });
+
+it('keeps the copy button in the top right corner, clear of the title', () => {
+  expect(css).toMatch(/summary\.job-header \{[^}]*position: relative/);
+  expect(css).toMatch(/summary\.job-header > \.copy-resume-btn \{[^}]*position: absolute[^}]*top: 0[^}]*right: 0/);
+  expect(css).toMatch(/summary\.job-header > \.job-header-main \{[^}]*padding-inline-end/);
+});

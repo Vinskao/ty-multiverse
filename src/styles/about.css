@@ -530,9 +530,18 @@ details.experience-item[open] > summary.job-header {
   margin-bottom: 1.5rem;
 }
 details.experience-item > summary.job-header {
+  position: relative;
   display: flex;
   align-items: stretch;
   gap: 1rem;
+}
+details.experience-item > summary.job-header > .copy-resume-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+details.experience-item > summary.job-header > .job-header-main {
+  padding-inline-end: 6.5rem; /* room for the copy button */
 }
 /* The expand button sits under the card and says what it does (drawn in CSS, so copied and printed text stays clean). */
 details.experience-item > summary.job-header::after {
