@@ -30,6 +30,12 @@ describe('home page: conclusion first, long areas folded', () => {
             document.querySelector('button')!.click();
             expect(open('b')).toBe(true);
         });
+        it('opens a closed block that the address itself points to, such as #benchmark-outlook', () => {
+            document.body.innerHTML = '<details id="benchmark-outlook"><summary></summary></details>';
+            window.location.hash = '#benchmark-outlook'; Element.prototype.scrollIntoView ||= () => {};
+            initFolds(); window.location.hash = '';
+            expect(open('benchmark-outlook')).toBe(true);
+        });
         it('does nothing for a missing target', () => expect(() => openFold(null)).not.toThrow());
     });
     it('shows reports a dozen at a time', () => {

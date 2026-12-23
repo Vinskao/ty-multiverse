@@ -107,7 +107,7 @@
 }
 
 /* Phone drawer: it floats over the page (instead of pushing it down) so there is something behind the glass. */
-@media (max-width: 49.99em) {
+@media (max-width: 63.99em) {
   :root nav:has(> #menu-content:not([hidden])) { height: var(--nav-height); max-height: var(--nav-height); }
   :root .menu-content {
     position: absolute;

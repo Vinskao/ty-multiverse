@@ -2143,6 +2143,20 @@ function bindMacroViewToggle() {
     }
 }
 
+// A daily reading links to /macro/#macro-node-<id>; the cards are drawn after the page loads, so jump once they exist.
+let shownMacroLink = '';
+function showLinkedMacroNode() {
+    const id = window.location.hash.slice(1);
+    if (!id.startsWith('macro-node-') || shownMacroLink === window.location.href) return;
+    const node = document.getElementById(id);
+    if (!node) return;
+    shownMacroLink = window.location.href;
+    openFold(node);
+    node.closest('.macro-chain-row')?.querySelector<HTMLButtonElement>('[data-chain-toggle][aria-expanded="false"]')?.click();
+    node.style.scrollMarginTop = 'calc(var(--sticky-top, 6rem) + .75rem)';  // cards are taller than the screen
+    node.scrollIntoView?.({ block: 'start', inline: 'center' }); node.focus({ preventScroll: true });
+}
+
 async function renderMacroChainsView(snapshot: MacroSnapshot) {
     const target = document.getElementById('macro-chains');
     if (!target) return;
@@ -2159,6 +2173,7 @@ async function renderMacroChainsView(snapshot: MacroSnapshot) {
             { separateAxes: macroChartNeedsSeparateAxes([base, ...rest].map((item) => ({ format: item.format, unit: item.indicator.unit }))) }) : null;
     };
     renderMacroChains(target, { graph: macroLogicGraph as MacroGraph, zh: marketLocale() === 'zh-TW', analyses: await loadMacroNodeAnalyses(), chart });
+    showLinkedMacroNode();
 }
 
 let macroCountry: MacroCountry | null = null;

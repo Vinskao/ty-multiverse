@@ -7,7 +7,7 @@ describe('mobile navigation layout', () => {
 
   it('floats the expanded menu under the header as a scrollable drawer', () => {
     const glass = readFileSync('src/styles/liquid-glass.css', 'utf8');
-    expect(navCss).toMatch(/@media\s*\(max-width:\s*49\.99em\)\s*\{[\s\S]*?backdrop-filter:\s*none/);
+    expect(navCss).toMatch(/@media\s*\(max-width:\s*63\.99em\)\s*\{[\s\S]*?backdrop-filter:\s*none/);
     expect(navCss).toMatch(/\.menu-content\[hidden\]\s*\{\s*display:\s*none/);
     expect(glass).toMatch(/\.menu-content\s*\{[^}]*position:\s*absolute;[^}]*max-height:\s*calc\(100dvh - var\(--nav-height\)\);[^}]*overflow-y:\s*auto/);
   });

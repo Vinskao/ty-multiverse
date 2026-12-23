@@ -10,7 +10,7 @@ let bound = false;
 
 export function initFolds() {
     const target = fromHash(location.hash);
-    if (target?.closest('.home-fold:not([open])')) { openFold(target); target.scrollIntoView(); }
+    if (target?.closest('details:not([open])')) { openFold(target); target.scrollIntoView(); }
     if (bound) return;
     bound = true;
     document.addEventListener('click', (event) => {

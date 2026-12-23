@@ -389,7 +389,7 @@ const pageLabel = textLinks.find((link) => link.i18nKey === pageKey)?.label ?? (
         setExpanded(e.matches);
         btn.hidden = e.matches;
       };
-      const mediaQueries = window.matchMedia("(min-width: 50em)");
+      const mediaQueries = window.matchMedia("(min-width: 64em)");
       handleViewports(mediaQueries);
       mediaQueries.addEventListener("change", handleViewports);
     }
