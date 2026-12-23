@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/assets.css';
+
+// Everybody's own assets (docs/MY_ASSETS.md): typed, pasted, or proposed by one's own AI, and stored only after a preview.
+const sample = [['台積電 2330', '1,000', '800', 'NT$ 1,000,000'], ['Apple AAPL', '10', '150', 'NT$ 64,000'], ['現金 TWD', '50,000', '', 'NT$ 50,000']];
+---
+<BaseLayout title="我的資產 | TY Multiverse" description="記下自己的持股和現金，每天用收盤價算總值。不用給券商帳號密碼，只有自己看得到。" lang="zh-TW">
+  <main class="wrapper my-assets" data-my-assets data-state="loading">
+    <header>
+      <h1>我的資產</h1>
+      <p>記下自己的持股和現金，每天用收盤價算總值。只有你看得到，不用給券商帳號密碼。</p>
+    </header>
+
+    <div class="assets-actions" data-when="out" hidden>
+      <a class="assets-primary" href="/login?provider=google&redirect=%2Fmy-assets" data-astro-reload>用 Google 登入</a>
+      <a class="assets-button" href="/login?redirect=%2Fmy-assets" data-astro-reload>其他登入方式</a>
+    </div>
+    <p class="health-status" data-asset-status role="status">載入中…</p>
+    <div class="assets-actions" data-when="founder" hidden>
+      <p>這是創辦人帳號：資產由券商自動更新，只有一份，在首頁的帳戶區。</p>
+      <a class="assets-button" href="/#zone-account">到首頁看</a>
+    </div>
+
+    <section data-when="out" aria-labelledby="asset-sample-title" hidden>
+      <h2 id="asset-sample-title">登入後會像這樣（範例數字）</h2>
+      <ul class="asset-list">
+        {sample.map(([name, quantity, cost, worth]) => <li class="asset-row"><div class="asset-name"><b>{name}</b></div><dl><div><dt>數量</dt><dd>{quantity}</dd></div>{cost && <div><dt>平均成本</dt><dd>{cost}</dd></div>}<div><dt>市值</dt><dd>{worth}</dd></div></dl></li>)}
+      </ul>
+    </section>
+
+    <div data-asset-proposals data-when="in" hidden></div>
+    <section class="asset-summary" data-asset-summary data-when="in" aria-label="總值" hidden></section>
+    <p data-asset-note data-when="in" role="alert" hidden></p>
+
+    <section data-when="in" aria-labelledby="asset-add-title" hidden>
+      <h2 id="asset-add-title">新增或更新</h2>
+      <details class="assets-fold" data-asset-way="form">
+        <summary>自己輸入一筆</summary>
+        <form class="asset-form" data-asset-form novalidate>
+          <label><span>市場</span><select name="market"><option value="TW">台股</option><option value="US">美股</option><option value="JP">日股</option><option value="KR">韓股</option><option value="HK">港股</option><option value="CASH">現金</option><option value="OTHER">其他（基金、房產…）</option></select></label>
+          <label data-for="STOCK OTHER"><span>代號或名稱</span><input name="code" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="2330" /></label>
+          <label data-for="STOCK OTHER"><span>顯示名稱（可不填）</span><input name="name" maxlength="80" autocomplete="off" /></label>
+          <label data-for="CASH OTHER"><span>幣別</span><select name="currency"><option>TWD</option><option>USD</option><option>JPY</option><option>KRW</option><option>HKD</option><option>EUR</option><option>CNY</option></select></label>
+          <label><span>數量（股數或金額）</span><input name="quantity" inputmode="decimal" autocomplete="off" /></label>
+          <label data-for="STOCK OTHER"><span>平均成本（可不填）</span><input name="cost" inputmode="decimal" autocomplete="off" /></label>
+          <label data-for="OTHER"><span>目前單價</span><input name="price" inputmode="decimal" autocomplete="off" /></label>
+          <label><span>帳戶（自己取名，可不填）</span><input name="account" maxlength="40" autocomplete="off" placeholder="IBKR" /></label>
+          <button type="submit" class="assets-button">看一次再存</button>
+        </form>
+      </details>
+      <details class="assets-fold" data-asset-way="ai">
+        <summary>讓你的 AI 讀截圖</summary>
+        <ol class="asset-steps">
+          <li>複製下面這段話，和券商截圖一起給你的 AI（ChatGPT、Claude、Gemini 都可以）。截圖會交給那家 AI 公司，請先遮住帳號和姓名。</li>
+          <li>把它回的表格貼到下面「貼上表格或 CSV」。</li>
+        </ol>
+        <div class="asset-prompt"><button type="button" class="assets-button" data-asset-copy="prompt">複製</button><pre data-asset-prompt></pre></div>
+      </details>
+      <details class="assets-fold" data-asset-way="paste">
+        <summary>貼上表格或 CSV</summary>
+        <p>第一列要是欄位名稱，至少有代號和數量。券商匯出的表格、試算表複製的範圍、AI 回的表格都可以。</p>
+        <textarea data-asset-paste rows="7" maxlength="60000" aria-label="貼上表格" placeholder="帳戶,市場,代號,名稱,數量,平均成本" spellcheck="false"></textarea>
+        <p class="asset-buttons"><button type="button" class="assets-button" data-asset-read>看一次再存</button><button type="button" class="assets-button" data-asset-pick>選擇 CSV 檔</button></p>
+        <input type="file" accept=".csv,.tsv,.txt,text/csv" hidden data-asset-file aria-label="選擇 CSV 檔" />
+      </details>
+      <details class="assets-fold" data-asset-connect hidden>
+        <summary>讓你的 AI 直接連線</summary>
+        <p>在你的 AI 新增一個連線，貼上這個網址並登入一次。之後說「更新我的資產」，資料會先出現在這一頁等你確認。它看不到你已經存的資料。</p>
+        <div class="asset-prompt"><button type="button" class="assets-button" data-asset-copy="address">複製</button><pre data-asset-address></pre></div>
+      </details>
+    </section>
+    <section class="asset-preview" data-asset-preview aria-live="polite" hidden></section>
+
+    <section data-when="in" aria-labelledby="asset-list-title" hidden>
+      <h2 id="asset-list-title" data-has>持有項目</h2>
+      <ul class="asset-list" data-asset-list></ul>
+      <div data-asset-history></div>
+      <div class="asset-buttons" data-has><button type="button" class="assets-button" data-asset-export>匯出 CSV</button><button type="button" class="assets-button" data-asset-erase>刪除我的全部資產資料</button></div>
+    </section>
+    <p class="asset-small" data-when="in out" hidden>這一頁只做記錄，不下單，也不提供買賣建議。</p>
+    <p class="asset-small" data-when="in out" hidden><a href="/privacy">資料怎麼保存、誰看得到</a></p>
+  </main>
+</BaseLayout>
+
+<script>
+  import { initMyAssets } from '../../scripts/assets/myAssets';
+  initMyAssets();
+  document.addEventListener('astro:page-load', () => initMyAssets());
+</script>

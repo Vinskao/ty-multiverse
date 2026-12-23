@@ -84,6 +84,16 @@
   border: 1px solid var(--glass-border) !important;
   box-shadow: var(--glass-shadow), var(--glass-rim) !important;
 }
+/* The two round buttons that float over every page: chat (left) and theme (right). */
+:root .qa-bot-toggle,
+:root .theme-toggle {
+  background: var(--glass-sheen), var(--glass-bg) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-rim), 0 4px 14px rgba(0, 0, 0, 0.18) !important;
+  color: var(--gray-0);
+}
 /* Header bar. The blur lives on a pseudo-element: a backdrop-filter on <nav> itself would stop the drawer and dropdowns
    inside it from blurring the page. */
 :root nav:has(> .menu-header) {
@@ -160,12 +170,12 @@
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root .menu-content, :root .podcast-panel, :root .social-popover, :root .nav-user-menu, :root .nav-auth-popover a { background: var(--glass-solid) !important; }
+  :root .menu-content, :root .qa-bot-toggle, :root .theme-toggle, :root .podcast-panel, :root .social-popover, :root .nav-user-menu, :root .nav-auth-popover a { background: var(--glass-solid) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root .menu-content, :root .podcast-panel, :root .social-popover, :root .nav-user-menu, :root .nav-auth-popover a {
+  :root .menu-content, :root .qa-bot-toggle, :root .theme-toggle, :root .podcast-panel, :root .social-popover, :root .nav-user-menu, :root .nav-auth-popover a {
     background: var(--glass-solid) !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }

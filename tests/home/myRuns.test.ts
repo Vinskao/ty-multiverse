@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { callWithSignIn, initMyRuns, initRunInvite, SignedOut, uploadRun } from '../../src/scripts/home/myRuns';
+import { callWithSignIn, SignedOut } from '../../src/scripts/auth/callWithSignIn';
+import { initMyRuns, initRunInvite, uploadRun } from '../../src/scripts/home/myRuns';
 import { initRunFlyover, type MineSource } from '../../src/scripts/home/runFlyoverPanel';
 import { findRun, runImage } from '../../src/services/server/runImage';
 
@@ -203,7 +204,7 @@ describe('the address of a shared member run', () => {
 
 it('keeps ads away from the page and describes the stored data', async () => {
   const { showsPublisherAds } = await import('../../src/scripts/ads/placement');
-  expect([showsPublisherAds('/run'), showsPublisherAds('/run/'), showsPublisherAds(`/run/${ID}`)]).toEqual([false, false, true]);
+  expect([showsPublisherAds('/run'), showsPublisherAds('/run/'), showsPublisherAds('/my-assets'), showsPublisherAds(`/run/${ID}`)]).toEqual([false, false, false, true]);
   const privacy = readFileSync('src/pages/privacy.astro', 'utf8');
   for (const word of ['從起點到終點完整保存', '包含起點和終點', '心率', '刪除單筆或全部', '/run']) expect(privacy).toContain(word);
 });

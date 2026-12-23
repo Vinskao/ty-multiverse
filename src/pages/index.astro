@@ -21,6 +21,7 @@ import MaintainerExperience from '../components/MaintainerExperience.astro';
 import HealthRecord from '../components/HealthRecord.astro';
 import OpenSourceProjects from '../components/OpenSourceProjects.astro';
 import HomeContact from '../components/HomeContact.astro';
+import AssetsHome from '../components/AssetsHome.astro';
 import HomeFeatureWall from '../components/HomeFeatureWall.astro';
 import { mailtoHref } from '../scripts/contact';
 import indexCssUrl from '../styles/index.css?url';
@@ -429,6 +430,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						</section>}
 						</details>
 						</section>
+						<AssetsHome />
 						<section class="home-zone" id="zone-account" aria-labelledby="zone-account-title" data-account-only hidden>
 							<header class="home-zone-head"><h3 id="zone-account-title" class="home-zone-title" data-i18n="home.zoneAccount">帳戶</h3></header>
 							<section id="portfolio-section" class="market-usage-section portfolio-section" aria-live="polite" data-account-only hidden>

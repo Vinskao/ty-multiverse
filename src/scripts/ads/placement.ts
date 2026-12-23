@@ -1,7 +1,7 @@
-// Monetag runs on every page except the owner's pages (/palais), sign-in, /run (a person's own runs), the article editor and the privacy / cookie page.
+// Monetag runs on every page except the owner's pages (/palais), sign-in, /run and /my-assets (a person's own records), the article editor and the privacy / cookie page.
 // 2026-11-16: it used to be an allow-list of the pages the navigation knows (so /blog, /api and any new page had no ad); now
 // a new public page gets the ad without anyone remembering to add it.
-const AD_FREE = /^\/(?:palais|login|privacy|contact)(?:\/|$)|^\/run\/?$|^\/work\/manage(?:\/|$)/;
+const AD_FREE = /^\/(?:palais|login|privacy|contact)(?:\/|$)|^\/(?:run|my-assets)\/?$|^\/work\/manage(?:\/|$)/;
 
 export function showsPublisherAds(pathname: string): boolean {
   return !AD_FREE.test(pathname);

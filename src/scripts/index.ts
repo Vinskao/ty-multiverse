@@ -4158,6 +4158,13 @@ async function fetchPortfolio() {
             } catch {
                 // Keep the HTTP status when the response body is not JSON.
             }
+            // A member without the right to read the founder's account has the zone 個人資產 instead (docs/MY_ASSETS.md).
+            if (response.status === 403) {
+                clearPortfolioCache();
+                setAccountSections(document, false);
+                await fetchMarketDashboard();
+                return;
+            }
             throw new Error(`HTTP ${response.status}${detail ? `: ${detail}` : ''}`);
         }
         const portfolio: Portfolio = await response.json();

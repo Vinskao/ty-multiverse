@@ -79,6 +79,10 @@ it('finds every dialog, popover and role=dialog in the site and requires it to u
   for (const name of names) expect(glass, `${name} must be listed in liquid-glass.css`).toContain(`:root .${name}`);
 });
 
+it('makes the floating chat and theme buttons glass, with both solid fallbacks', () => {
+  for (const button of ['.qa-bot-toggle', '.theme-toggle']) expect(glass.split(`:root ${button}`).length - 1, button).toBe(3);
+});
+
 it('keeps the podcast window glass all the way through: no solid player bar, solid only as the fallback', () => {
   expect(read('src/styles/nav.css')).toMatch(/\.podcast-panel audio::-webkit-media-controls-enclosure \{[^}]*var\(--glass-bg-strong\)/);
   expect(glass.match(/:root \.podcast-panel/g)!.length).toBe(3);   // surface, no-blur fallback, reduced transparency

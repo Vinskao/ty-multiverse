@@ -1,0 +1,19 @@
+---
+import '../styles/assets.css';
+// The founder's assets as the demo, or one's own (docs/MY_ASSETS.md). Hidden for the founder, who has the account zone.
+---
+<section class="home-zone assets-home" id="zone-assets" aria-labelledby="zone-assets-title" data-assets-home>
+  <header class="home-zone-head">
+    <h3 id="zone-assets-title" class="home-zone-title">個人資產</h3>
+    <div class="assets-switch" role="group" aria-label="看誰的資產">
+      <button type="button" data-assets-view="demo" aria-pressed="true">創辦人示範</button>
+      <button type="button" data-assets-view="mine" aria-pressed="false">我的資產</button>
+    </div>
+  </header>
+  <div data-assets-body aria-live="polite"><p aria-busy="true">載入中…</p></div>
+</section>
+<script>
+  import { initAssetsHome } from '../scripts/assets/myAssets';
+  initAssetsHome();
+  document.addEventListener('astro:page-load', () => initAssetsHome());
+</script>
