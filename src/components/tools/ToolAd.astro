@@ -1,0 +1,13 @@
+---
+import { ADSENSE_TOOL_UNIT } from '../../scripts/ads/adsense';
+// One labelled ad between the explanations, never beside a button of the service. Nothing is drawn before Google has approved the site.
+const { en = false } = Astro.props as { en?: boolean };
+---
+{ADSENSE_TOOL_UNIT && <aside class="tool-ad" data-tool-ad hidden aria-label={en ? 'Advertisement' : '廣告'}><small>{en ? 'Advertisement' : '廣告'}</small></aside>}
+<script>
+  import { mountToolAd } from '../../scripts/ads/adsense';
+  import { COOKIE_CONSENT_STORAGE_KEY, hasAdvertisingConsent } from '../../scripts/cookies/consent';
+  const allowed = () => { try { return hasAdvertisingConsent(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)); } catch { return false; } };
+  mountToolAd(document, allowed());
+  window.addEventListener('cookie-consent:changed', () => mountToolAd(document, allowed()));
+</script>

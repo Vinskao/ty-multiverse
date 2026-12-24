@@ -1,0 +1,20 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import RunFlyover from '../../components/RunFlyover.astro';
+const en = Astro.url.searchParams.get('lang') === 'en';
+---
+<ToolLayout id="run-video">
+  <div class="run-video" data-my-runs data-run-video>
+    <div class="run-pick">
+      <button type="button" class="tool-button is-main" data-run-pick>{en ? 'Choose a file' : '選擇檔案'}</button>
+      <input type="file" hidden data-run-file aria-label={en ? 'GPX or TCX file' : 'GPX 或 TCX 檔'} />
+      <p class="tool-note" data-run-note role="status">{en ? 'GPX or TCX. The file stays in your browser and is not uploaded. Below is a sample.' : 'GPX 或 TCX。檔案只留在你的瀏覽器，不會上傳。下面是範例。'}</p>
+    </div>
+    <RunFlyover />
+  </div>
+</ToolLayout>
+<script>
+  import { initRunVideo } from '../../scripts/tools/runVideoPage';
+  const root = document.querySelector<HTMLElement>('[data-run-video]');
+  if (root) initRunVideo(root);
+</script>

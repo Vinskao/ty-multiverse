@@ -2,10 +2,11 @@ import type { APIRoute } from 'astro';
 import { readBlog } from '../services/server/blog';
 import { buildSitemapXml } from '../scripts/seo/siteMetadata';
 import { isDailyReading } from '../scripts/seo/articleSeo';
+import { TOOL_IDS, toolPath } from '../scripts/tools/catalog';
 
 export const prerender = false;
 
-const publicPaths = ['/', '/about', '/contact', '/privacy', '/work', '/learn', '/vitality', '/my-assets', '/api-reference'];
+const publicPaths = ['/', '/about', '/contact', '/privacy', '/work', '/learn', '/vitality', '/my-assets', '/api-reference', ...TOOL_IDS.map(toolPath)];
 // Last article list that loaded: a slow or restarting Maya must not drop every article from the sitemap (2026-11-14).
 let lastArticlePaths: string[] = [];
 

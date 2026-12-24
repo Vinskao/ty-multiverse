@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { renderPromotion, type Promotion } from '../../src/scripts/palais/promotionBoard';
+
+const promotion: Promotion = {
+  enabled: true,
+  next: { title: '你的全馬能跑多快？', text: '半馬成績乘以 2，不會是你的全馬成績。\n\n算算看：', path: '/tools/race' },
+  posts: [{
+    tool: 'fear', angle: 'divide-16', title: 'VIX 到底多少才可怕？', text: 'VIX 除以 16。\n\n看今天：', at: '2026-12-25T04:10:00+00:00', visitors: 12,
+    channels: {
+      threads: { state: 'published', url: 'https://www.threads.com/@x/post/1', views: 1200, likes: 4, replies: 2, reposts: 1 },
+      instagram: { state: 'published', url: 'https://www.instagram.com/p/1' },
+      facebook: { state: 'failed', url: null },
+    },
+  }],
+};
+let root: HTMLElement;
+beforeEach(() => { document.body.innerHTML = '<section id="board" hidden></section>'; root = document.getElementById('board')!; });
+
+describe('promotion board (owner only)', () => {
+  it('shows who came by which post, the numbers per platform and what goes out next', () => {
+    renderPromotion(root, promotion, 'zh');
+    expect(root.hidden).toBe(false);
+    const text = root.textContent!;
+    expect(text).toContain('下一篇');
+    expect(text).toContain('你的全馬能跑多快？');
+    expect(text).toContain('帶來 12 人');
+    expect(text).toMatch(/Threads.*1,200 次瀏覽.*4 個讚.*2 則回覆/);
+    expect(root.querySelector('a[href="https://www.threads.com/@x/post/1"]')?.getAttribute('rel')).toContain('noopener');
+  });
+  it('says which post failed and never shows an unreadable number as zero', () => {
+    renderPromotion(root, promotion, 'zh');
+    expect(root.textContent).toContain('Facebook 沒有發出');
+    expect(root.textContent).not.toMatch(/Instagram[^F]*0 個讚/);
+  });
+  it('says so when it is switched off or nothing has been posted', () => {
+    renderPromotion(root, { enabled: false, posts: [], next: null }, 'zh');
+    expect(root.textContent).toContain('自動發文還沒開啟');
+    expect(root.textContent).toContain('還沒有推廣貼文');
+    renderPromotion(root, { enabled: false, posts: [], next: null }, 'en');
+    expect(root.textContent).toContain('Automatic posting is off');
+    expect(root.textContent).not.toMatch(/[一-鿿]/);
+  });
+  it('stays hidden without an answer, and links only to https addresses', () => {
+    renderPromotion(root, null, 'zh');
+    expect(root.hidden).toBe(true);
+    const odd = structuredClone(promotion);
+    odd.posts[0].channels.threads.url = 'javascript:alert(1)';
+    renderPromotion(root, odd, 'zh');
+    expect(root.innerHTML).not.toContain('javascript:');
+  });
+  it('is fed by the same request as the visits and is cleared on sign-out', () => {
+    const panel = readFileSync('src/components/AiVisibilityPanel.astro', 'utf8');
+    expect(panel).toContain('id="palais-promotion"');
+    expect(panel).toContain('toolVisitLines(result.tools');
+    expect(panel).toContain('renderPromotion(');
+    expect(panel).toMatch(/for \(const id of \['palais-north-star', 'palais-tools', 'palais-promotion'\]\)/);
+  });
+});

@@ -1,0 +1,28 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const en = Astro.url.searchParams.get('lang') === 'en';
+const distances = [[5, en ? '5K' : '5 公里'], [10, en ? '10K' : '10 公里'], [21.0975, en ? 'Half' : '半馬'], [42.195, en ? 'Marathon' : '全馬']] as const;
+const goals = [['42.195', '4:00:00', en ? 'Marathon in 4 hours' : '全馬破 4'], ['42.195', '5:00:00', en ? 'Marathon in 5 hours' : '全馬破 5'], ['21.0975', '2:00:00', en ? 'Half in 2 hours' : '半馬破 2'], ['10', '50:00', en ? '10K in 50 minutes' : '10K 破 50']] as const;
+---
+<ToolLayout id="race">
+  <div class="race-grid" data-race>
+    <form class="race-form" data-race-form novalidate>
+      <fieldset><legend>{en ? 'Distance you ran' : '你跑了多遠'}</legend>{distances.map(([km, name]) => <button type="button" class="tool-chip" data-km={km} aria-pressed={String(km === 10)}>{name}</button>)}</fieldset>
+      <label><span>{en ? 'Your time' : '花了多少時間'}</span><input data-race-time inputmode="numeric" autocomplete="off" value="50:00" placeholder="50:00" aria-describedby="race-hint" /></label>
+      <p class="tool-note" id="race-hint" data-race-hint role="status">{en ? 'Write 50:00, or 1:50:00 with hours.' : '寫成 50:00，有小時就寫 1:50:00。'}</p>
+      <fieldset><legend>{en ? 'Or see what a goal takes' : '或看看目標需要的實力'}</legend>{goals.map(([km, time, name]) => <button type="button" class="tool-chip" data-goal-km={km} data-goal-time={time}>{name}</button>)}</fieldset>
+    </form>
+    <div>
+      <table class="tool-table" aria-live="polite">
+        <thead><tr><th scope="col">{en ? 'Race' : '項目'}</th><th scope="col">{en ? 'Time' : '預估時間'}</th><th scope="col">{en ? 'Pace per km' : '每公里配速'}</th></tr></thead>
+        <tbody data-race-rows></tbody>
+      </table>
+      <details class="race-splits"><summary>{en ? 'Marathon splits every 5 km' : '全馬每 5 公里的通過時間'}</summary><table class="tool-table"><tbody data-race-splits></tbody></table></details>
+    </div>
+  </div>
+</ToolLayout>
+<script>
+  import { initRace } from '../../scripts/tools/raceView';
+  const root = document.querySelector<HTMLElement>('[data-race]');
+  if (root) initRace(root, document.documentElement.lang !== 'en');
+</script>

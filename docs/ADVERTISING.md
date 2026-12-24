@@ -1,13 +1,20 @@
 # TY Multiverse 廣告處理方案
 
-更新日期：2026-10-31
+更新日期：2026-12-24
 
-## 目前狀態
+## 目前狀態（2026-12-24）
 
-- AdSense 網站 `tatdvsonorth.com` 在 2026-10-30 顯示 Needs attention：Google-served ads on screens without publisher-content；網站擁有權已驗證，ads.txt 狀態 Authorized。Google 的詳情未指出具體問題網址。父網域首頁目前是協會系統登入畫面；這是值得排查的原因，並非 Google 確認的違規頁面。TY Multiverse 位於 `tymultiverse.cc/`，其首頁已有公開產品說明與工程文章；前端目前只有 AdSense 帳號驗證 meta tag，尚未加入廣告載入程式。核准前不得宣稱網站已可投放廣告。
-- 父網域是協會系統入口；不要覆寫、重新導向或影響登入。若能經營父網域公開內容，可在保留既有入口及無廣告登入頁的前提下，增加真實的網站介紹和通往研究產品的連結，再確認 Google 能瀏覽主要內容。是否會通過由 Google 審核，不能保證。除非已實際修正，勿勾選「I confirm I have fixed the issues」或要求覆審。
-- 網站目前沒有付費使用者、會員訂閱或已啟用的商業收費流程。首頁應清楚呈現這是免費公開的個人研究產品與技術作品；商業成熟度應靠完整的產品說明、資料來源、更新時間、使用方式及聯絡入口呈現，不能暗示已經有客戶或收入。
-- `/about` 的個人履歷與經歷保留。履歷是求職用途，不應被廣告文案或首頁行銷敘事覆蓋。
+- **AdSense 申請的網站是 `tymultiverse.cc`**（舊網域 `tatdvsonorth.com` 不再使用）。所有權已驗證，`/ads.txt` 可讀。
+- 2026-11-23 Google 的回覆是「需要處理：低價值內容」。對策是 `/tools/*` 的獨立入口（[STANDALONE_TOOLS.md](STANDALONE_TOOLS.md)）：每頁一個服務、有完整說明與資料來源、免登入、不放其他廣告網路。
+- **AdSense 廣告只放在 `/tools/*`**（使用者 2026-12-24 指示）。程式已寫好（`src/scripts/ads/adsense.ts`、`src/components/tools/ToolAd.astro`），`ADSENSE_TOOL_UNIT` 空白時不佔版面、不送出任何請求。
+- Monetag 仍在原本的公開頁，不會出現在 `/tools/*`；位置規則見技能 `publisher-ad-placement`。
+- 網站沒有付費會員或收費流程，文案不能暗示有客戶或收入。`/about` 履歷不放廣告。
+
+### 核准後要做的事
+
+1. 在 AdSense 後台建立一個「多媒體廣告」單元，把單元編號填進 `ADSENSE_TOOL_UNIT`，跑 `tests/tools/toolAd.test.ts` 後部署。
+2. 收款資料、稅務資料只能由使用者本人填。
+3. 自己不點廣告，也不請別人點。
 
 ## 參考網站觀察：fap-nation.org
 
@@ -38,13 +45,6 @@ Google 官方政策：
 - [Google Publisher Policies](https://support.google.com/publisherpolicies/answer/10502938?hl=en)：發布商內容政策。
 - [Sexually explicit content](https://support.google.com/publisherpolicies/answer/10438119?hl=en)：Google 禁止變現的性露骨內容範例。
 - [Sexual content](https://support.google.com/publisherpolicies/answer/10400657?hl=en)：受限的性相關內容範圍；可能導致廣告量減少或沒有廣告。
-
-## 建議的導入步驟
-
-1. 調查父網域公開入口與研究內容的可見性，改善後才申請覆審；在核准前維持無廣告。
-2. 核准後先在首頁加入一個可停用、標示清楚的版位，保留 `/about` 履歷與研究頁面原有版面。
-3. 發佈後檢查桌機、手機、登入與未登入狀態，確認廣告不會擠壓圖表、遮住導覽或延遲主要內容。
-4. 觀察政策中心、頁面效能、廣告填充率與收入；再決定是否新增位置。不得只為提高曝光而擴大版位。
 
 ## 設計一致性
 

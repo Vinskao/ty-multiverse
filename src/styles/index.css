@@ -2507,9 +2507,10 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .trend-turn-lines em { font-style:normal; }
 .trend-turn-lines .is-above em { color:var(--tt-bull); }
 .trend-turn-lines .is-below em { color:var(--tt-bear); }
-@media (max-width:640px) { .trend-turn-markets li { grid-template-columns:auto 1fr auto; } .trend-turn-lines { grid-column:1 / -1; } }
+@media (max-width:640px) { .trend-turn-markets li { grid-template-columns:auto 1fr auto; } }
 /* Market rows reuse .trend-turn-side/.trend-turn-name, whose named grid areas do not exist in this grid and stacked every cell. */
 .trend-turn-markets li > * { grid-area:auto; }
+@media (max-width:640px) { .trend-turn-markets li > .trend-turn-lines { grid-column:1 / -1; } }
 .trend-turn-markets .trend-turn-side { justify-self:start; }
 
 /* Feature wall (HomeFeatureWall.astro) */
@@ -2534,7 +2535,7 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .bear-compare { overflow-x:auto; }
 .bear-compare table { width:100%; border-collapse:collapse; font-size:.85rem; font-variant-numeric:tabular-nums; }
 .bear-compare th, .bear-compare td { padding:.3rem .5rem; border-bottom:1px solid var(--gray-700); text-align:right; white-space:nowrap; }
-.bear-compare th:first-child { text-align:left; white-space:normal; }
+.bear-compare th:first-child { min-width:7.5em; text-align:left; white-space:normal; }
 .bear-compare td.is-near { font-weight:800; background:color-mix(in srgb, #c9a227 22%, transparent); }
 
 /* Stocks: the picked category's items on the right, until a chart is open (market/categoryBoard.ts). */
@@ -2561,6 +2562,8 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .home-today .trend-turn { border-width:1px; gap:.5rem; padding:.75rem 1rem; }
 .signal-more > summary, .home-more > summary { width:fit-content; padding:.25rem 0; color:var(--gray-300); font-size:.85rem; cursor:pointer; }
 .signal-more[open] { display:grid; gap:.75rem; }
+/* Without this the widest table sets the column width and the text runs out of the card on a phone. */
+.trend-turn, .signal-more[open] { grid-template-columns:minmax(0, 1fr); }
 .home-page:not([data-view]) .market-overview { padding:0; border:0; background:transparent; box-shadow:none; }
 .home-page:not([data-view]) .market-overview-header { display:none; }
 .home-fold > summary { margin:0; list-style:none; cursor:pointer; }

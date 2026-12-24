@@ -1,0 +1,54 @@
+# 獨立入口（`/tools/*`）
+
+2026-12-24 使用者指示：把個別服務拆成獨立入口，從 Threads 點進來就只看到那一個服務；免登入；不影響既有網站；AdSense 廣告只放在這些入口；以後每一個服務都用同一套系統推廣。
+
+## 有哪些
+
+| 入口 | 服務 | 資料 |
+|---|---|---|
+| `/tools/bottom` | 空頭見底了沒 | 與站內「見底訊號」同一份 |
+| `/tools/trend` | 台股現在偏多還是偏空 | 與站內「台股多空」同一份 |
+| `/tools/fear` | VIX 到底多少才可怕 | `/api/tools/fear`（行情資料庫） |
+| `/tools/peers` | 同一個產業誰比較強 | 與站內「同業比較」同一份 |
+| `/tools/race` | 你的全馬能跑多快 | 只在瀏覽器計算 |
+| `/tools/run-video` | 把跑步路線變成 3D 影片 | 檔案只在瀏覽器讀取 |
+| `/tools/reading` | 今天市場在怕什麼（每日精讀） | 與首頁「每日精讀」同一篇 |
+
+`/tools/` 是總覽，`noindex`。用路徑而不用不同的 port：很多公司與手機網路擋非標準 port，而且路徑共用同一個網域的 AdSense 核准與 `ads.txt`。
+
+還可以拆的：總經傳導圖、半導體供應鏈圖、研究報告搜尋。
+
+## 架構
+
+```mermaid
+flowchart LR
+  C[catalog.ts<br/>名稱、說明、來源] --> L[ToolLayout<br/>一頁一個服務]
+  L --> S[start.ts<br/>各服務原本的程式]
+  S --> D[(既有的公開 API)]
+  P[promos.ts<br/>每個服務三個以上角度] --> J[/api/tools/promos.json/]
+  I[scripts/tool-pictures.mjs] --> G[assets/tools 圖片]
+  J & G --> M[maya-sawa 推廣系統<br/>每天一篇]
+  M -->|utm_source、utm_campaign| L
+  L -->|tool_open、tool_use| V[(匿名統計)]
+  V --> B[Palais 推廣表]
+  L --> A[ToolAd<br/>核准後才有廣告]
+```
+
+- 版面沒有網站選單、聊天視窗、跑馬燈、登入、Monetag。頁尾有「看完整網站」。
+- 畫面與計算重用站內原本的程式，所以站內改了，入口跟著改。
+- 統計：`tool_open` 的對象是「服務:來源[:哪一篇]」，來源只收固定的幾個名稱（`source.ts`），不收網址。使用者關掉統計就不送。
+
+## 新增一個服務
+
+1. `src/scripts/tools/catalog.ts` 加一筆（中英文標題、說明、資料來源）。
+2. `src/pages/tools/<id>.astro` 用 `ToolLayout`，`start.ts` 接上既有程式。
+3. `src/scripts/tools/promos.ts` 寫至少三個角度，並在 `scripts/tool-pictures.mjs` 加圖，執行 `node scripts/tool-pictures.mjs`。
+4. 跑 `tests/tools`。漏了說明、圖片、角度或英文，測試會擋。
+5. 部署後不用做別的：推廣系統會讀到新服務，並排在下一個。
+
+## 開發方法
+
+1. 先寫 `tests/tools/entries.test.ts`：每個服務都要有頁面、兩種語言的說明、兩張圖、三個角度，而且頁面不能載入網站選單、聊天、登入或 Monetag。
+2. 貼文不寫當天的數字（貼文會留著，數字會過期），只寫不會變的事實；每一句都要能在該頁查到。
+3. 圖片由程式用真實畫面產生，並檢查文字沒有超出或在詞中間斷行。
+4. 手機 390px 與桌機 1440px、深淺色、中英文截圖看過，再跑 `scripts/ui-audit.mjs`。

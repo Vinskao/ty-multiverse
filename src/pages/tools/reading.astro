@@ -1,0 +1,29 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { publicJsonSnapshot } from '../../services/server/homePublicReads';
+import { dailyReadingBlocks, dailyReadingTitle, dailyResearchers } from '../../scripts/home/dailyReading';
+import { audioOf, type AudioItem } from '../../scripts/tools/readingAudio';
+
+type Reading = { day: string; title?: string | null; content?: string; reading?: string | null; cast?: string[] | null };
+const readings = (globalThis as any).__toolReadings ??= publicJsonSnapshot<{ items: Reading[] }>('/market/daily-maya', 60_000, 3_600_000, 10_000);
+const audios = (globalThis as any).__toolAudios ??= publicJsonSnapshot<{ items: AudioItem[] }>('/market/audio', 60_000, 3_600_000, 10_000);
+const en = Astro.url.searchParams.get('lang') === 'en';
+const [latest, sounds] = await Promise.all([readings().then((r: { items: Reading[] }) => r.items?.[0] ?? null).catch(() => null), audios().then((r: { items: AudioItem[] }) => r.items ?? []).catch(() => [])]);
+const audio = latest && audioOf(sounds, latest.day);
+const people = latest ? dailyResearchers(latest) : [];
+---
+<ToolLayout id="reading">
+  {latest ? <article class="brief" lang="zh-Hant">
+    <header class="brief-head">
+      <h2>{dailyReadingTitle(latest) ?? '每日市場精讀'}</h2>
+      <span class="brief-faces">{people.map(person => <img src={person.image} alt="" width="44" height="44" />)}</span>
+      <span class="tool-note">{latest.day}　{people.map(person => person.name).join('、')}</span>
+    </header>
+    {audio && <audio controls preload="none" src={audio} data-brief-audio aria-label={en ? 'Listen to the brief' : '收聽這一篇'}></audio>}
+    <div class="brief-text">{dailyReadingBlocks(latest).map(block => block.kind === 'heading' ? <h3>{block.text}</h3> : <p>{block.text}</p>)}</div>
+  </article> : <p class="tool-note">{en ? 'Today’s brief cannot be read right now. Please try again in a few minutes.' : '現在讀不到今天的精讀，請過幾分鐘再試。'}</p>}
+</ToolLayout>
+<script>
+  import { toolUsed } from '../../scripts/tools/start';
+  document.querySelector('[data-brief-audio]')?.addEventListener('play', () => toolUsed('reading'), { once: true });
+</script>

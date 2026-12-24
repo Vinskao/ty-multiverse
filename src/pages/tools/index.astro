@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOOL_IDS, TOOLS, toolPath } from '../../scripts/tools/catalog';
+// The list of the standalone entries, for whoever posts them. Not in the navigation and not for search engines.
+const en = Astro.url.searchParams.get('lang') === 'en';
+---
+<BaseLayout title={en ? 'Single services | TY Market Lab' : '單一服務入口 | TY 市場研究室'} description={en ? 'One service per page, free and without signing in.' : '一頁一個服務，免費、不用登入。'} lang={en ? 'en' : 'zh-TW'} indexable={false}>
+  <main class="wrapper tool-list">
+    <h1>{en ? 'One service per page' : '單一服務入口'}</h1>
+    <ul>{TOOL_IDS.map(id => { const words = en ? TOOLS[id].en : TOOLS[id].zh; return <li><a href={toolPath(id) + (en ? '?lang=en' : '')} data-astro-reload><strong>{words.question}</strong><span>{words.lead}</span></a></li>; })}</ul>
+  </main>
+</BaseLayout>
+<style>
+  .tool-list { padding-block: 2rem 4rem; }
+  .tool-list h1 { margin-bottom: 1.5rem; font-size: 1.75rem; }
+  .tool-list ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 3rem; padding: 0; list-style: none; }
+  .tool-list a { display: grid; align-content: start; gap: .25rem; height: 100%; padding: 1rem 0; border-top: 1px solid var(--gray-800); color: inherit; text-decoration: none; }
+  .tool-list a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  .tool-list strong { color: var(--gray-0); font-size: 1.1rem; }
+  .tool-list span { color: var(--gray-300); }
+</style>

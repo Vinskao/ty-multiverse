@@ -1,0 +1,95 @@
+---
+// One service on one page (docs/STANDALONE_TOOLS.md): no site navigation, no chat, no sign-in, no market bar and no Monetag, so the visitor
+// from a social post sees the thing the post was about. The rest of the site does not use this layout.
+import baseLayoutCss from '../styles/base-layout.css?url';
+import globalCss from '../styles/global.css?url';
+import scrollbarsCss from '../styles/scrollbars.css?url';
+import toolsCss from '../styles/tools.css?url';
+import MainHead from '../components/MainHead.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+import CookieNotice from '../components/CookieNotice.astro';
+import ToolAd from '../components/tools/ToolAd.astro';
+import { TOOLS, toolPath, type ToolId } from '../scripts/tools/catalog';
+import { SITE_ORIGIN } from '../scripts/seo/siteMetadata';
+
+interface Props { id: ToolId }
+const { id } = Astro.props;
+const tool = TOOLS[id];
+// The address decides the language, so the server sends finished text in either one.
+const en = Astro.url.searchParams.get('lang') === 'en';
+const words = en ? tool.en : tool.zh;
+const address = SITE_ORIGIN + toolPath(id);
+const image = `${SITE_ORIGIN}/assets/tools/${id}.png`;
+const data = {
+  '@context': 'https://schema.org', '@type': 'WebApplication', name: words.question, url: address, description: words.description, image,
+  applicationCategory: id === 'race' || id === 'run-video' ? 'SportsApplication' : 'FinanceApplication', operatingSystem: 'Web',
+  isAccessibleForFree: true, inLanguage: ['zh-Hant', 'en'], publisher: { '@id': `${SITE_ORIGIN}/#website` },
+};
+const half = Math.ceil(words.sections.length / 2);
+// A Chinese headline may break only between phrases, never inside a word (路線).
+const phrases = words.question.split(/(?=變成|還是|能跑|誰比較|在怕)/);
+---
+<!doctype html>
+<html lang={en ? 'en' : 'zh-TW'} data-default-language={en ? 'en' : 'zh'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script is:inline src="/scripts/lang.js"></script>
+    <script is:inline>
+      (function () {
+        try {
+          // Somebody who reads the site in English gets the English page here too.
+          var url = new URL(location.href);
+          if (!url.searchParams.has('lang') && localStorage.getItem('site_language') === 'en') { url.searchParams.set('lang', 'en'); location.replace(url.href); return; }
+          var saved = localStorage.getItem('theme');
+          document.documentElement.classList.add('theme-' + (saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')));
+        } catch (e) { document.documentElement.classList.add('theme-light'); }
+      })();
+    </script>
+    <link rel="stylesheet" href={baseLayoutCss} />
+    <link rel="stylesheet" href={globalCss} />
+    <link rel="stylesheet" href={scrollbarsCss} />
+    <slot name="head" />
+    <link rel="stylesheet" href={toolsCss} />
+    <MainHead title={`${words.title}`} description={words.description} canonical={address} lang={en ? 'en' : 'zh-TW'} image={image} imageAlt={words.question} />
+    <link rel="alternate" hreflang="zh-Hant" href={address} />
+    <link rel="alternate" hreflang="en" href={`${address}?lang=en`} />
+    <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  </head>
+  <body class="tool-body" data-tool={id}>
+    <header class="tool-bar wrapper">
+      <a class="tool-brand" href="/">{en ? 'TY Market Lab' : 'TY 市場研究室'}</a>
+      <div class="tool-bar-end">
+        <a href={en ? `${toolPath(id)}?lang=zh` : `${toolPath(id)}?lang=en`} lang={en ? 'zh-Hant' : 'en'}>{en ? '中文' : 'English'}</a>
+        <CookieConsent />
+      </div>
+    </header>
+    <main class="tool-page wrapper">
+      <div class="tool-head">
+        <div>
+          <h1>{phrases.map((phrase, i) => <>{i > 0 && <wbr />}{phrase}</>)}</h1>
+          <p class="tool-lead">{words.lead}</p>
+        </div>
+        <button type="button" class="tool-share" data-tool-share data-done={en ? 'Link copied' : '已複製連結'}>{en ? 'Share this page' : '分享這一頁'}</button>
+      </div>
+      <div class="tool-stage"><slot /></div>
+      <div class="tool-words">
+        {words.sections.slice(0, half).map(section => <section><h2>{section.title}</h2>{section.body.map(text => <p>{text}</p>)}</section>)}
+      </div>
+      <ToolAd en={en} />
+      <div class="tool-words">
+        {words.sections.slice(half).map(section => <section><h2>{section.title}</h2>{section.body.map(text => <p>{text}</p>)}</section>)}
+        <section><h2>{en ? 'Sources' : '資料來源'}</h2><ul>{tool.sources.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a></li>)}</ul></section>
+      </div>
+    </main>
+    <footer class="tool-foot wrapper">
+      <span>{en ? 'Made by TY Market Lab. Free, no sign-in.' : '由 TY 市場研究室製作，免費、不用登入。'}</span>
+      <nav aria-label={en ? 'About this site' : '關於本站'}><a href="/">{en ? 'Whole site' : '看完整網站'}</a><a href="/contact/">{en ? 'Contact' : '聯絡'}</a><a href="/privacy/">{en ? 'Privacy' : '隱私權'}</a></nav>
+    </footer>
+    <CookieNotice />
+    <script>
+      import { startTool } from '../scripts/tools/start';
+      startTool(document);
+    </script>
+  </body>
+</html>

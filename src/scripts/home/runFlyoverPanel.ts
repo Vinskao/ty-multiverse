@@ -14,6 +14,8 @@ export type OwnRun = RouteSummary & { shared?: boolean; activity?: string };
 export type MineSource = {
   /** The founder's runs are public already, so they have no sharing or delete buttons here. */
   founder: boolean;
+  /** The run exists only in this tab (page /tools/run-video): no address, nothing to publish or delete, and the site is never asked for a film of it. */
+  local?: boolean;
   runs: OwnRun[];
   route: (id: string) => Promise<unknown>;
   share: (id: string, shared: boolean) => Promise<unknown>;
@@ -87,7 +89,7 @@ const OVERVIEW_MS = 1400;
 
 /** `member`: a run of somebody other than the founder. The site keeps no film of it and never shows the founder's photo behind it. */
 /** The video of a run, made in this browser as soon as the menu opens: the 3D flight (runFilm.ts), or a photo with the route drawn on it (runVideo.ts). */
-function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: string, en: string) => string, pauseMap: () => void, member: boolean) {
+function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: string, en: string) => string, pauseMap: () => void, member: boolean, local = false) {
   const button = (className = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = className; return b; };
   const icons = NETWORKS.map(network => {
     const b = button('rf-network');
@@ -249,14 +251,15 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       let made: File | null = null;
       if (look === 'map') {
         try {
-          made = await storedFilm(shown, zh, mine.signal);
+          made = local ? null : await storedFilm(shown, zh, mine.signal);
           if (made) {
             if (token() && !member) void saveOnSite(shown, zh, made, ownerToken);
           } else {
             state = 'making';
             relabel();
             const { filmRun } = await import('./runFilm');
-            const { film, madeHere } = await makeOrReceive(shown, zh, mine.signal, signal => filmRun(shown, zh, progress, signal));
+            const make = (signal: AbortSignal) => filmRun(shown, zh, progress, signal);
+            const { film, madeHere } = local ? { film: await make(mine.signal), madeHere: false } : await makeOrReceive(shown, zh, mine.signal, make);
             made = film;
             if (madeHere) void keepFilm(shown, zh, film, token() && !member ? ownerToken : null);
           }
@@ -382,7 +385,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     const link = () => `${location.origin}${runPath(run.id)}`;
     const closeMenu = () => { menu.hidden = true; share.setAttribute('aria-expanded', 'false'); };
     /** Own runs are private until this button makes one public. */
-    const owned = source && !source.founder ? source : null;
+    const owned = source && !source.founder && !source.local ? source : null;
     let ownState: '' | 'saving' | 'failed' | 'press' | 'sure' = '';
     const setShared = async (shared: boolean) => {
       ownState = 'saving';
@@ -406,10 +409,10 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     copyButton.addEventListener('click', () => { void copy(); closeMenu(); });
     const buildMenu = () => {
       copyButton.textContent = owned && !run.shared ? t('公開並複製 3D 路線網址', 'Make public and copy the address') : t('複製 3D 路線網址', 'Copy the 3D route address');
-      if (!story.box.isConnected) menu.replaceChildren(...story.icons, copyButton, story.box);
+      if (!story.box.isConnected) menu.replaceChildren(...story.icons, ...(source?.local ? [] : [copyButton]), story.box);
       story.show();
     };
-    const story = makeStory(run, () => route, t, () => { stop(); label(); }, Boolean(owned) || memberRun);
+    const story = makeStory(run, () => route, t, () => { stop(); label(); }, Boolean(owned || source?.local) || memberRun, source?.local);
     share.addEventListener('click', () => {
       if (menu.hidden) { buildMenu(); menu.hidden = false; share.setAttribute('aria-expanded', 'true'); } else closeMenu();
     });
@@ -499,8 +502,8 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       replay.textContent = t('重播', 'Replay');
       replay.hidden = !route || !map || playing;
       note.setAttribute('aria-busy', String(message === 'loading' || message === 'waiting'));
-      share.textContent = copied ? t('已複製連結', 'Link copied') : t('分享', 'Share');
-      share.setAttribute('aria-label', t(`分享 ${run.day} 的路線`, `Share the route of ${run.day}`));
+      share.textContent = source?.local ? t('做成影片', 'Make a video') : copied ? t('已複製連結', 'Link copied') : t('分享', 'Share');
+      if (!source?.local) share.setAttribute('aria-label', t(`分享 ${run.day} 的路線`, `Share the route of ${run.day}`));
       if (!menu.hidden) buildMenu();
       ownText.textContent = { saving: t('儲存中…', 'Saving…'), failed: t('沒有存成功，請再試一次。', 'Not saved. Please try again.'), sure: t('刪除後不能復原。', 'This cannot be undone.'),
         press: t('已公開。再按一次「分享」裡的「複製 3D 路線網址」。', 'It is public now. Press “Copy the 3D route address” under Share once more.'),

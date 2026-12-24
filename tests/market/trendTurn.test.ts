@@ -123,3 +123,9 @@ it('gives a market that is still trading its time instead of a date', () => {
   expect(trendTurnView(data as any, 'zh')!.markets[0].close).toBe('9,561（盤中，台北 01:53）');
   expect(trendTurnView({ ...data, markets: [{ ...market, live: false }] } as any, 'en')!.markets[0].close).toBe('9,561 (12/22 close)');
 });
+
+it('keeps the card inside a phone screen: a wide table scrolls by itself instead of widening the card', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync('src/styles/index.css', 'utf8');
+  expect(css).toMatch(/\.trend-turn, \.signal-more\[open\] \{ grid-template-columns:minmax\(0, 1fr\); \}/);
+});

@@ -1,4 +1,4 @@
-// Layout check for real pages: blank right gutters and sideways scrolling, at desktop and phone widths.
+// Layout check for real pages: blank right gutters, sideways scrolling and words cut off at the edge, at desktop and phone widths.
 // Usage: node scripts/ui-audit.mjs [site] [paths...]   (needs puppeteer-core and a local Chrome; exit 1 on findings)
 // Rules it enforces are in the ui-consistency skill; mark a deliberate narrow block with data-ui-narrow.
 import { existsSync } from 'node:fs';
@@ -34,6 +34,25 @@ function inspect() {
             found.push(`blank right gutter ${Math.round(gap)}px: ${name(element)} is ${Math.round(box.width)}px inside ${name(parent)} (${Math.round(right - left)}px)`);
         }
     }
+    // Words past the right edge are cut off when the page itself does not scroll sideways, so the scroll check above misses them.
+    const reach = element => {                             // null: the element scrolls or is clipped on purpose
+        for (let a = element.parentElement; a && a !== document.body; a = a.parentElement) {
+            if (/auto|scroll|hidden|clip/.test(getComputedStyle(a).overflowX)) return null;
+        }
+        return element.getBoundingClientRect();
+    };
+    const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const cut = new Set();
+    for (let node; (node = words.nextNode());) {
+        if (!node.data.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const text = range.getBoundingClientRect();
+        if (text.width < 2 || text.right <= width + 2 || text.left >= width) continue;   // fully outside: an off-screen drawer
+        if (node.parentElement.closest('svg, .sr-only, dialog:not([open]), [aria-hidden="true"]') || !reach(node.parentElement)) continue;
+        cut.add(`words cut off: "${node.data.trim().slice(0, 30)}" ends at ${Math.round(text.right)}px in a ${width}px window (${name(node.parentElement)})`);
+    }
+    found.push(...[...cut].slice(0, 3));
     // A centred cap leaves the same band on both sides, which the right-gutter check above does not see.
     for (const page of document.querySelectorAll('main.wrapper, div.wrapper')) {
         const box = page.getBoundingClientRect();

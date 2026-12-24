@@ -3,7 +3,7 @@
 import { COOKIE_CONSENT_STORAGE_KEY, READER_ID_KEY, hasAnalyticsConsent } from '../cookies/consent';
 
 export { READER_ID_KEY };
-export const READER_EVENTS = ['research_open', 'analysis_open', 'claims_open', 'hero_search', 'topic_pick'] as const;
+export const READER_EVENTS = ['research_open', 'analysis_open', 'claims_open', 'hero_search', 'topic_pick', 'tool_open', 'tool_use'] as const;
 export type ReaderEvent = typeof READER_EVENTS[number];
 export type ReaderEventPayload = { visitor: string; event: ReaderEvent; target: string };
 

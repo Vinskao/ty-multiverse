@@ -1,0 +1,12 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const en = Astro.url.searchParams.get('lang') === 'en';
+---
+<ToolLayout id="fear">
+  <div class="fear-markets" data-fear aria-live="polite" aria-busy="true"><p class="tool-wait">{en ? 'Loading the fear gauges…' : '載入恐慌指數…'}</p></div>
+</ToolLayout>
+<script>
+  import { initFear } from '../../scripts/tools/fearView';
+  const root = document.querySelector<HTMLElement>('[data-fear]');
+  if (root) void initFear(root, document.documentElement.lang !== 'en');
+</script>
