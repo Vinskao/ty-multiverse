@@ -461,3 +461,24 @@ curl -X POST http://localhost:8082/tymg/people/delete-all
 3. **測試**：GET 請求可以直接訪問，POST 請求需要有效 Token
 
 這樣既保持了安全性，又提供了良好的開發體驗！
+
+## 角色試算表的網址（`CHARACTER_SHEET_URL`）
+
+「同步全部」把角色寫進創辦人的試算表。Apps Script 的網址本身就等於鑰匙，拿到的人都能寫入，所以不放在這個公開的倉庫。
+
+```mermaid
+flowchart LR
+  J[Jenkins 憑證 CHARACTER_SHEET_URL] -->|部署時| S[K8s secret character-sheet]
+  S --> F[前端 /api/sync-characters]
+  P[Palais 同步全部] -->|登入資料| F
+  F -->|先問是不是管理員| G[Gateway /auth/admin]
+  F -->|是管理員才送| A[Apps Script doPost]
+  A --> B[分頁 fromBackend]
+```
+
+- 憑證沒設定時，部署照常完成，「同步全部」回 503 並說明原因；空值不會蓋掉既有的 secret。
+- 換網址：Apps Script「部署 → 新增部署作業」取得新網址，貼進 Jenkins，下次部署會自動重啟 pod；確認能同步後，把舊部署封存，舊網址就失效。
+
+### 開發方法
+
+先寫測試（`tests/palais/characterSheetAddress.test.ts`）：倉庫裡不得出現任何 Apps Script 網址、缺憑證不得讓部署失敗、部署用的 JSON 在 Groovy 處理後仍要合法。再改程式。

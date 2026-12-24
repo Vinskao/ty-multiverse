@@ -1,6 +1,6 @@
 export interface SyncCharactersResponse { success: boolean; characterCount: number }
 
-const PROBLEMS: Record<number, string> = { 401: '請先重新登入再同步。', 403: '只有管理員可以同步。' };
+const PROBLEMS: Record<number, string> = { 401: '請先重新登入再同步。', 403: '只有管理員可以同步。', 503: '試算表的網址還沒有設定到 Jenkins，暫時無法同步。' };
 
 class SyncService {
   /** Writes every character to the founder's sheet, through /api/sync-characters (administrators only). */

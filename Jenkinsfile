@@ -51,6 +51,20 @@ spec:
 			steps {
 				container('kubectl') {
 					script {
+                        // Address of the founder's character sheet, for 「同步全部」. Optional: without it the site only refuses to sync.
+                        try {
+                            withCredentials([string(credentialsId: 'CHARACTER_SHEET_URL', variable: 'CHARACTER_SHEET_URL')]) {
+                                sh '''
+                                    if [ -n "${CHARACTER_SHEET_URL}" ]; then
+                                        kubectl create secret generic character-sheet \
+                                            --from-literal=CHARACTER_SHEET_URL="${CHARACTER_SHEET_URL}" \
+                                            --dry-run=client -o yaml | kubectl apply -f - -n default
+                                    fi
+                                '''
+                            }
+                        } catch (err) {
+                            echo 'Character sheet address not configured; keeping what is there'
+                        }
                         withCredentials([
                             string(credentialsId: 'MARKET_INTERNAL_SECRET', variable: 'MARKET_INTERNAL_SECRET')
                         ]) {
@@ -69,7 +83,12 @@ spec:
                                 # 將 MARKET_INTERNAL_SECRET 和 MAYA_SAWA_INTERNAL_URL 注入 deployment spec
                                 # strategic merge patch 會依 name 合併，已存在則更新，不存在則新增（冪等）
                                 kubectl patch deployment ty-multiverse-frontend -n default --type=strategic -p \
-                                  '{"spec":{"template":{"spec":{"containers":[{"name":"ty-multiverse-frontend","env":[{"name":"MARKET_INTERNAL_SECRET","valueFrom":{"secretKeyRef":{"name":"market-internal-secret","key":"MARKET_INTERNAL_SECRET"}}},{"name":"MAYA_SAWA_INTERNAL_URL","value":"http://maya-sawa/maya-sawa"}]}]}}}}'
+                                  '{"spec":{"template":{"spec":{"containers":[{"name":"ty-multiverse-frontend","env":[{"name":"MARKET_INTERNAL_SECRET","valueFrom":{"secretKeyRef":{"name":"market-internal-secret","key":"MARKET_INTERNAL_SECRET"}}},{"name":"MAYA_SAWA_INTERNAL_URL","value":"http://maya-sawa/maya-sawa"},{"name":"CHARACTER_SHEET_URL","valueFrom":{"secretKeyRef":{"name":"character-sheet","key":"CHARACTER_SHEET_URL","optional":true}}}]}]}}}}'
+
+                                # 網址換了才會重啟：把 secret 的版本寫進 pod 註記，內容沒變就不動
+                                SHEET_VERSION=$(kubectl get secret character-sheet -n default -o jsonpath='{.metadata.resourceVersion}' 2>/dev/null || true)
+                                kubectl patch deployment ty-multiverse-frontend -n default --type=merge -p \
+                                  '{"spec":{"template":{"metadata":{"annotations":{"character-sheet-version":"'"${SHEET_VERSION}"'"}}}}}'
 
                                 # 滾動更新 + readiness：新 pod 就緒後才關舊 pod（2026-11-08 Recreate 造成全站 503 約一小時）
                                 kubectl patch deployment ty-multiverse-frontend -n default --type=strategic -p \

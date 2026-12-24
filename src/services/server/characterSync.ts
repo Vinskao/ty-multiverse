@@ -1,4 +1,4 @@
-type Dependencies = { authUrl?: string; sheetUrl: string; fetcher?: typeof fetch };
+type Dependencies = { authUrl?: string; sheetUrl?: string; fetcher?: typeof fetch };
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const refuse = (status: number, message: string) => Response.json({ success: false, message }, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -8,6 +8,7 @@ export async function syncCharacters(request: Request, { authUrl, sheetUrl, fetc
   const authorization = request.headers.get('authorization');
   if (!authorization?.match(/^Bearer \S+$/i)) return refuse(401, 'Login required');
   if (!authUrl) return refuse(503, 'Authorization service not configured');
+  if (!sheetUrl) return refuse(503, 'Sheet address not configured');
   try {
     const auth = await fetcher(authUrl, { headers: { Authorization: authorization }, redirect: 'error', signal: AbortSignal.timeout(8000) });
     if (auth.status === 401 || auth.status === 403) return refuse(auth.status, 'Permission required');
