@@ -1,14 +1,15 @@
 /* 明暗主題切換：黑白半月，毛玻璃小圓鈕，沒有脈動或旋轉 */
 body .theme-toggle {
   position: fixed;
-  bottom: 1.25rem;
-  right: 1.5rem;
+  bottom: calc(var(--qa-dock-offset) + (var(--dock-size) - var(--theme-size)) / 2 + env(safe-area-inset-bottom, 0px));
+  right: var(--dock-edge);
   z-index: 10000; /* above the nav (9999) */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  box-sizing: border-box;
+  width: var(--theme-size);
+  height: var(--theme-size);
   border-radius: 999rem;
   background: color-mix(in srgb, var(--gray-999) 70%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -19,7 +20,6 @@ body .theme-toggle {
 
 @media (max-width: 63.99em) {
   body .theme-toggle {
-    right: 1rem;
     z-index: 10001; /* above the opened mobile menu */
   }
 }

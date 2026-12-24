@@ -1,14 +1,19 @@
+/* The two round buttons over every page: chat (left) and theme (right, theme-toggle.css). Same edge, same centre line. */
 :root {
-  --qa-dock-offset: 30px;
+  --qa-dock-offset: 24px;
+  --dock-edge: 24px;
+  --dock-size: 60px;
+  --theme-size: 44px;
 }
 
 /* 浮動聊天按鈕 */
 .qa-bot-toggle {
   position: fixed;
   bottom: calc(var(--qa-dock-offset) + env(safe-area-inset-bottom, 0px));
-  left: 30px;
-  width: 60px;
-  height: 60px;
+  left: var(--dock-edge);
+  width: var(--dock-size);
+  height: var(--dock-size);
+  box-sizing: border-box;
   background: #000000;
   color: white;
   border-radius: 50%;
@@ -70,7 +75,7 @@
 .qa-bot-container {
   position: fixed;
   bottom: calc(var(--qa-dock-offset) + env(safe-area-inset-bottom, 0px));
-  left: 30px;
+  left: var(--dock-edge);
   width: 400px;
   height: 500px;
   border: 2px solid #DAA520;
@@ -1078,12 +1083,12 @@
 @media (max-width: 768px) {
   :root {
     --qa-dock-offset: 20px;
+    --dock-edge: 16px;
+    --dock-size: 48px;
+    --theme-size: 48px;
   }
 
   .qa-bot-toggle {
-    left: 20px;
-    width: 50px;
-    height: 50px;
     font-size: 0.6rem;
   }
   
@@ -1094,13 +1099,15 @@
   }
 
   .toggle-image {
-    width: 32px;
-    height: 32px;
+    display: block;
+    width: 34px;
+    height: 34px;
+    margin: 0;
   }
 
   .qa-bot-container {
-    left: 20px;
-    right: 20px;
+    left: var(--dock-edge);
+    right: var(--dock-edge);
     width: auto;
     height: 60vh;
   }
@@ -1480,6 +1487,11 @@
   font-size: 0;
   aspect-ratio: 1;
   margin-bottom: 8px;
+}
+
+/* On the phone the round button shows no name: its picture sits exactly in the middle. */
+@media (max-width: 768px) {
+  .qa-bot-toggle .avatar-img-wrap { margin: 0; }
 }
 
 /* avatar-item 已是 block，只需確保 relative */

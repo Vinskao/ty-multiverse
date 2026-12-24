@@ -1,0 +1,21 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+
+const chat = readFileSync('src/styles/qabot.css', 'utf8'), theme = readFileSync('src/styles/theme-toggle.css', 'utf8');
+const rule = (css: string, start: string) => css.slice(css.indexOf(start), css.indexOf('}', css.indexOf(start)));
+
+// 2026-12-24: only the chat button knew the iPhone's safe area, so the two round buttons stood at different heights.
+it('puts the chat button and the theme button on one line, on every phone', () => {
+  const left = rule(chat, '.qa-bot-toggle {'), right = rule(theme, 'body .theme-toggle {');
+  expect(left).toContain('bottom: calc(var(--qa-dock-offset) + env(safe-area-inset-bottom, 0px))');
+  expect(right).toContain('bottom: calc(var(--qa-dock-offset) + (var(--dock-size) - var(--theme-size)) / 2 + env(safe-area-inset-bottom, 0px))');
+  expect(left).toContain('left: var(--dock-edge)');
+  expect(right).toContain('right: var(--dock-edge)');
+});
+
+it('makes them the same size on the phone', () => {
+  const phone = [...chat.matchAll(/:root\s*\{([^}]*)\}/g)].map(found => found[1]).find(block => block.includes('--qa-dock-offset: 20px'))!;
+  expect(phone).toContain('--dock-size: 48px');
+  expect(phone).toContain('--theme-size: 48px');
+  expect(chat).toMatch(/\.qa-bot-toggle \.avatar-img-wrap \{ margin: 0; \}/);
+});
