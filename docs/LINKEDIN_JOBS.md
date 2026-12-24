@@ -1,4 +1,4 @@
-# /palais LinkedIn 職缺
+# /palais 職缺與投遞
 
 ```mermaid
 flowchart LR
@@ -15,5 +15,7 @@ flowchart LR
 3. 使用既有中英文切換與顏色變數。用 `node node_modules/vitest/vitest.mjs run tests/palais tests/lang` 測位置及英文字串。
 
 4. 2026-12-24 投遞改由 Muse 處理，面板加上投遞紀錄：各管道投遞與回覆數、有沒有留推薦信、等超過 14 天的、每一筆。畫面只用 `textContent` 顯示公司與職稱（`tests/palais/applications.test.ts`）。
+
+5. 2026-12-24 標題由「LinkedIn 職缺」改為「職缺與投遞」：投遞管道有 104、Cake、獵頭、LinkedIn 與各公司徵才網站。LinkedIn 只是其中一種待審核通知，沒有通知時收起。Workday 等收件系統合併為「公司徵才網站」（`bySource`）。
 
 收信與投遞狀態機文件位於 Maya Sawa 的 `docs/LINKEDIN_JOBS.md`。

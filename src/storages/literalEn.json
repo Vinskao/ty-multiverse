@@ -859,5 +859,11 @@
   "有進展 {n}": "In progress {n}",
   "已結案 {n}": "Closed {n}",
   "自己婉拒 {n}": "Withdrawn by me {n}",
-  "狀態不明 {n}": "Unknown {n}"
+  "狀態不明 {n}": "Unknown {n}",
+  "職缺與投遞": "Jobs and applications",
+  "包含 104、Cake、獵頭、LinkedIn 與各公司徵才網站。": "Covers 104, Cake, recruiters, LinkedIn and the companies' own career sites.",
+  "等你審核的 LinkedIn 通知": "LinkedIn notices waiting for your review",
+  "目前沒有等你審核的 LinkedIn 通知。": "No LinkedIn notices are waiting for your review.",
+  "公司徵才網站": "Company career sites",
+  "獵頭 Michael Page": "Recruiter Michael Page"
 }

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import dict from '../../src/storages/literalEn.json';
 import { translateLiteral } from '../../src/scripts/lang/literal';
-import { renderApplications, type ApplicationView } from '../../src/scripts/palais/applications';
+import { bySource, renderApplications, type ApplicationView } from '../../src/scripts/palais/applications';
 
 const view: ApplicationView = {
   applications: [
@@ -18,11 +18,18 @@ it('shows the totals, the channels, what waits too long and every application', 
   const root = document.createElement('div');
   renderApplications(root, view);
   expect(root.querySelector('[data-app-total]')!.textContent).toBe('已投遞 2 筆等回覆 1有進展 1');
-  expect([...root.querySelectorAll('tbody tr')].map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([['104', '1', '0'], ['Workday', '1', '1']]);
+  expect([...root.querySelectorAll('tbody tr')].map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([['104', '1', '0'], ['公司徵才網站', '1', '1']]);
   expect(root.textContent).toContain('C · Dev（21 天）');
   expect(root.textContent).toContain('1 筆沒有附上履歷');
   expect(root.querySelectorAll('[data-app-list] li')).toHaveLength(2);
   expect(root.querySelector('b')).toBeNull(); // company names are text, never markup
+});
+
+it('counts the systems behind company sites as one source, most used first', () => {
+  const channel = (name: string, sent: number, answered: number) => ({ channel: name, sent, answered });
+  expect(bySource([channel('104', 2, 0), channel('Workday', 1, 0), channel('Greenhouse', 1, 1), channel('Oracle HCM', 1, 1), channel('Michael Page', 2, 1), channel('LinkedIn', 1, 0)])).toEqual([
+    { source: '公司徵才網站', sent: 3, answered: 2 }, { source: '104', sent: 2, answered: 0 }, { source: '獵頭 Michael Page', sent: 2, answered: 1 }, { source: 'LinkedIn', sent: 1, answered: 0 },
+  ]);
 });
 
 it('an empty ledger says so', () => {

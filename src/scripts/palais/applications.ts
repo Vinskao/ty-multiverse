@@ -15,6 +15,19 @@ export type ApplicationView = {
 const STATUS: Record<string, string> = { waiting: '等回覆', progress: '有進展', closed: '已結案', withdrawn: '自己婉拒', unknown: '狀態不明' };
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
 
+// The systems companies use to receive applications; for the reader they are all "the company's own site".
+const COMPANY_SITES = ['Workday', 'Greenhouse', 'SuccessFactors', 'Cornerstone', 'Oracle HCM'];
+const sourceOf = (channel: string) => (COMPANY_SITES.includes(channel) ? '公司徵才網站' : channel === 'Michael Page' ? '獵頭 Michael Page' : channel);
+
+export function bySource(channels: ApplicationView['analysis']['channels']) {
+  const found = new Map<string, Rate>();
+  for (const { channel, sent, answered } of channels) {
+    const sum = found.get(sourceOf(channel)) ?? { sent: 0, answered: 0 };
+    found.set(sourceOf(channel), { sent: sum.sent + sent, answered: sum.answered + answered });
+  }
+  return [...found].map(([source, sum]) => ({ source, ...sum })).sort((a, b) => b.sent - a.sent);
+}
+
 export function renderApplications(root: HTMLElement, { applications, analysis }: ApplicationView) {
   if (!analysis.total) { root.replaceChildren(el('p', '還沒有投遞紀錄。')); return; }
   // One element per count, so each can be translated on its own.
@@ -26,9 +39,9 @@ export function renderApplications(root: HTMLElement, { applications, analysis }
   const head = table.createTHead().insertRow();
   for (const text of ['管道', '投遞', '有回覆']) head.append(el('th', text));
   const body = table.createTBody();
-  for (const { channel, sent, answered } of analysis.channels) {
+  for (const { source, sent, answered } of bySource(analysis.channels)) {
     const row = body.insertRow();
-    for (const value of [channel, sent, answered]) row.insertCell().textContent = String(value);
+    for (const value of [source, sent, answered]) row.insertCell().textContent = String(value);
   }
 
   const { withLetter, withoutLetter } = analysis;
