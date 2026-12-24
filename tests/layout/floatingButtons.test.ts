@@ -19,3 +19,8 @@ it('makes them the same size on the phone', () => {
   expect(phone).toContain('--theme-size: 48px');
   expect(chat).toMatch(/\.qa-bot-toggle \.avatar-img-wrap \{ margin: 0; \}/);
 });
+
+// 2026-12-24: the theme button lay on top of the "Got it" button of the cookie notice.
+it('steps aside while the cookie notice is open in its corner', () => {
+  expect(theme).toMatch(/@media \(min-width: 64em\) \{\s*body:has\(\.cookie-notice:not\(\[hidden\]\)\) \.theme-toggle \{\s*visibility: hidden;/);
+});

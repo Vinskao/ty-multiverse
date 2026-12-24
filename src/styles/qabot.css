@@ -1489,10 +1489,8 @@
   margin-bottom: 8px;
 }
 
-/* On the phone the round button shows no name: its picture sits exactly in the middle. */
-@media (max-width: 768px) {
-  .qa-bot-toggle .avatar-img-wrap { margin: 0; }
-}
+/* The round chat button: picture and name (no name on the phone) sit in the middle as one block. */
+.qa-bot-toggle .avatar-img-wrap { margin: 0; }
 
 /* avatar-item 已是 block，只需確保 relative */
 .avatar-item {
