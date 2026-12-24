@@ -25,3 +25,10 @@ it('steps aside while the cookie notice lies over the corners', () => {
   expect(theme).toMatch(/^body:has\(\.cookie-notice:not\(\[hidden\]\)\) \.theme-toggle \{\s*visibility: hidden;/m);
   expect(theme).toMatch(/@media \(max-width: 768px\) \{\s*body:has\(\.cookie-notice:not\(\[hidden\]\)\) \.qa-bot-toggle \{\s*visibility: hidden;/);
 });
+
+// The site's reset takes the browser's own centring away from <dialog>, and the page footer's rules reached the dialog's footer.
+it('opens the cookie choices in the middle, with its last row on one line', () => {
+  const css = readFileSync('src/styles/cookieConsent.css', 'utf8');
+  expect(css).toMatch(/^\.cookie-dialog \{ margin:auto;/m);
+  expect(css).toMatch(/\.cookie-dialog footer \{ flex-direction:row; margin:1\.2rem 0 0; padding:0;/);
+});
