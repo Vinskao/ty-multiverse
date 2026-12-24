@@ -36,6 +36,13 @@ describe('homepage social links and product identity', () => {
     expect(source('src/components/IconPaths.ts')).toContain("'spotify-logo'");
   });
 
+  it('offers the LINE official account next to the other places to follow', () => {
+    const links = source('src/scripts/socialLinks.ts');
+    expect(links).toContain('https://line.me/R/ti/p/@432zqufw');
+    expect(links).toContain("icon: 'line-logo'");
+    expect(source('src/components/IconPaths.ts')).toContain("'line-logo'");
+  });
+
   it('links the shared social entry points to Instagram, Threads, and the Facebook Page', () => {
     const links = source('src/scripts/socialLinks.ts');
     expect(links).toContain("https://www.instagram.com/birch_investments/");

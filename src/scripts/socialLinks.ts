@@ -15,6 +15,11 @@ export const socialLinks = [
 		icon: 'facebook-logo',
 	},
 	{
+		label: 'LINE',
+		href: 'https://line.me/R/ti/p/@432zqufw',
+		icon: 'line-logo',
+	},
+	{
 		label: 'LinkedIn',
 		href: 'https://www.linkedin.com/in/tianyi-kao/',
 		icon: 'linkedin-logo',
