@@ -31,7 +31,7 @@ export const socialLinks = [
 	},
 	{
 		label: 'YouTube',
-		href: 'https://studio.youtube.com/channel/UC_8izP1QknOejSYVHE-6lJw/content',
+		href: 'https://www.youtube.com/channel/UC_8izP1QknOejSYVHE-6lJw',
 		icon: 'youtube-logo',
 	},
 ] as const;

@@ -26,12 +26,14 @@ describe('homepage social links and product identity', () => {
     expect(source('src/components/OpenSourceProjects.astro')).not.toMatch(/gRPC/i);
   });
 
-  it('adds the Spotify show before the YouTube Studio icon', () => {
+  it('adds the Spotify show before the public YouTube channel', () => {
     const links = source('src/scripts/socialLinks.ts');
     expect(links).toContain('https://open.spotify.com/show/6c674Xq9as5ugqva8aqimV');
     expect(links).toContain("icon: 'spotify-logo'");
-    expect(links).toContain('https://studio.youtube.com/channel/UC_8izP1QknOejSYVHE-6lJw/content');
-    expect(links.indexOf('spotify.com')).toBeLessThan(links.indexOf('studio.youtube.com'));
+    expect(links).toContain('https://www.youtube.com/channel/UC_8izP1QknOejSYVHE-6lJw');
+    // The studio address is the owner's own back office: a visitor sees nothing there.
+    expect(links).not.toContain('studio.youtube.com');
+    expect(links.indexOf('spotify.com')).toBeLessThan(links.indexOf('www.youtube.com'));
     expect(links.indexOf('linkedin.com')).toBeLessThan(links.indexOf('spotify.com'));
     expect(source('src/components/IconPaths.ts')).toContain("'spotify-logo'");
   });
