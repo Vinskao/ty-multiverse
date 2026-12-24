@@ -25,7 +25,7 @@ async function shown(listed: boolean) {
 
 describe('medals on the map', () => {
   it('gives the founder’s run its record', async () => {
-    expect(await shown(true)).toMatchObject({ records: 1, kinds: ['1k', '5k', 'whole'] });
+    expect(await shown(true)).toMatchObject({ records: 1, kinds: ['1k', 'split', '5k', 'split', 'whole'] });
   });
   it('never compares somebody else’s run with the founder’s records', async () => {
     const { asked, records } = await shown(false);

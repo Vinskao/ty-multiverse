@@ -2,7 +2,7 @@
 // Pure calculations (docs/RUN_FLYOVER_PLAN.md); the page (runFlyoverMap.ts) and the video (runFilm.ts) draw them alike.
 import { formatNumber } from '../format/numbers';
 import type { LngLat, RouteSegment, RunRoute } from './runFlyover';
-import { REPLAY_S } from './runShare';
+import { REPLAY_S, storyState } from './runShare';
 
 /** The best values of all this person's workouts, as /health-data/summary and /my-runs/stats give them. */
 export type PersonalBest = { key: string; value: number; day: string };
@@ -10,7 +10,10 @@ export type Road = { zh: string; en: string | null };
 export type RoadLine = Road & { points: LngLat[] };
 type Fact = { key: string; value: number };
 export type RunMark = {
-  kind: '1k' | '5k' | 'whole' | 'top';
+  /** split: a round distance is reached (5, 10 km …); 1k and 5k: where the fastest stretch of that length ends. */
+  kind: 'split' | '1k' | '5k' | 'whole' | 'top';
+  /** The distance of a split. */
+  km?: number;
   /** A personal record that this run still holds. */
   record: boolean;
   /** Share of the shown route (0 to 1) at which the mark is reached, as in momentAt(). */
@@ -54,6 +57,16 @@ export function runMarks(route: RunRoute, activity = 'Running', bests: PersonalB
   const marks: RunMark[] = [];
   const running = activity === 'Running';
   if (running) {
+    // Counted from the start with the breaks, like the fastest stretches; the film's own clock leaves breaks out, so the text says it.
+    for (let split = 5; split <= km; split += split < 20 ? 5 : 10) {
+      const segment = segments.findIndex(s => s.d[0] <= split * 1000 && s.d[s.d.length - 1] >= split * 1000);
+      if (segment < 0) continue;
+      const index = segments[segment].d.findIndex(m => m >= split * 1000);
+      const progress = progressAt(segments, segment, index);
+      const value = segments[segment].t[index];
+      const rested = value - storyState(route, progress).seconds > 10;
+      marks.push({ kind: 'split', km: split, record: false, progress, position: at(segments[segment], index), facts: [{ key: rested ? 'splitWithBreaks' : 'split', value }], path: [] });
+    }
     for (const [kind, metres, enough, key] of [['1k', 1000, 2, 'fastest1kS'], ['5k', 5000, 6, 'fastest5kS']] as const) {
       const found = km >= enough ? fastest(segments, metres) : null;
       if (!found) continue;
@@ -105,6 +118,8 @@ export type MarkText = { badge: string; head: string; body: string[] };
 export function markText(mark: RunMark, zh: boolean): MarkText {
   const road = mark.road && (zh ? mark.road.zh : mark.road.en);
   const words: Record<string, (value: number) => string> = {
+    split: v => (zh ? `出發後 ${clock(v)}` : `${clock(v)} after the start`),
+    splitWithBreaks: v => (zh ? `出發後 ${clock(v)}（含休息）` : `${clock(v)} after the start, with breaks`),
     '1k': v => (zh ? `1 公里 ${clock(v)}` : `1 km in ${clock(v)}`),
     '5k': v => (zh ? `5 公里 ${clock(v)}` : `5 km in ${clock(v)}`),
     top: v => (zh ? `海拔 ${Math.round(v)} 公尺` : `${Math.round(v)} m above sea level`),
@@ -115,8 +130,8 @@ export function markText(mark: RunMark, zh: boolean): MarkText {
     mostAscentM: v => (zh ? `爬升最多 ${Math.round(v)} 公尺` : `Most climbing, ${Math.round(v)} m`),
   };
   return {
-    badge: mark.record ? 'PR' : { '1k': '1K', '5k': '5K', top: '▲', whole: 'PR' }[mark.kind],
-    head: mark.record ? (zh ? '個人紀錄' : 'Personal record') : mark.kind === 'top' ? (zh ? '最高點' : 'Highest point') : (zh ? '這次最快' : 'Fastest in this run'),
+    badge: mark.record ? 'PR' : { split: `${mark.km}K`, '1k': '★', '5k': '★', top: '▲', whole: 'PR' }[mark.kind],
+    head: mark.kind === 'split' ? (zh ? `跑到 ${mark.km} 公里` : `${mark.km} km reached`) : mark.record ? (zh ? '個人紀錄' : 'Personal record') : mark.kind === 'top' ? (zh ? '最高點' : 'Highest point') : (zh ? '這次最快' : 'Fastest in this run'),
     body: mark.facts.map(fact => words[fact.key](fact.value) + (road ? ` · ${road}` : '')),
   };
 }
@@ -158,21 +173,34 @@ export function roadOf(path: LngLat[], roads: RoadLine[]): Road | undefined {
 
 const POP_S = 0.45;
 const BANNER_S = 3.2;
-/** How much of a medal and its label is seen: all of them over the whole route, and during the flight each one once it is passed. */
-export function markView(mark: Pick<RunMark, 'progress'>, progress: number, near: number): { medal: number; label: number } {
-  if (progress <= 0) return { medal: 1 - near, label: 1 - near };
-  if (progress >= 1) return { medal: 1, label: 1 - near };
+const AHEAD = { size: 0.8, opacity: 0.6 };
+/**
+ * How a medal and its label are seen. Over the whole route all of them are complete. During the flight those still ahead
+ * wait small and faint, so nobody thinks the run has none (2026-12-24), and each one lights up when it is passed.
+ */
+export function markView(mark: Pick<RunMark, 'progress'>, progress: number, near: number): { size: number; opacity: number; label: number } {
+  if (progress <= 0) return { size: 1 - (1 - AHEAD.size) * near, opacity: 1 - (1 - AHEAD.opacity) * near, label: 1 - near };
+  if (progress >= 1) return { size: 1, opacity: 1, label: 1 - near };
   const since = (progress - mark.progress) * REPLAY_S;
-  return { medal: since < 0 ? 0 : Math.min(1, since / POP_S), label: 0 };
+  if (since < 0) return { ...AHEAD, label: 0 };
+  const share = Math.min(1, since / POP_S);
+  // Grows a little beyond its size and settles.
+  return { size: AHEAD.size + (1 - AHEAD.size) * share + 0.35 * Math.sin(Math.PI * share), opacity: 1, label: 0 };
 }
 
-/** The mark just passed, announced large for a moment: at its own place the text would be gone within a second. */
+/** The mark just passed, announced large for a moment: at its own place the text would be gone within a second. Marks close together take turns. */
 export function bannerAt<T extends Pick<RunMark, 'progress'>>(marks: T[], progress: number): { mark: T; seen: number } | null {
   if (progress >= 1) return null;
-  const mark = marks.filter(m => m.progress < 1 && progress >= m.progress && (progress - m.progress) * REPLAY_S < BANNER_S).pop();
-  if (!mark) return null;
-  const since = (progress - mark.progress) * REPLAY_S;
-  return { mark, seen: Math.min(1, since / 0.3, (BANNER_S - since) / 0.3) };
+  let free = 0;
+  for (const mark of marks) {
+    if (mark.progress >= 1) break;
+    const from = Math.max(free, mark.progress * REPLAY_S);
+    const since = progress * REPLAY_S - from;
+    if (since < 0) return null;
+    if (since < BANNER_S) return { mark, seen: Math.min(1, since / 0.3, (BANNER_S - since) / 0.3) };
+    free = from + BANNER_S;
+  }
+  return null;
 }
 
 type Box = { x: number; y: number; width: number; height: number };
@@ -189,6 +217,7 @@ export function placeMarks(spots: Box[], area: { left: number; top: number; righ
   const apart = (a: Box, b: Box) => a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
   return spots.map(({ width, height }, i) => {
     const { x, y } = discs[i];
+    if (!width) return { x, y, label: null };
     const middle = Math.min(area.right - width, Math.max(area.left, x - width / 2));
     const [right, left] = [x + radius + gap, x - radius - gap - width];
     const [above, below] = [y - radius - gap - height, y + radius + gap];

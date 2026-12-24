@@ -75,7 +75,7 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
     const frameMs = patience > 600000 ? PATIENT_FRAME_MS : FRAME_MS;
     let heading: number | null = null;
     const words = marks.map(mark => ({ mark, ...markText(mark, zh) }));
-    const sizes = words.map(({ head, body }) => labelSize(ctx, head, body, LABEL));
+    const sizes = words.map(({ mark, head, body }) => (mark.kind === 'split' ? { width: 0, height: 0 } : labelSize(ctx, head, body, LABEL)));
     const ends = routeEnds(route);
     const at = (position: LngLat) => { const p = onPicture(map, position); return p && { x: p.x * SCALE, y: p.y * SCALE }; };
     const drawMarks = (progress: number, near: number) => {
@@ -83,10 +83,10 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
       const seen = words.flatMap((word, i) => {
         const p = at(word.mark.position);
         const view = markView(word.mark, progress, near);
-        return p && view.medal > 0 ? [{ ...word, p, view, size: sizes[i] }] : [];
+        return p ? [{ ...word, p, view, size: sizes[i] }] : [];
       });
       const places = placeMarks(seen.map(({ p, size }) => ({ x: p.x, y: p.y - 74, ...size })), { left: 40, top: 640, right: WIDTH - 40, bottom: HEIGHT - 250 }, MEDAL);
-      seen.forEach(({ badge, mark, p, view }, i) => drawMedal(ctx, places[i].x, places[i].y, p.y, MEDAL, badge, mark.record, view.medal));
+      seen.forEach(({ badge, mark, p, view }, i) => drawMedal(ctx, places[i].x, places[i].y, p.y, MEDAL, badge, mark.record, view.size, view.opacity));
       seen.forEach(({ head, body, mark, view }, i) => { const box = places[i].label; if (box) drawLabel(ctx, box.x, box.y, head, body, LABEL, mark.record, view.label); });
       const now = near > 0 ? bannerAt(marks, progress) : null;
       if (now) {

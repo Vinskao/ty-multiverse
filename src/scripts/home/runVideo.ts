@@ -80,15 +80,15 @@ export function drawNumbers(ctx: CanvasRenderingContext2D, route: RunRoute, stat
 
 const GOLD = '#f5b301';
 /** A pin with a round medal: gold for a personal record, white for the best of this run. */
-export function drawMedal(ctx: CanvasRenderingContext2D, x: number, y: number, foot: number, radius: number, badge: string, record: boolean, scale: number) {
-  if (scale <= 0) return;
+export function drawMedal(ctx: CanvasRenderingContext2D, x: number, y: number, foot: number, radius: number, badge: string, record: boolean, scale: number, opacity: number) {
   ctx.save();
+  ctx.globalAlpha = opacity;
   ctx.lineCap = 'round';
   ctx.lineWidth = 6;
   ctx.strokeStyle = record ? GOLD : '#fff';
   ctx.beginPath();
   ctx.moveTo(x, y);
-  ctx.lineTo(x, y + (foot - y) * scale);
+  ctx.lineTo(x, foot);
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(x, y, radius * scale, 0, Math.PI * 2);

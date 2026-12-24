@@ -107,7 +107,7 @@ function markLayer(map: MapLibreMap, container: HTMLElement, route: RunRoute, zh
       if (p) place(el, p.x, p.y);
     }
     const seen = items.map(item => ({ item, p: onPicture(map, item.mark.position), view: markView(item.mark, progress, near) }));
-    const drawn = seen.filter(({ p, view }) => p && view.medal > 0);
+    const drawn = seen.filter(({ p }) => p);
     const spots = placeMarks(drawn.map(({ item, p }) => ({ x: p!.x, y: p!.y - STEM, width: item.width, height: item.height })),
       { left: 8, top: 96, right: container.clientWidth - 8, bottom: container.clientHeight - 30 }, RADIUS);
     for (const { item } of seen) item.medal.hidden = item.stem.hidden = item.label.hidden = true;
@@ -115,9 +115,11 @@ function markLayer(map: MapLibreMap, container: HTMLElement, route: RunRoute, zh
       const { x, y, label } = spots[i];
       item.medal.hidden = item.stem.hidden = false;
       place(item.medal, x, y);
-      item.medal.style.scale = String(view.medal);
+      // In the same transform, after the move: as a property of its own, scale would shrink the distance too.
+      item.medal.style.transform += ` scale(${view.size.toFixed(3)})`;
+      item.medal.style.opacity = item.stem.style.opacity = view.opacity.toFixed(2);
       place(item.stem, x, y);
-      item.stem.style.height = `${(p!.y - y) * view.medal}px`;
+      item.stem.style.height = `${p!.y - y}px`;
       item.label.hidden = !label || !view.label;
       if (label) place(item.label, label.x, label.y);
     });
@@ -147,7 +149,8 @@ function markLayer(map: MapLibreMap, container: HTMLElement, route: RunRoute, zh
         const label = make(`rf-label${record}`, layer);
         make('rf-mark-head', label, head);
         body.forEach(line => make('', label, line));
-        return { mark, medal, stem, label, width: label.offsetWidth, height: label.offsetHeight };
+        // A distance needs no label: its medal says it already.
+        return { mark, medal, stem, label, width: mark.kind === 'split' ? 0 : label.offsetWidth, height: label.offsetHeight };
       });
       draw();
     },

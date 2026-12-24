@@ -23,6 +23,26 @@ describe('marks of a run', () => {
     expect(km.record).toBe(false);
     expect(marks.find(mark => mark.kind === '5k')!.facts[0].value).toBeCloseTo(1900, 0);
   });
+  it('marks 5 and 10 km exactly where they are reached, with the time since the start', () => {
+    const splits = runMarks(run(12, [segment(0, 12000)]), 'Running').filter(mark => mark.kind === 'split');
+    expect(splits.map(mark => mark.km)).toEqual([5, 10]);
+    expect(splits[0].progress).toBeCloseTo(5 / 12, 3);
+    expect(markText(splits[0], true)).toEqual({ badge: '5K', head: '跑到 5 公里', body: ['出發後 33:20'] });
+    expect(markText(splits[1], false)).toEqual({ badge: '10K', head: '10 km reached', body: ['1:06:40 after the start'] });
+    const long = runMarks(run(42.2, [segment(0, 42200)]), 'Running').filter(mark => mark.kind === 'split');
+    expect(long.map(mark => mark.km)).toEqual([5, 10, 15, 20, 30, 40]);
+  });
+  it('says when the time holds a break', () => {
+    const rest = segment(0, 8000, m => (m === 3000 ? 30000 : 400));
+    const [split] = runMarks(run(8, [rest], { seconds: 3200 }), 'Running').filter(mark => mark.kind === 'split');
+    expect(markText(split, true).body).toEqual(['出發後 38:16（含休息）']);
+    expect(markText(split, false).body).toEqual(['38:16 after the start, with breaks']);
+  });
+  it('counts a distance from the real start, and leaves it out inside a hidden part', () => {
+    const cut = runMarks(run(12, [segment(300, 4000), segment(6000, 11700)]), 'Running').filter(mark => mark.kind === 'split');
+    expect(cut.map(mark => mark.km)).toEqual([10]);
+    expect(cut[0].position[0]).toBeCloseTo(20.1, 4);
+  });
   it('never joins two segments into one stretch', () => {
     const marks = runMarks(run(3, [segment(0, 900, () => 200), segment(1500, 3000)]), 'Running');
     expect(marks.find(mark => mark.kind === '1k')!.facts[0].value).toBeCloseTo(400, 0);
@@ -59,7 +79,7 @@ describe('texts', () => {
   const [mark] = runMarks(run(8, [segment(0, 8000, quick)]), 'Running');
   it('names the road in the language of the page', () => {
     const named = { ...mark, road: { zh: '新生南路', en: 'Xinsheng South Road' } };
-    expect(markText(named, true)).toMatchObject({ badge: '1K', head: '這次最快', body: ['1 公里 5:00 · 新生南路'] });
+    expect(markText(named, true)).toMatchObject({ badge: '★', head: '這次最快', body: ['1 公里 5:00 · 新生南路'] });
     expect(markText(named, false)).toMatchObject({ head: 'Fastest in this run', body: ['1 km in 5:00 · Xinsheng South Road'] });
     expect(markText({ ...mark, road: { zh: '新生南路', en: null } }, false).body).toEqual(['1 km in 5:00']);
     expect(markText(mark, true).body).toEqual(['1 公里 5:00']);
@@ -90,19 +110,27 @@ describe('road names', () => {
 
 describe('when a mark is seen', () => {
   const mark = { progress: 0.5 };
-  it('shows all at first, hides them for the flight and pops each one up as it is passed', () => {
-    expect(markView(mark, 0, 0)).toEqual({ medal: 1, label: 1 });
-    expect(markView(mark, 0, 1)).toEqual({ medal: 0, label: 0 });
-    expect(markView(mark, 0.49, 1).medal).toBe(0);
-    expect(markView(mark, 0.6, 1)).toEqual({ medal: 1, label: 0 });
-    expect(markView(mark, 1, 0)).toEqual({ medal: 1, label: 1 });
-    expect(markView({ progress: 1 }, 0.99, 1).medal).toBe(0);
+  it('shows all at first, keeps those ahead faint during the flight and lights each one up as it is passed', () => {
+    const complete = { size: 1, opacity: 1 };
+    expect(markView(mark, 0, 0)).toEqual({ ...complete, label: 1 });
+    const ahead = markView(mark, 0.49, 1);
+    expect(ahead.opacity).toBeGreaterThan(0.4);
+    expect(ahead.opacity).toBeLessThan(1);
+    expect(markView(mark, 0, 1)).toEqual(ahead);
+    expect(markView(mark, 0.505, 1).size).toBeGreaterThan(1);
+    const passed = markView(mark, 0.6, 1);
+    expect(passed.size).toBeCloseTo(1);
+    expect(passed).toMatchObject({ opacity: 1, label: 0 });
+    expect(markView(mark, 1, 0)).toEqual({ ...complete, label: 1 });
+    expect(markView({ progress: 1 }, 0.99, 1).opacity).toBeLessThan(1);
   });
   it('announces the latest mark for about three seconds', () => {
     const marks = [{ progress: 0.5 }, { progress: 0.53 }, { progress: 1 }];
     expect(bannerAt(marks, 0.49)).toBeNull();
     expect(bannerAt(marks, 0.51)?.mark).toBe(marks[0]);
-    expect(bannerAt(marks, 0.54)?.mark).toBe(marks[1]);
+    // The second is passed meanwhile and waits for its turn.
+    expect(bannerAt(marks, 0.56)?.mark).toBe(marks[0]);
+    expect(bannerAt(marks, 0.6)?.mark).toBe(marks[1]);
     expect(bannerAt(marks, 0.7)).toBeNull();
     expect(bannerAt(marks, 1)).toBeNull();
   });

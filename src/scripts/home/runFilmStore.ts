@@ -6,7 +6,7 @@ const SHELF = 'run-films';
 /** How many films stay on one phone (about 25 MB each). */
 const KEEP = 8;
 /** Raise this when the film looks different: every stored film is then made again. */
-const DRAWING = 5;
+const DRAWING = 6;
 const ANSWER_MS = 8000;
 
 /** The address of a film. A corrected run has other totals, so it gets a new film. */
