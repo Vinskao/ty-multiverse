@@ -1,5 +1,5 @@
 <section class="linkedin-jobs" aria-labelledby="linkedin-jobs-heading" hidden>
-  <h3 id="linkedin-jobs-heading">LinkedIn 職缺</h3>
+  <h3 id="linkedin-jobs-heading" class="aiv-sub">LinkedIn 職缺</h3>
   <p>勾選職缺後按「同意投遞」。</p>
   <p data-jobs-message role="status"></p>
   <form>
@@ -10,14 +10,14 @@
       <button type="button" data-jobs-refresh>重新整理職缺</button>
     </div>
   </form>
-  <h3 class="aiv-sub">投遞紀錄</h3>
+  <h3 class="aiv-sub jobs-next">投遞紀錄</h3>
   <p>Muse 送出後會記在投遞總帳，總帳更新時同步到這裡。</p>
   <div data-applications></div>
 </section>
 
 <style is:global>
   .linkedin-jobs { border-top: 1px solid var(--aiv-line); padding-top: 1rem; min-width: 0; }
-  .linkedin-jobs h3 { margin: 0; }
+  .linkedin-jobs .jobs-next { margin-top: 1.5rem; }
   .linkedin-jobs p { margin: .45rem 0; }
   .linkedin-jobs [data-jobs-list] { display: grid; gap: .55rem; }
   .linkedin-jobs .job-row {
