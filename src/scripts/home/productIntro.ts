@@ -1,5 +1,8 @@
-// The introduction video: a poster on the home page that opens a player. The film speaks Chinese with Chinese words in the
-// picture, so English readers get a caption track.
+// The introduction video: a poster on the home page that opens a player, with a button that shares the film's own page.
+import { trackReaderEvent } from '../analytics/readerEvents';
+import { shareButton } from '../share/share';
+import { filmCaptions, filmShared } from './introFilm';
+
 export function initProductIntro(language: () => string) {
   const opener = document.querySelector<HTMLButtonElement>('[data-product-intro-open]');
   const dialog = document.querySelector<HTMLDialogElement>('#product-intro-dialog');
@@ -10,7 +13,9 @@ export function initProductIntro(language: () => string) {
   const busy = (on: boolean) => (on ? dialog.setAttribute('aria-busy', 'true') : dialog.removeAttribute('aria-busy'));
   opener.addEventListener('click', () => {
     const english = language().toLowerCase().startsWith('en');
-    for (const track of Array.from(video.textTracks)) track.mode = english ? 'showing' : 'disabled';
+    filmCaptions(video, english);
+    dialog.querySelector('[data-product-intro-share]')?.replaceChildren(
+      shareButton(english ? 'Share this film' : '分享影片', () => filmShared(english, location.origin), !english, () => trackReaderEvent('tool_use', 'intro:share')));
     dialog.showModal();
     busy(true);
     video.play().catch(() => busy(false)); // the browser may want a press on the player itself

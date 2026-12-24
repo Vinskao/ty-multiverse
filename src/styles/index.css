@@ -2009,8 +2009,14 @@
 .product-intro-dialog video { display:block; width:100%; aspect-ratio:9 / 16; background:#000; }
 /* the same shape as the <source media> in ProductIntro.astro: a wide film on a wide screen */
 @media (min-aspect-ratio:1/1) { .product-intro-dialog { width:min(100vw - 2rem, calc((100dvh - 5rem) * 16 / 9)); } .product-intro-dialog video { aspect-ratio:16 / 9; } }
-.product-intro-bar { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.25rem .35rem .25rem 1rem; }
-.product-intro-dialog video::cue { font-size:.85rem; line-height:1.35; color:#fff; background:rgb(0 0 0 / .8); }
+.product-intro-bar { position:relative; display:flex; align-items:center; gap:.5rem; padding:.25rem .35rem .25rem 1rem; }
+.home-page .hero-header .product-intro-bar p { flex:1; min-width:0; }
+.product-intro-bar .share { flex-wrap:nowrap; }
+.product-intro-bar .share-button { white-space:nowrap; }
+/* The menu lies on the film: a second line in the bar would push the film out of the window. */
+.product-intro-bar .share-menu:not([hidden]) { position:absolute; z-index:2; right:.5rem; top:calc(100% + .25rem); max-width:calc(100% - 1rem); padding:.25rem .5rem; border:1px solid var(--gray-700); border-radius:1.5rem; background:var(--gray-999); }
+.product-intro-dialog video::cue { font-size:.85rem; line-height:1.35; color:#fff; background:rgb(0 0 0 / .92); }
+@media (min-aspect-ratio:1/1) { .product-intro-dialog video::cue { font-size:1.25rem; } }
 .home-page .hero-header .product-intro-dialog p { margin:0; padding:0; color:var(--gray-200); font-size:.85rem; line-height:1.4; }
 .product-intro-close { flex:none; width:2.75rem; height:2.75rem; border:0; border-radius:50%; color:var(--gray-0); background:none; font-size:1.5rem; line-height:1; cursor:pointer; }
 .product-intro-close:is(:hover, :focus-visible) { background:color-mix(in srgb, var(--gray-0) 14%, transparent); }

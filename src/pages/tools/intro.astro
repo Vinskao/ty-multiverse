@@ -1,0 +1,64 @@
+---
+// The introduction film on an address of its own (docs/INTRO_VIDEO.md), so it can be shared, found and posted.
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import IntroFilm from '../../components/IntroFilm.astro';
+import { FILM, FILM_PAGES, filmFile, filmMeta, filmStructured } from '../../scripts/home/introFilm';
+const en = Astro.url.searchParams.get('lang') === 'en';
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+const page = (id: string) => FILM_PAGES[id] && (en && !FILM_PAGES[id].includes('.') ? `${FILM_PAGES[id]}?lang=en` : FILM_PAGES[id]);
+const length = en ? `${Math.floor(FILM.seconds / 60)} min ${FILM.seconds % 60} s` : `${Math.floor(FILM.seconds / 60)} 分 ${FILM.seconds % 60} 秒`;
+---
+<ToolLayout id="intro" structured={filmStructured(en)} shareText={en ? 'Share this film' : '分享影片'}>
+  <Fragment slot="head">{filmMeta().map(([name, content]) => <meta property={name} content={content} />)}</Fragment>
+  <figure class="film" data-film>
+    <div class="film-frame">
+      <IntroFilm />
+      <button type="button" class="film-play" data-film-play aria-label={en ? `Play the film, ${length}` : `播放影片，${length}`}>
+        <picture><source media="(min-aspect-ratio: 1/1)" srcset={filmFile('-wide.webp')} width="1600" height="900" /><img src={filmFile('-tall.webp')} width="720" height="1280" alt="" fetchpriority="high" /></picture>
+        <span class="film-mark" aria-hidden="true"></span>
+      </button>
+    </div>
+    <figcaption class="tool-note">{length}{en ? '. Presented by Chen Tzu-ching, an AI researcher. The voice is made by AI and speaks Chinese; English captions are on.' : '，由 AI 研究員陳子晴介紹，旁白是 AI 語音。'}</figcaption>
+  </figure>
+  <section class="film-words" aria-labelledby="film-words">
+    <h2 id="film-words">{en ? 'What the film says' : '影片說了什麼'}</h2>
+    <p class="tool-note">{en ? 'Press a time to play from there.' : '按時間可以從那一段開始播。'}</p>
+    <ol>{FILM.chapters.map(chapter => <li>
+      <button type="button" data-film-at={chapter.start} aria-label={en ? `Play from ${clock(chapter.start)}` : `從 ${clock(chapter.start)} 開始播`}>{clock(chapter.start)}</button>
+      <p>{en ? chapter.en : chapter.zh}{page(chapter.id) && <>{' '}<a href={page(chapter.id)}>{en ? 'Open this page' : '打開這一頁'}</a></>}</p>
+    </li>)}</ol>
+  </section>
+</ToolLayout>
+<script>
+  import { startFilmPage } from '../../scripts/tools/filmPage';
+  startFilmPage(document);
+</script>
+<style>
+  .film { width: min(100%, calc(82dvh * 9 / 16)); margin-inline: auto; }
+  .film-frame { position: relative; overflow: hidden; aspect-ratio: 9 / 16; border-radius: 1rem; background: #08080a; }
+  .film-frame :global(video), .film-play, .film-play picture, .film-play img { display: block; width: 100%; height: 100%; }
+  .film-frame :global(video::cue) { font-size: .85rem; line-height: 1.35; color: #fff; background: rgb(0 0 0 / .92); }
+  .film-play { position: absolute; inset: 0; padding: 0; border: 0; color: #08080a; background: none; font: inherit; cursor: pointer; }
+  .film-play[hidden] { display: none; }
+  .film-play img { object-fit: cover; }
+  /* At the lower right of the portrait: high enough to be seen above the cookie notice on a phone. */
+  .film-mark { position: absolute; left: 71%; top: 48%; width: 4.75rem; height: 4.75rem; border: 5px solid #08080a; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
+  .film-mark::before { content: ''; position: absolute; left: 55%; top: 50%; border: solid transparent; border-width: .9rem 0 .9rem 1.45rem; border-left-color: #08080a; transform: translate(-50%, -50%); }
+  .film-play:hover .film-mark { background: #e4e4ea; }
+  .film-play:focus-visible { outline: none; }
+  .film-play:focus-visible .film-mark { outline: 3px solid #7db7ff; outline-offset: 3px; }
+  .film[aria-busy='true'] .film-frame::after { content: ''; position: absolute; left: 50%; top: 45%; width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem; border: 3px solid rgb(255 255 255 / .85); border-right-color: transparent; border-radius: 50%; pointer-events: none; animation: film-wait .8s linear infinite; }
+  .film figcaption { margin-top: .75rem; }
+  .film-words { display: grid; gap: .5rem; }
+  .film-words h2 { font-size: 1.15rem; line-height: 1.4; }
+  .film-words ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 3rem; padding: 0; list-style: none; }
+  .film-words li { display: grid; grid-template-columns: 4rem 1fr; align-items: start; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--gray-800); }
+  .film-words li p { padding-top: .6rem; color: var(--gray-200); font-size: .95rem; line-height: 1.7; }
+  .film-words li a { color: inherit; text-underline-offset: 3px; white-space: nowrap; }
+  .film-words button { min-height: 2.75rem; border: 1px solid var(--gray-600); border-radius: 999px; background: none; color: var(--gray-0); font: inherit; font-size: .9rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .film-words button:hover { border-color: var(--gray-0); }
+  .film-words button:focus-visible { outline: 2px solid var(--gray-0); outline-offset: 2px; }
+  @keyframes film-wait { to { transform: rotate(1turn); } }
+  @media (min-aspect-ratio: 1/1) { .film { width: min(100%, calc(80dvh * 16 / 9)); } .film-frame { aspect-ratio: 16 / 9; } .film-mark { left: 58.6%; top: 40.6%; } .film-frame :global(video::cue) { font-size: 1.25rem; } }
+  @media (prefers-reduced-motion: reduce) { .film[aria-busy='true'] .film-frame::after { animation-duration: 3s; } }
+</style>

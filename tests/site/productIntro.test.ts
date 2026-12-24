@@ -6,13 +6,14 @@ import dict from '../../src/storages/literalEn.json';
 import { initProductIntro } from '../../src/scripts/home/productIntro';
 
 const read = (path: string) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
-const component = read('src/components/ProductIntro.astro');
+// The film itself is a component of its own, because /tools/intro plays the same one.
+const component = read('src/components/ProductIntro.astro').replace('<IntroFilm />', () => read('src/components/IntroFilm.astro').split('---\n')[2].trim());
 const script = JSON.parse(read('scripts/intro-video/script.json')) as Array<{ lines: string[]; en: string[] }>;
 
 describe('the introduction video', () => {
   let video: HTMLVideoElement, dialog: HTMLDialogElement, track: { language: string; mode: string };
   beforeEach(() => {
-    document.body.innerHTML = component.split('---\n')[2].split('<script>')[0].replace(/\{`[^`]*`\}/g, '"x"');
+    document.body.innerHTML = component.split('---\n')[2].split('<script>')[0].replace(/\{filmFile\([^)]*\)\}/g, '"x"');
     video = document.querySelector('video')!; dialog = document.querySelector('dialog')!;
     track = { language: 'en', mode: 'disabled' };
     Object.defineProperty(video, 'textTracks', { value: [track] });
@@ -52,11 +53,24 @@ describe('the introduction video', () => {
     open();
     expect(dialog.showModal).toHaveBeenCalledOnce();
   });
+  it('has a share button next to the close button, in the language of the reader', () => {
+    let lang = 'zh';
+    initProductIntro(() => lang);
+    open();
+    const button = () => document.querySelector<HTMLButtonElement>('.product-intro-bar .share-button')!;
+    expect(button().textContent).toBe('分享影片');
+    button().click();
+    expect(document.querySelector<HTMLAnchorElement>('.product-intro-bar .share-menu a[title="LINE"]')!.href).toContain(encodeURIComponent('/tools/intro'));
+    lang = 'en';
+    open();
+    expect(document.querySelectorAll('.product-intro-bar .share-button')).toHaveLength(1);
+    expect(button().textContent).toBe('Share this film');
+  });
   it('says who presents and that the voice is made by AI', () => {
     expect(component).toContain('由 AI 研究員陳子晴介紹，旁白是 AI 語音');
   });
   it('plays the wide film on a wide screen, in a window of the same shape', () => {
-    const condition = component.match(/-wide\.mp4\$\{version\}`\} type="video\/mp4" media="([^"]+)"/)?.[1];
+    const condition = component.match(/-wide\.mp4'\)\} type="video\/mp4" media="([^"]+)"/)?.[1];
     expect(condition).toBe('(min-aspect-ratio: 1/1)');
     expect(component.indexOf('-wide.mp4')).toBeLessThan(component.indexOf('-tall.mp4'));
     expect(read('src/styles/index.css')).toMatch(/@media \(min-aspect-ratio:1\/1\) \{ \.product-intro-dialog \{[^}]*16 \/ 9[^}]*\} \.product-intro-dialog video \{ aspect-ratio:16 \/ 9/);
@@ -70,7 +84,8 @@ it('has an English line for every spoken line, and captions that match', () => {
   for (const scene of script) expect(scene.en).toHaveLength(scene.lines.length);
   const captions = read('public/assets/media/product-intro.en.vtt');
   expect(captions.startsWith('WEBVTT')).toBe(true);
-  for (const line of script.flatMap(scene => scene.en)) expect(captions).toContain(line);
+  const spoken = captions.split('\n\n').slice(1).map(cue => cue.trim().split('\n').slice(1).join(' '));   // a line may be broken for phones
+  expect(spoken).toEqual(script.flatMap(scene => scene.en));
   for (const shape of ['wide', 'tall']) expect(statSync(`public/assets/media/product-intro-${shape}.mp4`).size, shape).toBeLessThan(5_000_000);
 });
 

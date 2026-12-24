@@ -1,21 +1,17 @@
 ---
-// The product introduction video on the home page. Chen Tzu-ching presents it. Made by scripts/intro-video/build.py (docs/INTRO_VIDEO.md); to replace it,
-// run that again and raise the version below. Nothing but the small poster is downloaded until a visitor opens it.
-const media = `${import.meta.env.BASE_URL}assets/media/product-intro`;
-const version = "?v=2";
+// The product introduction video on the home page. Chen Tzu-ching presents it. Made by scripts/intro-video/build.py (docs/INTRO_VIDEO.md).
+// Nothing but the small poster is downloaded until a visitor opens it. What is shared is the film's own page, /tools/intro.
+import IntroFilm from "./IntroFilm.astro";
+import { filmFile } from "../scripts/home/introFilm";
 ---
 <button type="button" class="product-intro" data-product-intro-open aria-haspopup="dialog" aria-controls="product-intro-dialog">
-  <img src={`${media}.webp${version}`} alt="" width="360" height="640" />
+  <img src={filmFile('.webp')} alt="" width="360" height="640" />
   <span class="product-intro-play" aria-hidden="true"></span>
   <span class="product-intro-text"><strong>看介紹影片</strong><small>1 分 11 秒看懂怎麼用</small></span>
 </button>
 <dialog id="product-intro-dialog" class="product-intro-dialog" aria-label="看介紹影片">
-  <div class="product-intro-bar"><p>由 AI 研究員陳子晴介紹，旁白是 AI 語音</p><button type="button" class="product-intro-close" data-product-intro-close aria-label="關閉">×</button></div>
-  <video controls playsinline preload="none">
-    <source src={`${media}-wide.mp4${version}`} type="video/mp4" media="(min-aspect-ratio: 1/1)" />
-    <source src={`${media}-tall.mp4${version}`} type="video/mp4" />
-    <track kind="subtitles" src={`${media}.en.vtt${version}`} srclang="en" label="English" />
-  </video>
+  <div class="product-intro-bar"><p>由 AI 研究員陳子晴介紹，旁白是 AI 語音</p><span data-product-intro-share></span><button type="button" class="product-intro-close" data-product-intro-close aria-label="關閉">×</button></div>
+  <IntroFilm />
 </dialog>
 
 <script>

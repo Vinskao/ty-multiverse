@@ -1,6 +1,6 @@
 """Makes the introduction video (docs/INTRO_VIDEO.md): python scripts/intro-video/build.py <work folder> <picture of the presenter>
 One narration, two shapes: wide for computers and tall for phones."""
-import json, pathlib, subprocess, sys
+import datetime, json, pathlib, subprocess, sys, textwrap
 from concurrent.futures import ThreadPoolExecutor
 import voice
 HERE = pathlib.Path(__file__).resolve().parent
@@ -8,6 +8,10 @@ MEDIA = HERE.parent.parent / "public/assets/media"   # what the home page plays 
 GAP, SCENE_GAP = 0.2, 0.45
 FACE = "crop=in_w*0.30:in_w*0.30:in_w*0.35:in_h*0.175"   # head and shoulders of the reporter picture
 SIZE = {"wide": "1600:900", "tall": "720:1280"}
+FACTS = HERE.parent.parent / "src/storages/introFilm.json"   # version, length and scenes, for the pages that show or share the film
+# What Threads and Instagram accept (docs/INTRO_VIDEO.md): TV colours, 4:2:0, no edit list (so no B-frames), the index in front.
+CODEC = ("-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-bf", "0",
+         "-c:a", "aac", "-b:a", "128k", "-shortest", "-use_editlist", "0", "-movflags", "+faststart")
 
 def run(*a): subprocess.run([str(x) for x in a], check=True)
 def seconds(p): return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)]))
@@ -35,13 +39,18 @@ def build(work, portrait):
     run("node", HERE / "shots.mjs", work)
     def film(shape):
         run("node", HERE / "render.mjs", work, shape)
-        run("ffmpeg", "-v", "error", "-y", "-i", work / f"slides-{shape}.mp4", "-i", work / "voice.wav", "-vf", f"scale={SIZE[shape]}:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-crf", "29", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "96k", "-shortest", "-movflags", "+faststart", MEDIA / f"product-intro-{shape}.mp4")
+        run("ffmpeg", "-v", "error", "-y", "-i", work / f"slides-{shape}.mp4", "-i", work / "voice.wav", "-vf", f"scale={SIZE[shape]}:flags=lanczos:out_range=tv:out_color_matrix=bt709,format=yuv420p", *CODEC, MEDIA / f"product-intro-{shape}.mp4")
+        run("ffmpeg", "-v", "error", "-y", "-i", work / f"frames-{shape}/00002.jpg", "-vf", f"scale={SIZE[shape]}:flags=lanczos", "-quality", "82", MEDIA / f"product-intro-{shape}.webp")   # before the first caption
     with ThreadPoolExecutor(2) as pool: list(pool.map(film, SIZE))
+    # The English line stands above the Chinese one in the picture. Broken here: Chrome cuts a placed line off at the edge of a phone.
     stamp = lambda s: f"{int(s // 3600):02}:{int(s // 60 % 60):02}:{s % 60:06.3f}"
     cues = [(line["start"], line["end"], text) for scene, s in zip(timeline, scenes) for line, text in zip(scene["lines"], s["en"])]
-    (MEDIA / "product-intro.en.vtt").write_text("WEBVTT\n\n" + "\n".join(f"{stamp(a)} --> {stamp(b)}\n{text}\n" for a, b, text in cues), "utf8", newline="\n")
+    (MEDIA / "product-intro.en.vtt").write_text("WEBVTT\n\n" + "\n".join(f"{stamp(a)} --> {stamp(b)} line:70%\n{textwrap.fill(text, 44)}\n" for a, b, text in cues), "utf8", newline="\n")
     run("ffmpeg", "-v", "error", "-y", "-i", work / "host.jpg", "-vf", "scale=360:360:flags=lanczos,pad=360:440:0:80:white,pad=360:600:0:0:0x16181d", "-frames:v", "1", MEDIA / "product-intro.webp")
-    print(f"{seconds(MEDIA / 'product-intro-wide.mp4'):.1f} s")
+    length = seconds(MEDIA / "product-intro-wide.mp4")
+    facts = {"version": json.loads(FACTS.read_text("utf8"))["version"] + 1 if FACTS.exists() else 3, "made": datetime.date.today().isoformat(), "seconds": int(length),
+             "chapters": [{"id": s["id"], "start": scene["lines"][0]["start"], "zh": "".join(s["lines"]), "en": " ".join(s["en"])} for scene, s in zip(timeline, scenes)]}
+    FACTS.write_text(json.dumps(facts, ensure_ascii=False, indent=2) + "\n", "utf8", newline="\n")
+    print(f"{length:.1f} s, version {facts['version']}")
 
 if __name__ == "__main__": build(pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]))

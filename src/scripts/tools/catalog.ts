@@ -4,7 +4,7 @@ export type Lang = 'zh' | 'en';
 type Section = { title: string; body: string[] };
 type Words = { title: string; question: string; lead: string; description: string; sections: Section[] };
 export type Tool = { id: ToolId; zh: Words; en: Words; sources: { name: string; url: string }[] };
-export const TOOL_IDS = ['bottom', 'trend', 'fear', 'peers', 'cards', 'race', 'run-video', 'reading'] as const;
+export const TOOL_IDS = ['intro', 'bottom', 'trend', 'fear', 'peers', 'cards', 'race', 'run-video', 'reading'] as const;
 export type ToolId = typeof TOOL_IDS[number];
 export const toolPath = (id: ToolId) => `/tools/${id}`;
 
@@ -14,6 +14,48 @@ const NOT_ADVICE = {
 };
 
 export const TOOLS: Record<ToolId, Tool> = {
+  intro: {
+    id: 'intro',
+    zh: {
+      title: 'TY 市場研究室怎麼用？一分鐘介紹影片',
+      question: '一分鐘看懂 TY\u00a0市場研究室',
+      lead: '陳子晴帶你走一遍：今天的市場、研究報告、個股，還有怎麼讓你自己的 AI 來讀。',
+      description: '71 秒介紹影片：AI 研究員陳子晴示範怎麼看今天的市場、研究報告、總經與個股，以及怎麼讓 ChatGPT、Claude、Gemini 直接讀這個網站。',
+      sections: [
+        { title: '看完可以先做什麼', body: [
+          '想知道今天市場怎麼了，先看首頁的大盤方向和訊號，再聽當天的市場精讀。想查一家公司，到個股頁輸入代號，股價、籌碼、財報和 AI 分析都在同一頁。',
+          '想讓自己的 AI 幫你查，把 tymultiverse.cc/llms.txt 貼給 ChatGPT、Claude 或 Gemini，它就知道網站有哪些資料、要去哪裡讀。'] },
+        { title: '哪些功能要登入', body: [
+          '影片裡的市場總覽、每日精讀、研究報告、總經和個股頁，現在打開就能用。',
+          'MCP 是另一種接法，讓 AI 助理直接查資料庫，接一次之後用講的就好。它需要獲得授權的帳號，想試用可以到聯絡頁寫信給 Wavo。'] },
+        { title: '誰介紹、怎麼做的', body: [
+          '陳子晴是本站的 AI 研究員，負責總體經濟，不是真人。旁白是語音合成，畫面是網站當天的真實截圖。',
+          '網站由 Wavo 一個人開發和經營。研究內容由三位 AI 研究員分工：Maya 看大盤與資金，陳子晴看總體經濟，Uiobbeci 看產業和公司。'] },
+        { title: '影片裡的數字會過期嗎', body: [
+          '會。影片做於 2026 年 12 月，畫面上的指數、利率和股價都是當時的數字。例如示範問答裡，美國十年期實質利率 2.86% 是 2026 年 12 月 23 日的資料。現在的數字請看網站。'] },
+        { title: '使用前要知道', body: ['本站整理公開資料與研究，讓你自己判斷，不是買賣建議。AI 也會出錯，重要的數字請對照頁面上附的來源。'] }],
+    },
+    en: {
+      title: 'How to use TY Market Lab: a one-minute film',
+      question: 'TY Market Lab in one minute',
+      lead: 'Chen Tzu-ching walks you through it: the market today, research reports, single stocks, and how to let your own AI read the site.',
+      description: 'A 71-second film: AI researcher Chen Tzu-ching shows how to read the market today, research reports, the economy and single stocks, and how ChatGPT, Claude or Gemini can read this site. In Chinese with English captions.',
+      sections: [
+        { title: 'Where to start afterwards', body: [
+          'To see what the market is doing, open the home page for its direction and signals, then play the daily reading. To look up a company, type its code on the stocks page: prices, who is buying, company accounts and AI analysis are on one page.',
+          'To let your own AI do the looking up, paste tymultiverse.cc/llms.txt into ChatGPT, Claude or Gemini. It lists what the site holds and where to read it.'] },
+        { title: 'What needs an account', body: [
+          'The market overview, daily reading, research reports, macro and stocks pages in the film are open to everybody.',
+          'MCP is a second way in: an AI assistant asks the database directly, and one connection is enough. It needs an approved account. To try it, write to Wavo through the contact page.'] },
+        { title: 'Who presents it and how it was made', body: [
+          'Chen Tzu-ching is the AI researcher for the economy, not a real person. The voice is synthetic and the pictures are real screenshots of the site.',
+          'Wavo builds and runs the site alone. Three AI researchers share the research: Maya covers the market and money flows, Chen Tzu-ching the economy, and Uiobbeci industries and companies.'] },
+        { title: 'Do the numbers in the film go out of date?', body: [
+          'Yes. It was made in December 2026 and shows the indexes, rates and prices of that day. The 10-year U.S. real rate of 2.86% in the example, for instance, is the figure for 23 December 2026. See the site for current numbers.'] },
+        { title: 'Before you use it', body: ['The site puts public data and research in order so that you can judge for yourself. It is not advice to buy or sell. AI makes mistakes too, so check important numbers against the source given on the page.'] }],
+    },
+    sources: [{ name: 'FRED：DFII10', url: 'https://fred.stlouisfed.org/series/DFII10' }, { name: 'Model Context Protocol', url: 'https://modelcontextprotocol.io/' }],
+  },
   bottom: {
     id: 'bottom',
     zh: {

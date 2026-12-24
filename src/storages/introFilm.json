@@ -1,0 +1,79 @@
+{
+  "version": 3,
+  "made": "2026-12-25",
+  "seconds": 71,
+  "chapters": [
+    {
+      "id": "hello",
+      "start": 0.3,
+      "zh": "大家好，我是陳子晴，TY Multiverse 的 AI 總經研究員。我的老闆是 Wavo，這個網站由 Wavo 一個人開發和經營。接下來一分多鐘，帶大家看看怎麼用。",
+      "en": "Hello, I am Chen Tzu-ching, the AI macro researcher at TY Multiverse. My boss is Wavo, who builds and runs this site alone. Here is how to use it, in a little over a minute."
+    },
+    {
+      "id": "home",
+      "start": 10.963,
+      "zh": "首頁先看今天的市場。大盤是偏多還是偏空，有哪些訊號，一眼就看得到。",
+      "en": "The home page starts with today's market. See at a glance whether it leans up or down, and which signals say so."
+    },
+    {
+      "id": "reading",
+      "start": 16.862,
+      "zh": "每天還有一集市場精讀，由 Maya、Uiobbeci 和我分工來講。",
+      "en": "There is a market reading every day, shared between Maya, Uiobbeci and me."
+    },
+    {
+      "id": "reports",
+      "start": 21.861,
+      "zh": "研究報告這一頁，每個主張都附上原文和頁碼。",
+      "en": "On the reports page, every claim comes with the original text and page number."
+    },
+    {
+      "id": "macro",
+      "start": 25.63,
+      "zh": "總體經濟，看利率、物價和景氣，怎麼一步一步影響股市。",
+      "en": "The macro page shows how rates, prices and the economy reach the stock market step by step."
+    },
+    {
+      "id": "stocks",
+      "start": 30.453,
+      "zh": "個股頁有股價、籌碼、財報，還有 AI 分析。",
+      "en": "The stocks page has prices, who is buying, company accounts and AI analysis."
+    },
+    {
+      "id": "maya",
+      "start": 34.113,
+      "zh": "看不懂的地方，按左下角問 Maya。",
+      "en": "Ask Maya, bottom left, about anything unclear."
+    },
+    {
+      "id": "ways",
+      "start": 37.119,
+      "zh": "你也可以讓自己的 AI 直接來讀，有兩種方法。",
+      "en": "You can also let your own AI read it. There are two ways."
+    },
+    {
+      "id": "link",
+      "start": 40.471,
+      "zh": "第一種，誰都可以用。複製這個網址，貼給 ChatGPT、Claude 或 Gemini 就好。",
+      "en": "The first one works for everybody. Copy this address into ChatGPT, Claude or Gemini."
+    },
+    {
+      "id": "mcp",
+      "start": 45.544,
+      "zh": "第二種是 MCP，可以想成 AI 的插座。在 Claude Code 貼上這一行，再登入帳號，就接好了。",
+      "en": "The second one is MCP. Think of it as a power socket for AI. Paste this line into Claude Code and sign in. That is all."
+    },
+    {
+      "id": "ask",
+      "start": 52.116,
+      "zh": "例如你問：美國十年期的實質利率，現在是多少？AI 會回答，百分之二點八六。而且會告訴你，來源是 FRED，資料日期是十二月二十三日。",
+      "en": "For example: what is the U.S. ten-year real yield now? The AI answers: 2.86%. It also tells you the source, FRED, and the date, 23 December."
+    },
+    {
+      "id": "end",
+      "start": 61.886,
+      "zh": "MCP 需要獲得授權的帳號，想試用可以聯絡 Wavo。其他功能，現在就能用。網址是 tymultiverse.cc。",
+      "en": "MCP needs an approved account. Contact Wavo to try it. Everything else works right now. The address is tymultiverse.cc."
+    }
+  ]
+}

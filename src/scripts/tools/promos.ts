@@ -1,12 +1,20 @@
 // What is posted about each standalone entry (docs/STANDALONE_TOOLS.md). maya-sawa reads this through /api/tools/promos.json, picks one a day
 // and adds the address. Every service needs at least three angles. Only facts that are on the page and never go stale: no number of the day.
+import { filmFile } from '../home/introFilm';
 import { toolPath, TOOL_IDS, TOOLS, type ToolId } from './catalog';
 
 export type Promo = { id: string; text: string };
 const NOT_ADVICE = '僅供研究參考，非投資建議。';
-const FINANCE: ToolId[] = ['bottom', 'trend', 'fear', 'peers', 'cards', 'reading'];
+const FINANCE: ToolId[] = ['intro', 'bottom', 'trend', 'fear', 'peers', 'cards', 'reading'];
 
 export const PROMOS: Record<ToolId, Promo[]> = {
+  // Posted with the film itself (`video` below), so the words say why to watch it.
+  intro: [
+    { id: 'ai-reads', text: '叫 ChatGPT 查台股，它會去哪裡找資料？\n\n你可以直接告訴它：把一個網址貼給它，它就知道去哪裡讀總經、個股和研究報告，答案也能附上來源和日期。\n\n影片後半段示範給你看：' },
+    { id: 'page-number', text: '「外資報告說會漲」，哪一份、第幾頁？\n\n說不出來的，聽聽就好。這個網站的研究報告頁，每個主張都附上原文和頁碼，你可以自己對。\n\n一分多鐘，看完整個網站怎麼用：' },
+    { id: 'one-human', text: '這個研究室只有一個真人。\n\n老闆 Wavo 寫程式，三位研究員都是 AI：Maya 看大盤，陳子晴看總經，Uiobbeci 看產業和公司。\n\n影片由陳子晴介紹，聲音也是合成的：' },
+    { id: 'first-look', text: '打開看盤軟體，你第一眼看哪裡？\n\n先看方向，再看原因，最後才看個股。順序反過來，很容易一直在找支持自己的理由。\n\n陳子晴用 71 秒照這個順序走一遍：' },
+  ],
   bottom: [
     { id: 'three', text: '每次大跌，都有人說見底了。\n\n我只看三件事：聯準會有沒有停止升息、台灣製造業 PMI 有沒有回升、新台幣有沒有轉強。\n\n三個都成立才算。只成立一兩個，就老實寫「3 項中幾項」，不寫快到了。\n\n現在成立幾項：' },
     { id: 'which-year', text: '2008、2018、2022，三次空頭長得完全不一樣。\n\n一次是銀行出事，一次是升息太快，一次是通膨。\n\n把現在的利率、通膨、失業率、公債利差、信用利差和 VIX 拿去跟那三年比，環境比較像哪一次？每天更新：' },
@@ -52,5 +60,5 @@ export const PROMOS: Record<ToolId, Promo[]> = {
 
 export function promoList() {
   return { services: TOOL_IDS.map(id => ({ id, title: TOOLS[id].zh.question, path: toolPath(id), image: `/assets/tools/${id}-post.png`,
-    note: FINANCE.includes(id) ? NOT_ADVICE : '', posts: PROMOS[id] })) };
+    note: FINANCE.includes(id) ? NOT_ADVICE : '', posts: PROMOS[id], ...(id === 'intro' && { video: filmFile('-tall.mp4') }) })) };
 }

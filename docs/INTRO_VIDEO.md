@@ -22,7 +22,7 @@ python scripts/intro-video/build.py <工作資料夾> <陳子晴的照片>
 - 需要 ffmpeg、Chrome、`puppeteer-core`，以及已開啟的跳板機通道（使用者輸入一次手機驗證碼）。語音金鑰只在伺服器上，不會傳到本機；念過的句子沒改就不再念，字數計入每月上限。
 - 工作資料夾的 `shots/` 有圖就沿用，要新畫面就刪掉那一張。
 - 每段的 `en` 是英文字幕，句數要和 `lines` 一樣。
-- 換新版：重跑上面的指令，把 `src/components/ProductIntro.astro` 的 `version` 加一並改片長文字，跑 `tests/site/productIntro.test.ts`，提交 `public/assets/media/product-intro*`。
+- 換新版：重跑上面的指令，版本、片長與每段時間會自動寫進 `src/storages/introFilm.json`；片長變了就改 `ProductIntro.astro` 的文字，跑 `tests/site/productIntro.test.ts` 與 `tests/tools`，提交 `public/assets/media/product-intro*` 和 `introFilm.json`。
 - `puppeteer-core` 若用資料夾連結放進 `scripts/intro-video/node_modules`，做完要移除，否則 `tests/site/unusedFiles.test.ts` 會一直走不完。
 
 ## 規則
@@ -37,17 +37,25 @@ python scripts/intro-video/build.py <工作資料夾> <陳子晴的照片>
 3. 2026-12-25 第一版（創辦人開場＋模仿聲音、手機框）使用者認為畫面太小、開場沒有用，改成現在這版：先改測試（寬螢幕播橫式、視窗同形狀、開場說明老闆是誰、檔案小於 5 MB），再改元件。
 4. 截圖要每組用自己的瀏覽器：被別的分頁擋住的分頁不會載入「捲到才載入」的內容。
 
-## 待做：分享與推廣（2026-12-25 使用者指示，尚未開始寫程式）
-1. **獨立網址** `/tools/intro`：照 `docs/STANDALONE_TOOLS.md` 登記（說明、英文、至少三個角度的貼文、`intro.png` 與 `intro-post.png`），頁面放影片與逐段文字，頁首加 `og:video` 與 `VideoObject`。
-2. **分享按鈕**：首頁影片視窗的 × 旁邊和 `/tools/intro` 各一個，用 `src/scripts/share/share.ts`，分享的是 `/tools/intro`。
-3. **真的影片貼文**：maya-sawa 的發文程式目前只會發文字與圖片。推廣清單多一個 `video` 欄位，各平台再加影片發法；開關預設關閉，先給使用者看過文字與畫面。後端要先上線，否則舊版會把影片當成一般圖片貼文排進去。
-4. **重新輸出影片檔**：目前的檔案含 edit list，而且是 full range 色彩（`yuvj420p`）。改成 `-use_editlist 0`、`yuv420p` limited range、音訊 128 kbps。
+## 分享與推廣
+2026-12-25 使用者指示：影片要可分享，也要能推廣。
 
-各平台官方文件的規定（2026-12-25 查）：
+```mermaid
+flowchart LR
+    B[build.py] --> J[introFilm.json<br/>版本、長度、每段時間與文字]
+    B --> M[影片、封面、英文字幕]
+    J & M --> H[首頁影片視窗<br/>× 旁邊有「分享影片」]
+    J & M --> P[/tools/intro/<br/>影片＋逐段文字，按時間跳播]
+    H -->|分享的是| P
+    P --> O[og:video 與 VideoObject<br/>社群與搜尋引擎知道這是影片]
+    J --> L[/api/tools/promos.json/<br/>video＝直式影片]
+    L --> S[maya-sawa 推廣系統<br/>四個平台發真的影片]
+    S -->|連結| P
+    P --> V[(點進來幾人、播放幾人)]
+```
 
-| 平台 | 發法 | 限制 |
-|---|---|---|
-| Threads | `media_type=VIDEO`、`video_url`、`text`；查 `status` 到 `FINISHED` 再發，每分鐘一次、最多 5 分鐘 | 無 edit list、moov 在檔頭、4:2:0、23–60 fps、5 分鐘內 |
-| Instagram | `media_type=REELS`、`video_url`、`caption`、`share_to_feed`、`cover_url`（JPEG）；查 `status_code` | 同上，3 秒到 15 分鐘、300 MB 內 |
-| Facebook 粉專 | `POST /{page-id}/videos`，`file_url`、`description` | 文件沒寫檔案大小與處理時間；影片節點沒有 `shares` 欄位，讀成效時要略過 |
-| LinkedIn | `registerUpload` 用 `feedshare-video`，`PUT` 上傳且不帶 Authorization，`shareMediaCategory: VIDEO` | 新版是 `/rest/videos`；沒有文件寫明目前用的 `/v2` 何時停用 |
+- 分享出去的一律是 `/tools/intro`，不是影片檔，也不是首頁。
+- 貼文文字在 `src/scripts/tools/promos.ts` 的 `intro`（四個角度）；預覽圖與備用貼文圖由 `scripts/tool-pictures.mjs` 產生。
+- 各平台怎麼發、檔案規定與開關在 maya-sawa `docs/SERVICE_PROMOTION.md`「有影片的服務」。開關 `SERVICE_PROMOTION_VIDEO_ENABLED` 關著時不會自動發，其他服務照常。
+- 影片檔要符合最嚴的平台：沒有 edit list（所以不用 B-frame）、`moov` 在檔頭、`yuv420p` 一般色域、AAC 48 kHz。`tests/tools/introFilm.test.ts` 會檢查前兩項。
+- 英文字幕放在畫面 70% 高的位置，不蓋到畫面上的中文；每行最多 44 個字母，不然手機版 Chrome 會把超出的部分切掉。

@@ -10,6 +10,7 @@ const say = text => `<p class="say">${text}</p>`;
 
 /** What each picture shows below its question: something worth knowing even to somebody who never clicks. */
 const VISUALS = {
+  intro: ['一分鐘看懂<br>TY&nbsp;市場研究室', `<div class="film"><p><img src="${data('scripts/tool-pictures/chin.jpg', 'image/jpeg')}"><i></i></p><b>陳子晴</b><span>AI 總經研究員</span></div>` + say('大盤、總經、個股，還有怎麼讓 AI 幫你讀')],
   bottom: ['空頭見底了嗎？', rows([['聯準會停止升息', '100 天以上沒有升息'], ['台灣製造業 PMI 回升', '比上個月高'], ['新台幣轉強', '比 20 個交易日前升值']]) + say('三項都成立，才算見底')],
   trend: ['台股現在偏多<wbr>還是偏空？', `<ul class="cells">${[['年線', '站上或跌破'], ['均線排列', '月、季、年線'], ['量價', '漲跌有沒有量'], ['外資現貨', '連買或連賣'], ['外資期貨', '淨空單多少'], ['融資', '借錢的人走了沒']].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>` + say('同一邊達到四項，才算轉向')],
   fear: ['VIX 到底<wbr>多少才可怕？', `<ol class="scale">${[['15 以下', '平靜'], ['15–20', '正常'], ['20–25', '升溫'], ['25–30', '恐慌'], ['30 以上', '高度恐慌']].map(([a, b], i) => `<li data-step="${i}"><b>${b}</b><span>${a}</span></li>`).join('')}</ol>` + say('VIX ÷ 16 ＝ 市場預期一天漲跌幾 %')],
@@ -30,11 +31,13 @@ main{display:grid;width:100%;height:100%;padding:72px}.brand{color:#a9a9b2;font-
 .chips{display:flex;flex-wrap:wrap;gap:22px}.chips li{padding:18px 36px;border:2px solid #55555f;border-radius:999px;font-size:42px}.chips li:first-child{background:#f5f5f7;border-color:#f5f5f7;color:#0b0b0d;font-weight:700}
 table{width:100%;border-collapse:collapse}th,td{padding:26px 6px;border-bottom:2px solid #34343b;font-size:50px;text-align:left;font-weight:500}td{text-align:right;font-weight:700}tr:first-child :is(th,td){color:#e3b93c}.big :is(th,td){font-size:76px;font-weight:800}
 .phone{justify-self:center;height:700px;aspect-ratio:9/16;border:6px solid #3d3d45;border-radius:44px;overflow:hidden}.phone img{display:block;width:100%;height:100%;object-fit:cover}
+.film{display:grid;justify-items:center;gap:8px;text-align:center}.film p{position:relative;width:440px;height:440px;margin-bottom:20px}.film img{display:block;width:100%;height:100%;border:8px solid #fff;border-radius:50%;object-fit:cover}.film i{position:absolute;right:0;bottom:0;width:132px;height:132px;border:8px solid #0b0b0d;border-radius:50%;background:#fff}.film i::before{content:'';position:absolute;left:55%;top:50%;border:solid transparent;border-width:27px 0 27px 44px;border-left-color:#0b0b0d;transform:translate(-50%,-50%)}.film b{font-size:56px;line-height:1.3}.film span{color:#a9a9b2;font-size:36px}
 .faces{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;text-align:center}.faces li{display:grid;justify-items:center;gap:6px}.faces img{width:250px;height:250px;margin-bottom:16px;border-radius:50%;object-fit:cover}.faces b{font-size:44px}.faces span{color:#a9a9b2;font-size:32px}
 .card main{grid-template:auto 1fr auto/1.02fr 1fr;gap:20px 60px;padding:56px 60px;font-size:24px}.card h1{align-self:center;font-size:70px}.card .show{grid-area:1/2/4/3;gap:26px}.card .brand,.card .foot{font-size:24px}.card .foot span{display:none}.card .say{font-size:27px}
 .card .rows{gap:14px}.card .rows li{grid-template-columns:46px 1fr;gap:0 18px;padding:18px 22px;border-radius:18px}.card .rows i{width:42px;height:42px;border-width:4px;border-radius:11px}.card .rows b{font-size:30px}.card :is(.rows,.cells) span{font-size:21px}
 .card .cells{gap:14px}.card .cells li{padding:16px 20px;border-radius:16px}.card .cells b{font-size:30px}.card .scale{gap:10px}.card .scale li{padding:12px 22px;border-radius:14px;font-size:29px}.card .scale span{font-size:26px}
 .card .chips{gap:13px}.card .chips li{padding:9px 20px;font-size:25px}.card :is(th,td){padding:13px 4px;font-size:33px}.card .big :is(th,td){font-size:50px}.card .phone{height:420px;border-width:4px;border-radius:26px}
+.card .film p{width:270px;height:270px;margin-bottom:10px}.card .film i{width:86px;height:86px;border-width:6px}.card .film i::before{border-width:17px 0 17px 28px}.card .film b{font-size:34px}.card .film span{font-size:23px}
 .card .faces{gap:14px}.card .faces img{width:140px;height:140px;margin-bottom:8px}.card .faces b{font-size:26px}.card .faces span{font-size:20px}`;
 
 const page = (id, post) => { const [title, show] = VISUALS[id]; return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><style>:root{--w:${post ? 1080 : 1200}px;--h:${post ? 1350 : 630}px}${css}</style></head>

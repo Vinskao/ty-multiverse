@@ -6,6 +6,7 @@
 
 | 入口 | 服務 | 資料 |
 |---|---|---|
+| `/tools/intro` | 一分鐘看懂 TY 市場研究室（介紹影片，含逐段文字，按時間可跳播；[INTRO_VIDEO.md](INTRO_VIDEO.md)） | 影片檔與 `src/storages/introFilm.json` |
 | `/tools/bottom` | 空頭見底了沒 | 與站內「見底訊號」同一份 |
 | `/tools/trend` | 台股現在偏多還是偏空 | 與站內「台股多空」同一份 |
 | `/tools/fear` | VIX 到底多少才可怕 | `/api/tools/fear`（行情資料庫） |
