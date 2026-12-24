@@ -1,15 +1,20 @@
 ---
 // The three AI researchers. Fields: maya-sawa config/market-presenters.json (role, covers); what they tracked: their published readings.
+// Skills and experience: maya-sawa GET /market/researchers (docs/ANALYSIS_RESEARCHERS.md there). Without it the card stays as it was.
 import team from "../storages/researchers.json";
+import { developmentOf, type ResearcherRecord } from "../scripts/about/researcherExperience";
+import { readResearchers } from "../services/server/researchers";
 interface Props { lang: string }
 const lang = Astro.props.lang === "zh" ? "zh" : "en";
+const records: ResearcherRecord[] = await readResearchers().then(data => data.researchers).catch(() => []);
+const people = team.people.map(person => ({ ...person, grown: developmentOf(records.find(record => record.id === person.id), lang) }));
 ---
 
 <section class="research-team" aria-labelledby="research-team-title">
   <h2 id="research-team-title">{team.title[lang]}</h2>
   <p class="research-team-intro">{team.intro[lang]}</p>
   <ul>
-    {team.people.map(person => (
+    {people.map(person => (
       <li data-researcher={person.id}>
         <header>
           <img src={`${import.meta.env.BASE_URL}assets/researcher-${person.id}.webp`} alt="" width="72" height="72" />
@@ -18,7 +23,22 @@ const lang = Astro.props.lang === "zh" ? "zh" : "en";
         <p class="research-team-line">{person.line[lang]}</p>
         <p>{person.about[lang]}</p>
         <ul class="research-team-fields">{person.fields[lang].map(field => <li>{field}</li>)}</ul>
-        <a href={`${import.meta.env.BASE_URL}learn`} data-latest={team.latest[lang]}>{team.listen[lang]}</a>
+        {person.grown && (
+          <div class="research-team-grown">
+            <h4>{team.skills[lang]}</h4>
+            {person.grown.work && <p>{person.grown.work}</p>}
+            <dl>{person.grown.skills.map(skill => <div><dt>{skill.name}</dt><dd>{skill.note}</dd></div>)}</dl>
+            {person.grown.recent.length > 0 && <h4>{team.lessons[lang]}</h4>}
+            {person.grown.recent.map(row => <article><small>{row.when}</small><strong>{row.title}</strong><p>{row.text}</p></article>)}
+            {person.grown.older.length > 0 && (
+              <details>
+                <summary>{team.older[lang].replace("{n}", String(person.grown.older.length))}</summary>
+                {person.grown.older.map(row => <article><small>{row.when}</small><strong>{row.title}</strong><p>{row.text}</p></article>)}
+              </details>
+            )}
+          </div>
+        )}
+        <a href={`${import.meta.env.BASE_URL}learn`} data-latest={team.latest[lang]}>{team.listen[lang].replace("{name}", person.name[lang])}</a>
       </li>
     ))}
   </ul>

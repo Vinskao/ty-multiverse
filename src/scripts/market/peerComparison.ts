@@ -2,6 +2,7 @@
 // table is there before any text exists; the text rows, the differences and the sources are written by a daily routine.
 import { formatNumber } from '../format/numbers';
 import { shareButton } from '../share/share';
+import { researcherName, type Researcher } from './researcherByline';
 
 type Both = { zh: string; en: string };
 type Figures = Partial<Record<'change1m' | 'change6m' | 'fromHigh' | 'revenueYoY' | 'grossMargin' | 'operatingMargin', number | null>>
@@ -14,6 +15,7 @@ export type PeerComparison = {
   analysis: null | {
     asOf: string; summary: Both; rows: Record<string, Record<string, Both & { basis: 'fact' | 'inference' | 'unknown' }>>;
     differences: Array<{ title: Both; body: Both }>; sources: Array<{ title: string; url: string; date?: string }>;
+    researcher?: Researcher;
   };
 };
 
@@ -60,9 +62,10 @@ export function peerComparisonHtml(data: PeerComparison, zh: boolean, current = 
   const differences = analysis.differences.map((d) => `<li><strong>${say(d.title)}</strong><p>${say(d.body)}</p></li>`).join('');
   const sources = analysis.sources.filter((s) => /^https:\/\//.test(s.url))
     .map((s) => `<li><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.title)}</a>${s.date ? ` <small>${escape(s.date)}</small>` : ''}</li>`).join('');
+  const by = escape(researcherName(analysis.researcher, zh));
   return `<p class="peer-summary">${say(analysis.summary)}</p>${table}`
     + `<ol class="peer-differences">${differences}</ol>`
-    + `<p class="peer-note">${zh ? `AI 於 ${escape(analysis.asOf)} 整理；標「推論」的是從事實推得，不是公司說法。不是投資建議。` : `Written by AI on ${escape(analysis.asOf)}. "Inferred" marks a conclusion, not a company statement. Not investment advice.`}</p>`
+    + `<p class="peer-note">${zh ? `AI ${by ? `研究員 ${by} ` : ''}於 ${escape(analysis.asOf)} 整理；標「推論」的是從事實推得，不是公司說法。不是投資建議。` : `Written by ${by ? `the AI researcher ${by}` : 'AI'} on ${escape(analysis.asOf)}. "Inferred" marks a conclusion, not a company statement. Not investment advice.`}</p>`
     + `<details class="ui-rule"><summary>${zh ? `來源（${analysis.sources.length}）` : `Sources (${analysis.sources.length})`}</summary><ul class="peer-sources">${sources}</ul></details>`;
 }
 

@@ -22,6 +22,7 @@ import OpenSourceProjects from '../components/OpenSourceProjects.astro';
 import HomeContact from '../components/HomeContact.astro';
 import AssetsHome from '../components/AssetsHome.astro';
 import HomeFeatureWall from '../components/HomeFeatureWall.astro';
+import ProductIntro from '../components/ProductIntro.astro';
 import { mailtoHref } from '../scripts/contact';
 import indexCssUrl from '../styles/index.css?url';
 import openSourceCssUrl from '../styles/open-source.css?url';
@@ -142,6 +143,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<a href="#benchmark-overview" data-i18n="home.productExplore">探索研究圖</a>
 							<a href="#market-reports" data-report-owner-only hidden data-i18n="home.heroUpload">上傳報告</a>
 						</div>
+						<ProductIntro />
 					</div>
 					<section class="home-today" aria-labelledby="home-today-title">
 						<h2 id="home-today-title">今日訊號</h2>

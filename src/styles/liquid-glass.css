@@ -28,6 +28,7 @@
 :root .cookie-notice,
 :root .cookie-dialog,
 :root .contact-dialog,
+:root .product-intro-dialog,
 :root .market-custom-dialog,
 :root .site-search-panel {
   background: var(--glass-sheen), var(--glass-bg) !important;
@@ -66,7 +67,7 @@
 }
 
 /* Dim layer behind modal dialogs becomes a light frosted veil instead of a black wall */
-:root :is(.cookie-dialog, .contact-dialog, .market-custom-dialog)::backdrop {
+:root :is(.cookie-dialog, .contact-dialog, .product-intro-dialog, .market-custom-dialog)::backdrop {
   background: rgba(10, 10, 16, 0.28);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
@@ -157,13 +158,13 @@
 /* No blur support, or the visitor asked for less transparency: solid, readable surfaces */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root .qa-bot-container, :root .notification-panel, :root .cookie-settings-menu, :root .cookie-notice,
-  :root .cookie-dialog, :root .contact-dialog, :root .market-custom-dialog, :root .site-search-panel {
+  :root .cookie-dialog, :root .contact-dialog, :root .product-intro-dialog, :root .market-custom-dialog, :root .site-search-panel {
     background: var(--glass-solid) !important;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
   :root .qa-bot-container, :root .notification-panel, :root .cookie-settings-menu, :root .cookie-notice,
-  :root .cookie-dialog, :root .contact-dialog, :root .market-custom-dialog, :root .site-search-panel {
+  :root .cookie-dialog, :root .contact-dialog, :root .product-intro-dialog, :root .market-custom-dialog, :root .site-search-panel {
     background: var(--glass-solid) !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

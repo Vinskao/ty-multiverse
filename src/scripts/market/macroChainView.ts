@@ -2,8 +2,9 @@
 // SVG connectors are local to a chain. Links to convergence retain their explicit destination buttons.
 import { layoutMacroGraph, macroNodeLinks, parseStance, type MacroChainNode, type MacroGraph, type MacroStance } from './macroChains';
 import { chainScrollTarget } from './macroChainNavigation';
+import { byline, type Researcher } from './researcherByline';
 
-export type MacroNodeAnalysis = { code: string; content: string; model?: string; updatedAt?: string; revision?: number };
+export type MacroNodeAnalysis = { code: string; content: string; model?: string; updatedAt?: string; revision?: number; researcher?: Researcher };
 type Options = {
     graph: MacroGraph;
     zh: boolean;
@@ -67,7 +68,7 @@ export function renderMacroChains(target: HTMLElement, options: Options) {
                 });
                 body.append(more);
             }
-            const meta = [analysis.model, analysis.updatedAt ? new Date(analysis.updatedAt).toLocaleString(zh ? 'zh-TW' : 'en-US', { timeZone: 'Asia/Taipei' }) : '',
+            const meta = [byline(analysis.researcher, analysis.model, zh), analysis.updatedAt ? new Date(analysis.updatedAt).toLocaleString(zh ? 'zh-TW' : 'en-US', { timeZone: 'Asia/Taipei' }) : '',
                 analysis.revision ? `rev ${analysis.revision}` : ''].filter(Boolean).join(' · ');
             if (meta) body.append(el('small', 'macro-node-meta', meta));
         } else {

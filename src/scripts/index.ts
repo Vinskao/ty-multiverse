@@ -1,6 +1,7 @@
 import { shareButton } from './share/share';
 import { stockSharePath } from './market/stockDeepLink';
 import { initPeerSection, showPeerComparison } from './market/peerComparison';
+import { byline, type Researcher } from './market/researcherByline';
 import { openFold } from './home/fold';
 import { sharedFetch } from './net/sharedFetch';
 import { removeOpportunity, removeWatched } from './market/removeOpportunity';
@@ -48,6 +49,7 @@ import { initBottomSignal } from './market/bottomSignal';
 import { foreignPositionSummary, OPEN_INTEREST_FIELDS, OPEN_INTEREST_SOURCE } from './market/futuresPositions';
 import { MACRO_GROWTH_CHARTS, macroGrowthMode, macroGrowthModes, setMacroGrowthMode, macroMoneyStock, type MacroGrowthMode } from './market/macroGrowth';
 import { automationNotice, type AutomationStatus } from './market/automationStatus';
+import { ibLoginControl } from './market/ibLogin';
 import { buildResearchEconomicsSeries, buildResearchEconomicsFromReturns, tokenCostsFromDaily, type TokenCostPoint, type PublicPortfolioReturnPoint } from './market/researchEconomics';
 import { renderResearchReturnChart } from './market/researchEconomicsChart';
 import { initHeroSearch } from './home/heroSearch';
@@ -1032,7 +1034,7 @@ async function loadMarketResearch(instrument: DashboardInstrument) {
         status.textContent = marketText(`No research map saved for ${code} yet.`, `${code} 尚未保存研究（productType=research）。`);
         return;
     }
-    status.textContent = `${code} · ${marketText('revision', '版本')} ${saved.revision} · ${saved.model} · ${new Date(saved.updatedAt).toLocaleString()} · ${marketText('as of', '資料截點')} ${record.asOf}`;
+    status.textContent = `${code} · ${marketText('revision', '版本')} ${saved.revision} · ${byline(saved.researcher, saved.model, marketLocale() === 'zh-TW')} · ${new Date(saved.updatedAt).toLocaleString()} · ${marketText('as of', '資料截點')} ${record.asOf}`;
     if (record.kind !== 'etf') {
         if (industry) industry.hidden = !industryDiagrams(groups).includes('power-rack');
         renderIndustryPeers(target, groups, code);
@@ -1041,7 +1043,7 @@ async function loadMarketResearch(instrument: DashboardInstrument) {
     if (diagrams.length) await renderResearchDiagrams(diagrams);
 }
 
-interface MarketAiComment { code: string; productType: string; model: string; content: string; revision: number; updatedAt: string }
+interface MarketAiComment { code: string; productType: string; model: string; content: string; revision: number; updatedAt: string; researcher?: Researcher }
 const marketAiDrafts = new Map<string, { model: string; content: string; revision: number }>();
 let marketAiLoadSequence = 0;
 
@@ -1126,7 +1128,7 @@ function renderMarketAiTable(targetId: string, rows: MarketAiComment[]) {
     const body = table.createTBody();
     for (const row of rows) {
         const tr = body.insertRow();
-        for (const value of [String(row.revision), new Date(row.updatedAt).toLocaleString(marketLocale()), row.model]) {
+        for (const value of [String(row.revision), new Date(row.updatedAt).toLocaleString(marketLocale()), byline(row.researcher, row.model, marketLocale() === 'zh-TW')]) {
             const td = tr.insertCell(); td.textContent = value;
         }
         const rating = tr.insertCell(); const badge = buildAnalysisRatingBadge(row.content);
@@ -1250,7 +1252,7 @@ async function loadMacroCommentary() {
         text.textContent = current?.content || marketText('No shared macro commentary yet.', '尚未建立總經評論。');
         body.append(text);
         meta.textContent = current
-            ? `${marketText('Revision', '版本')} ${current.revision} · ${current.model} · ${new Date(current.updatedAt).toLocaleString(marketLocale())}`
+            ? `${marketText('Revision', '版本')} ${current.revision} · ${byline(current.researcher, current.model, marketLocale() === 'zh-TW')} · ${new Date(current.updatedAt).toLocaleString(marketLocale())}`
             : '';
         renderMarketAiTable('macro-ai-history', payload.history.filter((row) => row.revision !== current?.revision));
         (document.getElementById('macro-ai-model') as HTMLInputElement).value = macroCommentaryDraft?.model ?? current?.model ?? '';
@@ -2536,15 +2538,18 @@ type CustomInstrument = { code: string; name: string; productType: 'stock' | 'fu
 const CUSTOM_LIMIT = 5;
 
 // Owner only: IB session reminder plus the AI-analysis routines maya-sawa fired once IBKR data arrived.
-async function loadMarketAutomation() {
+async function loadMarketAutomation(): Promise<boolean> {
     const box = document.getElementById('market-automation');
-    if (!box || !hasMarketAuth()) return;
+    if (!box || !hasMarketAuth()) return false;
     const response = await fetch(astroApiPath('/api/market/automation'), { method: 'POST', headers: marketAuthHeaders(), cache: 'no-store' }).catch(() => null);
-    if (!response?.ok) return;  // signed in without the owner role, or the service is down: show nothing
-    const notice = automationNotice(await response.json() as AutomationStatus, marketLocale() === 'zh-TW' ? 'zh' : 'en');
+    if (!response?.ok) return false;  // signed in without the owner role, or the service is down: show nothing
+    const status = await response.json() as AutomationStatus;
+    // The login is running: keep its button and message until the server sees the session.
+    if (!status.ib.authenticated && box.querySelector('[aria-busy="true"]')) return false;
+    const notice = automationNotice(status, marketLocale() === 'zh-TW' ? 'zh' : 'en');
     box.replaceChildren();
     box.hidden = !notice;
-    if (!notice) return;
+    if (!notice) return status.ib.authenticated;
     box.dataset.tone = notice.tone;
     for (const line of notice.lines) { const p = document.createElement('p'); p.textContent = line; box.append(p); }
     if (notice.loginUrl) {
@@ -2552,13 +2557,17 @@ async function loadMarketAutomation() {
         link.textContent = marketText('Sign in to IB', '登入 IB');
         box.append(link);
     } else if (notice.loginHint) {
-        const code = document.createElement('code'); code.textContent = notice.loginHint; box.append(code);
+        box.append(ibLoginControl({
+            zh: marketLocale() === 'zh-TW', windows: /Windows/.test(navigator.userAgent),
+            open: (url) => { window.location.href = url; }, check: loadMarketAutomation,
+        }));
     }
     for (const item of notice.links) {
         const link = Object.assign(document.createElement('a'), { href: item.url, target: '_blank', rel: 'noopener' });
         link.textContent = marketText(`Open run: ${item.label}`, `查看執行：${item.label}`);
         box.append(link);
     }
+    return status.ib.authenticated;
 }
 
 function initMarketCustomEditor() {

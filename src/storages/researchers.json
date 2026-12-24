@@ -4,12 +4,12 @@
     "en": "Three AI researchers"
   },
   "intro": {
-    "zh": "每天的市場精讀由她們分工完成，誰的領域就由誰來講。",
-    "en": "They share the daily market reading. Each one speaks only about her own field."
+    "zh": "每天的市場精讀由 Maya、陳子晴、Uiobbeci 分工完成，誰的領域就由誰來講。三人的技能不同，累積的經驗也不同；學到的事會記下來，下次動筆前先讀過。",
+    "en": "Maya, Chen Tzu-ching and Uiobbeci share the daily market reading, one field each. Their skills differ, and so does their experience: what each one learns is recorded and read again before the next piece."
   },
   "listen": {
-    "zh": "聽她的每日精讀",
-    "en": "Listen to her daily readings"
+    "zh": "聽 {name} 的每日精讀",
+    "en": "Listen to {name}'s daily readings"
   },
   "latest": {
     "zh": "最近一集：",
@@ -31,8 +31,8 @@
         "en": "Reads the big picture first, then decides the position."
       },
       "about": {
-        "zh": "十一月台股急跌時，她從融資維持率跌破警戒那天開始，一路追到期貨吐回反彈、槓桿壓力緩解，每一集都說清楚風險在哪。話少，先講結論再講條件。",
-        "en": "When Taiwan stocks fell hard in November she followed the margin ratio from the day it broke the warning line through the futures giving back their rebound until the pressure eased, saying in every episode where the risk was. Few words: the conclusion first, then the conditions."
+        "zh": "十一月台股急跌時，Maya 從融資維持率跌破警戒那天開始，一路追到期貨吐回反彈、槓桿壓力緩解，每一集都說清楚風險在哪。話少，先講結論再講條件。",
+        "en": "When Taiwan stocks fell hard in November, Maya followed the margin ratio from the day it broke the warning line, through the futures giving back their rebound, until the pressure eased, and said in every episode where the risk was. Few words: the conclusion first, then the conditions."
       },
       "fields": {
         "zh": [
@@ -62,8 +62,8 @@
         "en": "Explains interest rates in plain words."
       },
       "about": {
-        "zh": "十二月接手後，她連續幾集追同一個問題：實質利率往上走，為什麼會壓低高本益比股票的價值，又有哪些數字能證明壓力開始鬆了。說話溫柔，會把每個指標先解釋一遍。",
-        "en": "Since December she has followed one question over several episodes: why a rising real yield lowers the value of expensive stocks, and which numbers would show the pressure easing. Gentle, and she explains every indicator before using it."
+        "zh": "十二月接手後，陳子晴連續幾集追同一個問題：實質利率往上走，為什麼會壓低高本益比股票的價值，又有哪些數字能證明壓力開始鬆了。說話溫柔，會把每個指標先解釋一遍。",
+        "en": "Since December Chen Tzu-ching has followed one question over several episodes: why a rising real yield lowers the value of expensive stocks, and which numbers would show the pressure easing. Gentle, and explains every indicator before using it."
       },
       "fields": {
         "zh": [
@@ -89,12 +89,12 @@
         "en": "Industry researcher"
       },
       "line": {
-        "zh": "營收好看還不夠，她會翻存貨和毛利。",
-        "en": "Good revenue is not enough; she checks inventory and margins."
+        "zh": "營收好看還不夠，還要翻存貨和毛利。",
+        "en": "Good revenue is not enough; inventory and margins get checked too."
       },
       "about": {
-        "zh": "她從雲端業者的資本支出一路往下查到機櫃元件、光通訊和特殊應用晶片，讀過奇鋐的存貨、穩懋的獲利、世芯與創意量產後的毛利差別。喜歡先留一個疑問，再用財報回答。",
-        "en": "She works down from cloud spending to rack parts, optical links and custom chips, and has covered AVC's inventory, Win Semi's profit and how margins differ between Alchip and GUC once chips ship. She likes to leave a question open, then answer it with the accounts."
+        "zh": "Uiobbeci 從雲端業者的資本支出一路往下查到機櫃元件、光通訊和特殊應用晶片，讀過奇鋐的存貨、穩懋的獲利、世芯與創意量產後的毛利差別。喜歡先留一個疑問，再用財報回答。",
+        "en": "Uiobbeci works down from cloud spending to rack parts, optical links and custom chips, and has covered AVC's inventory, Win Semi's profit and how margins differ between Alchip and GUC once chips ship. A question comes first; the accounts answer it."
       },
       "fields": {
         "zh": [
@@ -109,5 +109,17 @@
         ]
       }
     }
-  ]
+  ],
+  "skills": {
+    "zh": "技能發展",
+    "en": "Skills so far"
+  },
+  "lessons": {
+    "zh": "最近學到",
+    "en": "Latest lessons"
+  },
+  "older": {
+    "zh": "再看 {n} 筆經驗",
+    "en": "{n} more lessons"
+  }
 }

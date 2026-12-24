@@ -2,6 +2,7 @@
 export type Application = {
   applied: string; company: string; role: string; channel: string; status: string; note: string;
   letter: 'saved' | 'lost' | 'none'; resume: boolean | null; updated: string | null;
+  pitch?: string; gap?: string; letter_text?: string;
 };
 type Rate = { sent: number; answered: number };
 export type ApplicationView = {
@@ -26,6 +27,16 @@ export function bySource(channels: ApplicationView['analysis']['channels']) {
     found.set(sourceOf(channel), { sent: sum.sent + sent, answered: sum.answered + answered });
   }
   return [...found].map(([source, sum]) => ({ source, ...sum })).sort((a, b) => b.sent - a.sent);
+}
+
+/** What was said to the company. Pay, email addresses and phone numbers were replaced before they reached the database. */
+function letterOf({ letter, pitch, gap, letter_text: written }: Application) {
+  const fold = el('details', '', 'job-letter');
+  fold.append(el('summary', letter === 'saved' ? '推薦信寫了什麼' : letter === 'lost' ? '推薦信（原文當時沒有存）' : '這筆沒有推薦信'));
+  for (const [title, text] of [['怎麼推薦', pitch], ['缺的條件怎麼說', gap]]) if (text) fold.append(el('strong', title), el('p', text));
+  if (written) fold.append(el('strong', '信件原文'), el('blockquote', written));
+  if (!pitch && !gap && !written) fold.append(el('p', '總帳裡沒有更多內容。'));
+  return fold;
 }
 
 export function renderApplications(root: HTMLElement, { applications, analysis }: ApplicationView) {
@@ -61,6 +72,7 @@ export function renderApplications(root: HTMLElement, { applications, analysis }
     const row = el('li');
     row.append(el('strong', `${item.company} · ${item.role}`), el('small', `${item.applied} · ${item.channel}`, 'job-meta'), el('small', STATUS[item.status] ?? item.status, 'job-meta'));
     if (item.note && item.note !== STATUS[item.status]) row.append(el('small', item.note, 'job-meta'));
+    row.append(letterOf(item));
     list.append(row);
   }
   every.append(el('summary', '每一筆紀錄'), list);

@@ -158,7 +158,7 @@ describe('pieces', () => {
 });
 
 describe('the home page switch', () => {
-  const home = () => { document.body.innerHTML = readFileSync('src/components/AssetsHome.astro', 'utf8').split('---\n')[2].split('<script>')[0]; initAssetsHome(); };
+  const home = () => { document.body.innerHTML = readFileSync('src/components/AssetsHome.astro', 'utf8').replace(/\r\n/g, '\n').split('---\n')[2].split('<script>')[0]; initAssetsHome(); };
   const zone = () => document.querySelector<HTMLElement>('[data-assets-home]')!;
   const demo = { '/api/market/dashboard': { automatic: { positions: [{ code: '2330', name: '台積電' }] } }, '/api/market/research-economics': { history: [{ date: '2026-07-01', returnPercent: 0 }, { date: '2026-12-23', returnPercent: 12.3 }] } };
   const withDemo = () => { for (const [url, answer] of Object.entries(demo)) answers[`GET ${url}`] = answer; };

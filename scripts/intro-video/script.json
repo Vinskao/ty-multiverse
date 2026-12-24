@@ -1,11 +1,11 @@
 [
-  { "id": "what", "lines": ["這是 TY Multiverse。", "它把研究報告、總體經濟和個股資料，整理在同一個地方。", "每一項都附上來源和日期。"] },
-  { "id": "site", "lines": ["用法很簡單。", "從首頁往下，先看市場，再點開研究報告、總經或個股。", "看不懂的地方，按左下角問 Maya。"] },
-  { "id": "ways", "lines": ["不過我最推薦的，是讓你自己的 AI 直接來讀。", "有兩種方法。"] },
-  { "id": "link", "lines": ["第一種，誰都可以用。", "複製這個網址，貼給 ChatGPT、Claude 或 Gemini。", "它就知道網站有哪些公開資料，該怎麼查。"] },
-  { "id": "mcp", "lines": ["第二種，是 MCP。", "你可以把它想成 AI 的插座。", "接上一次，之後用講的就能查。"] },
-  { "id": "connect", "lines": ["在 Claude Code 貼上這一行指令。", "再輸入斜線 MCP，登入帳號，就接好了。", "Codex 也可以用。"] },
-  { "id": "ask", "lines": ["例如你問：美國十年期的實質利率，現在是多少？", "AI 會回答，百分之二點八六。", "而且告訴你，來源是 FRED，資料日期是十二月二十二日。"] },
-  { "id": "tools", "lines": ["目前可以查四種資料。", "台股分析、總經數據、半導體龍頭驗證，還有每日市場精讀。", "它只能讀，不能下單，也碰不到任何人的帳戶。"] },
-  { "id": "end", "lines": ["MCP 需要獲得授權的帳號，想試用可以和我聯絡。", "第一種方法，現在就可以用。", "網址是 tymultiverse.cc。"] }
+  {"id": "what", "lines": ["這是 TY Multiverse。", "它把研究報告、總體經濟和個股資料，整理在同一個地方。", "每一項都附上來源和日期。"], "en": ["This is TY Multiverse.", "It keeps research reports, macro data and company data in one place.", "Every item carries its source and date."]},
+  {"id": "site", "lines": ["用法很簡單。", "從首頁往下，先看市場，再點開研究報告、總經或個股。", "看不懂的地方，按左下角問 Maya。"], "en": ["It is simple to use.", "From the home page, look at the market first, then open reports, macro or a company.", "Ask Maya, bottom left, about anything unclear."]},
+  {"id": "ways", "lines": ["不過我最推薦的，是讓你自己的 AI 直接來讀。", "有兩種方法。"], "en": ["What I recommend most is letting your own AI read it.", "There are two ways."]},
+  {"id": "link", "lines": ["第一種，誰都可以用。", "複製這個網址，貼給 ChatGPT、Claude 或 Gemini。", "它就知道網站有哪些公開資料，該怎麼查。"], "en": ["The first one works for everybody.", "Copy this address into ChatGPT, Claude or Gemini.", "It then knows what public data there is and how to look it up."]},
+  {"id": "mcp", "lines": ["第二種，是 MCP。", "你可以把它想成 AI 的插座。", "接上一次，之後用講的就能查。"], "en": ["The second one is MCP.", "Think of it as a power socket for AI.", "Connect once, then just ask."]},
+  {"id": "connect", "lines": ["在 Claude Code 貼上這一行指令。", "再輸入斜線 MCP，登入帳號，就接好了。", "Codex 也可以用。"], "en": ["Paste this one command into Claude Code.", "Then type /mcp and sign in. That is all.", "Codex works too."]},
+  {"id": "ask", "lines": ["例如你問：美國十年期的實質利率，現在是多少？", "AI 會回答，百分之二點八六。", "而且告訴你，來源是 FRED，資料日期是十二月二十二日。"], "en": ["For example: what is the U.S. ten-year real yield now?", "The AI answers: 2.86%.", "It also tells you the source, FRED, and the date, 22 December."]},
+  {"id": "tools", "lines": ["目前可以查四種資料。", "台股分析、總經數據、半導體龍頭驗證，還有每日市場精讀。", "它只能讀，不能下單，也碰不到任何人的帳戶。"], "en": ["Four kinds of data can be asked for today.", "Taiwan stock analysis, macro data, checks against semiconductor leaders and the daily market reading.", "It only reads. It cannot trade or touch anybody's account."]},
+  {"id": "end", "lines": ["MCP 需要獲得授權的帳號，想試用可以和我聯絡。", "第一種方法，現在就可以用。", "網址是 tymultiverse.cc。"], "en": ["MCP needs an approved account. Contact me to try it.", "The first way works right now.", "The address is tymultiverse.cc."]}
 ]

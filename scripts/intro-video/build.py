@@ -9,6 +9,8 @@ own = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None
 VOICE, GAP, SCENE_GAP = "zh-CN-XiaoyiNeural", 0.22, 0.55
 # The founder's own words, unchanged picture and sound: "Today I want to share the product I made."
 CLIP = ROOT / "public/assets/media/founder-message.mp4"; CLIP_FROM, CLIP_LONG, CLIP_TEXT = 6.3, 3.15, "今天想跟大家分享我做的產品。"
+CLIP_EN = "Today I want to share the product I made."
+MEDIA = ROOT / "public/assets/media"   # what the home page plays (src/components/ProductIntro.astro)
 SPOKEN = {"tymultiverse.cc": "T Y multiverse 點 C C", "TY Multiverse": "T Y Multiverse", "MCP": "M C P"}
 
 def run(*a): subprocess.run([str(x) for x in a], check=True)
@@ -57,4 +59,11 @@ draw = f"fps=24,scale=1080:1920,drawtext=fontfile='{font}':text='{CLIP_TEXT}':fo
 run("ffmpeg", "-v", "error", "-y", "-ss", CLIP_FROM, "-t", CLIP_LONG, "-i", CLIP, "-i", work / "slides.mp4", "-i", work / "voice.wav", "-filter_complex",
     f"[0:v]{draw}[v0];[0:a]loudnorm=I=-16:TP=-1.5,aresample=48000,aformat=channel_layouts=stereo[a0];[1:v]setsar=1,format=yuv420p[v1];[2:a]aformat=channel_layouts=stereo[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]",
     "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", work / "intro.mp4")
+stamp = lambda s: f"{int(s // 3600):02}:{int(s // 60 % 60):02}:{s % 60:06.3f}"
+cues = [(0.2, CLIP_LONG, CLIP_EN)] + [(CLIP_LONG + line["start"], CLIP_LONG + line["end"], text)
+                                      for scene, s in zip(timeline, scenes) for line, text in zip(scene["lines"], s["en"])]
+(MEDIA / "product-intro.en.vtt").write_text("WEBVTT\n\n" + "\n".join(f"{stamp(a)} --> {stamp(b)}\n{text}\n" for a, b, text in cues), "utf8", newline="\n")
+run("ffmpeg", "-v", "error", "-y", "-i", work / "intro.mp4", "-vf", "scale=720:1280", "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-c:a", "aac", "-b:a", "96k",
+    "-movflags", "+faststart", MEDIA / "product-intro.mp4")
+run("ffmpeg", "-v", "error", "-y", "-ss", CLIP_FROM + 1, "-i", CLIP, "-frames:v", "1", "-vf", "scale=360:640:force_original_aspect_ratio=increase,crop=360:640", MEDIA / "product-intro.webp")
 print(f"{work / 'intro.mp4'}: {seconds(work / 'intro.mp4'):.1f} s, {standins} line(s) in the stand-in voice")

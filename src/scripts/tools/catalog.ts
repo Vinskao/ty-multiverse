@@ -281,7 +281,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           '每一篇最後都會留下可以驗證的觀察點，例如融資維持率有沒有回升、某家公司的庫存有沒有變成營收。隔天再回來看，就知道前一天的判斷對不對。'] },
         { title: '內容怎麼做出來的', body: [
           '草稿由 AI 根據我們的資料庫撰寫，包含指數、融資、外資、法說與公司財報，再由另一個 AI 逐句對照數字和來源，對不上的退回重寫，通過才會發布。',
-          '三位虛擬研究員分工：Maya 看美股和大型權值股，子晴看總體經濟，Uiobbeci 看台股產業和個股。聲音是語音合成，不是真人。'] },
+          '三位虛擬研究員分工：Maya 看大盤、槓桿與部位，陳子晴看總體經濟，Uiobbeci 看產業和公司。聲音是語音合成，不是真人。'] },
         { title: '哪裡可以收聽', body: ['頁面上可以直接播放，也可以在 Spotify 搜尋「Birch Investments 每日市場精讀」訂閱，每天早上更新。'] },
         NOT_ADVICE.zh],
     },
@@ -296,7 +296,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           'Each piece ends with something you can check, such as whether margin ratios recover or whether one company’s stock turns into revenue. Come back the next day to see whether the call was right.'] },
         { title: 'How it is made', body: [
           'AI writes the draft from our database of indexes, margin loans, foreign flows, investor conferences and filings. A second AI checks every number and source, and sends back what does not match.',
-          'Three virtual researchers share the work: Maya covers U.S. and large companies, Chin the economy, and Uiobbeci Taiwan industries. The voices are synthetic.'] },
+          'Three virtual researchers share the work: Maya covers the market, leverage and positions, Chen Tzu-ching the economy, and Uiobbeci industries and companies. The voices are synthetic.'] },
         { title: 'Where to listen', body: ['Play it on this page, or search Spotify for “Birch Investments 每日市場精讀”. A new episode arrives every morning.'] },
         NOT_ADVICE.en],
     },

@@ -8,7 +8,7 @@ const layout = read('src/layouts/BaseLayout.astro');
 
 // Every floating window of the site. A new popup must be added here and to liquid-glass.css.
 const windows = ['.qa-bot-container', '.notification-panel', '.cookie-settings-menu', '.cookie-notice', '.cookie-dialog',
-  '.contact-dialog', '.market-custom-dialog', '.site-search-panel'];
+  '.contact-dialog', '.product-intro-dialog', '.market-custom-dialog', '.site-search-panel'];
 
 it('gives every floating window the translucent backdrop-blur surface', () => {
   const surface = glass.slice(glass.indexOf('/* The windows themselves */'), glass.indexOf('/* Layers inside the chat window'));

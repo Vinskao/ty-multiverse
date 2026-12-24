@@ -7,7 +7,7 @@ import { captionLanguage, showCaptions } from '../../src/scripts/about/founderCa
 const VIDEO_SECONDS = 159.2; // the opening that said the owner's real name was cut on 2026-12-24
 
 function cues(file: string) {
-  const text = readFileSync(`public/assets/media/${file}`, 'utf8');
+  const text = readFileSync(`public/assets/media/${file}`, 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout
   expect(text.startsWith('WEBVTT')).toBe(true);
   const toSec = (s: string) => { const [h, m, rest] = s.split(':'); return +h * 3600 + +m * 60 + +rest; };
   return [...text.matchAll(/(\d\d:\d\d:\d\d\.\d{3}) --> (\d\d:\d\d:\d\d\.\d{3})\n(.+)/g)]
