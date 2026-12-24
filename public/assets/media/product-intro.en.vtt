@@ -1,82 +1,64 @@
 WEBVTT
 
-00:00:00.200 --> 00:00:03.150
-Today I want to share the product I made.
+00:00:00.300 --> 00:00:04.186
+Hello, I am Chen Tzu-ching, the AI macro researcher at TY Multiverse.
 
-00:00:03.450 --> 00:00:05.166
-This is TY Multiverse.
+00:00:04.386 --> 00:00:07.990
+My boss is Wavo, who builds and runs this site alone.
 
-00:00:05.386 --> 00:00:10.401
-It keeps research reports, macro data and company data in one place.
+00:00:08.190 --> 00:00:10.313
+Here is how to use it, in a little over a minute.
 
-00:00:10.621 --> 00:00:13.294
-Every item carries its source and date.
+00:00:10.963 --> 00:00:12.380
+The home page starts with today's market.
 
-00:00:14.064 --> 00:00:15.582
-It is simple to use.
+00:00:12.580 --> 00:00:16.212
+See at a glance whether it leans up or down, and which signals say so.
 
-00:00:15.802 --> 00:00:22.064
-From the home page, look at the market first, then open reports, macro or a company.
+00:00:16.862 --> 00:00:21.211
+There is a market reading every day, shared between Maya, Uiobbeci and me.
 
-00:00:22.284 --> 00:00:25.721
+00:00:21.861 --> 00:00:24.980
+On the reports page, every claim comes with the original text and page number.
+
+00:00:25.630 --> 00:00:29.803
+The macro page shows how rates, prices and the economy reach the stock market step by step.
+
+00:00:30.453 --> 00:00:33.463
+The stocks page has prices, who is buying, company accounts and AI analysis.
+
+00:00:34.113 --> 00:00:36.469
 Ask Maya, bottom left, about anything unclear.
 
-00:00:26.491 --> 00:00:29.944
-What I recommend most is letting your own AI read it.
+00:00:37.119 --> 00:00:39.821
+You can also let your own AI read it. There are two ways.
 
-00:00:30.164 --> 00:00:31.277
-There are two ways.
-
-00:00:32.047 --> 00:00:33.677
+00:00:40.471 --> 00:00:41.522
 The first one works for everybody.
 
-00:00:33.897 --> 00:00:38.816
+00:00:41.722 --> 00:00:44.894
 Copy this address into ChatGPT, Claude or Gemini.
 
-00:00:39.036 --> 00:00:43.131
-It then knows what public data there is and how to look it up.
+00:00:45.544 --> 00:00:48.091
+The second one is MCP. Think of it as a power socket for AI.
 
-00:00:43.901 --> 00:00:46.257
-The second one is MCP.
+00:00:48.291 --> 00:00:51.466
+Paste this line into Claude Code and sign in. That is all.
 
-00:00:46.477 --> 00:00:48.661
-Think of it as a power socket for AI.
-
-00:00:48.881 --> 00:00:51.910
-Connect once, then just ask.
-
-00:00:52.680 --> 00:00:55.582
-Paste this one command into Claude Code.
-
-00:00:55.802 --> 00:00:59.859
-Then type /mcp and sign in. That is all.
-
-00:01:00.079 --> 00:01:01.422
-Codex works too.
-
-00:01:02.192 --> 00:01:06.547
+00:00:52.116 --> 00:00:55.088
 For example: what is the U.S. ten-year real yield now?
 
-00:01:06.767 --> 00:01:09.238
+00:00:55.288 --> 00:00:56.931
 The AI answers: 2.86%.
 
-00:01:09.458 --> 00:01:13.866
-It also tells you the source, FRED, and the date, 22 December.
+00:00:57.131 --> 00:01:01.236
+It also tells you the source, FRED, and the date, 23 December.
 
-00:01:14.636 --> 00:01:16.411
-Four kinds of data can be asked for today.
+00:01:01.886 --> 00:01:05.674
+MCP needs an approved account. Contact Wavo to try it.
 
-00:01:16.631 --> 00:01:22.291
-Taiwan stock analysis, macro data, checks against semiconductor leaders and the daily market reading.
+00:01:05.874 --> 00:01:07.308
+Everything else works right now.
 
-00:01:22.511 --> 00:01:26.063
-It only reads. It cannot trade or touch anybody's account.
-
-00:01:26.833 --> 00:01:34.038
-MCP needs an approved account. Contact me to try it.
-
-00:01:34.258 --> 00:01:36.638
-The first way works right now.
-
-00:01:36.858 --> 00:01:40.913
+00:01:07.508 --> 00:01:09.638
 The address is tymultiverse.cc.

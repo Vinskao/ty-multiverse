@@ -2530,7 +2530,7 @@ main.about.about-mono > * {
 .about-mono .research-team h2 { margin:0; color:var(--gray-100); font-size:clamp(1.3rem, 2.5vw, 1.8rem); }
 .about-mono .research-team-intro { margin:.5rem 0 1rem; color:var(--gray-300); line-height:1.7; }
 .about-mono .research-team > ul { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap:1rem; margin:0; padding:0; list-style:none; }
-.about-mono .research-team > ul > li { display:flex; flex-direction:column; gap:.75rem; min-width:0; padding:1.5rem; border:1px solid var(--gray-800); border-radius:.75rem; background:var(--gray-999_40); }
+.about-mono .research-team > ul > li { scroll-margin-top:9rem; display:flex; flex-direction:column; gap:.75rem; min-width:0; padding:1.5rem; border:1px solid var(--gray-800); border-radius:.75rem; background:var(--gray-999_40); }
 .about-mono .research-team header { display:flex; align-items:center; gap:1rem; margin:0; }
 .about-mono .research-team header img { flex:none; width:4.5rem; height:4.5rem; border-radius:999px; object-fit:cover; }
 .about-mono .research-team h3 { margin:0; padding:0; color:var(--gray-100); font-size:1.25rem; }

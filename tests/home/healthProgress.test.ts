@@ -148,7 +148,7 @@ describe('latest run detail on the page', () => {
 
   it('shows kilometre splits, the pace chart, and the heart rate chart with average and maximum', async () => {
     const body = await mount('zh');
-    expect(body.querySelector('.hr-title')!.textContent).toBe('最近的跑步');
+    expect(body.querySelector('[data-module="runs"] .health-block-title')!.textContent).toBe('最近的跑步');
     expect(body.querySelectorAll('.hr-split:not(.hr-split-head)')).toHaveLength(10);
     expect([...body.querySelectorAll('.hr-split:not(.hr-split-head)')[2].children].map(c => c.textContent)).toEqual(['3', '6:10', '', '+1', '116']);
     expect(body.querySelectorAll('.hr-chart svg')).toHaveLength(2);
@@ -157,7 +157,7 @@ describe('latest run detail on the page', () => {
 
   it('picks another run, and has an English mode', async () => {
     const body = await mount('en');
-    expect(body.querySelector('.hr-title')!.textContent).toBe('Recent runs');
+    expect(body.querySelector('[data-module="runs"] .health-block-title')!.textContent).toBe('Recent runs');
     expect([...body.querySelectorAll('.hr-hr-stat dt')].map(d => d.textContent)).toEqual(['Average heart rate', 'Maximum heart rate']);
     const chips = body.querySelectorAll<HTMLButtonElement>('.hr-chip');
     expect(chips).toHaveLength(2);

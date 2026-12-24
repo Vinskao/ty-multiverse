@@ -1,6 +1,7 @@
 import { formatNumber } from '../format/numbers';
 import { formatDuration, progress, sportsIn, SPORT_LABELS, weeklyRunningGoal, type Sport, type Workout } from './healthProgress';
 import { MARATHON_GOAL_SECONDS, MARATHON_KM, predictRaceTimes } from './racePrediction';
+import { moduleDrawer } from './healthModules';
 import { formatSplitPace, smooth, splitRows, type RunDetail } from './runDetail';
 
 type Lang = 'zh' | 'en';
@@ -260,6 +261,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
   let state: 'idle' | 'loading' | 'done' = 'idle';
   let failed = false;
   let sport: Sport = 'all';
+  const drawModule = moduleDrawer();
 
   const tiles = (rows: Tile[]) => {
     const list = element('dl', 'health-tiles');
@@ -532,8 +534,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     if (runIndex >= details.length) runIndex = 0;
     const run = details[runIndex];
     const profile = run.profile!;
-    const wrap = element('section', 'health-block hr-panel');
-    wrap.append(element('h4', 'health-block-title hr-title', t('最近的跑步', 'Recent runs')));
+    const wrap = element('div', 'hr-panel');
     const chips = element('div', 'hp-chips hr-chips');
     details.forEach((d, i) => {
       const chip = element('button', i === runIndex ? 'hp-chip hr-chip is-active' : 'hp-chip hr-chip', `${d.day} · ${formatNumber(d.km, 'decimal')} km`) as HTMLButtonElement;
@@ -591,7 +592,8 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     const grid = element('div', 'hr-charts');
     grid.append(...charts);
     wrap.append(grid);
-    return wrap;
+    return drawModule({ id: 'runs', title: t('最近的跑步', 'Recent runs'), figure: `${run.day} · ${km(run.km)}`,
+      caption: t('每公里配速、海拔與心率', 'Pace, elevation and heart rate of each kilometre'), content: [wrap] });
   };
   const render = () => {
     if (state === 'loading') status.textContent = deps.lang() === 'zh' ? '載入中…' : 'Loading…';
@@ -619,17 +621,17 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
       const raceTitle = t('完賽預測', 'Race predictions');
       if (prediction) {
         const labels = [t('10 公里', '10 km'), t('半馬', 'Half marathon'), t('全馬', 'Full marathon')];
-        blocks.push(block(raceTitle,
-          t('優先使用近期相近距離的跑步紀錄；10 公里也會比較每次跑步中最快的連續 5 公里，不讓走走停停的起跑拖慢預估。半馬與全馬也會參考較早的長跑，全馬為粗估。', 'Estimates favor recent runs of a similar distance; the 10 km also weighs the fastest 5 km inside each run so a walk-and-stop start does not slow it. Half and full marathon estimates also consider older long runs. The full marathon estimate is approximate.'),
-          tiles(prediction.races.map((race, i) => ({
+        blocks.push(drawModule({ id: 'race', title: raceTitle, figure: `${labels[0]} ${clock(prediction.races[0].seconds)}`,
+          caption: t('優先使用近期相近距離的跑步紀錄；10 公里也會比較每次跑步中最快的連續 5 公里，不讓走走停停的起跑拖慢預估。半馬與全馬也會參考較早的長跑，全馬為粗估。', 'Estimates favor recent runs of a similar distance; the 10 km also weighs the fastest 5 km inside each run so a walk-and-stop start does not slow it. Half and full marathon estimates also consider older long runs. The full marathon estimate is approximate.'),
+          content: [tiles(prediction.races.map((race, i) => ({
             label: labels[i], value: clock(race.seconds), note: formatPace(race.secondsPerKm),
             detail: `${race.reference.segment ? t('參考：最快連續 5 公里', 'Reference: fastest 5 km') : t('參考跑步', 'Reference run')} · ${race.reference.day} · ${km(race.reference.km)} · ${clock(race.reference.seconds)}`,
           }))), element('p', 'health-note hr-fade-note', prediction.exponent.personal === null
             ? t('沒有帶分段的近期長跑，使用一般模型（指數 ', 'No recent long run with splits, so the general model is used (exponent ') + formatNumber(prediction.exponent.used, 'decimal') + ')'
             : t(`已用最近 ${prediction.exponent.runs} 次跑步的每公里分段量出你的配速衰退（你的指數 ${formatNumber(prediction.exponent.personal, 'decimal')}，與一般模型平均後 ${formatNumber(prediction.exponent.used, 'decimal')}）`,
-              `Pace fade measured from the kilometre splits of your last ${prediction.exponent.runs} run(s): your exponent ${formatNumber(prediction.exponent.personal, 'decimal')}, ${formatNumber(prediction.exponent.used, 'decimal')} after averaging with the general model`))));
+              `Pace fade measured from the kilometre splits of your last ${prediction.exponent.runs} run(s): your exponent ${formatNumber(prediction.exponent.personal, 'decimal')}, ${formatNumber(prediction.exponent.used, 'decimal')} after averaging with the general model`))] }));
       } else {
-        blocks.push(block(raceTitle, t('近 90 天需要一筆至少 5 公里且有時間的跑步紀錄。', 'A timed run of at least 5 km in the past 90 days is needed.')));
+        blocks.push(drawModule({ id: 'race', title: raceTitle, figure: t('資料不足', 'Not enough data'), caption: t('近 90 天需要一筆至少 5 公里且有時間的跑步紀錄。', 'A timed run of at least 5 km in the past 90 days is needed.'), content: [] }));
       }
     }
     if (data.workouts) {
@@ -652,31 +654,38 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
         daily.append(cell);
       }
       const goalPace = formatPace(MARATHON_GOAL_SECONDS / MARATHON_KM);
-      blocks.push(block(t('本週跑步訓練', 'Running this week'),
-        source.personal ? t('週一起算，只計跑步', 'From Monday, running only') : t(`全馬 6 小時平均配速約 ${goalPace}。週跑量為訓練參考。`, `A six-hour marathon averages about ${goalPace}. Weekly mileage is a training benchmark.`),
-        tiles([
+      blocks.push(drawModule({ id: 'training', title: t('本週跑步訓練', 'Running this week'), figure: source.personal ? km(week.totalKm) : `${km(week.totalKm)} / ${km(week.targetKm)}`,
+        caption: source.personal ? t('週一起算，只計跑步', 'From Monday, running only') : t(`全馬 6 小時平均配速約 ${goalPace}。週跑量為訓練參考。`, `A six-hour marathon averages about ${goalPace}. Weekly mileage is a training benchmark.`),
+        content: [tiles([
           { label: t('已累積', 'Run so far'), value: km(week.totalKm), note: t('週一起算，只計跑步', 'From Monday, running only') },
           ...(source.personal ? [] : [{ label: t('週跑量目標', 'Weekly mileage goal'), value: km(week.targetKm), note: t('訓練參考', 'Training benchmark') },
           { label: t('距週目標還差', 'Left to weekly goal'), value: km(week.remainingKm), note: week.remainingKm === 0 ? t('已達週目標', 'Weekly goal reached') : '' }]),
         ]),
-        element('p', 'health-caption', t('每日跑量（公里）', 'Daily running distance (km)')), daily));
+        element('p', 'health-caption', t('每日跑量（公里）', 'Daily running distance (km)')), daily] }));
     }
     if (hasMonths) {
-      pair.push(block(t('每月距離', 'Distance by month'), t('近 12 個月，跑步與健行分開看', 'The last 12 months, running and hiking apart'),
-        legend([['health-swatch-run', t('跑步', 'Running')], ['health-swatch-hike', t('健行', 'Hiking')]]), monthChart(records!.months, lang)));
+      const [title, caption] = [t('每月距離', 'Distance by month'), t('近 12 個月，跑步與健行分開看', 'The last 12 months, running and hiking apart')];
+      const content = [legend([['health-swatch-run', t('跑步', 'Running')], ['health-swatch-hike', t('健行', 'Hiking')]]), monthChart(records!.months, lang)];
+      const last = records!.months[records!.months.length - 1];
+      const name = t(`${Number(last.month.slice(5))} 月`, new Date(`${last.month}-01T00:00:00Z`).toLocaleString('en', { month: 'short', timeZone: 'UTC' }));
+      if (data.workouts?.length) blocks.splice(1, 0, drawModule({ id: 'months', title, figure: `${name} ${km(last.runKm + last.hikeKm)}`, caption, content }));
+      else pair.push(block(title, caption, ...content));
     }
     if (groups.length) {
-      blocks.push(block(t('個人紀錄', 'Personal records'), t('歷史最佳的單次表現，日期是創下紀錄的那天', 'Best single performances; the date is the day it was set'),
-        ...groups.flatMap(g => [element('h5', 'health-group-title', g.title), tiles(g.tiles)])));
+      const count = groups.reduce((sum, g) => sum + g.tiles.length, 0);
+      blocks.push(drawModule({ id: 'records', title: t('個人紀錄', 'Personal records'), figure: t(`${count} 項`, `${count} records`),
+        caption: t('歷史最佳的單次表現，日期是創下紀錄的那天', 'Best single performances; the date is the day it was set'),
+        content: groups.flatMap(g => [element('h5', 'health-group-title', g.title), tiles(g.tiles)]) }));
     }
     if (streaks.length) {
-      blocks.push(block(t('連續紀錄', 'Streaks'), t('目前正在持續中的紀錄，附歷史最佳', 'Streaks still going, with the best ever'), tiles(streaks)));
+      blocks.push(drawModule({ id: 'streaks', title: t('連續紀錄', 'Streaks'), figure: streaks[0].value, caption: t('目前正在持續中的紀錄，附歷史最佳', 'Streaks still going, with the best ever'), content: [tiles(streaks)] }));
     }
     if (data.other && (data.other.metrics.length || data.other.activities.length)) {
-      blocks.push(block(t('日常活動', 'Daily activity'), data.other.metrics.length ? t('其他運動的時間，以及近 30 天每天的步數、距離、爬樓、運動時間與熱量', 'Time spent in other sports, and the last 30 days of steps, distance, flights, exercise and energy') : t('跑步以外的運動時間', 'Time spent in sports other than running'),
-        activities(data.other, lang), sparks(data.other, lang)));
+      const steps = data.other.metrics.length ? metricCharts({ ...data.other, metrics: data.other.metrics.filter(m => m.metric === 'StepCount') }, lang)[0] : undefined;
+      blocks.push(drawModule({ id: 'daily', title: t('日常活動', 'Daily activity'), figure: steps ? `${steps.label} ${steps.value}` : '', caption: data.other.metrics.length ? t('其他運動的時間，以及近 30 天每天的步數、距離、爬樓、運動時間與熱量', 'Time spent in other sports, and the last 30 days of steps, distance, flights, exercise and energy') : t('跑步以外的運動時間', 'Time spent in sports other than running'),
+        content: [activities(data.other, lang), sparks(data.other, lang)] }));
     }
-    if (pair.length) { const row = element('div', 'health-pair'); row.append(...pair); blocks.splice(data.workouts?.length ? 1 : 0, 0, row); }
+    if (pair.length) { const row = element('div', 'health-pair'); row.append(...pair); blocks.unshift(row); }
     body.replaceChildren(...blocks);
   };
   const load = async () => {

@@ -89,6 +89,16 @@ const { bare = false } = Astro.props as { bare?: boolean };
   .health-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1.6rem; align-items: start; margin: 0 0 1.6rem; }
   .health-pair .health-block { margin: 0; min-width: 0; }
   .health-block { margin: 0 0 1.6rem; }
+  .health-block.health-module { margin: 0; border-bottom: 1px solid var(--gray-700); }
+  .health-module[open] { padding-bottom: 1.4rem; }
+  .health-module > summary { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; cursor: pointer; list-style: none; }
+  .health-module > summary::-webkit-details-marker { display: none; }
+  .health-module > summary::before { content: "＋"; flex: none; color: var(--gray-400); }
+  .health-module[open] > summary::before { content: "－"; }
+  .health-module > summary .health-block-title { margin: 0; }
+  .health-module > summary:hover .health-block-title { text-decoration: underline; text-underline-offset: .25em; }
+  .health-module > summary:focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 2px; border-radius: .5rem; }
+  .health-module-figure { margin-inline-start: auto; color: var(--gray-200); font-size: .9rem; font-variant-numeric: tabular-nums; text-align: end; }
   .health-block-title { font-size: 1.05rem; margin: 0 0 .15rem; }
   .health-caption { margin: 0 0 .6rem; font-size: .78rem; color: var(--gray-400); }
   .health-group-title { margin: .7rem 0 .35rem; font-size: .82rem; color: var(--gray-300); font-weight: 600; }
@@ -159,7 +169,7 @@ const { bare = false } = Astro.props as { bare?: boolean };
   button.hp-cal-day { cursor: pointer; padding: 0; font: inherit; }
   button.hp-cal-day:focus-visible { outline: 2px solid var(--gray-0); outline-offset: 2px; }
   .hp-day-readout { margin: .5rem 0 0; color: var(--gray-300); font-size: .75rem; }
-  .hr-panel { margin-top: 1.4rem; }
+  .hr-panel { min-width: 0; }
   .hr-chips { margin-bottom: .6rem; }
   .hr-split { display: grid; grid-template-columns: 3.6rem 3.4rem minmax(0, 1fr) 2.6rem 2.8rem; gap: .5rem; align-items: center; padding: .28rem 0;
     font-size: .85rem; font-variant-numeric: tabular-nums; }

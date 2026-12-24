@@ -14,9 +14,9 @@ it('shows no technical reading for macro topics', () => {
   expect(read('src/services/server/topicTechnical.ts')).toContain("topic.tagId === 'macro') continue");
 });
 it('puts the presenter beside the daily reading title', () => {
-  expect(dailyPresenter('2026-12-22')).toEqual({ name: 'Uiobbeci', image: '/assets/presenter-uiobbeci.webp' });
-  expect(dailyPresenter('2026-12-21')).toEqual({ name: '陳子晴', image: '/assets/presenter-chin.webp' });
-  expect(read('src/pages/index.astro')).toMatch(/home-presenter"><img[^>]*><h3 id="home-daily-maya-title"/);
+  expect(dailyPresenter('2026-12-22')).toEqual({ id: 'uiobbeci', name: 'Uiobbeci', image: '/assets/presenter-uiobbeci.webp' });
+  expect(dailyPresenter('2026-12-21')).toEqual({ id: 'chin', name: '陳子晴', image: '/assets/presenter-chin.webp' });
+  expect(read('src/pages/index.astro')).toMatch(/home-presenter"><h3 id="home-daily-maya-title"/);
 });
 it('stacks company events on a phone instead of squeezing four columns', () => {
   const css = read('src/styles/index.css');

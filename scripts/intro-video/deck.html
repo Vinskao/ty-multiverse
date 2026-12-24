@@ -1,38 +1,55 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><style>
-*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;background:#08080a;color:#f4f4f6;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;position:relative}
-.scene{position:absolute;inset:0;padding:170px 90px 420px;display:flex;flex-direction:column;justify-content:center;gap:52px;opacity:0}
-h1{font-size:88px;line-height:1.22;font-weight:800;letter-spacing:-1px}h2{font-size:64px;line-height:1.3;font-weight:750}p{font-size:42px;line-height:1.5;color:#b9b9c2}
-.brand{position:absolute;top:80px;left:90px;font-size:34px;font-weight:700;color:#9a9aa5}.bar{position:absolute;left:90px;right:90px;top:148px;height:4px;background:#26262c;border-radius:4px}.bar i{display:block;height:100%;width:0;background:#f4f4f6;border-radius:4px}
-.cap{position:absolute;left:70px;right:70px;bottom:150px;min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:50px;line-height:1.45;font-weight:650;text-wrap:balance}
-.row{display:flex;gap:28px;align-items:center}.card{border:2px solid #34343c;border-radius:32px;padding:42px 46px;background:#131317}.card b{display:block;font-size:50px;margin-bottom:10px}.card span{font-size:38px;color:#b9b9c2;line-height:1.45}
-.list{display:grid;gap:30px}.n{flex:none;width:96px;height:96px;border-radius:50%;border:3px solid #f4f4f6;display:grid;place-items:center;font-size:48px;font-weight:800}
-.phone{width:520px;height:1060px;margin:0 auto;border:10px solid #2c2c33;border-radius:72px;overflow:hidden;position:relative;background:#000}.phone img{width:100%;display:block;position:absolute;top:0;left:0}
-code{font-family:Consolas,"Noto Sans TC",monospace}.cmd{font-size:36px;line-height:1.6;word-break:break-all;color:#fff}.url{font-size:50px;font-weight:700;word-break:break-all}
-.flow{display:grid;gap:18px;justify-items:center}.flow .card{width:100%;text-align:center}.flow i{font-style:normal;font-size:52px;color:#9a9aa5;line-height:1}
-.me{align-self:flex-end;background:#f4f4f6;color:#08080a;border-radius:40px 40px 8px 40px;padding:38px 46px;font-size:46px;line-height:1.45;max-width:800px;font-weight:600}
-.ai{border:2px solid #34343c;background:#131317;border-radius:40px 40px 40px 8px;padding:44px 48px;font-size:44px;line-height:1.5}.big{font-size:150px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.src{display:grid;gap:14px;font-size:38px;color:#b9b9c2}.src b{color:#fff}
+/* One deck, two shapes: body.wide is 1920x1080 for computers, body.tall is 1080x1920 for phones. */
+*{box-sizing:border-box;margin:0}body{background:#08080a;color:#f4f4f6;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden;position:relative}
+body.wide{width:1920px;height:1080px}body.tall{width:1080px;height:1920px}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:44px;opacity:0;padding:120px 420px 250px 120px}
+.tall .scene{padding:330px 80px 380px}
+.shot{padding:0!important}.shot img{position:absolute;left:0;top:0;width:100%;transform-origin:0 0}
+.bar{position:absolute;z-index:4;left:0;right:0;top:0;height:8px;background:#26262c}.bar i{display:block;height:100%;width:0;background:#7db7ff}
+.host{position:absolute;z-index:5;right:48px;top:44px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.host img{width:210px;height:210px;border-radius:50%;border:6px solid #fff;box-shadow:0 10px 40px #000c;background:#fff}
+.host b{font-size:30px;line-height:1;padding:12px 20px;border-radius:99px;background:#08080ae6;border:2px solid #4a4a54;white-space:nowrap}
+.cap{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:90px 160px 56px;text-align:center;font-size:54px;line-height:1.4;font-weight:750;text-wrap:balance;background:linear-gradient(transparent,#000d 45%,#000)}
+.tall .cap{padding:150px 60px 190px;font-size:60px}
+h1{font-size:96px;line-height:1.2;font-weight:800}h2{font-size:72px;line-height:1.25;font-weight:800}p{font-size:46px;line-height:1.5;color:#c3c3cc}
+.card{border:2px solid #3a3a44;border-radius:32px;padding:42px 48px;background:#131317}.card b{display:block;font-size:56px;margin-bottom:12px}.card span{font-size:42px;color:#c3c3cc;line-height:1.45}
+.list{display:grid;gap:32px}.wide .list.two{grid-template-columns:1fr 1fr}
+code{font-family:Consolas,"Noto Sans TC",monospace;font-size:44px;line-height:1.55;word-break:break-all;color:#fff;display:block}.url{font-size:80px;font-weight:800;word-break:break-all}.tall .url{font-size:66px}
+.me{align-self:flex-end;background:#f4f4f6;color:#08080a;border-radius:40px 40px 8px 40px;padding:38px 48px;font-size:54px;line-height:1.4;font-weight:650}
+.ai{border:2px solid #3a3a44;background:#131317;border-radius:40px 40px 40px 8px;padding:40px 52px;font-size:48px;line-height:1.45}.big{font-size:170px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.src{font-size:42px;color:#c3c3cc}.src b{color:#fff}
+.hello{align-items:center;text-align:center;padding:60px 120px 230px!important;gap:34px}.hello img{width:470px;height:470px;border-radius:50%;border:8px solid #fff;background:#fff}.tall .hello img{width:640px;height:640px}
+.hello .who{font-size:88px;font-weight:800;line-height:1.15}.boss{font-size:56px;font-weight:700;border:2px solid #7db7ff;border-radius:99px;padding:20px 48px;background:#10203a}
 </style><body>
-<div class="brand">TY MULTIVERSE</div><div class="bar"><i></i></div>
-<section class="scene" data-id="what"><h1>市場研究，<br>整理在一個地方</h1><div class="list"><div class="card" data-line="1"><b>研究報告</b><span>主張附原文與頁碼</span></div><div class="card" data-line="1"><b>總體經濟</b><span>利率、物價、就業、匯率</span></div><div class="card" data-line="1"><b>個股</b><span>股價、籌碼、財報與分析</span></div></div><p data-line="2">每一項都有來源和日期</p></section>
-<section class="scene" data-id="site" style="padding-top:190px;gap:0"><div class="phone"><img src="home.png" data-scroll></div></section>
-<section class="scene" data-id="ways"><h1>讓你的 AI<br>直接來讀</h1><div class="list"><div class="card row" data-line="1"><div class="n">1</div><div><b>貼一個網址</b><span>誰都能用，不用安裝</span></div></div><div class="card row" data-line="1"><div class="n">2</div><div><b>接上 MCP</b><span>接一次，之後用講的</span></div></div></div></section>
-<section class="scene" data-id="link"><h2>方法 1<br>貼一個網址</h2><div class="card" data-line="1"><div class="url">https://tymultiverse.cc/llms.txt</div></div><div class="list" data-line="1"><p>貼給 ChatGPT、Claude 或 Gemini</p></div><div class="ai" data-line="2">我讀完了。這裡有公開的報告主張、總經數據和個股籌碼。你想查什麼？</div></section>
-<section class="scene" data-id="mcp"><h2>方法 2<br>MCP：AI 的插座</h2><div class="flow"><div class="card" data-line="1"><b>你</b><span>用講的提問</span></div><i data-line="1">↓</i><div class="card" data-line="1"><b>你的 AI</b><span>Claude Code、Codex</span></div><i data-line="2">↓ MCP</i><div class="card" data-line="2"><b>TY Multiverse 研究資料</b><span>回傳數字、來源、日期</span></div></div></section>
-<section class="scene" data-id="connect"><h2>接上只要兩步</h2><div class="card" data-line="0"><b>1. 貼上指令</b><code class="cmd">claude mcp add --transport http --client-id ty-research-mcp ty-research https://tymultiverse.cc/maya-sawa/market/research/mcp</code></div><div class="card" data-line="1"><b>2. 登入</b><code class="cmd">/mcp</code></div><p data-line="2">Codex 的指令在網站的 API 頁</p></section>
-<section class="scene" data-id="ask"><div class="me" data-line="0">美國 10 年期實質利率現在多少？</div><div class="ai" data-line="1">10 年期 TIPS 實質利率<div class="big">2.86%</div><div class="src" data-line="2"><div>來源 <b>FRED（DFII10）</b></div><div>資料日期 <b>2026-12-22</b></div><div>前一日 <b>2.87%</b></div></div></div></section>
-<section class="scene" data-id="tools"><h2>可以查四種資料</h2><div class="list"><div class="card" data-line="1"><b>台股分析</b></div><div class="card" data-line="1"><b>總經數據</b></div><div class="card" data-line="1"><b>半導體龍頭驗證</b></div><div class="card" data-line="1"><b>每日市場精讀</b></div></div><p data-line="2">只能讀，不能下單，碰不到任何人的帳戶</p></section>
-<section class="scene" data-id="end"><p data-line="0">MCP 需要獲授權的帳號，歡迎聯絡</p><h1 data-line="1">先貼網址，<br>現在就能用</h1><div class="url" data-line="2" style="font-size:76px">tymultiverse.cc</div><p data-line="2" style="font-size:32px">研究資料整理，不是投資建議</p></section>
+<div class="bar"><i></i></div>
+<div class="host"><img src="host.jpg" alt=""><b>陳子晴</b></div>
+<section class="scene hello" data-id="hello"><img src="host.jpg" alt=""><div><div class="who">陳子晴</div><p>TY Multiverse 的 AI 總經研究員</p></div><div class="boss" data-line="1">老闆：Wavo</div></section>
+<section class="scene shot" data-id="home"><img data-shot="home"></section>
+<section class="scene shot" data-id="reading"><img data-shot="reading"></section>
+<section class="scene shot" data-id="reports"><img data-shot="reports"></section>
+<section class="scene shot" data-id="macro"><img data-shot="macro"></section>
+<section class="scene shot" data-id="stocks"><img data-shot="stocks"></section>
+<section class="scene shot" data-id="maya"><img data-shot="maya" data-zoom="1.62"></section>
+<section class="scene" data-id="ways"><h1>讓你的 AI 直接來讀</h1><div class="list two"><div class="card" data-line="0"><b>1. 貼一個網址</b><span>誰都能用，不用安裝</span></div><div class="card" data-line="0"><b>2. 接上 MCP</b><span>接一次，之後用講的</span></div></div></section>
+<section class="scene" data-id="link"><h2>方法 1：貼一個網址</h2><div class="card" data-line="1"><div class="url">tymultiverse.cc/llms.txt</div></div><p data-line="1">貼給 ChatGPT、Claude 或 Gemini</p></section>
+<section class="scene" data-id="mcp"><h2>方法 2：MCP，AI 的插座</h2><p data-line="0">接上一次，之後用講的就能查</p><div class="card" data-line="1"><b>貼上指令</b><code>claude mcp add --transport http --client-id ty-research-mcp ty-research https://tymultiverse.cc/maya-sawa/market/research/mcp</code></div><div class="card" data-line="1"><b>登入</b><code>/mcp</code></div></section>
+<section class="scene" data-id="ask"><div class="me" data-line="0">美國 10 年期實質利率現在多少？</div><div class="ai" data-line="1">10 年期 TIPS 實質利率<div class="big">2.86%</div><div class="src" data-line="2">來源 <b>FRED（DFII10）</b><br>資料日期 <b>2026-12-23</b></div></div></section>
+<section class="scene" data-id="end"><h1>現在就能用</h1><div class="url">tymultiverse.cc</div><p data-line="0">想試用 MCP，歡迎聯絡 Wavo</p><p data-line="2">研究資料整理，不是投資建議</p></section>
 <div class="cap"></div>
 <script>
-const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+const shape=new URLSearchParams(location.search).get('shape')||'wide',H={wide:1080,tall:1920}[shape];document.body.className=shape;
+document.querySelectorAll('[data-shot]').forEach(i=>{i.src=`shots/${i.dataset.shot}-${shape}.jpg`});
+const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3),smooth=x=>x*x*(3-2*x);
 /** Draws the deck at t seconds. timeline: [{id,start,end,lines:[{start,end,text}]}] */
-window.draw=(timeline,t)=>{const now=timeline.findIndex(s=>t<s.end),step=100/timeline.length;document.querySelector('.bar i').style.width=(step*(now+ease((t-timeline[now].start)/.6)))+'%';let cap='';
- for(const s of timeline){const el=document.querySelector(`[data-id=${s.id}]`),inn=s.id===timeline[0].id?1:ease((t-s.start)/.35),out=s===timeline.at(-1)?1:1-ease((t-s.end+.25)/.25);el.style.opacity=t<s.start||t>=s.end?0:Math.min(inn,out);if(t<s.start||t>=s.end)continue;
+window.draw=(timeline,t)=>{let now=timeline.findIndex(s=>t<s.end);if(now<0)now=timeline.length-1;document.querySelector('.bar i').style.width=(100/timeline.length*(now+ease((t-timeline[now].start)/.6)))+'%';let cap='';
+ document.querySelector('.host').style.opacity=ease((t-timeline[0].end+.1)/.4);
+ for(const s of timeline){const el=document.querySelector(`[data-id=${s.id}]`),inn=s===timeline[0]?1:ease((t-s.start)/.35),out=s===timeline.at(-1)?1:1-ease((t-s.end+.25)/.25);el.style.opacity=t<s.start||t>=s.end?0:Math.min(inn,out);if(t<s.start||t>=s.end)continue;
   const seen={};el.querySelectorAll('[data-line]').forEach(p=>{const n=+p.dataset.line,k=seen[n]=(seen[n]??-1)+1,x=ease((t-s.lines[n].start-.05-k*.28)/.5);p.style.opacity=x;p.style.transform=`translateY(${(1-x)*28}px)`});
-  const img=el.querySelector('[data-scroll]');if(img){const x=Math.min(1,Math.max(0,(t-s.lines[1].start)/(s.end-s.lines[1].start-1)));img.style.transform=`translateY(${-(img.offsetHeight-1040)*(x*x*(3-2*x))}px)`}
+  // A page picture fills the frame. A tall one glides down after a moment; the chat is a small corner, so it is brought closer.
+  const img=el.querySelector('[data-shot]');if(img){const x=smooth(Math.min(1,Math.max(0,(t-s.start-1)/(s.end-s.start-1.8)))),z=+img.dataset.zoom||0;
+   img.style.transform=z&&shape==='wide'?`scale(${1+(z-1)*smooth(Math.min(1,Math.max(0,(t-s.start-.3)/1.1)))})`:`translateY(${-Math.max(0,img.offsetHeight-H)*x}px)`}
   const l=s.lines.findLast(l=>t>=l.start-.05);cap=l&&t<l.end+.4?l.text:''}
- document.querySelector('.cap').textContent=cap;
+ document.querySelector('.cap').textContent=cap;document.querySelector('.cap').style.visibility=cap?'visible':'hidden';
  // What is on screen, as text: equal text means an equal picture, so it is drawn once.
- return cap+[...document.querySelectorAll('.scene')].filter(e=>e.style.opacity!=='0').map(e=>e.dataset.id+e.style.opacity+[...e.querySelectorAll('[data-line],[data-scroll]')].map(p=>p.style.cssText)).join()+document.querySelector('.bar i').style.width};
+ return cap+document.querySelector('.host').style.opacity+[...document.querySelectorAll('.scene')].filter(e=>e.style.opacity!=='0').map(e=>e.dataset.id+e.style.opacity+[...e.querySelectorAll('[data-line],[data-shot]')].map(p=>p.style.cssText)).join()+document.querySelector('.bar i').style.width};
 </script></body></html>

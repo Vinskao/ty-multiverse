@@ -46,7 +46,7 @@ describe('presenter named on the homepage card', () => {
   });
   it('names everyone in the episode when the content decides who speaks', () => {
     expect(dailyResearchers({ day: '2026-12-24', cast: ['maya', 'chin'] }).map(person => person.name)).toEqual(['Maya', '陳子晴']);
-    expect(dailyResearchers({ day: '2026-11-10', cast: null })).toEqual([{ name: 'Uiobbeci', image: '/assets/presenter-uiobbeci.webp' }]);
+    expect(dailyResearchers({ day: '2026-11-10', cast: null })).toEqual([{ id: 'uiobbeci', name: 'Uiobbeci', image: '/assets/presenter-uiobbeci.webp' }]);
   });
 });
 

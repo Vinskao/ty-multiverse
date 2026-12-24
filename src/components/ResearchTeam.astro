@@ -15,7 +15,7 @@ const people = team.people.map(person => ({ ...person, grown: developmentOf(reco
   <p class="research-team-intro">{team.intro[lang]}</p>
   <ul>
     {people.map(person => (
-      <li data-researcher={person.id}>
+      <li id={`researcher-${person.id}`} data-researcher={person.id}>
         <header>
           <img src={`${import.meta.env.BASE_URL}assets/researcher-${person.id}.webp`} alt="" width="72" height="72" />
           <div><h3>{person.name[lang]}</h3><p>{person.role[lang]}</p></div>

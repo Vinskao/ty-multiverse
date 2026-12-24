@@ -52,8 +52,17 @@ describe('the introduction video', () => {
     open();
     expect(dialog.showModal).toHaveBeenCalledOnce();
   });
-  it('says that the voice is made by AI', () => {
-    expect(component).toContain('旁白是 AI 模仿創辦人的聲音');
+  it('says who presents and that the voice is made by AI', () => {
+    expect(component).toContain('由 AI 研究員陳子晴介紹，旁白是 AI 語音');
+  });
+  it('plays the wide film on a wide screen, in a window of the same shape', () => {
+    const condition = component.match(/-wide\.mp4\$\{version\}`\} type="video\/mp4" media="([^"]+)"/)?.[1];
+    expect(condition).toBe('(min-aspect-ratio: 1/1)');
+    expect(component.indexOf('-wide.mp4')).toBeLessThan(component.indexOf('-tall.mp4'));
+    expect(read('src/styles/index.css')).toMatch(/@media \(min-aspect-ratio:1\/1\) \{ \.product-intro-dialog \{[^}]*16 \/ 9[^}]*\} \.product-intro-dialog video \{ aspect-ratio:16 \/ 9/);
+  });
+  it('opens with Chen Tzu-ching, who says that the boss is Wavo', () => {
+    expect(script[0].lines.join('')).toMatch(/我是陳子晴.*我的老闆是 Wavo/);
   });
 });
 
@@ -62,7 +71,7 @@ it('has an English line for every spoken line, and captions that match', () => {
   const captions = read('public/assets/media/product-intro.en.vtt');
   expect(captions.startsWith('WEBVTT')).toBe(true);
   for (const line of script.flatMap(scene => scene.en)) expect(captions).toContain(line);
-  expect(statSync('public/assets/media/product-intro.mp4').size).toBeLessThan(5_000_000);
+  for (const shape of ['wide', 'tall']) expect(statSync(`public/assets/media/product-intro-${shape}.mp4`).size, shape).toBeLessThan(5_000_000);
 });
 
 it('is on the home page and speaks English', () => {

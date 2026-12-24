@@ -121,3 +121,24 @@ flowchart TD
 - 總體頁先看「收斂」結論，六條邏輯鏈各收成一列並顯示順風／中性／逆風數量。
 
 開發方法：先用無頭瀏覽器量每個區塊高度找出太長的來源，再改；順序與收合由 `tests/home/homeFold.test.ts`、`tests/home/zones.test.ts`、`tests/market/macroChainNavigation.test.ts` 鎖住；完成前跑 `node scripts/ui-audit.mjs`。
+
+## 活力指數的模組與研究員介紹卡（2026-12-25）
+
+「創辦人活力指數」原本在電腦上長約 4,500 像素、手機約 6,400 像素。現在地圖、本週進度、連續紀錄月曆照常顯示，其他七塊各是一個模組，預設收成一列，列上寫出最重要的一個數字；`/vitality` 用同一套。
+
+```mermaid
+flowchart TD
+    S[GET /health-data/summary] --> R[healthRecord.ts：算出每塊的內容]
+    R --> O[直接顯示：本週進度、連續紀錄月曆]
+    R --> M[healthModules.ts：標題＋一個數字，預設收起]
+    M --> X[每月距離・最近的跑步・完賽預測・本週跑步訓練・個人紀錄・連續紀錄・日常活動]
+    C[每日精讀的 cast] --> F[researcherCards.ts：研究員頭像]
+    T[researchers.json，與關於頁共用] --> F
+    F -->|滑過、點一下或鍵盤| K[簡短介紹＋看更多] --> A["/about/#researcher-代號"]
+```
+
+- 新增一塊資料時用 `drawModule({ id, title, figure, caption, content })`，`figure` 一定要給一個看列就懂的數字。
+- 訪客打開的模組，在換一次跑步或切換語言重畫後仍然開著。
+- 介紹卡一次只開一張；移開滑鼠、按 Esc 或點別處就關。
+
+開發方法：先用無頭瀏覽器量區塊高度，再寫 `tests/home/healthModules.test.ts` 與 `tests/home/researcherCards.test.ts`，確認紅再實作。
