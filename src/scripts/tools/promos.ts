@@ -34,7 +34,7 @@ export const PROMOS: Record<ToolId, Promo[]> = {
   ],
   'run-video': [
     { id: 'flyover', text: '你的跑步路線，可以飛起來。\n\n選一個 GPX 檔，地形、路線、配速都變成 3D 動畫，再做成直式影片直接發限動。\n\n不用註冊，不用裝 App，檔案也不會上傳：' },
-    { id: 'not-a-screenshot', text: '跑完只貼一張配速截圖，太可惜了。\n\n把 Garmin 或 Strava 匯出的檔案丟進來，路線會在立體地圖上跑一遍，大約 20 秒，剛好一則限動：' },
+    { id: 'not-a-screenshot', text: '跑完只貼一張配速截圖，太可惜了。\n\n把 Garmin 或 Strava 匯出的檔案丟進來，路線會在立體地圖上跑一遍，大約 50 秒，剛好一則限動：' },
     { id: 'hike', text: '爬山的人最需要這個。\n\n平面地圖看不出你爬了多高。把 GPX 丟進來，整座山會立起來，看著路線從起點飛到終點：' },
   ],
   reading: [

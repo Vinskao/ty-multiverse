@@ -5,7 +5,7 @@ import { filmJobs, workOff } from '../src/scripts/home/filmQueue.ts';
 import { filmUrl } from '../src/scripts/home/runFilmStore.ts';
 
 const [site = 'https://tymultiverse.cc', mode = 'check'] = process.argv.slice(2);
-/** Drawing without a graphics card takes 20 to 40 minutes a film; nobody is waiting for it. */
+/** Drawing without a graphics card takes about 45 minutes a film; nobody is waiting for it. */
 const FILM_MS = 90 * 60000;
 /** The job may run for 300 minutes: no film is begun that could go past that. */
 const LAST_START_MS = 190 * 60000;
@@ -18,7 +18,10 @@ async function runs() {
   if (!answer.ok) throw new Error(`Run list: HTTP ${answer.status}`);
   return (await answer.json()).data;
 }
+/** The workflow films both languages at the same time, on two machines: FILM_LANG is zh or en. */
+const only = process.env.FILM_LANG;
 async function has({ run, zh }) {
+  if (only && only !== (zh ? 'zh' : 'en')) return true;   // the other machine's work
   if (again.has(`${run.day}-${zh ? 'zh' : 'en'}`)) return false;
   const found = await fetch(site + filmUrl(run, zh), { method: 'HEAD', signal: AbortSignal.timeout(30000) });
   if (found.ok || found.status === 404) return found.ok;

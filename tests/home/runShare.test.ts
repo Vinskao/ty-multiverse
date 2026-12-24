@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
-import { FLIGHT_S, flightAt, flightZoom, handOver, pictureView, runPath, storyPhoto, storyState, tooSlow } from '../../src/scripts/home/runShare';
+import { FLIGHT_S, REPLAY_S, flightAt, flightZoom, handOver, pictureView, runPath, storyPhoto, storyState, tooSlow } from '../../src/scripts/home/runShare';
 import { findRun, runImage, runImageSvg } from '../../src/services/server/runImage';
 
 const id = '46fe8ae8-0177-45f4-b31a-6b516857b0a2';
@@ -98,6 +98,14 @@ it('films the whole route, the flight along it, and the whole route again', () =
     if (now.progress > 0 && now.progress < 1) expect(now.near).toBe(1);   // the numbers only run while the camera follows
     before = now;
   }
+});
+
+// 2026-12-24: the film rushed along the route in 14 seconds while the page took 45.
+it('follows the route exactly as slowly as the page does', () => {
+  const moving = Array.from({ length: Math.round(FLIGHT_S * 30) }, (_, i) => flightAt(i / 30).progress).filter(p => p > 0 && p < 1).length / 30;
+  expect(moving).toBeCloseTo(REPLAY_S, 0);
+  expect(readFileSync('src/scripts/home/runFlyoverPanel.ts', 'utf8')).toMatch(/\/ \(REPLAY_S \* 1000\)/);
+  expect(FLIGHT_S).toBeLessThan(60);   // one Instagram story
 });
 
 it('flies further from the ground on a longer run, so the ground does not rush past', () => {

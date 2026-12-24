@@ -237,7 +237,7 @@ export const TOOLS: Record<ToolId, Tool> = {
         { title: '三個步驟', body: [
           '一、從你的手錶或 App 匯出 GPX 或 TCX 檔。Garmin Connect 在活動頁右上角的選單，Strava 在電腦網頁的活動選單，WorkOutDoors 在 Export。',
           '二、按「選擇檔案」。幾秒後就會看到立體地圖，路線會從起點飛到終點，旁邊有配速、海拔和距離。',
-          '三、按「做成影片」。影片是直式 9:16，約 20 秒，做好後可以下載，或在手機上直接分享到 Threads、Instagram。'] },
+          '三、按「做成影片」。影片是直式 9:16，約 50 秒，做好後可以下載，或在手機上直接分享到 Threads、Instagram。'] },
         { title: '你的路線會不會被看到', body: [
           '檔案只在你的瀏覽器裡讀，不會上傳到我們的伺服器，關掉頁面就沒有了。',
           '地圖畫面要向地圖服務要圖磚，所以地圖服務會收到路線附近區域的圖片請求，但拿不到你的檔案、時間和心率。',
@@ -256,7 +256,7 @@ export const TOOLS: Record<ToolId, Tool> = {
         { title: 'Three steps', body: [
           '1. Export a GPX or TCX file from your watch or app: the menu on an activity in Garmin Connect, the activity menu on the Strava website, or Export in WorkOutDoors.',
           '2. Press “Choose a file”. In a few seconds the route flies from start to finish on a 3D map with pace, elevation and distance.',
-          '3. Press “Make a video”. It is vertical, 9:16 and about 20 seconds. Download it, or share it from your phone to Threads or Instagram.'] },
+          '3. Press “Make a video”. It is vertical, 9:16 and about 50 seconds. Download it, or share it from your phone to Threads or Instagram.'] },
         { title: 'Who can see your route', body: [
           'The file is read inside your browser. It is not uploaded to our server and is gone when you close the page.',
           'The map services receive requests for pictures of the area around the route, but not your file, times or heart rate.',

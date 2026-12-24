@@ -7,7 +7,8 @@ import { filmPatience, FLIGHT_S, flightAt, flightZoom, storyState, tooSlow } fro
 import { drawNumbers, drawRunner, drawShade, HEIGHT, WIDTH } from './runVideo';
 
 const FPS = 30;
-const BITRATE = 6_000_000;
+/** About 25 MB a film; the site takes 30 (maya-sawa api/run_film.py). The camera moves slowly, so this is enough. */
+const BITRATE = 3_500_000;
 /** The map is laid out at half size with two pixels per point, so names and lines keep their usual size. */
 const SCALE = 2;
 const LOAD_MS = 25000;

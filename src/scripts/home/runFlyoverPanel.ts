@@ -3,7 +3,7 @@ import { formatSplitPace } from './runDetail';
 import { flatProjection, momentAt, routeLines, validRoute, type Moment, type RouteSummary, type RunRoute } from './runFlyover';
 import type { FlyoverMap } from './runFlyoverMap';
 import { iconPaths } from '../../components/IconPaths';
-import { handOver, NETWORKS, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
+import { handOver, NETWORKS, REPLAY_S, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
 // Part of the page code on purpose: loaded on demand, its file is gone for a tab opened before an update.
 import { filmArrives, keepFilm, makeOrReceive, saveOnSite, storedFilm } from './runFilmStore';
 import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
@@ -84,7 +84,6 @@ const hasWebGL = () => { try { return Boolean(document.createElement('canvas').g
 const token = () => { try { return localStorage.getItem('token') || localStorage.getItem('accessToken'); } catch { return null; } };
 
 /** The flight over a whole run lasts this long; the finished route is shown for a moment before it starts. */
-const REPLAY_MS = 45000;
 const OVERVIEW_MS = 1400;
 
 /** `member`: a run of somebody other than the founder. The site keeps no film of it and never shows the founder's photo behind it. */
@@ -527,7 +526,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     };
     const tick = (now: number) => {
       if (!playing) return;
-      progress = Math.min(1, progress + Math.min(100, now - last) / REPLAY_MS);
+      progress = Math.min(1, progress + Math.min(100, now - last) / (REPLAY_S * 1000));
       last = now;
       if (progress >= 1) stop();
       draw(playing);

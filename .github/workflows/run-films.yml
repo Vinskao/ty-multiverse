@@ -22,6 +22,12 @@ concurrency:
 jobs:
   film:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [zh, en]
+    env:
+      FILM_LANG: ${{ matrix.lang }}
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
