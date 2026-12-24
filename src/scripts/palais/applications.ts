@@ -17,7 +17,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className 
 
 export function renderApplications(root: HTMLElement, { applications, analysis }: ApplicationView) {
   if (!analysis.total) { root.replaceChildren(el('p', '還沒有投遞紀錄。')); return; }
-  const total = el('p', `已投遞 ${analysis.total} 筆：${Object.entries(analysis.byStatus).map(([status, count]) => `${STATUS[status] ?? status} ${count}`).join('、')}`);
+  // One element per count, so each can be translated on its own.
+  const total = el('p', '', 'app-counts');
+  total.append(el('strong', `已投遞 ${analysis.total} 筆`), ...Object.entries(analysis.byStatus).map(([status, count]) => el('span', `${STATUS[status] ?? status} ${count}`)));
   total.dataset.appTotal = '';
 
   const table = el('table');

@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import dict from '../../src/storages/literalEn.json';
+import { translateLiteral } from '../../src/scripts/lang/literal';
 import { renderApplications, type ApplicationView } from '../../src/scripts/palais/applications';
 
 const view: ApplicationView = {
@@ -15,7 +17,7 @@ const view: ApplicationView = {
 it('shows the totals, the channels, what waits too long and every application', () => {
   const root = document.createElement('div');
   renderApplications(root, view);
-  expect(root.querySelector('[data-app-total]')!.textContent).toBe('已投遞 2 筆：等回覆 1、有進展 1');
+  expect(root.querySelector('[data-app-total]')!.textContent).toBe('已投遞 2 筆等回覆 1有進展 1');
   expect([...root.querySelectorAll('tbody tr')].map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([['104', '1', '0'], ['Workday', '1', '1']]);
   expect(root.textContent).toContain('C · Dev（21 天）');
   expect(root.textContent).toContain('1 筆沒有附上履歷');
@@ -27,4 +29,14 @@ it('an empty ledger says so', () => {
   const root = document.createElement('div');
   renderApplications(root, { applications: [], analysis: { ...view.analysis, total: 0 } });
   expect(root.textContent).toBe('還沒有投遞紀錄。');
+});
+
+it('every line of it has English, whatever the counts are', () => {
+  const root = document.createElement('div');
+  const statuses = { waiting: 8, progress: 3, withdrawn: 2, closed: 1, unknown: 1 };
+  renderApplications(root, { applications: view.applications.map((item) => ({ ...item, note: '' })), analysis: { ...view.analysis, byStatus: statuses } });
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const left: string[] = [];
+  while (walker.nextNode()) { const text = translateLiteral(walker.currentNode.textContent!, dict); if (/[\u4e00-\u9fff]/.test(text)) left.push(text); }
+  expect(left).toEqual([]);
 });

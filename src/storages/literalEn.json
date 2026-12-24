@@ -853,5 +853,11 @@
   "狀態效果：無": "Conditions: none",
   "主": "Main",
   "左": "Left",
-  "右": "Right"
+  "右": "Right",
+  "已投遞 {n} 筆": "{n} applications sent",
+  "等回覆 {n}": "Waiting {n}",
+  "有進展 {n}": "In progress {n}",
+  "已結案 {n}": "Closed {n}",
+  "自己婉拒 {n}": "Withdrawn by me {n}",
+  "狀態不明 {n}": "Unknown {n}"
 }
