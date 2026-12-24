@@ -7,6 +7,15 @@ export function pickSections(root: HTMLElement, headings: Set<string>): HTMLElem
   return wanted.filter(section => !wanted.some(other => other !== section && other.contains(section)));
 }
 
+/** The other printout: skills and architecture only. Jobs without them, and the project lists, stay on the resume. */
+export function prepareBriefingContent(root: HTMLElement): void {
+  root.replaceChildren(...pickSections(root, new Set(['Work Experience', '工作經歷'])));
+  root.querySelectorAll('.experience-item').forEach(job => { if (!job.querySelector('.job-tech')) job.remove(); });
+  root.querySelectorAll('.project-experience, .job-tech-title').forEach(node => node.remove());
+  const heading = root.querySelector('section > h2');
+  if (heading) heading.textContent = heading.textContent?.trim() === '工作經歷' ? '技術經驗' : 'Tech Experience';
+}
+
 export function prepareResumeContent(source: HTMLElement): HTMLElement {
   const clone = source.cloneNode(true) as HTMLElement;
   const doc = clone.ownerDocument;
@@ -15,8 +24,8 @@ export function prepareResumeContent(source: HTMLElement): HTMLElement {
     const value = badge.querySelector('strong')?.textContent?.trim();
     return label && value ? `${label}: ${value}` : '';
   }).filter(Boolean);
-  clone.querySelectorAll('button, script, style, nav, [data-admin-git-commit], .hero-section, .briefing-section, .briefing-inline, .pdf-export-section').forEach(node => node.remove());
-  const headings = new Set(['Background', '背景', 'Expertise', '專長', 'Project Experience', '專案經歷', 'Education', '教育']);
+  clone.querySelectorAll('button, script, style, nav, [data-admin-git-commit], .hero-section, .briefing-section, .briefing-inline, .pdf-export-section, .job-tech').forEach(node => node.remove());
+  const headings = new Set(['Background', '背景', 'Expertise', '專長', 'Work Experience', '工作經歷', 'Education', '教育']);
   clone.replaceChildren(...pickSections(clone, headings));
   clone.querySelectorAll('details').forEach(details => {
     const article = doc.createElement('article');

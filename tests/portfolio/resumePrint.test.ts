@@ -10,9 +10,9 @@ describe('resume print content', () => {
       <div class="exp-badges"><span class="exp-badge"><span class="exp-badge-label">Finance Experience</span><strong>0.9 yrs (11 months)</strong></span></div></div>
       <section><h2>Background</h2><div class="name-section"><h1>KAO TIAN YI</h1><p>tianyikao@gmail.com</p></div><p>Enterprise backend engineer.</p></section>
       <section><h2>Expertise</h2><p>Python, Spring Boot, PostgreSQL</p></section>
-      <section><h2>Project Experience</h2><details class="experience-item" data-copy="private clipboard text"><summary class="job-header"><div><h3>Software Engineer</h3><span>Tata Consultancy Services</span></div><button class="copy-resume-btn">Copy</button></summary><ul><li>2026/08 ~ 2026/10 - Payment Review &amp; Confirmation Reprinting</li></ul></details></section>
+      <section><h2>Work Experience</h2><details class="experience-item" data-copy="private clipboard text"><summary class="job-header"><div><h3>Software Engineer</h3><span>Tata Consultancy Services</span></div><button class="copy-resume-btn">Copy</button></summary><ul><li>2026/08 ~ 2026/10 - Payment Review &amp; Confirmation Reprinting</li></ul><div class="job-tech"><p>Duplicate skill diagrams</p></div></details></section>
       <section><h2>Education</h2><h3>Hong Kong Polytechnic University</h3></section>
-      <section><h2>Tech Experience</h2><p>Duplicate skill diagrams</p></section>
+      
       <section class="briefing-section"><h2>Career Briefing</h2><p>Long narrative</p></section>
       <div data-admin-git-commit>Admin controls</div><button id="preview-pdf-btn">Preview Resume</button>`;
   });
@@ -77,9 +77,9 @@ describe('resume print content when the resume sections are wrapped in another s
       <section class="team-section"><h2>Build the future together</h2>
         <section><h2>Background</h2><div class="name-section"><h1>KAO TIAN YI</h1></div><p>Enterprise backend engineer.</p></section>
         <section><h2>Expertise</h2><p>Python, Spring Boot</p></section>
-        <section><h2>Project Experience</h2><details class="experience-item"><summary class="job-header"><h3>Software Engineer</h3></summary><ul><li>2026/10 - Accounting reference data</li></ul></details></section>
+        <section><h2>Work Experience</h2><details class="experience-item"><summary class="job-header"><h3>Software Engineer</h3></summary><ul><li>2026/10 - Accounting reference data</li></ul><div class="job-tech"><p>Duplicate skill diagrams</p></div></details></section>
         <section><h2>Education</h2><h3>Hong Kong Polytechnic University</h3></section>
-        <section><h2>Tech Experience</h2><p>Duplicate skill diagrams</p></section>
+        
       </section>
       <section class="founder-resume-tools"><h2>Architecture Diagrams</h2><div class="pdf-export-section"><button>Preview Resume</button></div></section>`;
   });
@@ -104,7 +104,7 @@ describe('resume print content when the resume sections are wrapped in another s
   it('keeps the resume sections in page order and never produces an empty document', () => {
     const result = prepareResumeContent(source);
     const headings = Array.from(result.querySelectorAll('section > h2')).map(h => h.textContent);
-    expect(headings).toEqual(['Expertise', 'Project Experience', 'Education']);
+    expect(headings).toEqual(['Expertise', 'Work Experience', 'Education']);
     expect(result.textContent?.trim().length).toBeGreaterThan(100);
   });
 });

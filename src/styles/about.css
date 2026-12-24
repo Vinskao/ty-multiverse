@@ -625,6 +625,20 @@ margin-bottom: 0.8rem;
 line-height: 1.6;
 }
 
+/* Skills and diagrams of a job, under its project list */
+.job-tech {
+margin-top: 1.5rem;
+padding-top: 1.5rem;
+border-top: 1px solid var(--gray-800);
+}
+
+.job-tech > .job-tech-title {
+color: var(--gray-100);
+font-size: 1.1rem;
+font-weight: 600;
+margin: 0;
+}
+
 .skills-section {
 margin-top: 1.5rem;
 width: auto;

@@ -2,12 +2,13 @@
 interface Props {
   chart: string;
   className?: string;
+  name?: string;
 }
 
-const { chart, className = "" } = Astro.props;
+const { chart, className = "", name } = Astro.props;
 ---
 
-<div class:list={["mermaid-diagram", className]}>
+<div class:list={["mermaid-diagram", className]} data-diagram={name}>
   <pre class="mermaid">{chart}</pre>
 </div>
 

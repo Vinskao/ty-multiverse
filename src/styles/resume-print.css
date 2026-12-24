@@ -42,6 +42,8 @@ body { margin: 0; }
   .resume-document { width: auto; max-width: none; padding: 0; margin: 0; }
   .resume-document section, .resume-document article { break-before: auto; break-after: auto; break-inside: auto; }
   .resume-document h1, .resume-document h2, .resume-document h3, .resume-document .job-header { break-after: avoid; }
-  .resume-document li, .resume-document .education-item { break-inside: avoid; }
+  .resume-document .education-item { break-inside: avoid; }
+  .resume-document li { break-inside: auto; orphans: 2; widows: 2; }  /* a long project may continue on the next page: no large gaps, one page less */
+  .resume-document li li { break-inside: avoid; }
   .resume-document p { orphans: 3; widows: 3; }
 }

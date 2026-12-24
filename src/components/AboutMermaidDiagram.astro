@@ -848,4 +848,4 @@ const diagrams: Record<DiagramId, string> = {
 const { id, className = "" } = Astro.props;
 ---
 
-<MermaidDiagram chart={diagrams[id]} className={className} />
+<MermaidDiagram name={id} chart={diagrams[id]} className={className} />

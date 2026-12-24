@@ -45,6 +45,9 @@ const requestedLang = Astro.url.searchParams.get("lang")?.toLowerCase();
 const lang: LangKey = requestedLang?.startsWith("zh") ? "zh" : "en";
 const experienceData = aboutData.experience as unknown as ExperienceItem[];
 
+// Jobs that also show skill tags and architecture diagrams under their projects.
+const jobsWithTech = ["Software Engineer", "Open Source Backend Engineer"];
+
 // Calculate experience years
 const softwareTitles = [
   "Software Engineer",
@@ -315,12 +318,12 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
       </details>
 
       <section>
-        <h2 class="section-title">{lang === "zh" ? "專案經歷" : "Project Experience"}</h2>
+        <h2 class="section-title">{lang === "zh" ? "工作經歷" : "Work Experience"}</h2>
         <div class="content">
           {
             experienceData.map((job) => {
               const projects = job.projectExperience?.[lang] ?? [];
-              return projects.length > 0 && (
+              return (
                   <details class="experience-item" data-copy={formatForResume(job, lang)}>
                     <summary class="job-header" data-more={lang === "zh" ? "展開內容" : "Show details"} data-less={lang === "zh" ? "收合" : "Hide details"}>
                       <div class="job-header-main">
@@ -374,75 +377,9 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
                         })}
                       </ul>
                     </div>
-                  </details>
-              );
-            })
-          }
-        </div>
-      </section>
-
-      <section>
-        <h2 class="section-title">{lang === "zh" ? "教育" : "Education"}</h2>
-        <div class="content education-container">
-          {
-            aboutData.education.map((item) => (
-              <div
-                class="education-item"
-                id={item.institution === "iSpan" ? "iSpan" : ""}
-              >
-                <div class="education-header">
-                  <h3>{item.institution}</h3>
-                  <span class="education-period">
-                    <span class="date-highlight">{item.period}</span>
-                  </span>
-                </div>
-                <ul>
-                  {item.programs.map((program) => (
-                    <li>{program}</li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          }
-        </div>
-      </section>
-
-      <section>
-        <h2 class="section-title">{lang === "zh" ? "技術經驗" : "Tech Experience"}</h2>
-        <div class="content">
-          {
-            experienceData
-              .filter(
-                (job) =>
-                  ![
-                    "Macro Associate",
-                    "Fintech PM, MA Program",
-                    "Auditor",
-                  ].includes(job.title),
-              )
-              .map((job) => (
-                <details class="experience-item">
-                  <summary class="job-header" data-more={lang === "zh" ? "展開內容" : "Show details"} data-less={lang === "zh" ? "收合" : "Hide details"}>
-                    <h3>{job.title}</h3>
-                    <div class="job-meta">
-                      <span class="company">{job.company}</span>
-                      <span class="period">{job.period}</span>
-                    </div>
-                  </summary>
-
-                  {job.responsibilities &&
-                    (job.responsibilities as any)[lang] &&
-                    (job.responsibilities as any)[lang].length > 0 && (
-                      <div class="responsibilities">
-                        <ul>
-                          {(job.responsibilities as any)[lang].map(
-                            (responsibility: string) => (
-                              <li>{responsibility}</li>
-                            ),
-                          )}
-                        </ul>
-                      </div>
-                    )}
+                    {jobsWithTech.includes(job.title) && (
+                      <div class="job-tech">
+                        <h4 class="job-tech-title">{lang === "zh" ? "技術與架構圖" : "Skills and architecture"}</h4>
                   {job.title === "Software Engineer" &&
                     job.company === "Tata Consultancy Services" && (
                       <div class="skills-section">
@@ -892,8 +829,37 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
                       ))}
                     </div>
                   )}
-                </details>
-              ))
+                      </div>
+                    )}
+                  </details>
+              );
+            })
+          }
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">{lang === "zh" ? "教育" : "Education"}</h2>
+        <div class="content education-container">
+          {
+            aboutData.education.map((item) => (
+              <div
+                class="education-item"
+                id={item.institution === "iSpan" ? "iSpan" : ""}
+              >
+                <div class="education-header">
+                  <h3>{item.institution}</h3>
+                  <span class="education-period">
+                    <span class="date-highlight">{item.period}</span>
+                  </span>
+                </div>
+                <ul>
+                  {item.programs.map((program) => (
+                    <li>{program}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
           }
         </div>
       </section>
