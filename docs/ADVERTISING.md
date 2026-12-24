@@ -6,6 +6,7 @@
 
 - **AdSense 申請的網站是 `tymultiverse.cc`**（舊網域 `tatdvsonorth.com` 不再使用）。所有權已驗證，`/ads.txt` 可讀。
 - 2026-11-23 Google 的回覆是「需要處理：低價值內容」。對策是 `/tools/*` 的獨立入口（[STANDALONE_TOOLS.md](STANDALONE_TOOLS.md)）：每頁一個服務、有完整說明與資料來源、免登入、不放其他廣告網路。
+- **2026-12-24 已重新送審**（七個入口上線後），後台狀態為 Getting ready／Review requested。結果通常要幾天到數週，Google 寄信通知；再被退回時先看理由，不要連續重送。
 - **AdSense 廣告只放在 `/tools/*`**（使用者 2026-12-24 指示）。程式已寫好（`src/scripts/ads/adsense.ts`、`src/components/tools/ToolAd.astro`），`ADSENSE_TOOL_UNIT` 空白時不佔版面、不送出任何請求。
 - Monetag 仍在原本的公開頁，不會出現在 `/tools/*`；位置規則見技能 `publisher-ad-placement`。
 - 網站沒有付費會員或收費流程，文案不能暗示有客戶或收入。`/about` 履歷不放廣告。
