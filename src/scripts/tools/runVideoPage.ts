@@ -4,6 +4,8 @@ import { readRouteFile, RouteFileError, type RouteProblem } from './routeFile';
 import { toolUsed } from './start';
 
 const LIMIT_MB = 30;
+/** The sample is one hike whose film was published. Never the newest run: strangers come to this page, and runs start near home. */
+export const SAMPLE_ROUTE = 'af93f86d-4204-4785-b994-32bf13bd20fc';
 const TEXT: Record<RouteProblem | 'too-big' | 'reading' | 'ready', { zh: string; en: string }> = {
   unreadable: { zh: '讀不懂這個檔案，請選 GPX 或 TCX。', en: 'This file cannot be read. Please choose a GPX or TCX file.' },
   'no-route': { zh: '檔案裡沒有路線，可能是室內跑步或只有摘要。請換一個檔案。', en: 'No route in this file: an indoor run or a summary. Please choose another one.' },
@@ -23,7 +25,7 @@ export function initRunVideo(root: HTMLElement, start = initRunFlyover): void {
   const [pick, input, note] = [root.querySelector<HTMLButtonElement>('[data-run-pick]')!, root.querySelector<HTMLInputElement>('[data-run-file]')!, root.querySelector<HTMLElement>('[data-run-note]')!];
   const cards = root.querySelector<HTMLElement>('[data-run-flyover]')!;
   const say = (key: keyof typeof TEXT) => { note.textContent = TEXT[key][lang()]; note.setAttribute('aria-busy', String(key === 'reading')); };
-  cards.dataset.rfNewest = '';
+  cards.dataset.rfOnly = SAMPLE_ROUTE;
   let drop = start(root);
   pick.addEventListener('click', () => input.click());
   input.addEventListener('change', async () => {
@@ -36,6 +38,7 @@ export function initRunVideo(root: HTMLElement, start = initRunFlyover): void {
     try {
       const route = readRouteFile(await file.text());
       drop();
+      delete cards.dataset.rfOnly;
       drop = start(root, 'local', undefined, localSource(route));
       say('ready');
       toolUsed('run-video');

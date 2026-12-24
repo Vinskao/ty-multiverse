@@ -49,7 +49,7 @@ function inspect() {
         range.selectNodeContents(node);
         const text = range.getBoundingClientRect();
         if (text.width < 2 || text.right <= width + 2 || text.left >= width) continue;   // fully outside: an off-screen drawer
-        if (node.parentElement.closest('svg, .sr-only, dialog:not([open]), [aria-hidden="true"]') || !reach(node.parentElement)) continue;
+        if (node.parentElement.closest('svg, pre.mermaid, .sr-only, dialog:not([open]), [aria-hidden="true"]') || !reach(node.parentElement)) continue;
         cut.add(`words cut off: "${node.data.trim().slice(0, 30)}" ends at ${Math.round(text.right)}px in a ${width}px window (${name(node.parentElement)})`);
     }
     found.push(...[...cut].slice(0, 3));

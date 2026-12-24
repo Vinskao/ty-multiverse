@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { readRouteFile, RouteFileError } from '../../src/scripts/tools/routeFile';
-import { initRunVideo, localSource } from '../../src/scripts/tools/runVideoPage';
+import { initRunVideo, localSource, SAMPLE_ROUTE } from '../../src/scripts/tools/runVideoPage';
 vi.mock('../../src/scripts/analytics/readerEvents', () => ({ trackReaderEvent: vi.fn() }));
 
 const start = Date.parse('2026-12-20T06:00:00Z');
@@ -49,12 +49,17 @@ it('shows the sample first and then the visitor’s own run, which never leaves 
   const drop = vi.fn(), begin = vi.fn(() => drop), root = form();
   initRunVideo(root, begin as never);
   expect(begin).toHaveBeenCalledTimes(1);
+  const cards = root.querySelector<HTMLElement>('[data-run-flyover]')!;
+  // One chosen hike, not the newest run: that one may start at the founder's door.
+  expect(cards.dataset).toMatchObject({ rfOnly: SAMPLE_ROUTE });
+  expect(cards.dataset.rfNewest).toBeUndefined();
   const input = root.querySelector('input')!;
   Object.defineProperty(input, 'files', { value: [{ size: run.length, text: async () => run }] });
   Object.defineProperty(input, 'value', { value: '', writable: true });
   input.dispatchEvent(new Event('change'));
   await vi.waitFor(() => expect(begin).toHaveBeenCalledTimes(2));
   expect(drop).toHaveBeenCalledTimes(1);
+  expect(cards.dataset.rfOnly).toBeUndefined();
   expect((begin.mock.calls as any)[1][3]).toMatchObject({ local: true, founder: false });
   expect(root.querySelector('p')!.textContent).toContain('路線好了');
   expect(fetched).not.toHaveBeenCalled();
