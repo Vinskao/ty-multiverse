@@ -1,12 +1,12 @@
 # Threads + LinkedIn publishing workflow
 
-Checked: 2026-10-29. This is the implementation and handoff contract for the requested `birch_investments` publishing schedule. The existing ChatGPT task was updated on 2026-10-29 to draft for Threads and LinkedIn (`tianyi-kao`) while preserving its current weekly schedule. The task is shown as active, but its prompt requires valid provider connections, account verification, and per-platform outbox claims; no post or API authorization was performed.
+Checked: 2026-10-29. This is the implementation and handoff contract for the requested `birch_investments` publishing schedule. The existing ChatGPT task was updated on 2026-10-29 to draft for Threads and LinkedIn (the owner's member profile) while preserving its current weekly schedule. The task is shown as active, but its prompt requires valid provider connections, account verification, and per-platform outbox claims; no post or API authorization was performed.
 
 ## Keep three identities separate
 
-1. **Keycloak SSO** authenticates Tianyi to TY Multiverse's own admin/review pages. It does not authenticate to Threads or LinkedIn and cannot grant those services permission to publish.
+1. **Keycloak SSO** authenticates the owner to TY Multiverse's own admin/review pages. It does not authenticate to Threads or LinkedIn and cannot grant those services permission to publish.
 2. **Threads OAuth** is granted by the owner of the Threads profile through a Meta Developer app configured for the Threads API. Meta's maintained collection documents OAuth code exchange, long-lived token exchange, creating a post container, and publishing it. The live developer docs should be checked again when implementing because Meta changes API versions and permissions.
-3. **LinkedIn member OAuth** must be granted by the owner of `https://www.linkedin.com/in/tianyi-kao/`. LinkedIn documents `w_member_social` for publishing as the authorized member. Keep this separate from Keycloak and from Threads OAuth.
+3. **LinkedIn member OAuth** must be granted by the owner of the LinkedIn member profile. LinkedIn documents `w_member_social` for publishing as the authorized member. Keep this separate from Keycloak and from Threads OAuth.
 
 ## Scheduled task capability boundary
 
@@ -67,14 +67,14 @@ provider post IDs, URLs, timestamps, and errors saved per channel
 ## Owner's known channel and intent
 
 - Threads/Instagram handle: `birch_investments`.
-- LinkedIn member page: `https://www.linkedin.com/in/tianyi-kao/`.
+- LinkedIn: the owner's member profile. Its address carries their real name, so it is not written here or linked from the site.
 - Topics: current macro/AI research and event-linked individual-stock analysis. Post when a related report, filing, earnings release, or investor meeting adds material information; also prepare a weekly or biweekly Taiwan-only portfolio review. Keep human approval pending until the owner authorizes a post.
 
 ## Draft task instructions
 
 Use this as the research/drafting portion of a scheduled task or backend consumer prompt. It does not authorize publication by itself:
 
-> Review newly available, source-linked macro/AI research and material filings or earnings/investor-meeting releases related to the owner's Taiwan holdings. If nothing material changed, say so and do not create filler. Otherwise prepare a concise Traditional Chinese research note with the source, publication date, key evidence, what changed, portfolio relevance, and what evidence would invalidate the view. Produce two distinct draft posts from the verified facts: (1) a concise Threads post for `birch_investments`; (2) a fuller professional LinkedIn post for Tianyi Kao's member profile, with a clear source link and no unsupported performance claims. Return both as `pending` for owner review through Maya Sawa Telegram / the Keycloak-protected website. Never publish or imply approval. For weekly/biweekly portfolio reviews, cover Taiwan-listed holdings only.
+> Review newly available, source-linked macro/AI research and material filings or earnings/investor-meeting releases related to the owner's Taiwan holdings. If nothing material changed, say so and do not create filler. Otherwise prepare a concise Traditional Chinese research note with the source, publication date, key evidence, what changed, portfolio relevance, and what evidence would invalidate the view. Produce two distinct draft posts from the verified facts: (1) a concise Threads post for `birch_investments`; (2) a fuller professional LinkedIn post for the owner's member profile, with a clear source link and no unsupported performance claims. Return both as `pending` for owner review through Maya Sawa Telegram / the Keycloak-protected website. Never publish or imply approval. For weekly/biweekly portfolio reviews, cover Taiwan-listed holdings only.
 
 For an actual recurring publisher, let the application scheduler invoke this prompt for each material report/event and the weekly/biweekly Taiwan refresh. The ChatGPT Scheduled Tasks feature may be used for research reminders/drafts, but it cannot replace the two provider OAuth integrations and reviewed publisher described above.
 

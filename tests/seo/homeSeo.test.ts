@@ -27,7 +27,7 @@ describe('homepage search and contact contract', () => {
         expect(home).toContain('<form id="home-hero-search"');
         expect(home).not.toContain('class="home-product-contact" href="#market-reports"');
         expect(source('src/components/HomeContact.astro')).toContain('id="contact"');
-        expect(source('src/scripts/contact.ts')).toContain("CONTACT_EMAIL = 'tianyikao@tymultiverse.cc'");
+        expect(source('src/scripts/contact.ts')).toContain("CONTACT_EMAIL = 'postmaster@tymultiverse.cc'");
         expect(home).toContain('Miner · 選用的市場資料 API');
         expect(home).toContain('研究員每日精讀'); // the presenter name is filled in by weekday (dailyPresenterName)
         expect(home).toContain('api/market/daily-maya');

@@ -19,7 +19,7 @@ describe('homepage responsive presentation', () => {
         expect(home).not.toContain('class="hero-side"');
         const team = read('src/components/MaintainerExperience.astro');
         expect(team).toContain('產品背後的維護經驗');
-        expect(team).toContain('Tianyi Kao');
+        expect(team).toContain('Wavo');
         expect(team).toContain('<details');
     });
     it('keeps range controls compact on mobile', () => {

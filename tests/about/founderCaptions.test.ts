@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { captionLanguage, showCaptions } from '../../src/scripts/about/founderCaptions';
 
-const VIDEO_SECONDS = 163.2;
+const VIDEO_SECONDS = 159.2; // the opening that said the owner's real name was cut on 2026-12-24
 
 function cues(file: string) {
   const text = readFileSync(`public/assets/media/${file}`, 'utf8');
@@ -26,8 +26,9 @@ describe('founder video captions', () => {
       expect(c.end).toBeLessThanOrEqual(VIDEO_SECONDS);
       expect(c.line.length).toBeLessThanOrEqual(110);
     });
-    expect(en[0].line).toContain('Tianyi Kao');
-    expect(zh[0].line).toContain('高天逸');
+    expect(en[0].start).toBe(0);
+    expect(en[0].line).toContain('November 2nd');
+    expect(zh[0].line).toContain('11 月 2 日');
   });
 
   it('picks the caption language from the page language', () => {
@@ -48,8 +49,8 @@ describe('founder video captions', () => {
 
   it('wires both tracks into the video on the about page', () => {
     const page = readFileSync('src/pages/about.astro', 'utf8');
-    expect(page).toMatch(/<track kind="subtitles" src="\/assets\/media\/founder-message\.en\.vtt" srclang="en"/);
-    expect(page).toMatch(/<track kind="subtitles" src="\/assets\/media\/founder-message\.zh-Hant\.vtt" srclang="zh-Hant"/);
+    expect(page).toMatch(/<track kind="subtitles" src="\/assets\/media\/founder-message\.en\.vtt\?v=2" srclang="en"/);
+    expect(page).toMatch(/<track kind="subtitles" src="\/assets\/media\/founder-message\.zh-Hant\.vtt\?v=2" srclang="zh-Hant"/);
     expect(page).toContain('showCaptions(video');
   });
 });

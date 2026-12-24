@@ -30,7 +30,7 @@ describe('About founder, story and future team', () => {
     expect(page).not.toContain('Built and run by one person.');
     expect(page).toContain('CEO');
     expect(page).toContain('行銷');
-    expect(page).toContain('mailto:tianyikao@tymultiverse.cc');
+    expect(page).toContain('mailto:${CONTACT_EMAIL}?subject=');
     expect(page.indexOf('class="team-recruitment"')).toBeGreaterThan(page.indexOf('class="team-section"'));
   });
 });

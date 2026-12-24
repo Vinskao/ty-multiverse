@@ -1,5 +1,6 @@
 // One source for every homepage email link: the address, the enquiry topics and their prefilled mail.
-export const CONTACT_EMAIL = 'tianyikao@tymultiverse.cc';
+// It must not carry the owner's name (tests/privacy/ownerName.test.ts), and the mail gateway must already accept it.
+export const CONTACT_EMAIL = 'postmaster@tymultiverse.cc';
 
 type Lang = 'zh' | 'en';
 type Text = Record<Lang, string>;

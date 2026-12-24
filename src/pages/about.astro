@@ -15,6 +15,7 @@ import aboutData from "../storages/about.json";
 import i18n from "../storages/i18n.json";
 import { experienceMonths } from "../scripts/portfolio/experience";
 import { formatNumber } from "../scripts/format/numbers";
+import { CONTACT_EMAIL } from "../scripts/contact";
 import skillsData from "../storages/skills.json";
 
 type LangKey = "en" | "zh";
@@ -212,10 +213,10 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
           </div>
           <div class="founder-message">
             <h2>{lang === "zh" ? "創辦人的話" : "A message from the founder"}</h2>
-            <div class="founder-video"><video autoplay preload="auto" playsinline aria-label={lang === "zh" ? "創辦人高天逸的話" : "A message from founder Tianyi Kao"}>
-              <source src="/assets/media/founder-message.mp4" type="video/mp4" />
-              <track kind="subtitles" src="/assets/media/founder-message.en.vtt" srclang="en" label="English" default={lang !== "zh"} />
-              <track kind="subtitles" src="/assets/media/founder-message.zh-Hant.vtt" srclang="zh-Hant" label="中文" default={lang === "zh"} />
+            <div class="founder-video"><video autoplay preload="auto" playsinline aria-label={lang === "zh" ? "創辦人 Wavo 的話" : "A message from founder Wavo"}>
+              <source src="/assets/media/founder-message.mp4?v=2" type="video/mp4" />
+              <track kind="subtitles" src="/assets/media/founder-message.en.vtt?v=2" srclang="en" label="English" default={lang !== "zh"} />
+              <track kind="subtitles" src="/assets/media/founder-message.zh-Hant.vtt?v=2" srclang="zh-Hant" label="中文" default={lang === "zh"} />
               {lang === "zh" ? "您的瀏覽器不支援影片播放。" : "Your browser does not support video playback."}
             </video>
             </div>
@@ -258,12 +259,12 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
         <p class="about-eyebrow">JOIN THE JOURNEY</p>
         <h2 id="team-recruitment-title">{lang === "zh" ? "尋找 CEO 與行銷夥伴" : "Seeking CEO and marketing partners"}</h2>
         <p>{lang === "zh" ? "我們正在尋找認同共同研究理念的領導與行銷人才，一起探索產品方向、建立團隊，讓更多人認識並使用 TY Multiverse。" : "We are looking for leadership and marketing talent who believe in shared research to help shape the product, build a team and introduce TY Multiverse to more people."}</p>
-        <a href="mailto:tianyikao@tymultiverse.cc?subject=TY%20Multiverse%20%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2">{lang === "zh" ? "聯絡我們，一起聊聊 ↗" : "Get in touch ↗"}</a>
+        <a href={`mailto:${CONTACT_EMAIL}?subject=TY%20Multiverse%20%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2`}>{lang === "zh" ? "聯絡我們，一起聊聊 ↗" : "Get in touch ↗"}</a>
       </aside>
         <article class="team-member" aria-labelledby="team-founder-title">
           <header class="team-member-heading">
             <span>{lang === "zh" ? "創辦人" : "FOUNDER"}</span>
-            <h3 id="team-founder-title">{lang === "zh" ? "高天逸" : "Tianyi Kao"}</h3>
+            <h3 id="team-founder-title">Wavo</h3>
             <p data-i18n="home.productName">{i18n.home.productName[lang]}</p>
           </header>
           <div class="founder-overview">
@@ -298,9 +299,9 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
         <div class="content background-content">
           <div class="name-section">
             <h1 class="majestic-name">
-              {lang === "zh" ? "高天逸" : "KAO TIAN YI"}
+              Wavo
             </h1>
-            <p class="email">tianyikao@tymultiverse.cc</p>
+            <p class="email">{CONTACT_EMAIL}</p>
           </div>
           <p set:html={aboutData.background[lang].replace(/\n/g, "<br>")} />
         </div>

@@ -12,7 +12,7 @@ const page = () => {
     root.innerHTML = `
         <section><h2>創辦人的話</h2></section>
         <section class="team-section"><h2>一起打造未來</h2><article>
-            <section><h2>背景</h2><div class="name-section"><h1>高天逸</h1></div></section>
+            <section><h2>背景</h2><div class="name-section"><h1>Wavo</h1></div></section>
             <section><h2>工作經歷</h2>
                 <details class="experience-item"><summary class="job-header"><h3>Software Engineer</h3>
                     <span class="company">銀行</span><span class="period">2025/12~Present</span></summary>

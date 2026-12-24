@@ -141,7 +141,7 @@
     "macroViewGrid": { "en": "All indicators", "zh": "指標總表" },
     "teamEyebrow": { "en": "Product development & maintenance", "zh": "產品開發與維護" },
     "teamTitle": { "en": "The experience behind the product", "zh": "產品背後的維護經驗" },
-    "teamIntro": { "en": "Built and maintained by Tianyi Kao, bringing experience in financial research, enterprise software and cloud deployment to data organization and decision tools.", "zh": "由 Tianyi Kao 開發與維護，結合金融資料研究、企業系統開發與雲端部署經驗，持續改善資料整理與決策工具。" },
+    "teamIntro": { "en": "Built and maintained by Wavo, bringing experience in financial research, enterprise software and cloud deployment to data organization and decision tools.", "zh": "由 Wavo 開發與維護，結合金融資料研究、企業系統開發與雲端部署經驗，持續改善資料整理與決策工具。" },
     "teamProfile": { "en": "Meet the maintainer and explore the full background ↗", "zh": "認識維護者與完整經歷 ↗" },
     "teamMarketTitle": { "en": "Financial data & visual decisions", "zh": "金融資料與視覺決策" },
     "teamMarketBody": { "en": "Experience in banking fintech products and macro research at an investment advisory firm, working with market data, automated reports and Power BI dashboards to support decisions.", "zh": "曾參與銀行金融科技產品與投顧總經研究，處理市場資料、自動化報表及 Power BI 儀表板，理解資料如何成為判斷依據。" },

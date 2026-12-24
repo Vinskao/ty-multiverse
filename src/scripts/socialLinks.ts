@@ -1,3 +1,4 @@
+// No LinkedIn: its address and page show the owner's real name (tests/privacy/ownerName.test.ts).
 export const socialLinks = [
 	{
 		label: 'Instagram',
@@ -18,11 +19,6 @@ export const socialLinks = [
 		label: 'LINE',
 		href: 'https://line.me/R/ti/p/@432zqufw',
 		icon: 'line-logo',
-	},
-	{
-		label: 'LinkedIn',
-		href: 'https://www.linkedin.com/in/tianyi-kao/',
-		icon: 'linkedin-logo',
 	},
 	{
 		label: 'Spotify',

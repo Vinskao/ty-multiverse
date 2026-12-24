@@ -8,7 +8,7 @@ describe('resume print content', () => {
     source.className = 'about';
     source.innerHTML = `<div class="hero-section"><h1 class="title">About</h1>
       <div class="exp-badges"><span class="exp-badge"><span class="exp-badge-label">Finance Experience</span><strong>0.9 yrs (11 months)</strong></span></div></div>
-      <section><h2>Background</h2><div class="name-section"><h1>KAO TIAN YI</h1><p>tianyikao@gmail.com</p></div><p>Enterprise backend engineer.</p></section>
+      <section><h2>Background</h2><div class="name-section"><h1>WAVO</h1><p>owner@example.com</p></div><p>Enterprise backend engineer.</p></section>
       <section><h2>Expertise</h2><p>Python, Spring Boot, PostgreSQL</p></section>
       <section><h2>Work Experience</h2><details class="experience-item" data-copy="private clipboard text"><summary class="job-header"><div><h3>Software Engineer</h3><span>Tata Consultancy Services</span></div><button class="copy-resume-btn">Copy</button></summary><ul><li>2026/08 ~ 2026/10 - Payment Review &amp; Confirmation Reprinting</li></ul><div class="job-tech"><p>Duplicate skill diagrams</p></div></details></section>
       <section><h2>Education</h2><h3>Hong Kong Polytechnic University</h3></section>
@@ -54,7 +54,7 @@ describe('resume print content', () => {
     window.dispatchEvent(new Event('beforeprint'));
     expect(document.querySelectorAll('.resume-print-host')).toHaveLength(1);
     const host = document.querySelector('.resume-print-host');
-    expect(host?.shadowRoot?.querySelector('.resume-document h1')?.textContent).toBe('KAO TIAN YI');
+    expect(host?.shadowRoot?.querySelector('.resume-document h1')?.textContent).toBe('WAVO');
     expect(host?.shadowRoot?.querySelector('button')).toBeNull();
     window.dispatchEvent(new Event('afterprint'));
     expect(document.querySelector('.resume-print-host')).toBeNull();
@@ -75,7 +75,7 @@ describe('resume print content when the resume sections are wrapped in another s
     source.className = 'about';
     source.innerHTML = `<section class="product-story"><h2>From idea to shared research</h2><p>Story</p></section>
       <section class="team-section"><h2>Build the future together</h2>
-        <section><h2>Background</h2><div class="name-section"><h1>KAO TIAN YI</h1></div><p>Enterprise backend engineer.</p></section>
+        <section><h2>Background</h2><div class="name-section"><h1>WAVO</h1></div><p>Enterprise backend engineer.</p></section>
         <section><h2>Expertise</h2><p>Python, Spring Boot</p></section>
         <section><h2>Work Experience</h2><details class="experience-item"><summary class="job-header"><h3>Software Engineer</h3></summary><ul><li>2026/10 - Accounting reference data</li></ul><div class="job-tech"><p>Duplicate skill diagrams</p></div></details></section>
         <section><h2>Education</h2><h3>Hong Kong Polytechnic University</h3></section>
@@ -86,7 +86,7 @@ describe('resume print content when the resume sections are wrapped in another s
 
   it('keeps the resume sections that live inside a non-resume wrapper section', () => {
     const result = prepareResumeContent(source);
-    expect(result.textContent).toContain('KAO TIAN YI');
+    expect(result.textContent).toContain('WAVO');
     expect(result.textContent).toContain('Enterprise backend engineer.');
     expect(result.textContent).toContain('Python, Spring Boot');
     expect(result.textContent).toContain('2026/10 - Accounting reference data');
