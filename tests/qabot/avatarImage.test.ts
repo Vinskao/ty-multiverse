@@ -24,7 +24,7 @@ describe('QABot avatar image access', () => {
     const fetcher = vi.fn(async () => new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/png' } }));
     const blur = vi.fn(async () => new Uint8Array([9, 8, 7]));
     const response = await createAvatarImageResponse('Maya', null, {
-      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/user', fetcher, blur,
+      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/admin', fetcher, blur,
     });
 
     expect(response.status).toBe(200);
@@ -40,7 +40,7 @@ describe('QABot avatar image access', () => {
     const fetcher = vi.fn(async () => new Response(pngSignature, { headers: { 'Content-Type': 'text/plain' } }));
     const blur = vi.fn(async () => new Uint8Array([9, 8, 7]));
     const response = await createAvatarImageResponse('Maya', null, {
-      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/user', fetcher, blur,
+      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/admin', fetcher, blur,
     });
 
     expect(response.status).toBe(200);
@@ -48,13 +48,13 @@ describe('QABot avatar image access', () => {
     expect(blur).toHaveBeenCalledOnce();
   });
 
-  it('returns the original bytes only after the backend validates the bearer token', async () => {
+  it('returns the original bytes only to an administrator', async () => {
     const fetcher = vi.fn()
       .mockResolvedValueOnce(new Response('', { status: 200 }))
       .mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/png' } }));
     const blur = vi.fn(async () => new Uint8Array([9, 8, 7]));
     const response = await createAvatarImageResponse('Maya', 'Bearer valid-token', {
-      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/user', fetcher, blur,
+      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/admin', fetcher, blur,
     });
 
     expect(response.status).toBe(200);
@@ -64,23 +64,35 @@ describe('QABot avatar image access', () => {
     expect(blur).not.toHaveBeenCalled();
   });
 
-  it('fails closed to a blurred image when token validation is rejected', async () => {
+  it('fails closed to a blurred image for a member who is no administrator', async () => {
     const fetcher = vi.fn()
-      .mockResolvedValueOnce(new Response('', { status: 401 }))
+      .mockResolvedValueOnce(new Response('', { status: 403 }))
       .mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/png' } }));
     const blur = vi.fn(async () => new Uint8Array([9, 8, 7]));
-    const response = await createAvatarImageResponse('Maya', 'Bearer expired-token', {
-      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/user', fetcher, blur,
+    const response = await createAvatarImageResponse('Maya', 'Bearer member-token', {
+      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/admin', fetcher, blur,
     });
 
     expect(response.headers.get('content-type')).toBe('image/webp');
     expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([9, 8, 7]);
   });
 
+  it('gives nobody but an administrator the picture of another character', async () => {
+    const png = () => new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'image/png' } });
+    const deps = { imageBaseUrl: 'http://images', authUrl: 'http://backend/auth/admin', blur: async () => new Uint8Array([2]) };
+    const visitor = vi.fn();
+    expect((await createAvatarImageResponse('Somebody', null, { ...deps, fetcher: visitor })).status).toBe(404);
+    expect(visitor).not.toHaveBeenCalled();
+    const member = vi.fn().mockResolvedValueOnce(new Response('', { status: 403 }));
+    expect((await createAvatarImageResponse('Somebody', 'Bearer member-token', { ...deps, fetcher: member })).status).toBe(404);
+    const admin = vi.fn().mockResolvedValueOnce(new Response('', { status: 200 })).mockResolvedValueOnce(png());
+    expect((await createAvatarImageResponse('Somebody', 'Bearer admin-token', { ...deps, fetcher: admin })).status).toBe(200);
+  });
+
   it('rejects unsafe names without requesting the image server', async () => {
     const fetcher = vi.fn();
     const response = await createAvatarImageResponse('../secrets', null, {
-      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/user', fetcher, blur: vi.fn(),
+      imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/admin', fetcher, blur: vi.fn(),
     });
 
     expect(response.status).toBe(400);
@@ -98,7 +110,7 @@ it('lets only the signed-in browser reuse the original avatar for an hour, and n
   const fetcher = vi.fn()
     .mockResolvedValueOnce(new Response('', { status: 200 }))
     .mockResolvedValueOnce(new Response(new Uint8Array([1]), { headers: { 'Content-Type': 'image/png' } }));
-  const deps = { imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/user', blur: async () => new Uint8Array([2]) };
+  const deps = { imageBaseUrl: 'http://image-server-service/images/people', authUrl: 'http://backend/auth/admin', blur: async () => new Uint8Array([2]) };
   const signedIn = await createAvatarImageResponse('Maya', 'Bearer valid-token', { ...deps, fetcher });
   expect(signedIn.headers.get('cache-control')).toBe('private, max-age=3600');
   expect(signedIn.headers.get('vary')).toBe('Authorization');

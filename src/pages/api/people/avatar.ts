@@ -9,7 +9,7 @@ const IMAGE_BASE_URL = resolveAvatarImageBaseUrl({
 });
 const AUTH_URL_BASE = process.env.TYMG_INTERNAL_URL || process.env.PUBLIC_TYMG_URL ||
   import.meta.env.PUBLIC_TYMG_URL || process.env.PUBLIC_API_BASE_URL || import.meta.env.PUBLIC_API_BASE_URL || '';
-const AUTH_URL = AUTH_URL_BASE ? `${AUTH_URL_BASE.replace(/\/+$/, '')}/auth/user` : undefined;
+const AUTH_URL = AUTH_URL_BASE ? `${AUTH_URL_BASE.replace(/\/+$/, '')}/auth/admin` : undefined;
 
 const blurCache: BlurCache = new Map();
 

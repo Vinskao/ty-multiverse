@@ -1,3 +1,5 @@
+import { RESEARCHERS } from '../../scripts/qabot/specialists';
+
 // Blurred renditions by source URL, checked against the source ETag so a replaced picture is picked up at once.
 export type BlurCache = Map<string, { etag: string; bytes: Uint8Array }>;
 const BLUR_CACHE_LIMIT = 200; // about 10 KB each
@@ -40,7 +42,7 @@ const imageResponse = (bytes: Uint8Array, contentType: string, cacheControl = 'p
   },
 );
 
-/** Returns original avatar bytes only for a token accepted by the backend; all other requests get a raster blur. */
+/** An administrator gets the original of any character; everybody else a blurred picture, and only of the three researchers. */
 export async function createAvatarImageResponse(
   name: string,
   authorization: string | null,
@@ -50,7 +52,7 @@ export async function createAvatarImageResponse(
   if (!dependencies.imageBaseUrl) return Response.json({ error: 'Avatar source unavailable' }, { status: 503 });
 
   const fetcher = dependencies.fetcher ?? fetch;
-  let authenticated = false;
+  let admin = false;
   if (authorization?.toLowerCase().startsWith('bearer ') && dependencies.authUrl) {
     try {
       const authResponse = await fetcher(dependencies.authUrl, {
@@ -58,15 +60,18 @@ export async function createAvatarImageResponse(
         redirect: 'manual',
         signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(10_000) : undefined,
       });
-      authenticated = authResponse.ok;
+      admin = authResponse.ok;
     } catch {
       // Fail closed: backend verification trouble must never disclose the original.
     }
   }
 
+  // The same answer as for a name that does not exist: it does not tell who else there is.
+  if (!admin && !RESEARCHERS.includes(name)) return Response.json({ error: 'Avatar not found' }, { status: 404 });
+
   try {
     const sourceUrl = `${dependencies.imageBaseUrl.replace(/\/+$/, '')}/${encodeURIComponent(name)}.png`;
-    const cached = authenticated ? undefined : dependencies.blurCache?.get(sourceUrl);
+    const cached = admin ? undefined : dependencies.blurCache?.get(sourceUrl);
     const upstream = await fetcher(sourceUrl, {
       headers: { Accept: 'image/png,image/*;q=0.8', ...(cached && { 'If-None-Match': cached.etag }) },
       redirect: 'error',
@@ -77,7 +82,7 @@ export async function createAvatarImageResponse(
     const source = new Uint8Array(await upstream.arrayBuffer());
     const contentType = normalizedImageContentType(upstream.headers.get('content-type')?.split(';')[0] ?? '', source);
     if (!contentType) return Response.json({ error: 'Invalid avatar response' }, { status: 502 });
-    if (authenticated) return imageResponseFromSource(source, contentType);
+    if (admin) return imageResponseFromSource(source, contentType);
     const blurred = await dependencies.blur(source);
     const etag = upstream.headers.get('etag');
     const cache = dependencies.blurCache;
