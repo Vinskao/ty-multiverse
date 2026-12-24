@@ -5,7 +5,7 @@
  */
 import type { Person } from '../../services/api/peopleService';
 import { peopleImageUrl } from './businessImage';
-import { setPersonName } from './personName';
+import { nameLang, setPersonName } from './personName';
 import {
   barsOf, fetchRelationships, labelFor, toneOf, strongestRelationships, type Lang, type Relationship, type StatKey,
 } from './relationships';
@@ -57,10 +57,7 @@ export type ProfileOptions = {
 
 const ID = 'profile-panel';
 
-function lang(): Lang {
-  const l = document.documentElement.lang || localStorage.getItem('site_language') || 'en';
-  return l.startsWith('zh') ? 'zh' : 'en';
-}
+const lang: () => Lang = nameLang;
 const t = (k: Key) => copy[k][lang() === 'zh' ? 1 : 0];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {

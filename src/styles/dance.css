@@ -10,6 +10,7 @@
 }
 
 .video-item {
+  min-width: calc(var(--dance-media-height) * 0.4); /* before the first picture is known */
   position: relative;
   background: transparent;
   border-radius: 0px;
@@ -56,27 +57,6 @@
   position: relative;
 }
 
-.dance-video.loading {
-  background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(20,20,20,0.9) 50%, rgba(0,0,0,0.9) 100%);
-  animation: smooth-loading 2s ease-in-out infinite;
-  position: relative;
-}
-
-
-
-@keyframes smooth-loading {
-  0%, 100% {
-    background: linear-gradient(135deg, rgba(0,0,0,0.9) 0%, rgba(20,20,20,0.9) 50%, rgba(0,0,0,0.9) 100%);
-  }
-  50% {
-    background: linear-gradient(135deg, rgba(10,10,10,0.9) 0%, rgba(30,30,30,0.9) 50%, rgba(10,10,10,0.9) 100%);
-  }
-}
-
-@keyframes spin {
-  0% { transform: translate(-50%, -50%) rotate(0deg); }
-  100% { transform: translate(-50%, -50%) rotate(360deg); }
-}
 
 .dance-video.active {
   opacity: 1 !important;
@@ -188,7 +168,7 @@
   background: var(--gradient-subtle);
   border-radius: 1rem;
   border: 1px solid var(--gray-800);
-  margin: 2rem 0;
+  margin: 0 0 1rem;
 }
 
 .loading-status.hidden {
@@ -247,21 +227,6 @@
   flex-wrap: wrap;
 }
 
-/* 處理中狀態：套在統一 .btn 上 */
-#cache-clear-btn.processing,
-#download-all-btn.processing {
-  animation: pulse 1s infinite;
-  pointer-events: none;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
 
 @keyframes spin {
   0% { transform: rotate(0deg); }
@@ -273,22 +238,10 @@
   .cache-control-container {
     margin: 0.75rem 0 1.5rem 0;
   }
-  
-  #cache-clear-btn,
-  #download-all-btn {
-    padding: 8px 16px;
-    font-size: 0.85rem;
-  }
 }
 
 @media (max-width: 480px) {
   .cache-control-container {
     margin: 0.5rem 0 1rem 0;
-  }
-  
-  #cache-clear-btn,
-  #download-all-btn {
-    padding: 8px 12px;
-    font-size: 0.8rem;
   }
 }

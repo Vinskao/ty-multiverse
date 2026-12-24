@@ -1,6 +1,6 @@
 <section class="linkedin-jobs" aria-labelledby="linkedin-jobs-heading" hidden>
   <h3 id="linkedin-jobs-heading">LinkedIn 職缺</h3>
-  <p>勾選職缺後按「同意投遞」。AI 排程會處理已同意的職缺。</p>
+  <p>勾選職缺後按「同意投遞」。</p>
   <p data-jobs-message role="status"></p>
   <form>
     <div data-jobs-list></div>
@@ -10,6 +10,9 @@
       <button type="button" data-jobs-refresh>重新整理職缺</button>
     </div>
   </form>
+  <h3 class="aiv-sub">投遞紀錄</h3>
+  <p>Muse 送出後會記在投遞總帳，總帳更新時同步到這裡。</p>
+  <div data-applications></div>
 </section>
 
 <style is:global>
@@ -22,6 +25,12 @@
     display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem; overflow-wrap: anywhere;
   }
   .linkedin-jobs .job-row label { display: flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; }
+  .linkedin-jobs table { border-collapse: collapse; width: 100%; max-width: 30rem; background: transparent; }
+  .linkedin-jobs th, .linkedin-jobs td { padding: .4rem .6rem; text-align: right; border-bottom: 1px solid var(--aiv-line); background: transparent; font-variant-numeric: tabular-nums; }
+  .linkedin-jobs :is(th, td):first-child { text-align: left; }
+  .linkedin-jobs summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; }
+  .linkedin-jobs [data-app-list] { list-style: none; margin: 0; padding: 0; }
+  .linkedin-jobs [data-app-list] li { padding-block: .5rem; border-bottom: 1px solid var(--aiv-line); overflow-wrap: anywhere; }
   .linkedin-jobs .job-meta { display: block; }
   .linkedin-jobs .jobs-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
   .linkedin-jobs button { min-height: 40px; color: inherit; background: transparent; border: 1px solid var(--aiv-line); border-radius: .45rem; padding: .4rem .75rem; }
@@ -35,6 +44,8 @@
 </style>
 
 <script>
+  import { renderApplications } from '../scripts/palais/applications';
+
   const states: Record<string, string> = {
     pending: '待審核', approved: '已同意', claimed: '準備投遞', submitting: '投遞中',
     submitted: '已投遞', needs_review: '需要人工確認', uncertain: '投遞結果待確認',
@@ -153,8 +164,22 @@
       const ids = selected(approving ? 'pending' : 'approved').slice(0, 100);
       if (ids.length) void load({ ids, approve: approving });
     });
-    refresh.addEventListener('click', () => void load());
-    void load();
+    const applications = panel.querySelector<HTMLElement>('[data-applications]')!;
+    async function loadApplications() {
+      applications.textContent = '正在載入投遞紀錄…';
+      try {
+        const result = await fetch('/api/market/linkedin-jobs?view=applications', {
+          headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(18000),
+        });
+        if (!result.ok) throw new Error();
+        renderApplications(applications, await result.json());
+      } catch {
+        applications.textContent = '無法載入投遞紀錄，請重新整理職缺再試一次。';
+      }
+    }
+    const loadAll = () => { void load(); void loadApplications(); };
+    refresh.addEventListener('click', loadAll);
+    loadAll();
   }
   document.addEventListener('astro:page-load', initJobs);
   initJobs();

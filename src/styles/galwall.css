@@ -1,5 +1,6 @@
 .galwall-action-bar {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   padding: 10px 20px;
   margin-bottom: 10px;
@@ -55,6 +56,7 @@ z-index: 1;
 
 .ad-front,
 .ad-back {
+flex: 0 0 300px;
 width: 300px;
 height: 550px;
 display: flex;
@@ -71,33 +73,18 @@ margin-right: -50px;
 margin-right: -150px;
 }
 
+.galwall-action-bar [data-status] { margin: 0; }
+
 .ad-image {
-width: 300px;
-height: 550px;
+width: auto;
+max-width: 300px;
+height: 300px;
 object-fit: contain;
 display: block;
 /* 保持預設渲染品質以維持透明度 */
 image-rendering: auto;
 /* 確保透明背景 */
 background: transparent;
-}
-
-@keyframes slideLeft {
-0% {
-    transform: translateX(0%);
-}
-100% {
-    transform: translateX(-100%);
-}
-}
-
-@keyframes slideLeftSlow {
-0% {
-    transform: translateX(0%);
-}
-100% {
-    transform: translateX(-100%);
-}
 }
 
 /* --------------  動態漂移效果 -------------- */
@@ -121,4 +108,8 @@ background: transparent;
 /* 後排圖片漂移較慢 */
 .ad-back .ad-image {
   animation: driftBack 20s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-front .ad-image, .ad-back .ad-image { animation: none; }
 }

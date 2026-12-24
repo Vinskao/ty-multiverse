@@ -36,7 +36,7 @@ const s = CHARACTER_SPEC;
 </BaseLayout>
 
 <style>
-  .cfit { max-width: 900px; padding-block: 2rem; }
+  .cfit { padding-block: 2rem; }
   .cfit-spec { border-collapse: collapse; width: 100%; }
   .cfit-spec th, .cfit-spec td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(--gray-800, #8884); }
   .cfit-spec th { white-space: nowrap; width: 7rem; }
@@ -46,7 +46,9 @@ const s = CHARACTER_SPEC;
 </style>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>("[data-copy-target]").forEach((btn) => {
+  import { mountOnPage } from "../../scripts/palais/mount";
+  mountOnPage("[data-copy-target]", (root, signal) => {
+    const btn = root as HTMLButtonElement;
     btn.addEventListener("click", async () => {
       const el = document.getElementById(btn.dataset.copyTarget || "");
       if (!el) return;
@@ -58,6 +60,6 @@ const s = CHARACTER_SPEC;
         btn.textContent = (window as any).AppLang?.get?.() === "en" ? "Copy failed" : "複製失敗";
       }
       setTimeout(() => { btn.textContent = label; }, 1500);
-    });
+    }, { signal });
   });
 </script>

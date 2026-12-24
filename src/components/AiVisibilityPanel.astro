@@ -23,7 +23,7 @@ import LinkedInJobsPanel from "./LinkedInJobsPanel.astro";
   <LinkedInJobsPanel />
   <details class="aiv-about">
     <summary>檢視方式</summary>
-    <p>試跑 4 週（至 2026-12-15），完全由 AI 檢視：每週一 04:30 Claude 排程用 Gemini API（Google 搜尋）與自己的網頁搜尋，查本週 3 個關鍵字（1 固定＋2 輪替），再依結果修繕網站。</p><p>Grok 已棄用。</p><p>ChatGPT 需付費 API，暫停。</p>
+    <p>關鍵字檢查已改由 Muse 處理，網站不再排每週檢查。</p><p>上面的表格停在最後一次的結果。</p>
   </details>
 </section>
 <style is:global>
@@ -95,40 +95,47 @@ import LinkedInJobsPanel from "./LinkedInJobsPanel.astro";
     });
   }
 
+  async function loadNorthStar(bearer: string) {
+    const northStar = document.getElementById('palais-north-star');
+    const response = await fetch('/api/market/north-star?weeks=2', {
+      headers: { Authorization: `Bearer ${bearer}` }, cache: 'no-store', signal: AbortSignal.timeout(15000),
+    }).catch(() => null);
+    if (!northStar || !response?.ok || token() !== bearer) return;
+    const result = await response.json() as { weeks?: NorthStarWeek[]; tools?: ToolVisits[]; promotion?: Promotion | null };
+    const lang = window.AppLang?.get?.() === 'en' ? 'en' : 'zh';
+    northStar.textContent = northStarLine(result.weeks ?? [], lang);
+    northStar.hidden = false;
+    const tools = document.getElementById('palais-tools');
+    if (tools && result.tools) {
+      tools.replaceChildren(...toolVisitLines(result.tools, lang).map(line => el('p', 'ai-visibility-note', line)));
+      tools.hidden = false;
+    }
+    const board = document.getElementById('palais-promotion');
+    if (board) renderPromotion(board, result.promotion, lang);
+  }
+
   async function loadAiVisibility() {
     const root = document.getElementById('ai-visibility');
     if (!root) return;
+    const bearer = token();
+    // Page load, sign-in and the first run of this script can all ask within a second; one answer is enough.
+    if (bearer && root.dataset.loadedFor === bearer) return;
+    root.dataset.loadedFor = bearer ?? '';
     root.hidden = true;
-    const northStar = document.getElementById('palais-north-star');
     for (const id of ['palais-north-star', 'palais-tools', 'palais-promotion']) {
       const part = document.getElementById(id);
       if (part) { part.hidden = true; part.replaceChildren(); }
     }
-    const bearer = token();
     if (!bearer) return;
+    await Promise.all([loadNorthStar(bearer), loadVisibility(root, bearer)]);
+  }
+
+  async function loadVisibility(root: HTMLElement, bearer: string) {
     const response = await fetch('/api/market/ai-visibility', { headers: { Authorization: `Bearer ${bearer}` }, cache: 'no-store' }).catch(() => null);
-    if (!response?.ok || token() !== bearer) return;
+    if (token() !== bearer) return;
+    if (!response?.ok) { delete root.dataset.loadedFor; return; }
     const view = await response.json() as VisibilityView;
     root.hidden = false;
-    const northResponse = await fetch('/api/market/north-star?weeks=2', {
-      headers: { Authorization: `Bearer ${bearer}` }, cache: 'no-store',
-      signal: AbortSignal.timeout(15000),
-    }).catch(() => null);
-    if (northStar && northResponse?.ok && token() === bearer) {
-      const result = await northResponse.json() as { weeks?: NorthStarWeek[]; tools?: ToolVisits[]; promotion?: Promotion | null };
-      const lang = window.AppLang?.get?.() === 'en' ? 'en' : 'zh';
-      northStar.textContent = northStarLine(result.weeks ?? [], lang);
-      northStar.hidden = false;
-      const tools = document.getElementById('palais-tools');
-      if (tools && result.tools) {
-        tools.replaceChildren(...toolVisitLines(result.tools, lang).map(line => el('p', 'ai-visibility-note', line)));
-        tools.hidden = false;
-      }
-      const board = document.getElementById('palais-promotion');
-      if (board) renderPromotion(board, result.promotion, lang);
-    }
-
-    if (token() !== bearer) { root.hidden = true; return; }
     const badge = document.getElementById('ai-visibility-badge')!;
     badge.textContent = view.latest ? `出現 ${view.latest.appeared}/${view.latest.checked}` : '尚無結果';
     badge.className = `aiv-badge ${view.latest?.appeared ? 'good' : 'none'}`;

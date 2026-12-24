@@ -1,0 +1,45 @@
+---
+// Local file conversion inside /palais: pictures to text files and back, in the browser only (scripts/palais/fileTools.ts).
+---
+<div class="file-tools" data-file-tools>
+  <label data-drop>
+    <strong>圖片轉文字檔</strong>
+    <span>點這裡選圖片，或把圖片拖進來</span>
+    <input data-to-text type="file" accept="image/*" multiple />
+  </label>
+  <label data-drop>
+    <strong>文字檔轉回圖片</strong>
+    <span>點這裡選 .txt，或把檔案拖進來</span>
+    <input data-to-image type="file" accept=".txt" multiple />
+  </label>
+  <p data-status role="status"></p>
+</div>
+
+<style>
+  .file-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; padding: 0 1.2rem 1.2rem; }
+  .file-tools label { display: grid; gap: .35rem; place-items: center; text-align: center; min-height: 40px; padding: 1.25rem; cursor: pointer; border: 2px dashed var(--gray-600); border-radius: .75rem; }
+  .file-tools label:hover, .file-tools label:focus-within, .file-tools label.dragging { border-color: var(--accent-regular); }
+  .file-tools span { font-size: .875rem; color: var(--gray-300); }
+  .file-tools input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file-tools p { grid-column: 1 / -1; margin: 0; min-height: 1.5em; }
+</style>
+
+<script>
+  import { mountFileTools, type Zip } from '../scripts/palais/fileTools';
+  import { mountOnPage } from '../scripts/palais/mount';
+
+  mountOnPage('[data-file-tools]', (root, signal) => mountFileTools(root, signal, {
+    async zip() {
+      const page = window as unknown as { JSZip?: new () => Zip };
+      if (!page.JSZip) await new Promise((resolve, reject) => document.head.append(Object.assign(document.createElement('script'), {
+        src: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', onload: resolve, onerror: reject,
+      })));
+      return new page.JSZip!();
+    },
+    save(blob, name) {
+      const address = URL.createObjectURL(blob);
+      Object.assign(document.createElement('a'), { href: address, download: name }).click();
+      setTimeout(() => URL.revokeObjectURL(address), 10_000);
+    },
+  }));
+</script>

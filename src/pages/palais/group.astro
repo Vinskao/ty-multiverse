@@ -51,8 +51,6 @@ if (!isLoggedIn) {
   <div id="cart-items"></div>
 </div>
 
-<script is:inline async src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script is:inline async defer src="https://cdnjs.cloudflare.com/ajax/libs/d3/4.2.2/d3.min.js"></script>
 
 <style is:global>
   #group-container {
@@ -673,7 +671,7 @@ if (!isLoggedIn) {
       left: 0;
       right: 0;
       top: 0;
-      font-size: clamp(58px, 18vw, 90px);
+      font-size: clamp(52px, 16.5vw, 90px);
     }
 
   }
@@ -1937,17 +1935,20 @@ if (!isLoggedIn) {
     img.loading = priority ? 'eager' : 'lazy';
     img.fetchPriority = priority ? 'high' : 'auto';
 
+    // A card is 300px tall: the 20 KB thumbnail is enough, the original is 2 to 3 MB. Downloads and the cart image fetch originals themselves.
     const originalUrl = `${PEOPLE_IMAGE_URL}/${encodeURIComponent(character.name || 'default')}.png?t=${timestamp}`;
+    const thumbUrl = `${PEOPLE_IMAGE_URL}/thumbs/${encodeURIComponent(character.name || 'default')}.webp?t=${timestamp}`;
 
     img.onload = () => { img.style.opacity = '1'; };
     img.onerror = () => {
+      if (img.src.includes('/thumbs/')) { img.src = originalUrl; return; }
       const grid = characterContainer.closest('.box-container');
       // 資訊層可能已被移到 #group-container 的共用層，移除卡片時要一併清掉，否則會留下沒有圖的名字
       (characterContainer as any).__infoContainer?.remove();
       characterContainer.remove();
       syncArmyEmptyState(grid?.closest('.army-container') || null);
     };
-    img.src = originalUrl;
+    img.src = thumbUrl;
 
     // 點角色開人物檔案面板（基本資料＋與所有人的關係）；面板內的「查看圖片」才開原本的放大圖。
     characterContainer.addEventListener('click', () => openProfilePanel({
@@ -2115,38 +2116,20 @@ if (!isLoggedIn) {
   let allPeopleData: any[] = [];
   let characterService: any = null;
 
-  async function mapWithConcurrency<T>(
-    items: T[],
-    limit: number,
-    worker: (item: T) => Promise<void>,
-  ) {
-    let index = 0;
-    const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
-      while (index < items.length) {
-        await worker(items[index++]);
-      }
-    });
-    await Promise.all(runners);
-  }
-
   async function sortArmyCardsByTotalPower(characters: any[], forceRefresh = false) {
     const damageService = (await import('../../services/api/damageService')).default.getInstance();
 
     // 人物資料被手動刷新時，同步失效戰力快取；一般載入仍保留 2 分鐘快取。
     if (forceRefresh) damageService.clearDamageCache();
 
-    await mapWithConcurrency(characters, 5, async (character) => {
+    const powers = await damageService.getDamageForAll(characters.map((character) => character.name)).catch(() => new Map<string, number>());
+    for (const character of characters) {
       const fallbackPower =
         (Number(character.physicPower) || 0) +
         (Number(character.magicPower) || 0) +
         (Number(character.utilityPower) || 0);
-      try {
-        const totalPower = await damageService.getCharacterDamage(character.name);
-        character.totalPower = totalPower > 0 ? totalPower : fallbackPower;
-      } catch {
-        character.totalPower = fallbackPower;
-      }
-    });
+      character.totalPower = powers.get(character.name) || fallbackPower;
+    }
 
     const powerByName = new Map(
       characters.map((character) => [

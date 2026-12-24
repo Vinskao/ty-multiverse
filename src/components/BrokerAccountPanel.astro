@@ -46,10 +46,11 @@
 
 <script>
   import { initBrokerAccount } from '../scripts/palais/brokerAccount';
+  import { nameLang } from '../scripts/palais/personName';
   const start = () => initBrokerAccount(document, {
     fetch: window.fetch.bind(window),
     token: () => localStorage.getItem('token') || localStorage.getItem('accessToken'),
-    lang: () => (document.documentElement.lang.startsWith('zh') ? 'zh' : 'en'),
+    lang: nameLang,
     base: (import.meta.env.BASE_URL || '/').replace(/\/$/, ''),
   });
   document.addEventListener('astro:page-load', start);

@@ -1,5 +1,7 @@
 const CACHE_NAME = 'ty-people-images-v1';
 const NEG_CACHE_PREFIX = 'img_404_';
+// A missing picture may be uploaded later, so a 404 is only remembered for a day (until 2026-12-24: forever).
+const NEG_CACHE_MS = 24 * 60 * 60 * 1000;
 
 class ImageCacheService {
   private objectUrlMap = new Map<string, string>();          // url → object URL
@@ -13,9 +15,13 @@ class ImageCacheService {
 
   private loadNegativeCache() {
     try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
+      const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+      for (const key of keys) {
         if (key?.startsWith(NEG_CACHE_PREFIX)) {
+          if (!(Date.now() - Number(localStorage.getItem(key)) < NEG_CACHE_MS)) {
+            localStorage.removeItem(key);
+            continue;
+          }
           try {
             const originalUrl = atob(key.substring(NEG_CACHE_PREFIX.length));
             this.negativeCache.add(originalUrl);
@@ -136,7 +142,7 @@ class ImageCacheService {
     this.negativeCache.add(key);
     if (typeof localStorage !== 'undefined') {
       try {
-        localStorage.setItem(NEG_CACHE_PREFIX + btoa(key), '1');
+        localStorage.setItem(NEG_CACHE_PREFIX + btoa(key), String(Date.now()));
       } catch (e) {
         // LocalStorage might be full or private mode
       }

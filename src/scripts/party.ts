@@ -3,6 +3,7 @@ import html2canvas from 'html2canvas';
 
 // @ts-ignore
 import GIF from 'gif.js';
+import { loadMedia } from './palais/media';
 
 // Physics Configuration for Realistic Layout
 const CAMERA_DIST_METERS = 35; // Further distance = cleaner telephoto look (less distortion)
@@ -73,41 +74,14 @@ const baseImagePath = peopleImageBase ? peopleImageBase + "/" : '/';
 
 async function getValidCharacters(): Promise<CharOption[]> {
     try {
-        const chars = await characterService.getCharacters();
-        const { imageCacheService } = await import('../services/imageCacheService');
+        // The server already knows which pictures exist; asking here meant downloading every original (2 to 3 MB each).
+        const [chars, media] = await Promise.all([characterService.getCharacters(), loadMedia()]);
 
-        const checkPromises = chars.map(async (person) => {
-            const validOptions: CharOption[] = [];
-            
-            // Check standard image
-            const standardPath = `${baseImagePath}${person.name}.png`;
-            const standardObjUrl = await imageCacheService.getImageObjectUrl(standardPath);
-            if (standardObjUrl) {
-                validOptions.push({
-                    id: person.name,
-                    name: person.name,
-                    army: person.armyName || 'Others'
-                });
-            }
-
-            // Check fighting image
-            const fightingName = `${person.name}Fighting`;
-            const fightingPath = `${baseImagePath}${fightingName}.png`;
-            const fightingObjUrl = await imageCacheService.getImageObjectUrl(fightingPath);
-            if (fightingObjUrl) {
-                validOptions.push({
-                    id: fightingName,
-                    name: `${person.name} (Fighting)`,
-                    army: person.armyName || 'Others'
-                });
-            }
-
-            return validOptions;
-        });
-
-        const results = await Promise.all(checkPromises);
-        // Flatten returns
-        return results.flat();
+        return chars.flatMap((person) => ['', 'Fighting'].filter((variant) => `${person.name}${variant}` in media.images).map((variant) => ({
+            id: `${person.name}${variant}`,
+            name: variant ? `${person.name} (${variant})` : person.name,
+            army: person.armyName || 'Others',
+        })));
     } catch (e) {
         // 不要把失敗吞成空陣列。以前這裡 return []，畫面就只是永遠空白、
         // 沒有任何提示（後端或 gateway 沒起來時就是這個症狀），只能開 console 才知道。
@@ -325,7 +299,7 @@ function updateCheckboxStates() {
         list.forEach(char => allSelectedSet.add(char));
     });
 
-    const checkboxes = document.querySelectorAll('.char-checkbox input[type="checkbox"]') as NodeListOf<HTMLInputElement>;
+    const checkboxes = document.querySelectorAll('#party-controls .char-checkbox input[type="checkbox"]') as NodeListOf<HTMLInputElement>;
 
     checkboxes.forEach(cb => {
         const charName = cb.value;
@@ -450,6 +424,9 @@ const initParty = async () => {
     const stage = document.getElementById('choir-stage');
     if (!stage || stage.dataset.partyBound === 'true') return;
     stage.dataset.partyBound = 'true';
+    // The boxes of a new visit are unticked, so the picks behind them start empty too.
+    selectedChars = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+    mergedSelectedChars = [];
 
     const spinner = document.getElementById('loading-spinner');
     if (spinner) spinner.style.display = 'block';

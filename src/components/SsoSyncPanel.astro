@@ -26,11 +26,12 @@
 
 <script>
   import { initSsoSync } from '../scripts/palais/ssoSync';
+  import { nameLang } from '../scripts/palais/personName';
   import { GATEWAY_API_BASE } from '../common/constants/api';
   const start = () => initSsoSync(document, {
     fetch: window.fetch.bind(window),
     token: () => localStorage.getItem('token') || localStorage.getItem('accessToken'),
-    lang: () => (document.documentElement.lang.startsWith('zh') ? 'zh' : 'en'),
+    lang: nameLang,
     base: GATEWAY_API_BASE,
   });
   document.addEventListener('astro:page-load', start);

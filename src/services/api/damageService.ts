@@ -45,6 +45,47 @@ class DamageService {
     }
   }
 
+  /**
+   * 一次取得多個角色的總戰力。逐一查詢 181 人要約 40 秒，批次一次約 1 秒，結果相同（2026-12-24 正式環境逐筆比對）。
+   * 批次漏掉的人才逐一補查；仍查不到的不會出現在結果裡，由呼叫端決定替代值。
+   */
+  async getDamageForAll(names: string[]): Promise<Map<string, number>> {
+    const found = new Map<string, number>();
+    const missing: string[] = [];
+    for (const name of new Set(names)) {
+      const cached = this.getCachedDamage(name);
+      if (cached !== null) found.set(name, cached); else missing.push(name);
+    }
+    if (!missing.length) return found;
+
+    try {
+      const { apiService } = await import('./apiService');
+      const { config } = await import('../core/config');
+      const response = await apiService.request({
+        url: `${config.api.gatewayUrl || config.api.baseUrl}/people/batchDamageWithWeapon`,
+        method: 'POST', auth: true, body: { names: missing }, serviceKey: SERVICE_KEYS.GATEWAY,
+      });
+      const body = response.data as any;
+      const results = body?.damageResults ?? body?.data?.damageResults ?? {};
+      for (const name of missing) {
+        if (!Number.isFinite(results[name])) continue;
+        found.set(name, results[name]);
+        this.cacheDamage(name, results[name]);
+      }
+    } catch (error) {
+      console.warn('批次戰力查詢失敗，改為逐一查詢:', error);
+    }
+
+    const rest = missing.filter((name) => !found.has(name));
+    await Promise.all(Array.from({ length: Math.min(5, rest.length) }, async () => {
+      for (let name = rest.shift(); name !== undefined; name = rest.shift()) {
+        const damage = await this.getCharacterDamage(name).catch(() => null);
+        if (damage !== null) found.set(name, damage);
+      }
+    }));
+    return found;
+  }
+
   // 從 API 獲取傷害值（現在是同步API）
   private async fetchDamageFromAPI(characterName: string): Promise<number> {
     const serviceManager = (await import('../core/serviceManager')).default.getInstance();

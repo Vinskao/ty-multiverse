@@ -1,246 +1,4 @@
-#level-container {
-  --palais-media-scale: 1;
-  margin: 5%;
-  padding: 0;
-  max-width: 100%;
-}
-
-.level-container {
-  margin: 20px 0;
-  padding: 15px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.level-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: #fff;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-}
-
-.level-badge {
-  display: inline-block;
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
-  padding: 5px 10px;
-  border-radius: 15px;
-  font-size: 14px;
-  font-weight: bold;
-  margin-bottom: 15px;
-  width: 100%;
-  text-align: center;
-}
-
-.box-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  padding: 20px;
-}
-
-/* 確保圖片容器不會因為內容而改變大小 */
-.box-container > div {
-  flex-shrink: 0;
-  flex-grow: 0;
-}
-
-/* 角色卡片統一樣式 */
-.character-card {
-  display: inline-block;
-  height: calc(300px * var(--palais-media-scale));
-  width: auto; /* 讓寬度根據圖片比例自動調整 */
-  text-align: center;
-  position: relative;
-  z-index: 1;
-  margin: 0 10px;
-  overflow: hidden;
-  flex-shrink: 0;
-  flex-grow: 0;
-}
-
-/* 角色卡片內的圖片統一樣式 */
-.character-card img {
-  height: calc(300px * var(--palais-media-scale)) !important;
-  width: auto !important;
-  max-width: none !important; /* 移除最大寬度限制 */
-  display: block !important;
-  object-fit: contain !important;
-  margin: 0 auto !important;
-  padding: 0 !important;
-  border: none !important;
-  position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  z-index: 10 !important;
-  transition: opacity 0.5s ease-in-out !important;
-  image-rendering: optimizeSpeed !important;
-  image-rendering: -moz-crisp-edges !important;
-  image-rendering: -webkit-optimize-contrast !important;
-  image-rendering: optimize-contrast !important;
-  image-rendering: pixelated !important;
-}
-
-/* 角色信息容器統一樣式 */
-.character-card > div:last-child {
-  padding: 5px;
-  color: #fff;
-  text-shadow: 0 0 2px rgba(0,0,0,0.5);
-  width: 100%;
-  position: absolute;
-  bottom: -40px;
-  left: 0;
-  overflow: hidden;
-  font-size: 12px;
-  z-index: 4;
-  background-color: transparent;
-  border-radius: 5px;
-}
-
-.character-info {
-  display: none;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.9);
-  padding: 20px;
-  border-radius: 15px;
-  color: white;
-  z-index: 1000;
-  max-width: 80%;
-  max-height: 80vh;
-  overflow-y: auto;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-}
-
-.character-info.show {
-  display: block;
-}
-
-.character-info img {
-  width: 300px;
-  height: auto;
-  float: right;
-  margin-left: 20px;
-  border-radius: 8px;
-}
-
-.character-info p {
-  margin: 5px 0;
-  font-size: 16px;
-}
-
-.character-info .name {
-  font-size: 32px;
-  font-weight: bold;
-  margin-bottom: 15px;
-  color: #ffd700;
-}
-
-.character-info .level {
-  font-size: 20px;
-  color: #ffa500;
-  margin-bottom: 10px;
-}
-
-.character-info .close-button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: none;
-  border: none;
-  color: white;
-  font-size: 24px;
-  cursor: pointer;
-  padding: 5px 10px;
-}
-
-.character-info .close-button:hover {
-  color: #ffd700;
-}
-
-.power-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
-  padding: 5px 10px;
-  border-radius: 15px;
-  font-size: 14px;
-  font-weight: bold;
-  z-index: 5;
-}
-
-/* 戰力列表表格樣式 */
-#power-list-container {
-  margin: 20px 5%;
-  padding: 15px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  overflow: hidden; /* 確保內容不會溢出容器 */
-}
-
-#power-list {
-  width: 100%;
-  overflow-x: auto !important; /* 強制啟用水平滾動 */
-  -webkit-overflow-scrolling: touch; /* 在iOS上提供平滑滾動 */
-  display: block; /* 確保元素是塊級元素 */
-}
-
-#power-list > div {
-  overflow-x: auto !important; /* 確保內部容器也可以滾動 */
-  width: 100%;
-}
-
-#power-list table {
-  width: 100%;
-  /* 移除最小寬度限制，讓欄位寬度可依內容縮放 */
-  border-collapse: collapse;
-  margin-bottom: 20px;
-}
-
-#power-list th, 
-#power-list td {
-  padding: 4px;
-  border: 1px solid #ddd;
-  text-align: left;
-  white-space: nowrap; /* 防止文字換行 */
-}
-
-#power-list th {
-  background-color: #f2f2f2;
-  position: sticky; /* 使表頭固定 */
-  top: 0;
-  z-index: 10;
-}
-
-#power-list input[type="number"] {
-  width: 50px;
-  padding: 2px;
-}
-
-#power-list button {
-  padding: 2px 4px;
-  background-color: #4CAF50;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-#power-list button:hover {
-  background-color: #45a049;
-}
-
-/* ------------------------------ */
-/*  Theme variables               */
-/* ------------------------------ */
+/* Palais Levels: power table, faction totals and characters by level (src/scripts/palais/levels.ts). */
 :root {
   --surface-bg: rgba(0, 0, 0, 0.02);
   --surface-border: rgba(0, 0, 0, 0.1);
@@ -248,7 +6,6 @@
   --text-heading: #111;
   --text-primary: #222;
   --table-head-bg: rgba(0, 0, 0, 0.04);
-  --input-border: rgba(0, 0, 0, 0.2);
   --table-row-alt: rgba(0, 0, 0, 0.02);
 }
 
@@ -256,167 +13,218 @@ html.theme-dark {
   --surface-bg: rgba(255, 255, 255, 0.05);
   --surface-border: rgba(255, 255, 255, 0.15);
   --surface-hover: rgba(255, 255, 255, 0.07);
-  --text-heading: #ffffff;
-  --text-primary: #ffffff;
+  --text-heading: #fff;
+  --text-primary: #fff;
   --table-head-bg: rgba(255, 255, 255, 0.08);
-  --input-border: rgba(255, 255, 255, 0.2);
   --table-row-alt: rgba(255, 255, 255, 0.03);
 }
 
-/* ------------------------------ */
-/*  Apply variables                */
-/* ------------------------------ */
-.level-title,
-#power-list-container > h2 {
-  color: var(--text-heading);
-}
-
-#power-list th {
-  background: var(--table-head-bg);
-  color: var(--text-heading);
-}
-
-#power-list td {
+[data-palais-levels] {
+  flex: 1 1 100%;
+  min-width: 0;
   color: var(--text-primary);
 }
 
-#power-list tbody tr:nth-child(even) {
-  background: var(--table-row-alt);
-}
-
-#power-list input[type="number"] {
-  border: 1px solid var(--input-border);
-  color: var(--text-primary);
-}
-
-/* Header beautification */
-#power-list-container > h2 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  text-align: center;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  position: relative;
-}
-
-#power-list-container > h2::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -4px;
-  transform: translateX(-50%);
-  width: 40px;
-  height: 3px;
-  background: currentColor;
-  opacity: 0.4;
-  border-radius: 2px;
-}
-
-/* ------------------------------ */
-/*  Minimalist aesthetic upgrades */
-/* ------------------------------ */
-.level-container,
-#power-list-container {
-  backdrop-filter: blur(8px) saturate(120%);
-  background: var(--surface-bg);
+#power-list-container,
+.level-container {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
   border: 1px solid var(--surface-border);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 10px;
+  background: var(--surface-bg);
 }
 
-/* Refined table look */
-#power-list th {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+#power-list-container h2,
+#power-list-container h3 {
+  margin: 0 0 1rem;
+  color: var(--text-heading);
+}
+
+#power-list-container h2 { font-size: 1.75rem; }
+#power-list-container h3 { font-size: 1.1rem; }
+
+.power-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.power-status { margin: 0 0 1rem; }
+.power-status[data-kind='error'] { color: #d33; }
+.power-status[data-kind='ok'] { color: #2e9d4f; }
+html.theme-dark .power-status[data-kind='error'] { color: #ff8a80; }
+html.theme-dark .power-status[data-kind='ok'] { color: #7bd88f; }
+
+.power-status[data-kind='busy']::before,
+.galwall-action-bar [data-status]::before {
+  content: '';
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.5em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: palais-turn 0.8s linear infinite;
+}
+
+@keyframes palais-turn { to { transform: rotate(1turn); } }
+
+.faction-totals { margin-bottom: 1.25rem; }
+
+.faction-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.faction-stat {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  border: 1px solid var(--faction);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.faction-stat strong { font-size: 1.25rem; color: var(--faction); }
+.faction-stat span { font-size: 0.85rem; }
+
+#power-list {
+  width: 100%;
+  max-height: 80vh;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#power-list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+#power-list th,
+#power-list td {
+  padding: 4px 8px;
+  border: 1px solid var(--surface-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+#power-list thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff linear-gradient(var(--table-head-bg), var(--table-head-bg));
+  color: #c43a00;
+  font-weight: 700;
+}
+
+html.theme-dark #power-list thead th { background-color: #17181d; color: #ff8c5a; }
+
+#power-list tbody tr:nth-child(even) { background: var(--table-row-alt); }
+#power-list tbody tr[data-faction-row='Lily Palais'] { background: rgba(255, 182, 193, 0.2); }
+#power-list tbody tr[data-faction-row='Jardin des Dieux'] { background: rgba(144, 238, 144, 0.2); }
+#power-list tbody tr:hover { background: var(--surface-hover); }
+#power-list .rank { font-weight: 700; text-align: center; }
+#power-list .total { font-weight: 700; }
+
+#power-list input[type='number'] {
+  width: 5.5rem;
+  padding: 2px 4px;
+  border: 1px solid var(--surface-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  appearance: textfield;
+}
+
+#power-list input::-webkit-outer-spin-button,
+#power-list input::-webkit-inner-spin-button { margin: 0; appearance: none; }
+#power-list .btn { padding: 3px 10px; font-size: 0.8rem; }
+#power-list tr[data-unsaved] { outline: 2px solid #e0a800; outline-offset: -2px; }
+#power-list .save-success { animation: power-saved 1.2s ease; }
+
+@keyframes power-saved { 30% { background: rgba(76, 175, 80, 0.35); } }
+
+#level-container { --palais-media-scale: 1; }
+
+.level-container { border-color: var(--level); }
+
+.level-title {
+  margin: 0 0 0.25rem;
+  color: var(--text-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.level-badge {
+  margin: 0 0 1rem;
+  padding: 0 0 0.4rem;
+  border-bottom: 3px solid var(--level);
   font-weight: 600;
 }
 
-#power-list tbody tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.03);
+.level-container .box-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
 }
 
-#power-list tbody tr:hover {
-  background: var(--surface-hover);
+.character-card {
+  --card-height: calc(300px * var(--palais-media-scale));
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  justify-items: center;
 }
 
-/* Input & button tweaks for cleaner look */
-#power-list input[type="number"] {
-  background: transparent;
-  border: 1px solid var(--surface-border);
-  color: #fff;
-  border-radius: 4px;
-  padding: 2px 4px;
+.character-card .pictures { position: relative; height: var(--card-height); }
+
+.character-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.5s ease;
 }
 
-#power-list button {
-  padding: 3px 6px;
-  font-size: 11px;
+/* The normal picture sets the width; the fighting and ruined ones lie on top of it. */
+.character-card img:first-child {
+  position: static;
+  width: auto;
+  max-width: none;
+  aspect-ratio: auto 1 / 2;
 }
 
-/* --------------------------------- */
-/*  Responsive - narrow screen tweaks */
-/* --------------------------------- */
+.character-card img.shown { opacity: 1; }
+
+.character-card figcaption {
+  display: grid;
+  width: 0;
+  min-width: 100%;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.character-card figcaption > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.character-card strong { white-space: normal; overflow-wrap: anywhere; }
+.character-card .power { font-weight: 700; }
+
 @media (max-width: 768px) {
-  #power-list-container {
-    margin-left: 0;
-    margin-right: 0;
-    border-radius: 0;
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-
-  #level-container {
-    margin-left: 0;
-    margin-right: 0;
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-
-  .level-container {
-    padding: 10px;
-  }
-
-  .box-container {
-    gap: 12px;
-  }
-
-  /* 手機版角色卡片樣式 */
-  .character-card {
-    height: calc(250px * var(--palais-media-scale));
-    width: auto; /* 讓寬度根據圖片比例自動調整 */
-    margin: 0 5px;
-  }
-
-  .character-card img {
-    height: calc(250px * var(--palais-media-scale)) !important;
-  }
-
-
-
-  /* 手機版信息容器樣式 */
-  .character-card > div:last-child {
-    font-size: 10px;
-    bottom: -35px;
-  }
+  #power-list-container,
+  .level-container { padding: 0.75rem; }
+  .character-card { --card-height: calc(200px * var(--palais-media-scale)); }
+  .faction-stat { padding: 0.5rem 0.25rem; }
+  .faction-stat strong { font-size: 1rem; }
+  .level-container .box-container { gap: 0.6rem; }
 }
 
-@media (max-width: 480px) {
-  /* 小螢幕角色卡片樣式 */
-  .character-card {
-    height: calc(200px * var(--palais-media-scale));
-    width: auto; /* 讓寬度根據圖片比例自動調整 */
-    margin: 0 3px;
-  }
-
-  .character-card img {
-    height: calc(200px * var(--palais-media-scale)) !important;
-  }
-
-
-
-  /* 小螢幕信息容器樣式 */
-  .character-card > div:last-child {
-    font-size: 8px;
-    bottom: -30px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .character-card img { transition: none; }
 }

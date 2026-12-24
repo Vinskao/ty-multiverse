@@ -8,6 +8,9 @@ class CharacterService {
   private mediaTimestampKey = 'media_cache_timestamp';
   private cacheDuration = 5 * 60 * 1000; // 5分鐘緩存
 
+  /** 同時有兩個區塊要名單時（力表與角色牆）共用同一次請求。 */
+  private loading: Promise<Person[]> | null = null;
+
   private constructor() {}
 
   static getInstance(): CharacterService {
@@ -45,12 +48,10 @@ class CharacterService {
       }
 
       // 從 API 獲取數據
-      const characters = await this.fetchCharactersFromAPI();
-
-      // 緩存數據
-      this.cacheCharacters(characters);
-
-      return characters;
+      return await (this.loading ??= this.fetchCharactersFromAPI().then((characters) => {
+        this.cacheCharacters(characters);
+        return characters;
+      }).finally(() => { this.loading = null; }));
     } catch (error) {
       console.error('❌ 獲取角色數據失敗:', error);
       throw error;

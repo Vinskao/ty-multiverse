@@ -469,6 +469,7 @@
     // Load every character's avatar in the background (3 at a time, when the browser is idle), so the
     // 在線專員 panel already has them when it opens instead of fetching on click.
     private warmAvatars() {
+      if (location.pathname.startsWith('/palais')) return; // these pages need the connection for their own pictures
       const names = this.state.availableBots.filter((n) => n && !["default", "unknown"].includes(n.toLowerCase()));
       const run = async () => {
         const queue = [...names];

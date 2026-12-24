@@ -1,5 +1,6 @@
 import { GATEWAY_API_BASE } from '../../common/constants/api';
 import { hasPalaisCheckerRole } from '../navigation/menu';
+import { nameLang } from './personName';
 
 const copy = {
   heading: ['Account settings', '帳號設定'],
@@ -83,8 +84,7 @@ export function initPalaisAccountSettings(): void {
   const controller = new AbortController();
 
   function t(key: CopyKey): string {
-    const lang = document.documentElement.lang || localStorage.getItem('site_language') || 'en';
-    return copy[key]?.[lang.startsWith('zh') ? 1 : 0] ?? key;
+    return copy[key]?.[nameLang() === 'zh' ? 1 : 0] ?? key;
   }
 
   function paragraph(value: string): HTMLElement {
