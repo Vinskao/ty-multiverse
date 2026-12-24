@@ -5,12 +5,13 @@ import { PROMOS, promoList } from '../../src/scripts/tools/promos';
 import { showsPublisherAds } from '../../src/scripts/ads/placement';
 
 const layout = readFileSync('src/layouts/ToolLayout.astro', 'utf8');
-const page = (id: string) => readFileSync(`src/pages/tools/${id}.astro`, 'utf8');
+/** The comparisons are one component used by /tools/peers and /tools/peers/<group>. */
+const page = (id: string) => readFileSync(id === 'peers' ? 'src/components/tools/PeerTool.astro' : `src/pages/tools/${id}.astro`, 'utf8');
 /** Width and height written in a PNG's header. */
 const size = (path: string) => { const head = readFileSync(path).subarray(16, 24); return [head.readUInt32BE(0), head.readUInt32BE(4)]; };
 
 it.each(TOOL_IDS)('%s has a page of its own that explains itself in both languages', id => {
-  expect(page(id)).toContain(`<ToolLayout id="${id}">`);
+  expect(page(id)).toMatch(new RegExp(`<ToolLayout id="${id}"`));
   for (const [words, least] of [[TOOLS[id].zh, 350], [TOOLS[id].en, 900]] as const) {
     expect(words.sections.length).toBeGreaterThanOrEqual(3);
     expect(words.sections.flatMap(section => section.body).join('').length).toBeGreaterThan(least);

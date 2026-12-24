@@ -1,27 +1,6 @@
 ---
-import ToolLayout from '../../layouts/ToolLayout.astro';
-import indexCss from '../../styles/index.css?url';
-const en = Astro.url.searchParams.get('lang') === 'en';
+import PeerTool from '../../components/tools/PeerTool.astro';
+import { peerGroups } from '../../services/server/peers';
+const groups = await peerGroups().catch(() => []);
 ---
-<ToolLayout id="peers">
-  <link slot="head" rel="stylesheet" href={indexCss} />
-  <section id="peer-comparison" class="peer-comparison tool-peers" aria-label={en ? 'Peer comparison' : '同業比較'}>
-    <div class="market-report-filters" data-peer-groups></div>
-    <div data-peer-table></div>
-  </section>
-</ToolLayout>
-<script>
-  import { initPeerSection } from '../../scripts/market/peerComparison';
-  import { toolUsed } from '../../scripts/tools/start';
-  const section = document.getElementById('peer-comparison');
-  if (section) {
-    void initPeerSection(section, '/api/market/dashboard/peers', document.documentElement.lang !== 'en');
-    section.addEventListener('click', event => { if ((event.target as Element).closest('[data-group]')) toolUsed('peers'); });
-  }
-</script>
-<style is:global>
-  .tool-body .tool-peers { margin-top: 0; }
-  .tool-body .tool-peers .market-report-filters { margin-top: 0; }
-  .tool-body .tool-peers .market-report-filter { min-height: 2.75rem; padding: .4rem 1rem; font-size: .9rem; }
-  .tool-body .peer-table { font-size: .9rem; }
-</style>
+<PeerTool groups={groups} />

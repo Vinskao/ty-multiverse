@@ -784,3 +784,14 @@ a, button, summary, select, label, [role="button"], [role="tab"] { touch-action:
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+
+/* Share button with its networks (src/scripts/share/share.ts), on the standalone entries and on the site. */
+.share { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; max-width: 100%; }
+.share-button { min-height: 2.75rem; padding: .5rem 1.1rem; border: 1px solid var(--gray-600); border-radius: 999px; background: transparent; color: var(--gray-0); font: inherit; font-size: .9rem; cursor: pointer; }
+.share-button:hover { border-color: var(--gray-0); }
+.share-menu { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.share-menu[hidden] { display: none; }
+.share-menu a { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: var(--gray-0); }
+.share-menu .share-copy { min-height: 2.75rem; padding: .5rem .75rem; border: 0; border-radius: 999px; background: transparent; color: var(--gray-0); font: inherit; font-size: .9rem; overflow-wrap: anywhere; cursor: pointer; }
+.share-menu :is(a, button):hover { background: color-mix(in srgb, var(--gray-0) 12%, transparent); }
+.share :is(a, button):focus-visible { outline: 2px solid var(--gray-0); outline-offset: 2px; }

@@ -23,15 +23,29 @@ it('keeps only a plain name of the post', () => {
 it('counts one opening with its source and post, and shares an address without either', async () => {
   Object.assign(window.location, { href: `${at}?utm_source=threads&utm_campaign=divide-16`, origin: 'https://tymultiverse.cc', pathname: '/tools/fear' });
   document.body.dataset.tool = 'fear';
-  document.body.innerHTML = '<button data-tool-share data-done="已複製連結">分享這一頁</button>';
+  document.body.innerHTML = '<h1>VIX 到底多少才可怕？</h1><button data-tool-share>分享這一頁</button>';
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.assign(navigator, { clipboard: { writeText } });
   startTool(document);
   expect(track.mock.calls).toEqual([['tool_open', 'fear:threads:divide-16']]);
   document.querySelector('button')!.click();
-  await vi.waitFor(() => expect(document.querySelector('button')!.textContent).toBe('已複製連結'));
+  document.querySelector<HTMLButtonElement>('.share-copy')!.click();
+  await vi.waitFor(() => expect(document.querySelector('.share-copy')!.textContent).toBe('已複製'));
   expect(writeText).toHaveBeenCalledWith(at);
   expect(track).toHaveBeenLastCalledWith('tool_use', 'fear:share');
+});
+
+it('does not count moving to another industry or language of the same service as a visit', () => {
+  Object.assign(window.location, { href: 'https://tymultiverse.cc/tools/peers/memory', origin: 'https://tymultiverse.cc', pathname: '/tools/peers/memory' });
+  document.body.dataset.tool = 'peers';
+  const from = (referrer: string) => Object.defineProperty(document, 'referrer', { value: referrer, configurable: true });
+  from('https://tymultiverse.cc/tools/peers/ai-optics');
+  startTool(document);
+  expect(track).not.toHaveBeenCalled();
+  from('https://tymultiverse.cc/stocks/');
+  startTool(document);
+  expect(track).toHaveBeenCalledWith('tool_open', 'peers:site');
+  from('');
 });
 
 it('tells the owner who came and who used it, most common source first', () => {

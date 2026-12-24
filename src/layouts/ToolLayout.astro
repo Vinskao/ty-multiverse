@@ -12,14 +12,18 @@ import ToolAd from '../components/tools/ToolAd.astro';
 import { TOOLS, toolPath, type ToolId } from '../scripts/tools/catalog';
 import { SITE_ORIGIN } from '../scripts/seo/siteMetadata';
 
-interface Props { id: ToolId }
-const { id } = Astro.props;
+/** One thing of a service on an address of its own, e.g. one industry on /tools/peers/<group>: its words and picture replace the service's. */
+interface Item { path: string; image: string; title: string; question: string; lead: string; description: string; share: string }
+/** `share: false`: the page has a share button of its own next to what it shows. */
+interface Props { id: ToolId; item?: Item; share?: boolean }
+const { id, item, share = true } = Astro.props;
 const tool = TOOLS[id];
 // The address decides the language, so the server sends finished text in either one.
 const en = Astro.url.searchParams.get('lang') === 'en';
-const words = en ? tool.en : tool.zh;
-const address = SITE_ORIGIN + toolPath(id);
-const image = `${SITE_ORIGIN}/assets/tools/${id}.png`;
+const words = { ...(en ? tool.en : tool.zh), ...item };
+const path = item?.path ?? toolPath(id);
+const address = SITE_ORIGIN + path;
+const image = SITE_ORIGIN + (item?.image ?? `/assets/tools/${id}.png`);
 const data = {
   '@context': 'https://schema.org', '@type': 'WebApplication', name: words.question, url: address, description: words.description, image,
   applicationCategory: id === 'race' || id === 'run-video' ? 'SportsApplication' : 'FinanceApplication', operatingSystem: 'Web',
@@ -60,7 +64,7 @@ const phrases = words.question.split(/(?=變成|還是|能跑|誰比較|在怕)/
     <header class="tool-bar wrapper">
       <a class="tool-brand" href="/">{en ? 'TY Market Lab' : 'TY 市場研究室'}</a>
       <div class="tool-bar-end">
-        <a href={en ? `${toolPath(id)}?lang=zh` : `${toolPath(id)}?lang=en`} lang={en ? 'zh-Hant' : 'en'}>{en ? '中文' : 'English'}</a>
+        <a href={`${path}?lang=${en ? 'zh' : 'en'}`} lang={en ? 'zh-Hant' : 'en'}>{en ? '中文' : 'English'}</a>
         <CookieConsent />
       </div>
     </header>
@@ -70,7 +74,7 @@ const phrases = words.question.split(/(?=變成|還是|能跑|誰比較|在怕)/
           <h1>{phrases.map((phrase, i) => <>{i > 0 && <wbr />}{phrase}</>)}</h1>
           <p class="tool-lead">{words.lead}</p>
         </div>
-        <button type="button" class="tool-share" data-tool-share data-done={en ? 'Link copied' : '已複製連結'}>{en ? 'Share this page' : '分享這一頁'}</button>
+        {share && <button type="button" class="share-button" data-tool-share>{item?.share ?? (en ? 'Share this page' : '分享這一頁')}</button>}
       </div>
       <div class="tool-stage"><slot /></div>
       <div class="tool-words">

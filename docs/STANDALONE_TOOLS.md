@@ -9,7 +9,7 @@
 | `/tools/bottom` | 空頭見底了沒 | 與站內「見底訊號」同一份 |
 | `/tools/trend` | 台股現在偏多還是偏空 | 與站內「台股多空」同一份 |
 | `/tools/fear` | VIX 到底多少才可怕 | `/api/tools/fear`（行情資料庫） |
-| `/tools/peers` | 同一個產業誰比較強 | 與站內「同業比較」同一份 |
+| `/tools/peers`、`/tools/peers/<組別>` | 同一個產業誰比較強；每個產業有自己的網址、預覽圖與分享按鈕（[SHARING.md](SHARING.md)） | 與站內「同業比較」同一份 |
 | `/tools/race` | 你的全馬能跑多快 | 只在瀏覽器計算 |
 | `/tools/run-video` | 把跑步路線變成 3D 影片 | 檔案只在瀏覽器讀取 |
 | `/tools/reading` | 今天市場在怕什麼（每日精讀） | 與首頁「每日精讀」同一篇 |

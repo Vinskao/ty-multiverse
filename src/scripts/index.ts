@@ -1,3 +1,5 @@
+import { shareButton } from './share/share';
+import { stockSharePath } from './market/stockDeepLink';
 import { initPeerSection, showPeerComparison } from './market/peerComparison';
 import { openFold } from './home/fold';
 import { sharedFetch } from './net/sharedFetch';
@@ -20,7 +22,7 @@ import { formatNumber, formatWithUnit, formatAxisTick, numberKindFor, publishedD
 import { analysisRating } from './market/analysisRating';
 import { buyOpportunities } from './market/opportunities';
 import { markOpenTile, openFirstTile, renderCategoryBoard } from './market/categoryBoard';
-import { isTaiwanInstrument, analysisRecordCode, instrumentMarketLabel } from './market/instrumentIdentity';
+import { isTaiwanInstrument, analysisRecordCode, instrumentMarket, instrumentMarketLabel } from './market/instrumentIdentity';
 import { companyEventSourceUrl, conferenceOtherScheduleCounts, hasStockNotice, marketEventKey, stockNotices, type StockNotice } from './market/companyEventPresentation';
 import { parseResearchRecord, researchRecordCode, industryDiagrams, industryPeers, groupsForCode, type IndustryGroup } from './market/researchMap';
 import { HOLDING_KIND_HEADINGS, holdingGroupKey } from './market/holdingsGroups';
@@ -1383,6 +1385,7 @@ function renderMarketDetailHeader(instrument: DashboardInstrument) {
     const marketLabel = instrumentMarketLabel(instrument, marketLocale() === 'zh-TW' ? 'zh' : 'en');
     setText('market-detail-title', `${instrument.code} · ${instrument.name}${marketLabel ? ` · ${marketLabel}` : ''}${scope}`);
     renderStockNotice(instrument);
+    renderStockShare(instrument);
     const institutionalDescription = document.getElementById('market-history-institutional-description');
     if (institutionalDescription) institutionalDescription.textContent = instrument.productType === 'futures'
         ? (underlyingCode
@@ -1396,6 +1399,17 @@ function stockBadge(notice: StockNotice) {
     const tag = document.createElement('span'); tag.className = `market-insider-badge market-insider-badge--${notice.tone}`;
     tag.textContent = notice.text; tag.title = notice.title;
     return tag;
+}
+
+// Every stock has its own address with a preview of its current analysis (docs/SHARING.md).
+function renderStockShare(instrument: DashboardInstrument) {
+    document.getElementById('market-detail-share')?.remove();
+    const path = stockSharePath(instrument);
+    if (!path) return;
+    const zh = marketLocale() === 'zh-TW';
+    const holder = document.createElement('div'); holder.id = 'market-detail-share';
+    holder.append(shareButton(zh ? '分享這檔' : 'Share this stock', () => ({ title: instrument.name === instrument.code ? instrument.code : `${instrument.code} ${instrument.name}`, url: window.location.origin + path }), zh));
+    document.getElementById('market-detail-tabs')?.before(holder);
 }
 
 function renderStockNotice(instrument: DashboardInstrument) {
@@ -1623,7 +1637,8 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
     if (reopened) { reopened.setAttribute('aria-expanded', 'true'); placeMarketDetail(reopened, false); markOpenTile(); }
     if (targetId === 'market-auto-list') {
         const link = takeStockDeepLink(window.location.search);
-        const row = link ? Array.from(target.querySelectorAll<HTMLElement>('[data-market-code]')).find((item) => item.dataset.marketCode === link.code) : undefined;
+        const row = link ? Array.from(target.querySelectorAll<HTMLElement>('[data-market-code]')).find((item) => item.dataset.marketCode === link.code
+            && (!link.market || marketAutoInstruments.some((held) => held.code === link.code && instrumentMarket(held) === link.market))) : undefined;
         if (link) {
             if (link.tab) preferredMarketTab = link.tab;
             if (row) {
@@ -1631,12 +1646,12 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
                 row.scrollIntoView?.({ block: 'center' });
             } else {
                 // Not held (e.g. a benchmark company): open the detail panel from code and name alone.
-                const instrument = { code: link.code, name: link.name, productType: 'stock' } as DashboardInstrument;
+                const instrument = { code: link.code, name: link.name, productType: 'stock', ...(link.market ? { market: link.market } : {}) } as DashboardInstrument;
                 setMarketDetailInstrument(instrument);
                 if (link.name === link.code) void sharedFetch(astroApiPath('/api/market/dashboard/peers'))
                     .then((response) => (response.ok ? response.json() : null))
                     .then((payload) => {
-                        const name = nameInGroups(payload, link.code);
+                        const name = nameInGroups(payload, link.market ? `${link.code}-${link.market}` : link.code);
                         if (!name || selectedMarketInstrument !== instrument) return;
                         instrument.name = name;
                         renderMarketDetailHeader(instrument);

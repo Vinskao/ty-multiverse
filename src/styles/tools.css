@@ -15,8 +15,8 @@
 .tool-head h1 { font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.25; text-wrap: balance; }
 .tool-head h1:lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }
 .tool-lead { margin-top: .5rem !important; max-width: 70ch; color: var(--gray-200); font-size: 1.05rem; }
-.tool-share, .tool-button { min-height: 2.75rem; padding: .5rem 1.1rem; border: 1px solid var(--gray-600); border-radius: 999px; background: transparent; color: var(--gray-0); font: inherit; font-size: .95rem; cursor: pointer; }
-.tool-share:hover, .tool-button:hover { border-color: var(--gray-0); }
+.tool-button { min-height: 2.75rem; padding: .5rem 1.1rem; border: 1px solid var(--gray-600); border-radius: 999px; background: transparent; color: var(--gray-0); font: inherit; font-size: .95rem; cursor: pointer; }
+.tool-button:hover { border-color: var(--gray-0); }
 .tool-button.is-main { border-color: var(--gray-0); background: var(--gray-0); color: var(--gray-999); font-weight: 600; }
 .tool-stage { display: grid; gap: 1.5rem; }
 .tool-stage > * { min-width: 0; }

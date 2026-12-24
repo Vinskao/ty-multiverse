@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { readBlog } from '../services/server/blog';
 import { buildSitemapXml } from '../scripts/seo/siteMetadata';
 import { isDailyReading } from '../scripts/seo/articleSeo';
+import { peerGroups } from '../services/server/peers';
 import { TOOL_IDS, toolPath } from '../scripts/tools/catalog';
 
 export const prerender = false;
@@ -9,6 +10,7 @@ export const prerender = false;
 const publicPaths = ['/', '/about', '/contact', '/privacy', '/work', '/learn', '/vitality', '/my-assets', '/api-reference', ...TOOL_IDS.map(toolPath)];
 // Last article list that loaded: a slow or restarting Maya must not drop every article from the sitemap (2026-11-14).
 let lastArticlePaths: string[] = [];
+let lastPeerPaths: string[] = [];
 
 export const GET: APIRoute = async () => {
   const paths = [...publicPaths];
@@ -22,7 +24,8 @@ export const GET: APIRoute = async () => {
   } catch {
     // Article service unavailable: fall back to the last list that loaded.
   }
-  paths.push(...lastArticlePaths);
+  try { lastPeerPaths = (await peerGroups()).filter(group => group.revision > 0).map(group => `/tools/peers/${group.id}`); } catch { /* the last list */ }
+  paths.push(...lastArticlePaths, ...lastPeerPaths);
 
   return new Response(buildSitemapXml(paths), {
     headers: {

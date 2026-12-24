@@ -26,6 +26,9 @@ import { mailtoHref } from '../scripts/contact';
 import indexCssUrl from '../styles/index.css?url';
 import openSourceCssUrl from '../styles/open-source.css?url';
 import MarketBrief from '../components/MarketBrief.astro';
+import { stockPreview } from '../scripts/market/stockDeepLink';
+import { peerGroups } from '../services/server/peers';
+import { SITE_ORIGIN } from '../scripts/seo/siteMetadata';
 import { getReportStats } from '../services/server/reportStats';
 import { tailwindShare } from '../scripts/market/reportStats';
 import { researchTagLabel } from '../scripts/market/researchTaxonomy';
@@ -56,7 +59,10 @@ const viewMeta = {
 	macro: { title: '總體經濟｜TY 市場研究室', canonical: 'https://tymultiverse.cc/macro/' },
 	stocks: { title: '個股｜TY 市場研究室', canonical: 'https://tymultiverse.cc/stocks/' },
 };
-const pageTitle = view ? viewMeta[view].title : 'TY 市場研究室';
+// A shared stock (/stocks/?stock=) shows its own name and conclusion in the link preview (docs/SHARING.md).
+const shared = view === 'stocks' && Astro.url.searchParams.has('stock')
+	? stockPreview(Astro.url.search, { groups: await peerGroups().catch(() => []) }) : null;
+const pageTitle = shared ? shared.title : view ? viewMeta[view].title : 'TY 市場研究室';
 const pageCanonical = view ? viewMeta[view].canonical : 'https://tymultiverse.cc/';
 
 const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
@@ -69,6 +75,8 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 	title={pageTitle}
 	description="法說、財報、SEC 申報與公開研究頻道，由 AI 整理成附來源與頁碼的主張，連到標的、技術、供應鏈與總體經濟。"
 	canonical={pageCanonical}
+	image={shared ? SITE_ORIGIN + shared.image : undefined}
+	imageAlt={shared?.title}
 	indexable={!view}
 	lang="zh-Hant"
 >

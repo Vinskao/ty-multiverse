@@ -1,0 +1,43 @@
+---
+// The comparison service (docs/STANDALONE_TOOLS.md): /tools/peers and one address per industry group, /tools/peers/<group>.
+// The server sends the finished table, so a shared address shows it at once; the browser only fetches what is missing.
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import indexCss from '../../styles/index.css?url';
+import { peerComparisonHtml, peerItem, type PeerComparison } from '../../scripts/market/peerComparison';
+import { peerTable, type peerGroups } from '../../services/server/peers';
+
+interface Props { groups: Awaited<ReturnType<typeof peerGroups>>; group?: string }
+const { groups, group } = Astro.props;
+const en = Astro.url.searchParams.get('lang') === 'en';
+const open = group ?? groups[0]?.id;
+let table: PeerComparison | null = null;
+if (open) try { table = await peerTable(open); } catch { /* the browser asks again */ }
+const listed = groups.find(one => one.id === group);
+const item = listed && peerItem(table ?? { ...listed, companies: [], analysis: null }, !en);
+---
+<ToolLayout id="peers" item={item} share={Boolean(item) || !groups.length}>
+  <link slot="head" rel="stylesheet" href={indexCss} />
+  <section id="peer-comparison" class="peer-comparison tool-peers" aria-label={en ? 'Peer comparison' : '同業比較'} data-group={open} data-links={group ? 'item' : 'list'}>
+    <nav class="market-report-filters" data-peer-groups aria-label={en ? 'Industries' : '產業'}>
+      {groups.map(one => <a class="market-report-filter" href={`/tools/peers/${one.id}${en ? '?lang=en' : ''}`} data-group={one.id} aria-current={one.id === open ? 'page' : undefined}>{en ? one.name.en : one.name.zh}</a>)}
+    </nav>
+    <div data-peer-table data-ready={table ? open : undefined} set:html={table ? peerComparisonHtml(table, !en) : ''} />
+  </section>
+</ToolLayout>
+<script>
+  import { initPeerTool } from '../../scripts/market/peerComparison';
+  import { toolUsed } from '../../scripts/tools/start';
+  const section = document.getElementById('peer-comparison');
+  if (section) {
+    void initPeerTool(section, '/api/market/dashboard/peers', document.documentElement.lang !== 'en', () => toolUsed('peers:share'));
+    section.addEventListener('click', event => { if ((event.target as Element).closest('[data-group]')) toolUsed('peers'); });
+  }
+</script>
+<style is:global>
+  .tool-body .tool-peers { margin-top: 0; }
+  .tool-body .tool-peers .market-report-filters { margin-top: 0; }
+  .tool-body .tool-peers .market-report-filter { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem 1rem; font-size: .9rem; text-decoration: none; }
+  .tool-body .tool-peers .market-report-filter[aria-current] { border-color: var(--gray-0); background: var(--gray-0); color: var(--gray-999); }
+  .tool-body .peer-table { font-size: .9rem; }
+  .tool-body .peer-summary { margin-bottom: 1rem; }
+</style>

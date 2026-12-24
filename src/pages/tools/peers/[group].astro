@@ -1,0 +1,11 @@
+---
+// One industry group on an address of its own: what the share buttons and the posts point to.
+import PeerTool from '../../../components/tools/PeerTool.astro';
+import { peerGroups } from '../../../services/server/peers';
+const { group = '' } = Astro.params;
+const groups = await peerGroups().catch(() => null);
+const all = Astro.url.searchParams.get('lang') === 'en' ? '/tools/peers?lang=en' : '/tools/peers';
+// A group that is gone, or a server that is away: the whole service is still the best answer.
+if (!groups?.some(one => one.id === group)) return Astro.redirect(all, 302);
+---
+<PeerTool groups={groups} group={group} />
