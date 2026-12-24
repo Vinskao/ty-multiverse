@@ -686,6 +686,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 <script>
 	import { showResearchers } from '../scripts/home/researcherCards';
 	import { dailyReadingTitle, dailyResearchers, dailyReadingBlocks } from '../scripts/home/dailyReading';
+	import { feedbackEnd } from '../scripts/feedback/feedback';
 	const root = document.querySelector<HTMLElement>('#home-daily-maya');
 	if (root) fetch(`${import.meta.env.BASE_URL}api/market/daily-maya`, { headers: { Accept: 'application/json' } })
 		.then(response => response.ok ? response.json() : Promise.reject())
@@ -709,7 +710,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 			});
 			const more = document.createElement('details'); more.className = 'home-more';
 			const summary = document.createElement('summary'); summary.textContent = '閱讀全文';
-			more.append(summary, ...body.slice(2));
+			more.append(summary, ...body.slice(2), ...(latest.day ? [feedbackEnd('reading', latest.day)] : []));
 			root.append(...(title ? [heading] : []), date, ...body.slice(0, 2), ...(body.length > 2 ? [more] : []));
 		}).catch(() => { if (root) root.textContent = '每日精讀暫時無法載入。'; });
 </script>

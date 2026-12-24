@@ -61,6 +61,7 @@ import { createFulltextSearch } from './market/reportFulltext';
 import { canUploadReports, claimDateLabel, reportDateLabel, reportClaimTone, reportFileAllowed, reportStatusLabel, reportIsChannelPost, reportIsWebArticle, reportMetaLine, reportDocumentGroupMeta, groupReportDocuments, reportClaimRelevantToResearchTags, reportIndustryForReport, reportTagIdForReport, reportIsBenchmarkAnnual, filterMarketReports, reportHasAnalyzableText, planReportUploads, type MarketReport } from './market/reports';
 import { reportRecencyWeights } from './market/reportStats';
 import { reportClaimsDetails } from './market/reportClaimsView';
+import { feedbackEnd } from './feedback/feedback';
 import { researchTagLabel, researchTagIdsForIndustryGroup, researchTagIdsForText, segmentsForResearchTags, type ResearchTagId } from './market/researchTaxonomy';
 import { renderPriceChart } from './market/priceChart';
 import { priceCandles, statementComparisons, overseasPePoints, type StatementComparisons, type EpsSnapshot } from './market/priceComparison';
@@ -1041,6 +1042,7 @@ async function loadMarketResearch(instrument: DashboardInstrument) {
         renderIndustryPeers(target, groups, code);
     }
     const diagrams = renderResearchContent(target, record, marketLocale() === 'zh-TW' ? 'zh' : 'en');
+    target.append(feedbackEnd('research', `${code}.${saved.revision}`));
     if (diagrams.length) await renderResearchDiagrams(diagrams);
 }
 
@@ -1167,6 +1169,7 @@ async function loadMarketAiAnalysis(instrument: DashboardInstrument) {
         const payload = await response.json() as { analysis: MarketAiComment | null; history: MarketAiComment[] };
         if (sequence !== marketAiLoadSequence || form.dataset.key !== key) return;
         renderMarketAiTable('market-ai-current', payload.analysis ? [payload.analysis] : []);
+        if (payload.analysis) document.getElementById('market-ai-current')?.append(feedbackEnd('stock', `${code}.${payload.analysis.revision}`));
         void loadReportViewpoints(code, payload.analysis?.content || '');
         renderMarketAiTable('market-ai-history', payload.history.filter((row) => row.revision !== payload.analysis?.revision));
         const targetLabel = document.getElementById('market-ai-target')!;
@@ -1252,6 +1255,7 @@ async function loadMacroCommentary() {
         const text = document.createElement('p'); text.className = 'macro-commentary-text';
         text.textContent = current?.content || marketText('No shared macro commentary yet.', '尚未建立總經評論。');
         body.append(text);
+        if (current) body.append(feedbackEnd('macro', `US.${current.revision}`));
         meta.textContent = current
             ? `${marketText('Revision', '版本')} ${current.revision} · ${byline(current.researcher, current.model, marketLocale() === 'zh-TW')} · ${new Date(current.updatedAt).toLocaleString(marketLocale())}`
             : '';

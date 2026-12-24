@@ -1,0 +1,20 @@
+/* The question after a report, a recording or a film (src/scripts/feedback/prompt.ts). It stands at the bottom, above the chat and theme buttons on a phone. */
+.feedback-card { position: fixed; z-index: 1490; left: 50%; bottom: calc(1.5rem + var(--feedback-lift, 0px) + env(safe-area-inset-bottom, 0px)); translate: -50% 0; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem .75rem; width: min(27rem, calc(100vw - 2rem)); padding: .75rem .75rem 1rem 1.25rem;
+  border-radius: 1.25rem; color: var(--gray-0); font-family: var(--font-body); font-size: 1rem; line-height: 1.5; animation: feedback-in .25s ease-out; }
+.feedback-card p { margin: 0; font-weight: 600; }
+.feedback-close { width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 1.35rem; line-height: 1; cursor: pointer; }
+.feedback-buttons { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; padding-right: .5rem; }
+.feedback-buttons button { flex: 1 1 auto; min-height: 2.75rem; padding: .4rem .9rem; border: 1px solid var(--gray-600); border-radius: 999px; background: var(--glass-bg-strong, transparent); color: inherit;
+  font: inherit; font-size: .95rem; white-space: nowrap; cursor: pointer; }
+.feedback-buttons button:hover, .feedback-close:hover { border-color: var(--gray-0); background: var(--gray-0); color: var(--gray-999); }
+.feedback-buttons button:disabled { opacity: .55; cursor: progress; }
+.feedback-card :is(button):focus-visible { outline: 2px solid var(--gray-0); outline-offset: 2px; }
+/* While an answer is on its way to the database */
+.feedback-buttons[aria-busy='true']::after, .feedback-test[aria-busy='true']::before { content: ''; align-self: center; display: inline-block; width: 1em; height: 1em; margin-inline-end: .4rem; border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; vertical-align: -.12em; animation: feedback-spin .8s linear infinite; }
+@keyframes feedback-spin { to { transform: rotate(360deg); } }
+@keyframes feedback-in { from { opacity: 0; transform: translateY(.75rem); } }
+@media (max-width: 40rem) { .feedback-card { bottom: calc(6.25rem + var(--feedback-lift, 0px) + env(safe-area-inset-bottom, 0px)); } .tool-body .feedback-card { bottom: calc(1rem + var(--feedback-lift, 0px) + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .feedback-card { animation: none; } .feedback-buttons[aria-busy='true']::after, .feedback-test[aria-busy='true']::before { animation-duration: 3s; } }
+@media print { .feedback-card { display: none; } }

@@ -84,18 +84,49 @@
 .run-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 .run-pick p { flex: 1 1 18rem; }
 
-/* Daily reading */
-.brief-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.brief-head h2 { font-size: 1.4rem; line-height: 1.4; flex: 1 1 100%; }
-.brief-faces { display: flex; }
-.brief-faces img { width: 2.75rem; height: 2.75rem; border: 2px solid var(--gray-999); border-radius: 50%; object-fit: cover; }
-.brief-faces img + img { margin-left: -.6rem; }
-.brief audio { width: 100%; }
-.brief { display: grid; gap: 1.25rem; }
+/* The daily reading as a seminar (components/tools/Seminar.astro): speakers and programme side by side, then the text */
+.seminar { display: grid; gap: 2rem; }
+.seminar :is(h2, h3, h4, p, ul, ol) { margin: 0; }
+.seminar :is(ul, ol) { padding: 0; list-style: none; }
+.seminar h3 { font-size: 1.15rem; line-height: 1.4; }
+.seminar h3 small { margin-inline-start: .6rem; color: var(--gray-300); font-size: .875rem; font-weight: 400; }
+.seminar-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1.5rem; color: var(--gray-200); }
+.seminar-head h2 { flex: 1 1 100%; font-size: clamp(1.4rem, 3.5vw, 2rem); line-height: 1.35; color: var(--gray-0); text-wrap: balance; }
+.seminar-head h2 a { color: inherit; text-decoration: none; }
+.seminar-head h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.seminar-body { display: grid; gap: 2rem 3rem; }
+.seminar-people { display: grid; grid-template-columns: repeat(var(--people, 3), minmax(0, 1fr)); gap: 1rem; align-content: start; }
+.seminar-people[data-count='1'] { --people: 1; max-width: 18rem; }
+.seminar-people[data-count='2'] { --people: 2; max-width: 34rem; }
+.seminar-people li { display: grid; align-content: start; gap: .1rem; min-width: 0; line-height: 1.45; }
+.seminar-people img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; margin-bottom: .6rem; border-radius: 1.5rem; object-fit: cover; }
+.seminar-people strong { font-size: clamp(1.05rem, 2.6vw, 1.5rem); line-height: 1.25; }
+.seminar-people span { color: var(--gray-200); font-size: .95rem; text-wrap: balance; }
+.seminar-people .seminar-lab { color: var(--gray-300); font-size: .85rem; }
+.seminar-plan { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+.seminar-plan ol { display: grid; }
+.seminar-plan li { border-bottom: 1px solid var(--gray-800); }
+.seminar-plan li > * { box-sizing: border-box; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: .75rem; width: 100%; min-height: 2.75rem; padding: .7rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.seminar-plan button { cursor: pointer; }
+.seminar-plan button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.seminar-plan b { color: var(--gray-300); font-weight: 500; font-variant-numeric: tabular-nums; }
+.seminar-plan strong { display: block; font-size: 1.05rem; line-height: 1.5; font-weight: 600; }
+.seminar-plan small { color: var(--gray-300); font-size: .9rem; }
+.seminar-plan [aria-current='true'] b { color: var(--gray-0); font-weight: 700; }
+.seminar-plan [aria-current='true'] { box-shadow: inset 3px 0 0 var(--gray-0); padding-left: .75rem; }
+.seminar audio { width: 100%; }
+.seminar-text { display: grid; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-800); }
 .brief-text { columns: 24rem auto; column-gap: 3rem; }
 .brief-text > * { break-inside: avoid; }
-.brief-text h3 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.brief-text h4 { margin: 0 0 .5rem; font-size: 1.05rem; break-after: avoid; }
 .brief-text p { margin: 0 0 1rem; line-height: 1.9; }
+.seminar-others { display: grid; gap: .5rem; }
+.seminar-others ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 3rem; }
+.seminar-others a { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: baseline; gap: .75rem; min-height: 2.75rem; padding-block: .6rem; border-bottom: 1px solid var(--gray-800); color: inherit; text-decoration: none; }
+.seminar-others a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.seminar-others time { color: var(--gray-300); font-size: .9rem; }
+@media (min-width: 64rem) { .seminar-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } .seminar-body:has([data-count='1']) { grid-template-columns: 18rem minmax(0, 1fr); } }
+@media (max-width: 40rem) { .seminar-people { gap: .75rem; } .seminar-people img { border-radius: 1rem; } .seminar-people span { font-size: .85rem; } .seminar-people .seminar-lab { display: none; } .seminar-others a { grid-template-columns: 1fr; gap: 0; } }
 @media (prefers-reduced-motion: reduce) { .tool-wait::before, .tool-note[aria-busy='true']::before { animation-duration: 3s; } }
 
 /* One data card: the table on the left, what it is about on the right */

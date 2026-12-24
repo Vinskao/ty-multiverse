@@ -77,6 +77,7 @@
 
 /* Menus and dropdowns. They sit over page text, so they use the stronger tint to stay readable. */
 :root .podcast-panel,
+:root .feedback-card,
 :root .social-popover,
 :root .nav-user-menu,
 :root .nav-auth-popover a {
@@ -172,10 +173,10 @@
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root .menu-content, :root .qa-bot-toggle, :root .theme-toggle, :root .podcast-panel, :root .social-popover, :root .nav-user-menu, :root .nav-auth-popover a { background: var(--glass-solid) !important; }
+  :root .menu-content, :root .qa-bot-toggle, :root .theme-toggle, :root .podcast-panel, :root .feedback-card, :root .social-popover, :root .nav-user-menu, :root .nav-auth-popover a { background: var(--glass-solid) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root .menu-content, :root .qa-bot-toggle, :root .theme-toggle, :root .podcast-panel, :root .social-popover, :root .nav-user-menu, :root .nav-auth-popover a {
+  :root .menu-content, :root .qa-bot-toggle, :root .theme-toggle, :root .podcast-panel, :root .feedback-card, :root .social-popover, :root .nav-user-menu, :root .nav-auth-popover a {
     background: var(--glass-solid) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;

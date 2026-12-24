@@ -5,6 +5,7 @@ import DiaryPanel from "../components/DiaryPanel.astro";
 import BrokerAccountPanel from "../components/BrokerAccountPanel.astro";
 import SsoSyncPanel from "../components/SsoSyncPanel.astro";
 import AiVisibilityPanel from "../components/AiVisibilityPanel.astro";
+import FeedbackPanel from "../components/FeedbackPanel.astro";
 import Clutches from "../components/Clutches.astro";
 import { palaisModules, palaisTools } from "../scripts/palais/modules";
 import i18n from "../storages/i18n.json";
@@ -36,6 +37,7 @@ if (!isLoggedIn) {
   </Fragment>
   <div class="stack gap-20">
     <main class="wrapper stack gap-8">
+      <FeedbackPanel />
       <AiVisibilityPanel />
       <Hero title="皇宮" tagline="你的工作台：角色、社群與管理工具。" align="start" />
 

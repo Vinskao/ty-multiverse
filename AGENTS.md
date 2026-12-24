@@ -588,6 +588,8 @@ For the current screen-by-screen scope, see [`docs/MONOCHROME_WORKSPACE_REDESIGN
 
 市場狀態條流程見 [MARKET_HEAT.md](docs/MARKET_HEAT.md)。
 
+看完報告或影片自動詢問的回饋按鈕（新的報告、錄音、影片都要取名）：[docs/FEEDBACK.md](docs/FEEDBACK.md)。
+
 首頁「空頭見底訊號」卡片（聯準會暫停升息＋PMI 上升、空頭情境比較）：[docs/BOTTOM_SIGNAL.md](docs/BOTTOM_SIGNAL.md)。
 
 ## 沒用的檔案不留（2026-12-24）

@@ -213,7 +213,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
           </div>
           <div class="founder-message">
             <h2>{lang === "zh" ? "創辦人的話" : "A message from the founder"}</h2>
-            <div class="founder-video"><video autoplay preload="auto" playsinline aria-label={lang === "zh" ? "創辦人 Wavo 的話" : "A message from founder Wavo"}>
+            <div class="founder-video"><video autoplay preload="auto" playsinline data-feedback="video:founder-message" aria-label={lang === "zh" ? "創辦人 Wavo 的話" : "A message from founder Wavo"}>
               <source src="/assets/media/founder-message.mp4?v=2" type="video/mp4" />
               <track kind="subtitles" src="/assets/media/founder-message.en.vtt?v=2" srclang="en" label="English" default={lang !== "zh"} />
               <track kind="subtitles" src="/assets/media/founder-message.zh-Hant.vtt?v=2" srclang="zh-Hant" label="中文" default={lang === "zh"} />

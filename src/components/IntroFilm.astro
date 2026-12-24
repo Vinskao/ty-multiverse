@@ -2,7 +2,7 @@
 // The film itself: in the dialog of the home page and on /tools/intro. Nothing is downloaded before it is played.
 import { filmFile } from '../scripts/home/introFilm';
 ---
-<video controls playsinline preload="none">
+<video controls playsinline preload="none" data-feedback="video:product-intro">
   <source src={filmFile('-wide.mp4')} type="video/mp4" media="(min-aspect-ratio: 1/1)" />
   <source src={filmFile('-tall.mp4')} type="video/mp4" />
   <track kind="subtitles" src={filmFile('.en.vtt')} srclang="en" label="English" />

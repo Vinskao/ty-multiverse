@@ -5,30 +5,37 @@ import baseLayoutCss from '../styles/base-layout.css?url';
 import globalCss from '../styles/global.css?url';
 import scrollbarsCss from '../styles/scrollbars.css?url';
 import toolsCss from '../styles/tools.css?url';
+import feedbackCss from '../styles/feedback.css?url';
+import glassCss from '../styles/liquid-glass.css?url';
 import MainHead from '../components/MainHead.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import CookieNotice from '../components/CookieNotice.astro';
+import FeedbackPrompt from '../components/FeedbackPrompt.astro';
 import ToolAd from '../components/tools/ToolAd.astro';
 import { TOOLS, toolPath, type ToolId } from '../scripts/tools/catalog';
-import { SITE_ORIGIN } from '../scripts/seo/siteMetadata';
+import { SITE_ORIGIN, resolvePageMetadata } from '../scripts/seo/siteMetadata';
 
 /** One thing of a service on an address of its own, e.g. one industry on /tools/peers/<group>: its words and picture replace the service's. */
 interface Item { path: string; image: string; title: string; question: string; lead: string; description: string; share: string }
-/** `share: false`: the page has a share button of its own next to what it shows. `structured`: what the page is, if not an application. */
-interface Props { id: ToolId; item?: Item; share?: boolean; structured?: Record<string, unknown>; shareText?: string }
-const { id, item, share = true, structured, shareText } = Astro.props;
+/** `share: false`: the page has a share button of its own next to what it shows. `structured`: what the page is, if not an application.
+ * `indexable: false`: readable by everybody, not offered to search engines (one day's reading, docs/SEO.md). */
+interface Props { id: ToolId; item?: Item; share?: boolean; structured?: Record<string, unknown>; shareText?: string; indexable?: boolean }
+const { id, item, share = true, structured, shareText, indexable = true } = Astro.props;
 const tool = TOOLS[id];
 // The address decides the language, so the server sends finished text in either one.
 const en = Astro.url.searchParams.get('lang') === 'en';
 const words = { ...(en ? tool.en : tool.zh), ...item };
 const path = item?.path ?? toolPath(id);
 const address = SITE_ORIGIN + path;
+const found = resolvePageMetadata(path, { indexable });
 const image = SITE_ORIGIN + (item?.image ?? `/assets/tools/${id}.png`);
 const data = {
   '@context': 'https://schema.org', '@type': 'WebApplication', name: words.question, url: address, description: words.description, image,
   applicationCategory: id === 'race' || id === 'run-video' ? 'SportsApplication' : 'FinanceApplication', operatingSystem: 'Web',
   isAccessibleForFree: true, inLanguage: ['zh-Hant', 'en'], publisher: { '@id': `${SITE_ORIGIN}/#website` }, ...structured,
 };
+// These services name what they show themselves: one day, one industry, one table, the film.
+const NAMED: ToolId[] = ['reading', 'peers', 'cards', 'intro'];
 const half = Math.ceil(words.sections.length / 2);
 // A Chinese headline may break only between phrases, never inside a word (路線).
 const phrases = id === 'cards' && !en ? [...new Intl.Segmenter('zh-Hant', { granularity: 'word' }).segment(words.question)].map(part => part.segment) : words.question.split(/(?=變成|還是|能跑|誰比較|在怕)/);
@@ -55,7 +62,9 @@ const phrases = id === 'cards' && !en ? [...new Intl.Segmenter('zh-Hant', { gran
     <link rel="stylesheet" href={scrollbarsCss} />
     <slot name="head" />
     <link rel="stylesheet" href={toolsCss} />
-    <MainHead title={`${words.title}`} description={words.description} canonical={address} lang={en ? 'en' : 'zh-TW'} image={image} imageAlt={words.question} />
+    <link rel="stylesheet" href={feedbackCss} />
+    <link rel="stylesheet" href={glassCss} />
+    <MainHead title={`${words.title}`} description={words.description} canonical={found.canonical} robots={found.robots} lang={en ? 'en' : 'zh-TW'} image={image} imageAlt={words.question} />
     <link rel="alternate" hreflang="zh-Hant" href={address} />
     <link rel="alternate" hreflang="en" href={`${address}?lang=en`} />
     <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
@@ -76,7 +85,7 @@ const phrases = id === 'cards' && !en ? [...new Intl.Segmenter('zh-Hant', { gran
         </div>
         {share && <button type="button" class="share-button" data-tool-share>{shareText ?? item?.share ?? (en ? 'Share this page' : '分享這一頁')}</button>}
       </div>
-      <div class="tool-stage"><slot /></div>
+      <div class="tool-stage"><slot />{!NAMED.includes(id) && <div data-feedback-end={`tool:${id}`} data-feedback-after="20"></div>}</div>
       <div class="tool-words">
         {words.sections.slice(0, half).map(section => <section><h2>{section.title}</h2>{section.body.map(text => <p>{text}</p>)}</section>)}
       </div>
@@ -91,6 +100,7 @@ const phrases = id === 'cards' && !en ? [...new Intl.Segmenter('zh-Hant', { gran
       <nav aria-label={en ? 'About this site' : '關於本站'}><a href="/">{en ? 'Whole site' : '看完整網站'}</a><a href="/contact/">{en ? 'Contact' : '聯絡'}</a><a href="/privacy/">{en ? 'Privacy' : '隱私權'}</a></nav>
     </footer>
     <CookieNotice />
+    <FeedbackPrompt />
     <script>
       import { startTool } from '../scripts/tools/start';
       startTool(document);

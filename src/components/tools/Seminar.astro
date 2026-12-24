@@ -1,0 +1,58 @@
+---
+// One daily reading as a seminar (docs/STANDALONE_TOOLS.md): the day's speakers, the programme, the recording and the text.
+// Only the speakers of that day are shown. Portraits: business wear, head to chest (maya-sawa scripts/speaker_portraits.py).
+import { dailyReadingBlocks } from '../../scripts/home/dailyReading';
+import { clock, dayName, minutes, seminarPath, seminarWords, type Invitation, type ListedInvitation } from '../../scripts/tools/seminar';
+
+/** `heading`: the page has another title, so the seminar shows its own. */
+interface Props { invitation: Invitation; others?: ListedInvitation[]; heading?: boolean }
+const { invitation, others = [], heading = false } = Astro.props;
+const zh = Astro.url.searchParams.get('lang') !== 'en';
+const words = seminarWords(zh);
+const people = invitation.speakers.map(person => ({ ...person, ...words.people[person.id] }));
+const nameOf = (id: string) => people.find(person => person.id === id)?.name ?? id;
+const audio = invitation.audio?.replace('/maya-sawa/market/audio/', '/api/market/audio/');
+const link = (day: string) => `${seminarPath(day)}${zh ? '' : '?lang=en'}`;
+const alone = people.length === 1;
+---
+<article class="seminar" data-seminar>
+  <header class="seminar-head">
+    <p><strong>{words.series}</strong> {words.kind}</p>
+    <p>{dayName(invitation.day, zh)}</p>
+    {heading && <h2 lang="zh-Hant"><a href={link(invitation.day)}>{invitation.title}</a></h2>}
+  </header>
+  <div class="seminar-body">
+    <ul class="seminar-people" data-count={people.length}>
+      {people.map(person => <li>
+        <img src={`/assets/speaker-${person.id}.webp`} alt="" width="480" height="600" />
+        <strong>{person.name}</strong><span>{person.role}</span><span class="seminar-lab">{words.lab}</span>
+      </li>)}
+    </ul>
+    <div class="seminar-plan">
+      <h3>{words.programme}{invitation.seconds ? <small>{minutes(invitation.seconds, zh)}</small> : null}</h3>
+      <ol lang="zh-Hant">
+        {invitation.programme.map(part => {
+          const inside = <><b>{part.at === null ? '' : clock(part.at)}</b><span><strong>{part.topic}</strong>{(!alone || part.also.length > 0) && <small>{[alone ? '' : nameOf(part.speaker), part.also.length ? `${words.also}${zh ? '' : ': '}${part.also.join('、')}` : ''].filter(Boolean).join(zh ? '，' : '. ')}</small>}</span></>;
+          return <li>{audio && part.at !== null ? <button type="button" data-at={part.at} aria-label={words.from(clock(part.at), part.topic)}>{inside}</button> : <div>{inside}</div>}</li>;
+        })}
+      </ol>
+      {audio ? <audio controls preload="none" src={audio} data-brief-audio data-feedback={`reading:${invitation.day}`} aria-label={words.listen}></audio>
+        : <p class="tool-note" role="status">{words.waiting}</p>}
+      <p class="tool-note">{words.note}</p>
+    </div>
+  </div>
+  <section class="seminar-text">
+    <h3>{words.text}</h3>
+    <div class="brief-text" lang="zh-Hant">{dailyReadingBlocks(invitation).map(block => block.kind === 'heading' ? <h4>{block.text}</h4> : <p>{block.text}</p>)}</div>
+    <div data-feedback-end={`reading:${invitation.day}`}></div>
+  </section>
+  {others.length > 0 && <nav class="seminar-others" aria-label={words.others}>
+    <h3>{words.others}</h3>
+    <ul>{others.map(one => <li><a href={link(one.day)}><time datetime={one.day}>{dayName(one.day, zh)}</time><span lang="zh-Hant">{one.title}</span></a></li>)}</ul>
+  </nav>}
+</article>
+<script>
+  import { startSeminar } from '../../scripts/tools/seminar';
+  import { toolUsed } from '../../scripts/tools/start';
+  startSeminar(document, () => toolUsed('reading'));
+</script>

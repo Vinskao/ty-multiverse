@@ -1,0 +1,81 @@
+---
+// Owner-only: does feedback arrive, from which channel (docs/FEEDBACK.md). Hidden until the owner's data loads, like the panel below it.
+---
+<section class="ai-visibility feedback-inbox" id="feedback-inbox" aria-labelledby="feedback-inbox-heading" hidden>
+  <header class="aiv-head">
+    <h2 id="feedback-inbox-heading">回饋收件</h2>
+    <button type="button" class="feedback-test" data-feedback-test>測試能不能寫入</button>
+  </header>
+  <p class="ai-visibility-note" data-feedback-test-result role="status" hidden></p>
+  <div data-feedback-board class="feedback-board"></div>
+</section>
+<style is:global>
+  .feedback-board { display: grid; gap: 1rem; min-width: 0; }
+  .feedback-inbox .aiv-sub { margin: 0; }
+  .feedback-test { min-height: 2.75rem; padding: .4rem 1.1rem; border: 1px solid var(--aiv-line); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
+  .feedback-test:hover { border-color: currentColor; }
+  .feedback-test:disabled { opacity: .6; cursor: progress; }
+  .feedback-table { width: 100%; border-collapse: collapse; background: transparent; font-size: .95rem; font-variant-numeric: tabular-nums; }
+  .feedback-table :is(th, td) { padding: .55rem .6rem; border-bottom: 1px solid var(--aiv-line); background: transparent; color: inherit; text-align: right; white-space: nowrap; }
+  .feedback-table :is(th, td):is(:first-child, :nth-child(2)) { text-align: left; }
+  .feedback-table :is(th, td):first-child { padding-left: 0; }
+  .feedback-table :is(th, td):last-child { padding-right: 0; }
+  .feedback-table thead th { font-size: .8rem; font-weight: 500; opacity: .75; }
+  .feedback-table tbody th { font-weight: 600; }
+  .feedback-table [data-state='ok'] .feedback-state { color: var(--aiv-hit); font-weight: 700; }
+  .feedback-table [data-state='none'] .feedback-state { opacity: .65; }
+  .theme-light .feedback-inbox, :root:not(.theme-dark) .feedback-inbox { --aiv-hit: #117a48; }
+  .feedback-kinds, .feedback-latest { list-style: none; margin: 0; padding: 0; }
+  .feedback-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .25rem 2rem; }
+  .feedback-kinds li, .feedback-latest li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .9rem; padding-block: .45rem; border-bottom: 1px solid var(--aiv-line); font-size: .9rem; }
+  .feedback-latest a { overflow-wrap: anywhere; }
+  @media (max-width: 40rem) { .feedback-table { font-size: .875rem; } .feedback-table :is(th, td) { padding-inline: .3rem; } .feedback-table td:last-child { white-space: normal; } }
+  .feedback-latest small { margin-inline-start: auto; opacity: .75; font-size: .8rem; }
+</style>
+<script>
+  import { renderFeedback, testResult, type FeedbackView } from '../scripts/palais/feedbackBoard';
+  import { sendFeedback } from '../scripts/feedback/feedback';
+
+  const token = () => window.localStorage.getItem('token') || window.localStorage.getItem('accessToken');
+  const language = () => (window as any).AppLang?.get?.() === 'en' ? 'en' as const : 'zh' as const;
+  let last: FeedbackView | null = null;
+
+  async function load(again = false): Promise<FeedbackView | null> {
+    const root = document.getElementById('feedback-inbox');
+    const bearer = token();
+    if (!root) return null;
+    if (bearer && !again && root.dataset.loadedFor === bearer) return last;
+    root.dataset.loadedFor = bearer ?? '';
+    if (!bearer) { root.hidden = true; return null; }
+    const response = await fetch('/api/market/feedback', { headers: { Authorization: `Bearer ${bearer}` }, cache: 'no-store', signal: AbortSignal.timeout(15000) }).catch(() => null);
+    if (token() !== bearer) return null;
+    // Without the right to see it the panel stays away; a server that is down leaves what was drawn before.
+    if (!response?.ok) { delete root.dataset.loadedFor; return null; }
+    last = await response.json() as FeedbackView;
+    renderFeedback(root.querySelector<HTMLElement>('[data-feedback-board]')!, last, language());
+    root.hidden = false;
+    return last;
+  }
+
+  /** One made-up answer goes the whole way: this browser, the site's server, the database, and back. It is kept apart from real answers. */
+  async function test(button: HTMLButtonElement) {
+    const say = document.querySelector<HTMLElement>('[data-feedback-test-result]')!;
+    button.disabled = true;
+    say.hidden = false;
+    button.setAttribute('aria-busy', 'true');
+    say.textContent = '…';
+    const stored = await sendFeedback({ visitor: crypto.randomUUID(), channel: 'site', kind: 'test', target: 'palais', answer: 'useful' });
+    const found = stored ? await load(true) : null;
+    say.textContent = testResult(found?.lastTest, language());
+    button.removeAttribute('aria-busy');
+    button.disabled = false;
+  }
+
+  document.addEventListener('click', event => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-feedback-test]');
+    if (button) void test(button);
+  });
+  document.addEventListener('tym:auth-changed', () => void load());
+  document.addEventListener('astro:page-load', () => { void load(); (window as any).AppLang?.onChange?.(() => { const board = document.querySelector<HTMLElement>('[data-feedback-board]'); if (board && last) renderFeedback(board, last, language()); }); });
+  void load();
+</script>

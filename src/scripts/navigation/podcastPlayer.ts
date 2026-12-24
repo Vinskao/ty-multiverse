@@ -31,6 +31,7 @@ export function initPodcastPlayer(root: ParentNode = document, load: typeof fetc
     face.alt = presenter.name;
     face.hidden = false;
     audio.src = episode.audio;
+    audio.dataset.feedback = `reading:${episode.day}`;
     older.disabled = at >= episodes.length - 1;
     newer.disabled = at <= 0;
     [...list.children].forEach((item, i) => item.firstElementChild?.setAttribute('aria-current', String(i === at)));

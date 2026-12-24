@@ -66,6 +66,7 @@ export function peerComparisonHtml(data: PeerComparison, zh: boolean, current = 
   return `<p class="peer-summary">${say(analysis.summary)}</p>${table}`
     + `<ol class="peer-differences">${differences}</ol>`
     + `<p class="peer-note">${zh ? `AI ${by ? `研究員 ${by} ` : ''}於 ${escape(analysis.asOf)} 整理；標「推論」的是從事實推得，不是公司說法。不是投資建議。` : `Written by ${by ? `the AI researcher ${by}` : 'AI'} on ${escape(analysis.asOf)}. "Inferred" marks a conclusion, not a company statement. Not investment advice.`}</p>`
+    + `<div data-feedback-end="peer:${escape(data.id)}.${escape(analysis.asOf)}"></div>`
     + `<details class="ui-rule"><summary>${zh ? `來源（${analysis.sources.length}）` : `Sources (${analysis.sources.length})`}</summary><ul class="peer-sources">${sources}</ul></details>`;
 }
 

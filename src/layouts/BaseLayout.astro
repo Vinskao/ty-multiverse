@@ -10,6 +10,7 @@ import contactCtaCssUrl from '../styles/contact-cta.css?url';
 import footerCssUrl from '../styles/footer.css?url';
 import globalCssUrl from '../styles/global.css?url';
 import scrollbarsCssUrl from '../styles/scrollbars.css?url';
+import feedbackCssUrl from '../styles/feedback.css?url';
 import liquidGlassCssUrl from '../styles/liquid-glass.css?url';
 import gridCssUrl from '../styles/grid.css?url';
 import heroCssUrl from '../styles/hero.css?url';
@@ -39,6 +40,7 @@ import { showsPublisherAds } from '../scripts/ads/placement';
 import Footer from '../components/Footer.astro';
 import QAPlatform from '../components/QAPlatform.astro';
 import CookieNotice from '../components/CookieNotice.astro';
+import FeedbackPrompt from '../components/FeedbackPrompt.astro';
 import QABot from '../components/QABot.astro';
 import { ClientRouter } from 'astro:transitions';
 
@@ -221,6 +223,7 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 		<link rel="stylesheet" href={knowledgeCssUrl} />
 		<link rel="stylesheet" href={learnCssUrl} />
 		<link rel="stylesheet" href={marketMacroCssUrl} />
+		<link rel="stylesheet" href={feedbackCssUrl} />
 		<link rel="stylesheet" href={liquidGlassCssUrl} />
 		<slot name="head" />
 		<MainHead title={title} description={description} canonical={pageMetadata.canonical} robots={pageMetadata.robots} lang={lang} image={image} imageAlt={imageAlt} />
@@ -241,6 +244,7 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 		
 		<!-- QA Platform (shared UI) + the chat script -->
 		<CookieNotice />
+		<FeedbackPrompt />
 		<QAPlatform />
 		<QABot />
 		

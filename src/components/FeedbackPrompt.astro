@@ -1,0 +1,10 @@
+---
+// "Was this useful?" after a report, a recording or a film (docs/FEEDBACK.md). Stands in both layouts, so every page has it; a page only
+// names its things with data-feedback or data-feedback-end. Nothing is drawn before something was finished. Its style: styles/feedback.css.
+---
+<script>
+  import { startFeedback } from '../scripts/feedback/prompt';
+  // A page chosen by its address (/tools/…) is in that language; the rest of the site follows the language switch.
+  const language = () => document.body.dataset.tool ? document.documentElement.lang : (window as any).AppLang?.get?.() ?? document.documentElement.lang;
+  startFeedback({ language });
+</script>

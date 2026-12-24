@@ -1,0 +1,38 @@
+---
+// Where the links under posts, films, episodes and mails lead: one press, stored under the channel of the link (docs/FEEDBACK.md).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { ANSWERS, CHANNELS, parseItem, whereIs, wordsOf, type Channel } from '../../../scripts/feedback/feedback';
+import { invitationOf } from '../../../services/server/invitations';
+import { DAY } from '../../../scripts/tools/seminar';
+const { channel = '', item = '' } = Astro.params;
+const thing = parseItem(item);
+if (!thing || !(CHANNELS as readonly string[]).includes(channel)) return new Response(null, { status: 404 });
+const zh = Astro.url.searchParams.get('lang') !== 'en';
+const words = wordsOf(zh);
+const about = thing.kind === 'reading' && DAY.test(thing.target) ? await invitationOf(thing.target).then(found => found.title).catch(() => '') : '';
+const back = whereIs(thing);
+---
+<BaseLayout title={`${words.label} | TY Multiverse`} description={words.ask(thing.kind)} lang={zh ? 'zh-TW' : 'en'} indexable={false}>
+  <section class="wrapper feedback-page" data-feedback-page data-channel={channel as Channel} data-thing={`${thing.kind}:${thing.target}`}>
+    <h1>{words.ask(thing.kind)}</h1>
+    {about && <p class="feedback-about" lang="zh-Hant">{about}</p>}
+    <p role="status"></p>
+    <div class="feedback-buttons" data-ui-narrow>{ANSWERS.map(answer => <button type="button" data-answer={answer}>{words.answers[answer]}</button>)}</div>
+    <a href={back}>{zh ? '回到這份內容' : 'Back to the content'}</a>
+  </section>
+</BaseLayout>
+<style>
+  .feedback-page { display: grid; gap: 1.25rem; align-content: start; min-height: 55vh; padding-block: clamp(2rem, 8vh, 5rem); }
+  .feedback-page h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.3; }
+  .feedback-page p { margin: 0; }
+  .feedback-page [role=status]:empty { display: none; }
+  .feedback-about { color: var(--gray-200); font-size: 1.1rem; }
+  .feedback-page [role=status] { font-size: 1.2rem; font-weight: 600; }
+  .feedback-page > a { display: inline-flex; align-items: center; min-height: 2.75rem; width: fit-content; color: inherit; text-underline-offset: 4px; }
+  .feedback-page .feedback-buttons { max-width: 44rem; gap: .75rem; padding: 0; }
+  .feedback-page .feedback-buttons :global(button) { min-height: 3.5rem; font-size: 1.1rem; }
+</style>
+<script>
+  import { startLanding } from '../../../scripts/feedback/landing';
+  document.addEventListener('astro:page-load', () => { void startLanding(document, location.href, document.documentElement.lang !== 'en'); });
+</script>

@@ -289,6 +289,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
           frame.append(unavailable);
         }
         const player = document.createElement('audio'); player.controls = true; player.preload = 'none';
+        player.dataset.feedback = item.productType === 'daily' && item.day ? `reading:${item.day}` : `stock:${item.code}.${item.revision}`;
         player.src = `${import.meta.env.BASE_URL}api/market/audio/${encodeURIComponent(item.productType)}/${encodeURIComponent(item.code)}/${item.revision}`;
         if (presenter === 'trio' || presenter === 'cast') bindTrioPlayback(list, player, video, item.voice ?? '');
         else if (item.voice === MAYA_VOICE) bindTrioPlayback(list, player, video, 'cast:maya@0');

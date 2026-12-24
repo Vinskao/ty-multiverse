@@ -228,6 +228,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); }
     file = film;
     preview = document.createElement('video');
+    preview.dataset.feedback = 'video:run-film';
     preview.dataset.film = look === 'map' && !flat ? 'map' : 'flat';
     Object.assign(preview, { src: URL.createObjectURL(film), muted: true, loop: true, playsInline: true, autoplay: true, controls: true });
     box.prepend(preview);

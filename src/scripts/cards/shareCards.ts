@@ -45,7 +45,7 @@ export function cardHtml(card: ShareCard, zh: boolean): string {
     + `<p>${zh ? '資料來源：' : 'Source: '}${say(card.source)}</p>`
     + (who ? `<p>${zh ? '整理：' : 'Put together by '}<a href="${withLang('/about/', zh)}#researcher-${who.id}">${say(who.name)}</a>${zh ? '（AI 研究員）' : ', AI researcher'}</p>` : '')
     + `<p>${zh ? '非投資建議。' : 'Not investment advice.'}</p>`
-    + (card.more.startsWith('/') ? `<p class="data-card-more"><a href="${escape(withLang(card.more, zh))}">${zh ? '看現在的資料' : 'See the live data'}</a></p>` : '') + '</div></div>';
+    + (card.more.startsWith('/') ? `<p class="data-card-more"><a href="${escape(withLang(card.more, zh))}">${zh ? '看現在的資料' : 'See the live data'}</a></p>` : '') + `</div><div data-feedback-end="card:${escape(card.kind)}.${escape(card.issue)}"></div></div>`;
 }
 
 /** The words and the picture of one card on its own address; ToolLayout puts them in the page and its link preview. */

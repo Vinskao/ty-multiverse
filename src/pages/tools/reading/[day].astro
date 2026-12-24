@@ -1,0 +1,15 @@
+---
+// One seminar on an address of its own: what the invitations on LINE and in the posts open (docs/STANDALONE_TOOLS.md).
+import ToolLayout from '../../../layouts/ToolLayout.astro';
+import Seminar from '../../../components/tools/Seminar.astro';
+import { invitationItem } from '../../../scripts/tools/seminar';
+import { invitationDays, invitationOf } from '../../../services/server/invitations';
+const { day = '' } = Astro.params;
+const zh = Astro.url.searchParams.get('lang') !== 'en';
+const [invitation, days] = await Promise.all([invitationOf(day).catch(() => null), invitationDays().catch(() => [])]);
+// A day without a seminar, or a server that is away: the latest one is still the best answer.
+if (!invitation) return Astro.redirect(zh ? '/tools/reading' : '/tools/reading?lang=en', 302);
+---
+<ToolLayout id="reading" item={invitationItem(invitation, zh)} indexable={false}>
+  <Seminar invitation={invitation} others={days.filter(one => one.day !== day).slice(0, 6)} />
+</ToolLayout>

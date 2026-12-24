@@ -1,3 +1,4 @@
+import { feedbackEnd } from '../feedback/feedback';
 import { formatNumber } from '../format/numbers';
 import { getMermaidConfig } from '../mermaid-theme';
 import { loadFromCdn } from './benchmarkDiagram';
@@ -142,7 +143,7 @@ export function reportClaimsDetails(
   };
   filter.onchange = drawList;
   narrative.onchange = drawList;
-  details.append(summary, graph, filterLabel, narrativeLabel, list);
+  details.append(summary, graph, filterLabel, narrativeLabel, list, ...reports.slice(0, 1).map(report => feedbackEnd('report', report.id)));
   details.addEventListener('toggle', () => {
     if (!details.open || list.childElementCount) return;
     graph.open = true;

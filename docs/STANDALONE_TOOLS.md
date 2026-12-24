@@ -14,7 +14,7 @@
 | `/tools/cards`、`/tools/cards/<種類>/<期別>` | 一張表講一件事：爆大量、強勢股、央行利率、雲端資本支出等 19 種，每一期是不再改的快照（[SHARING.md](SHARING.md)） | maya-sawa 資料卡 |
 | `/tools/race` | 你的全馬能跑多快 | 只在瀏覽器計算 |
 | `/tools/run-video` | 把跑步路線變成 3D 影片 | 檔案只在瀏覽器讀取 |
-| `/tools/reading` | 今天市場在怕什麼（每日精讀） | 與首頁「每日精讀」同一篇 |
+| `/tools/reading`、`/tools/reading/<日期>` | 今天市場在怕什麼（每日精讀），用研討會的樣子呈現：當天的講者、議程、錄音、文字 | maya-sawa `/market/invitations` |
 
 `/tools/` 是總覽，`noindex`。用路徑而不用不同的 port：很多公司與手機網路擋非標準 port，而且路徑共用同一個網域的 AdSense 核准與 `ads.txt`。
 
@@ -42,6 +42,16 @@ flowchart LR
 - 統計：`tool_open` 的對象是「服務:來源[:哪一篇]」，來源只收固定的幾個名稱（`source.ts`），不收網址。使用者關掉統計就不送。
 
 > 一張一張的資料卡是服務 `cards`（2026-12-25），用法見 [SHARING.md](SHARING.md) 的「資料卡」。
+
+## 每日精讀分享會
+
+2026-12-25 使用者指示：每天的精讀由一到三位研究員各講自己的領域，包裝成研討會邀請函。
+
+- **只放當天的講者，不放創辦人。** 照片只到胸口，而且用商務穿搭那一張（`public/assets/speaker-*.webp`，由 maya-sawa `scripts/speaker_portraits.py` 裁切）。
+- 議程上的時間可以按，從那一段開始聽；播放時標出目前這一段。時間來自錄音本身，不是估計。
+- LINE 與貼文的邀請函連到 `/tools/reading/<日期>`。沒有那一天時轉到最新一場。單日頁和其他每日精讀一樣 `noindex`。
+- 分享預覽圖是同一張邀請函：`/api/share-image/invitation/<日期>.png`。
+- 元件是 `src/components/tools/Seminar.astro`，文字在 `src/scripts/tools/seminar.ts`。邀請函怎麼產生、LINE 一個月發幾次，看 maya-sawa `docs/INVITATIONS.md`。
 
 ## 新增一個服務
 
