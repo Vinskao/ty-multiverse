@@ -11,7 +11,7 @@ it('keeps the sheet address out of the repository', () => {
     .filter(file => /\.(ts|tsx|js|mjs|astro|md|ya?ml|json|py|sh)$|Jenkinsfile$/.test(file));
   expect(files.length).toBeGreaterThan(200);
   expect(files.filter(file => /script\.google\.com\/macros\/s\/[\w-]{20,}/.test(read(file)))).toEqual([]);
-});
+}, 30000); // reads about a thousand files
 
 it('reads the address from the running environment', () => {
   expect(read('src/pages/api/sync-characters.ts')).toMatch(/process\.env\.CHARACTER_SHEET_URL/);

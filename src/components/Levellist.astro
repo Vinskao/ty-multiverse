@@ -1510,6 +1510,10 @@
         throw new Error('角色名稱列表格式錯誤');
       }
 
+      // 一次讀完所有角色。逐一查詢會同時送出上百個請求，把後面的同步擠到逾時。
+      const people = await peopleService.getAllPeopleAndWait().catch(() => []);
+      const everyone = new Map<string, any>((Array.isArray(people) ? people : []).map(person => [person.name, person]));
+
       // 2. 獲取每個角色的詳細信息並計算總戰力
       const charactersWithPower = await Promise.all(
         characterNames.map(async (name, index) => {
@@ -1541,7 +1545,7 @@
             let character: any;
             try {
               // 使用 peopleService 的同步方法獲取角色信息
-              character = await peopleService.getPersonByNameAndWait(name);
+              character = everyone.get(name) ?? await peopleService.getPersonByNameAndWait(name);
             } catch (error) {
               console.error(`獲取角色 ${name} 信息失敗:`, error);
               throw new Error(`獲取角色 ${name} 信息失敗: ${error instanceof Error ? error.message : String(error)}`);
