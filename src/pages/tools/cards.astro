@@ -1,0 +1,29 @@
+---
+// Every table that can be shared on its own (docs/SHARING.md), by the researcher who puts it together.
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { cardPath, withLang } from '../../scripts/cards/shareCards';
+import { cardList } from '../../services/server/shareCards';
+import researchers from '../../storages/researchers.json';
+const en = Astro.url.searchParams.get('lang') === 'en';
+const cards = await cardList().catch(() => null);
+const people = researchers.people.map(person => ({ person, own: (cards ?? []).filter(card => card.researcher === person.id) })).filter(one => one.own.length);
+---
+<ToolLayout id="cards">
+  {!people.length && <p class="tool-note" role="status">{en ? 'The tables cannot be read right now. Please try again in a few minutes.' : '現在讀不到這些表，請幾分鐘後再試。'}</p>}
+  <div class="card-lists">
+    {people.map(({ person, own }) => <section>
+      <h2>{en ? person.name.en : person.name.zh}<small>{en ? person.role.en : person.role.zh}</small></h2>
+      <ul>{own.map(card => <li><a href={withLang(cardPath(card.kind, card.issues[0]), !en)}><strong>{en ? card.title.en : card.title.zh}</strong><span>{en ? card.lead.en : card.lead.zh}</span><small>{en ? card.dated.en : card.dated.zh}</small></a></li>)}</ul>
+    </section>)}
+  </div>
+</ToolLayout>
+<style>
+  .card-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem 3rem; }
+  .card-lists h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; margin-bottom: .5rem; font-size: 1.25rem; }
+  .card-lists h2 small { color: var(--gray-300); font-size: .85rem; font-weight: 400; }
+  .card-lists ul { padding: 0; list-style: none; }
+  .card-lists a { display: grid; gap: .25rem; padding: .75rem 0; border-top: 1px solid var(--gray-800); color: inherit; text-decoration: none; }
+  .card-lists a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+  .card-lists span { color: var(--gray-200); font-size: .95rem; }
+  .card-lists a small { color: var(--gray-300); font-size: .8rem; }
+</style>

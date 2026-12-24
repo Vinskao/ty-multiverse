@@ -165,6 +165,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						<section id="market-company-events" class="market-company-events hero-events" aria-labelledby="market-company-events-title">
 							<div class="market-company-events-heading"><div><h4 id="market-company-events-title" data-i18n="home.marketEventsTitle">Recent company events</h4><p data-i18n="home.marketEventsDescription">Official revenue and financial report releases, plus upcoming investor conferences.</p></div><span id="market-company-events-updated" class="market-updated" aria-live="polite" data-i18n="home.marketEventsLoading">Loading events…</span></div>
 							<p class="market-company-events-sources">Sources: <a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE OpenAPI</a> &middot; <a href="https://mops.twse.com.tw/mops/" target="_blank" rel="noopener noreferrer">MOPS</a> &middot; <a href="https://irplatform.tdcc.com.tw/ir/event/list?lang=zh" target="_blank" rel="noopener noreferrer">TDCC IR Platform</a></p>
+							<div class="card-share-row"><span data-card-share="volume-week"></span><div data-card-list="/stocks/" hidden></div></div>
 							<div class="market-company-events-scroll"><table class="market-company-events-table"><thead><tr><th scope="col" data-i18n="home.marketEventsDate">Date</th><th scope="col" data-i18n="home.marketEventsType">Event</th><th scope="col" data-i18n="home.marketEventsInstrument">Instrument</th><th scope="col" data-i18n="home.marketEventsPeriod">Period</th></tr></thead><tbody id="market-company-events-rows"><tr><td colspan="4" class="market-updated"><span data-i18n="home.marketEventsLoadingRows">Loading selected holdings’ events…</span></td></tr></tbody></table></div>
 						</section>
 						</div>
@@ -206,6 +207,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						{view !== 'reports' && <SemiconductorBenchmark />}
 <section id="market-reports" class="market-reports" aria-labelledby="market-reports-title">
 						<div class="market-reports-heading"><div><h4 id="market-reports-title">研究報告</h4><p data-i18n="home.reportJourney">搜尋報告，展開主張並核對原文。</p>{view === 'reports' && <a href="#benchmark-overview" data-i18n="home.productExplore">探索研究圖</a>}</div><span id="market-reports-status" class="market-updated" role="status" aria-live="polite">載入報告中…</span></div>
+						{view === 'reports' && <div class="card-share-row"><span data-card-share="report-topics"></span></div>}
 						<form id="market-report-upload" class="market-report-upload" hidden>
 							<label class="market-report-file">選擇 PDF（可一次多選，每份最多 40 MB）<input name="file" type="file" accept="application/pdf,.pdf" multiple required /><small>檔名會自動作為報告標題；選完即可立即上傳。</small></label>
 							<div class="market-report-submit-row"><button type="submit">上傳研究報告</button><p id="market-report-upload-status" role="status" aria-live="polite"></p></div>
@@ -232,6 +234,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-macro-title" class="home-zone-title" data-i18n="home.zoneMacro">總體經濟</h3>{!view && <><span class="home-fold-note">利率、通膨、資金與傳導邏輯</span><a href="/macro/">開啟完整頁面</a></>}</summary>
 						<section id="macro-dashboard" class="macro-dashboard" data-macro-view="chains" data-macro-preview={view ? undefined : true} aria-labelledby="macro-dashboard-title" aria-live="polite">
 							<div class="macro-dashboard-heading"><div><h4 id="macro-dashboard-title" data-i18n="home.macroTitle">Key macro data · U.S., Taiwan and more</h4><p data-i18n="home.macroDescription">Labor, inflation, rates, consumption, trade and FX for the U.S., Taiwan and other major economies, with upcoming release reminders.</p></div><span id="macro-dashboard-status" class="market-updated" data-i18n="home.macroLoading">Loading macro data…</span></div>
+							{view === 'macro' && <div class="card-share-row"><span data-card-share="macro-winds"></span><div data-card-list="/macro/" hidden></div></div>}
 							{!view && <HomeMacroChain href="/macro/#macro-chains" />}
 							{!view && <section id="macro-leverage" class="macro-borrowing macro-leverage" aria-label="Key macro charts"></section>}
 							{view === 'macro' && <>
@@ -299,6 +302,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						<section class="home-zone" id="zone-stocks" aria-labelledby="zone-stocks-title">
 							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-stocks-title" class="home-zone-title" data-i18n="home.zoneStocks">股票</h3>{!view && <><span class="home-fold-note">持股、報價與個股分析</span><a href="/stocks/">開啟完整頁面</a></>}</summary>
 							{view === 'stocks' && <div class="home-product-actions"><button type="button" data-site-search-trigger aria-haspopup="dialog" aria-controls="site-search" data-i18n="home.stockJourney">搜尋公司或代號</button></div>}
+							{view === 'stocks' && <div class="card-share-row"><div data-card-list="/stocks/" hidden></div></div>}
 						<div class="market-overview-grid">
 							<div class="market-instrument-layout">
 							<section id="market-watchlist" class="market-watchlist market-quote-section market-side-panel" aria-label="Market watchlist">

@@ -1,0 +1,23 @@
+---
+// One table as it was made: what the share buttons and the posts point to (docs/SHARING.md).
+import ToolLayout from '../../../../layouts/ToolLayout.astro';
+import { cardHtml, cardItem, cardPath, withLang } from '../../../../scripts/cards/shareCards';
+import { cardList, shareCard } from '../../../../services/server/shareCards';
+const { kind = '', issue = '' } = Astro.params;
+const zh = Astro.url.searchParams.get('lang') !== 'en';
+const [card, all] = await Promise.all([shareCard(kind, issue).catch(() => null), cardList().catch(() => [])]);
+// An issue that does not exist, or a server that is away: the list is still the best answer.
+if (!card) return Astro.redirect(withLang('/tools/cards', zh), 302);
+const older = (all.find(one => one.kind === kind)?.issues ?? []).filter(one => one !== issue);
+const others = all.filter(one => one.kind !== kind && one.researcher === card.researcher).slice(0, 4);
+---
+<ToolLayout id="cards" item={cardItem(card, zh)}>
+  <Fragment set:html={cardHtml(card, zh)} />
+  <nav class="data-card-links" aria-label={zh ? '其他的表' : 'Other tables'}>
+    {older.length > 0 && <div><h2>{zh ? '同一張表的其他期' : 'Other issues of this table'}</h2><ul>{older.map(one => <li><a href={withLang(cardPath(kind, one), zh)}>{one}</a></li>)}</ul></div>}
+    <div><h2>{zh ? '其他的表' : 'Other tables'}</h2><ul>
+      {others.map(one => <li><a href={withLang(cardPath(one.kind, one.issues[0]), zh)}>{zh ? one.title.zh : one.title.en}</a></li>)}
+      <li><a href={withLang('/tools/cards', zh)}>{zh ? '全部的表' : 'All tables'}</a></li>
+    </ul></div>
+  </nav>
+</ToolLayout>

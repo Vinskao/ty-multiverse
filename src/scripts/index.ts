@@ -28,6 +28,7 @@ import { companyEventSourceUrl, conferenceOtherScheduleCounts, hasStockNotice, m
 import { parseResearchRecord, researchRecordCode, industryDiagrams, industryPeers, groupsForCode, type IndustryGroup } from './market/researchMap';
 import { HOLDING_KIND_HEADINGS, holdingGroupKey } from './market/holdingsGroups';
 import { lazyLoader, memoizeAsync, type LazyLoader } from './lazy';
+import { wireCardShares } from './cards/shareCards';
 import { holdingFilters, filterForReportTag, reportTagForFilter, type HoldingFilter, type HoldingRow } from './market/holdingsFilter';
 import { renderResearchContent } from './market/researchContent';
 import { addResearchDiagramZoom } from './market/researchDiagramZoom';
@@ -4261,6 +4262,7 @@ function initIndexPage() {
     _searchLandingCleanup?.(); _searchLandingCleanup = landSearchHit(document);
     void loadMarketAutomation();
     void fetchMarketDashboard();
+    void wireCardShares(document, marketLocale() === 'zh-TW');
     macroLoader = lazyLoader(document.getElementById('macro-dashboard'), () => { void fetchMacroDashboard(); void loadMacroCommentary(); });
     eventsLoader = lazyLoader(document.getElementById('market-company-events'), () => { void fetchMarketCompanyEvents(); });
     _lazyLoaders.push(macroLoader, eventsLoader);
@@ -4288,6 +4290,7 @@ function initIndexPage() {
 
 // Charts, tiles and tooltips are drawn by JS with the language at render time; redraw them on a switch.
 function refreshMarketLanguage() {
+    void wireCardShares(document, marketLocale() === 'zh-TW');
     if (peerLoader?.isLoaded()) loadPeerSection();
     const reportList = document.getElementById('market-report-list');
     const reports = reportList && reportsByList.get(reportList);

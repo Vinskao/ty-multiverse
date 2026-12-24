@@ -4,7 +4,7 @@ import { toolPath, TOOL_IDS, TOOLS, type ToolId } from './catalog';
 
 export type Promo = { id: string; text: string };
 const NOT_ADVICE = '僅供研究參考，非投資建議。';
-const FINANCE: ToolId[] = ['bottom', 'trend', 'fear', 'peers', 'reading'];
+const FINANCE: ToolId[] = ['bottom', 'trend', 'fear', 'peers', 'cards', 'reading'];
 
 export const PROMOS: Record<ToolId, Promo[]> = {
   bottom: [
@@ -26,6 +26,12 @@ export const PROMOS: Record<ToolId, Promo[]> = {
     { id: 'margin-40', text: '毛利率 40% 算高嗎？\n\n在晶圓代工和在組裝廠，答案完全不同。只看一家公司的數字，你不會知道它是強還是普通。\n\n把同產業的公司排在一起：做什麼、護城河在哪、毛利率和漲跌誰高：' },
     { id: 'moat', text: '「這家有護城河」，然後呢？是技術、是客戶，還是只是現在缺貨？\n\n台股和海外同行放進同一張表，一家一家寫。推出來的就標「推論」，查不到就寫沒有資料，不猜數字。\n\n挑你手上那個產業看：' },
     { id: 'month-or-quarter', text: '台灣公司每個月報營收，海外公司多半一季才報一次。\n\n把兩個數字直接拿來比大小，是比較同業時最容易犯的錯。\n\n這張表的每個營收下面，都寫清楚是單月還是單季：' },
+  ],
+  cards: [
+    { id: 'high-or-low', text: '新聞說「年增 60%」，你知道這算高還是低嗎？\n\n一個數字看不出來。把前後幾期、同類的公司放在一起，答案自己會跑出來。\n\n一張表只講一件事，附日期和來源：' },
+    { id: 'volume', text: '爆大量，是好事還是壞事？\n\n大量只說明很多人在這個價位換手。有人急著買，就有人急著賣。\n\n每週把成交量擠進近一年前 10 名的台股列出來，先看是誰，再去查為什麼：' },
+    { id: 'does-not-change', text: '你分享的那張圖，明天打開還是同一張嗎？\n\n很多網頁的數字每天會變，連結傳出去，朋友看到的已經不一樣了。\n\n這裡的每張表做好就不再改，日期印在上面：' },
+    { id: 'five-banks', text: '美國、歐元區、台灣、日本、韓國，誰的利率最高？\n\n利率高的地方比較吸引錢，差距一變，匯率就會動。\n\n五個央行放在同一張表，還有一年前是多少：' },
   ],
   race: [
     { id: 'not-double', text: '全馬不是半馬乘以二。\n\n距離加倍，時間會比兩倍再多大約 4%。半馬跑 2 小時，全馬預估大約是 4 小時 10 分。\n\n輸入你最近一次的成績，5K、10K、半馬、全馬一次算給你：' },

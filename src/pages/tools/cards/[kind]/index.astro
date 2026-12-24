@@ -1,0 +1,8 @@
+---
+// The newest issue of one kind; links that should always show the latest table point here.
+import { cardPath, withLang } from '../../../../scripts/cards/shareCards';
+import { cardList } from '../../../../services/server/shareCards';
+const zh = Astro.url.searchParams.get('lang') !== 'en';
+const card = (await cardList().catch(() => [])).find(one => one.kind === Astro.params.kind);
+return Astro.redirect(withLang(card ? cardPath(card.kind, card.issues[0]) : '/tools/cards', zh), 302);
+---

@@ -4,7 +4,7 @@ export type Lang = 'zh' | 'en';
 type Section = { title: string; body: string[] };
 type Words = { title: string; question: string; lead: string; description: string; sections: Section[] };
 export type Tool = { id: ToolId; zh: Words; en: Words; sources: { name: string; url: string }[] };
-export const TOOL_IDS = ['bottom', 'trend', 'fear', 'peers', 'race', 'run-video', 'reading'] as const;
+export const TOOL_IDS = ['bottom', 'trend', 'fear', 'peers', 'cards', 'race', 'run-video', 'reading'] as const;
 export type ToolId = typeof TOOL_IDS[number];
 export const toolPath = (id: ToolId) => `/tools/${id}`;
 
@@ -185,6 +185,52 @@ export const TOOLS: Record<ToolId, Tool> = {
         NOT_ADVICE.en],
     },
     sources: [{ name: '公開資訊觀測站 / MOPS', url: 'https://mops.twse.com.tw/' }, { name: 'SEC EDGAR', url: 'https://www.sec.gov/edgar' }],
+  },
+  cards: {
+    id: 'cards',
+    zh: {
+      title: '一張表看懂一件事：台股、總經與 AI 產業',
+      question: '一張表看懂一件事',
+      lead: '本週誰爆大量、五個央行利率多少、五大雲端花多少錢蓋機房。每張表都能單獨分享。',
+      description: '台股爆大量、強勢股、三大法人、央行利率、美國物價就業、雲端資本支出、AI 融資：一張表講一件事，附資料日期與來源，可單獨分享，免登入。',
+      sections: [
+        { title: '為什麼做成一張一張的表', body: [
+          '一則新聞常常只給一個數字，你看不出它算高還是低。一張表把同一件事的前後期、同類的公司或國家放在一起，自己就能比。',
+          '每一張都是快照：做好之後不會再改。你分享出去的連結，別人明天打開看到的還是同一張，不會出現文字寫一個數字、頁面顯示另一個數字。'] },
+        { title: '多久更新一次', body: [
+          '市場類的表每週一期，例如爆大量、強勢股、三大法人買賣超。總經和財報類的表，等官方或公司公布新的數字才出下一期。',
+          '資料還沒收齊就不會出表。例如月營收，要等大多數公司都公布了才排名，不會拿少數先公布的公司來比。'] },
+        { title: '表上的日期怎麼看', body: [
+          '「資料到」是表裡最新一筆資料的日期或月份，不是製作的日期。官方沒有公布的月份會寫「—」或「尚未公布」，不會補一個估計值。',
+          '「整理於」用在題材清單這類沒有固定公布日的內容，代表那一天整理時的狀況。'] },
+        { title: '誰整理的', body: [
+          '三位 AI 研究員分工：Maya 看大盤與資金，陳子晴看總體經濟，Uiobbeci 看產業和公司。表格由程式從資料庫直接產生，數字不經過 AI 改寫。'] },
+        { title: '什麼時候不能只看表', body: [
+          '爆大量只說明很多人在這個價位交易，不代表會漲。年增率很高，也可能只是去年同期太低。每張表下面都寫了讀的時候要小心什麼。'] },
+        NOT_ADVICE.zh],
+    },
+    en: {
+      title: 'One table, one point: Taiwan shares, the economy and AI',
+      question: 'One table, one point',
+      lead: 'Which shares traded a record volume this week, what five central banks charge, what the big clouds spend. Every table can be shared on its own.',
+      description: 'Volume spikes, strong shares, fund flows, central bank rates, U.S. prices and jobs, cloud spending and AI debt: one table per point, dated, with its source. No sign-in.',
+      sections: [
+        { title: 'Why single tables', body: [
+          'A headline often gives you one number, and you cannot tell whether it is high or low. A table puts the same thing next to its earlier periods, or next to similar companies and countries, so you can compare.',
+          'Each one is a snapshot and is never changed afterwards. Whoever opens your link tomorrow sees the table you shared today.'] },
+        { title: 'How often they are made', body: [
+          'Market tables such as volume spikes, strong shares and fund flows come out once a week. Tables on the economy and on company filings wait for the next official number.',
+          'A table is not made from half the data. The revenue ranking, for example, waits until most companies have reported.'] },
+        { title: 'How to read the date', body: [
+          '“Data to” is the last day or month in the table, not the day it was made. A month that was never published shows a dash; nothing is estimated.',
+          '“Compiled” is used for lists without a release date, and names the day the list was put together.'] },
+        { title: 'Who puts them together', body: [
+          'Three AI researchers share the work: Maya covers the market and money flows, Chen Tzu-ching the economy, and Uiobbeci industries and companies. A program builds each table straight from the database; no AI rewrites the numbers.'] },
+        { title: 'When a table is not enough', body: [
+          'Heavy volume says that many people traded at this price, not that it will rise. A high growth rate can simply follow a weak year. The note next to each table says what to be careful about.'] },
+        NOT_ADVICE.en],
+    },
+    sources: [{ name: '臺灣證券交易所 / TWSE', url: 'https://www.twse.com.tw/' }, { name: 'FRED', url: 'https://fred.stlouisfed.org/' }, { name: 'U.S. BLS', url: 'https://www.bls.gov/' }, { name: 'SEC EDGAR', url: 'https://www.sec.gov/edgar' }],
   },
   race: {
     id: 'race',

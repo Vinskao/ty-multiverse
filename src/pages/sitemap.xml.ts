@@ -3,6 +3,7 @@ import { readBlog } from '../services/server/blog';
 import { buildSitemapXml } from '../scripts/seo/siteMetadata';
 import { isDailyReading } from '../scripts/seo/articleSeo';
 import { peerGroups } from '../services/server/peers';
+import { cardPaths } from '../services/server/shareCards';
 import { TOOL_IDS, toolPath } from '../scripts/tools/catalog';
 
 export const prerender = false;
@@ -11,6 +12,7 @@ const publicPaths = ['/', '/about', '/contact', '/privacy', '/work', '/learn', '
 // Last article list that loaded: a slow or restarting Maya must not drop every article from the sitemap (2026-11-14).
 let lastArticlePaths: string[] = [];
 let lastPeerPaths: string[] = [];
+let lastCardPaths: string[] = [];
 
 export const GET: APIRoute = async () => {
   const paths = [...publicPaths];
@@ -25,7 +27,8 @@ export const GET: APIRoute = async () => {
     // Article service unavailable: fall back to the last list that loaded.
   }
   try { lastPeerPaths = (await peerGroups()).filter(group => group.revision > 0).map(group => `/tools/peers/${group.id}`); } catch { /* the last list */ }
-  paths.push(...lastArticlePaths, ...lastPeerPaths);
+  try { lastCardPaths = await cardPaths(); } catch { /* the last list */ }
+  paths.push(...lastArticlePaths, ...lastPeerPaths, ...lastCardPaths);
 
   return new Response(buildSitemapXml(paths), {
     headers: {

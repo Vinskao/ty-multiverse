@@ -31,7 +31,7 @@ const data = {
 };
 const half = Math.ceil(words.sections.length / 2);
 // A Chinese headline may break only between phrases, never inside a word (路線).
-const phrases = words.question.split(/(?=變成|還是|能跑|誰比較|在怕)/);
+const phrases = id === 'cards' && !en ? [...new Intl.Segmenter('zh-Hant', { granularity: 'word' }).segment(words.question)].map(part => part.segment) : words.question.split(/(?=變成|還是|能跑|誰比較|在怕)/);
 ---
 <!doctype html>
 <html lang={en ? 'en' : 'zh-TW'} data-default-language={en ? 'en' : 'zh'}>

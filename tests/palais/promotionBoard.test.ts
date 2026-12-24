@@ -42,6 +42,25 @@ describe('promotion board (owner only)', () => {
     expect(root.textContent).toContain('Automatic posting is off');
     expect(root.textContent).not.toMatch(/[一-鿿]/);
   });
+  // 2026-12-25: every table that can be a post is on the owner's list, also while automatic posting is off.
+  it('lists the data cards with their day, their newest issue and whether they were posted', () => {
+    const kind = { kind: 'volume-week', title: '本週哪些股票爆大量', issue: '2026-12-25', weekday: 5, posted: null, researcher: 'maya' };
+    const cards = { enabled: false, next: { title: '本週哪些股票爆大量', text: '這週有 19 檔', path: '/tools/cards/volume-week/2026-12-25' },
+      kinds: [kind, { ...kind, kind: 'revenue', title: '月營收', weekday: null, posted: '2026-12-24T11:00:00+00:00' }, { ...kind, kind: 'insiders', title: null, issue: null }] };
+    renderPromotion(root, { ...promotion, cards }, 'zh');
+    const list = root.querySelector('details')!;
+    expect(list.open).toBe(false);
+    expect(list.querySelector('summary')!.textContent).toBe('資料卡：2 種可以發');
+    expect(root.textContent).toContain('資料卡的自動發文還沒開啟');
+    expect(root.textContent).toContain('下一張：本週哪些股票爆大量');
+    const items = [...list.querySelectorAll('li')].map(item => item.textContent);
+    expect(items[0]).toMatch(/本週哪些股票爆大量.*週六.*還沒發過/);
+    expect(items[1]).toMatch(/月營收.*輪流.*12\/24 發過/);
+    expect(items).toHaveLength(2);   // a kind without an issue has nothing to show
+    expect(list.querySelector('a')!.getAttribute('href')).toBe('/tools/cards/volume-week/2026-12-25');
+    renderPromotion(root, { ...promotion, posts: [], cards }, 'zh');
+    expect(root.querySelector('details')).not.toBeNull();
+  });
   it('stays hidden without an answer, and links only to https addresses', () => {
     renderPromotion(root, null, 'zh');
     expect(root.hidden).toBe(true);

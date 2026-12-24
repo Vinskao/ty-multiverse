@@ -2677,3 +2677,15 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
   .market-company-events-table .event-type > * { margin-inline-start: .5rem; }
   .market-company-events-table .event-period { order: 4; grid-column: 1 / -1; color: var(--gray-300); }
 }
+
+/* Data cards next to the live tables (docs/SHARING.md): one share button, and the page's other cards folded to one line */
+.card-share-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem 1.5rem; margin-bottom: .75rem; }
+.card-share-row:not(:has(.share, details)) { display: none; }
+.card-share-row [data-card-share]:empty { display: none; }
+.card-share-row [data-card-list] { flex: 1 1 16rem; min-width: 0; }
+.card-share-row [data-card-list] summary { display: list-item; padding-block: .75rem; color: var(--gray-200); }
+.card-share-row [data-card-list] ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
+.card-share-row [data-card-list] li a { display: grid; align-content: center; min-height: 2.75rem; padding-block: .5rem; border-top: 1px solid var(--gray-800); color: var(--gray-100); text-decoration: none; }
+.card-share-row [data-card-list] li a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.card-share-row [data-card-list] li strong { font-weight: 600; }
+.card-share-row [data-card-list] li span { color: var(--gray-300); font-size: .75rem; }
