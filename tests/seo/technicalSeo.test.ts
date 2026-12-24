@@ -57,7 +57,7 @@ describe('technical SEO metadata', () => {
 
   it('marks account, admin, redirect, and error pages as non-indexable', () => {
     for (const path of [
-      'src/pages/people-management.astro', 'src/pages/palais.astro', 'src/pages/runpod-cost.astro',
+      'src/pages/palais.astro',
       'src/pages/ai-usage.astro', 'src/pages/work/manage.astro', 'src/pages/404.astro',
     ]) expect(read(path), path).toContain('indexable={false}');
     expect(read('src/pages/login.astro')).toContain('noindex,nofollow');

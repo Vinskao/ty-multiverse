@@ -242,7 +242,6 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 - `palais.css`
 - `party.css`
 - `people-gallery.css`
-- `people-management.css`
 - `qabot.css`
 - `qaplatform.css`
 - `qabotv2.css`
@@ -499,7 +498,7 @@ npm install astro@^6.4.7 @astrojs/react@^5.0.7 @astrojs/mdx@latest
    - 避免留在瀏覽器歷史與後續請求的 Referer
 
 3. **P3 SSR gate 改讀 storage** (~15 pages + components)
-   - [people-management.astro](src/pages/people-management.astro), palais/* 等：改 `isLoggedIn = !!username` （從原本 `!!username && !!token`）
+   - palais/* 等：改 `isLoggedIn = !!username` （從原本 `!!username && !!token`）
    - [CKEditor.astro](src/components/CKEditor.astro), [Briefing.astro](src/components/Briefing.astro)：不再從 URL 讀 token，改讀 localStorage
    - [index.ts](src/scripts/index.ts) marketAuthHeaders()：只從 localStorage 取 token（不再 fallback URL）
 

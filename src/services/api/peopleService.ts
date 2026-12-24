@@ -247,21 +247,6 @@ class PeopleService {
   }
 
   /**
-   * 批量插入角色
-   */
-  async insertMultiplePeople(people: Person[]): Promise<ProducerResponse> {
-    const response = await apiService.makeRequest<BackendApiResponse<any>>(this.baseUrl, '/people/insert-multiple', 'POST', people, { serviceKey: SERVICE_KEYS.BACKEND });
-    const backendResponse = response.data;
-    
-    // Map BackendApiResponse (202) to ProducerResponse format
-    return {
-      requestId: backendResponse.requestId!,
-      status: 'processing',
-      message: backendResponse.message
-    };
-  }
-
-  /**
    * 獲取所有角色
    */
   async getAllPeople(): Promise<ProducerResponse> {
@@ -281,21 +266,6 @@ class PeopleService {
    */
   async getPersonByName(name: string): Promise<ProducerResponse> {
     const response = await apiService.makeRequest<BackendApiResponse<any>>(this.baseUrl, '/people/get-by-name', 'POST', { name }, { serviceKey: SERVICE_KEYS.BACKEND });
-    const backendResponse = response.data;
-    
-    // Map BackendApiResponse (202) to ProducerResponse format
-    return {
-      requestId: backendResponse.requestId!,
-      status: 'processing',
-      message: backendResponse.message
-    };
-  }
-
-  /**
-   * 刪除所有角色
-   */
-  async deleteAllPeople(): Promise<ProducerResponse> {
-    const response = await apiService.makeRequest<BackendApiResponse<any>>(this.baseUrl, '/people/delete-all', 'POST', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
     const backendResponse = response.data;
     
     // Map BackendApiResponse (202) to ProducerResponse format
@@ -469,21 +439,6 @@ class PeopleService {
       clearTimeout(timeout);
     });
     this.pollingTasks.clear();
-  }
-
-  /**
-   * 批量操作：插入多個角色並等待結果
-   */
-  async insertMultiplePeopleAndWait(people: Person[]): Promise<Person[]> {
-    const response = await apiService.makeRequest<Person[]>(this.baseUrl, '/people/insert-multiple', 'POST', people, { serviceKey: SERVICE_KEYS.BACKEND });
-    return response.data;
-  }
-
-  /**
-   * 刪除所有角色並等待結果
-   */
-  async deleteAllPeopleAndWait(): Promise<void> {
-    await apiService.makeRequest(this.baseUrl, '/people/delete-all', 'POST', undefined, { serviceKey: SERVICE_KEYS.BACKEND });
   }
 }
 

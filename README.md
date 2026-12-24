@@ -82,7 +82,6 @@ graph TD
     C --> E[ThemeToggle.tsx<br/>React island in Nav]
     D --> F[Client Islands<br/>client:load React components]
     F --> G[SkillsBubbleChart.tsx<br/>React + D3]
-    F --> H[PeopleManagement.tsx<br/>Interactive React UI]
 ```
 
 ### API Gateway 路由架構
