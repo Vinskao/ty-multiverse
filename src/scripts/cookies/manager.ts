@@ -21,18 +21,21 @@ export function mountCookieConsent(root: ParentNode = document): void {
   const panel = root.querySelector<HTMLElement>('[data-cookie-consent]');
   if (!panel || panel.dataset.bound === 'true') return;
   panel.dataset.bound = 'true';
-  const banner = panel.querySelector<HTMLElement>('[data-cookie-banner]');
+  // The gear and its menu sit in the nav; the notice and the choices window beside the page (CookieNotice.astro).
+  const windows = root.querySelector<HTMLElement>('[data-cookie-windows]') ?? panel;
+  const parts = [...new Set([panel, windows])];
+  const banner = windows.querySelector<HTMLElement>('[data-cookie-banner]');
   const menu = panel.querySelector<HTMLElement>('[data-cookie-menu]');
-  const dialog = panel.querySelector<HTMLDialogElement>('[data-cookie-dialog]');
-  const analytics = panel.querySelector<HTMLInputElement>('[data-cookie-analytics]');
-  const advertising = panel.querySelector<HTMLInputElement>('[data-cookie-advertising]');
+  const dialog = windows.querySelector<HTMLDialogElement>('[data-cookie-dialog]');
+  const analytics = windows.querySelector<HTMLInputElement>('[data-cookie-analytics]');
+  const advertising = windows.querySelector<HTMLInputElement>('[data-cookie-advertising]');
   const gear = panel.querySelector<HTMLButtonElement>('[data-cookie-gear]');
   if (!banner || !menu || !dialog || !analytics || !advertising || !gear) return;
 
   const language = () => (window as Window & { AppLang?: { get?: () => string } }).AppLang?.get?.().toLowerCase().startsWith('en') ? 'en' : 'zh';
   const translate = () => {
     const strings = copy[language()];
-    panel.querySelectorAll<HTMLElement>('[data-cookie-copy]').forEach(el => {
+    parts.flatMap(part => [...part.querySelectorAll<HTMLElement>('[data-cookie-copy]')]).forEach(el => {
       const key = el.dataset.cookieCopy as keyof typeof strings | undefined;
       if (key) el.textContent = strings[key];
     });
@@ -62,14 +65,14 @@ export function mountCookieConsent(root: ParentNode = document): void {
     menu.hidden = !menu.hidden;
     gear.setAttribute('aria-expanded', String(!menu.hidden));
   });
-  panel.querySelectorAll('[data-cookie-open-preferences]').forEach(button => button.addEventListener('click', openPreferences));
-  panel.addEventListener('click', event => {
+  parts.flatMap(part => [...part.querySelectorAll('[data-cookie-open-preferences]')]).forEach(button => button.addEventListener('click', openPreferences));
+  windows.addEventListener('click', event => {
     const action = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-cookie-accept], [data-cookie-reject]');
     if (action?.matches('[data-cookie-accept]')) persist({ analytics: true, advertising: true });
     if (action?.matches('[data-cookie-reject]')) persist({ analytics: false, advertising: false });
   });
-  panel.querySelector('[data-cookie-save]')?.addEventListener('click', () => persist({ analytics: analytics.checked, advertising: advertising.checked }));
-  panel.querySelector('[data-cookie-close]')?.addEventListener('click', () => dialog.close());
+  windows.querySelector('[data-cookie-save]')?.addEventListener('click', () => persist({ analytics: analytics.checked, advertising: advertising.checked }));
+  windows.querySelector('[data-cookie-close]')?.addEventListener('click', () => dialog.close());
   document.addEventListener('click', event => {
     if (!panel.contains(event.target as Node)) {
       menu.hidden = true;

@@ -14,7 +14,7 @@ describe('site cookie settings entry points', () => {
 
   it('puts account settings inside the shared menu and hides it for guests', () => {
     expect(nav).not.toContain('data-account-settings');
-    const menu = consent.slice(consent.indexOf('data-cookie-menu'), consent.indexOf('<aside'));
+    const menu = consent.slice(consent.indexOf('data-cookie-menu'), consent.indexOf('</div>'));
     expect(menu).toMatch(/href="\/account-settings" data-account-settings hidden=\{!isLoggedIn\}/);
   });
 
@@ -23,6 +23,14 @@ describe('site cookie settings entry points', () => {
     expect(consent).toContain('隱私權說明');
     expect(consent).toContain('href="/privacy/"');
     expect(read('src/pages/privacy.astro')).toContain('Google AdSense 與 Monetag');
+  });
+
+  // 2026-12-24: both were inside the phone's closed drawer, where nothing can be shown.
+  it('keeps the notice and the choices window outside the nav', () => {
+    expect(consent).not.toMatch(/data-cookie-banner|data-cookie-dialog/);
+    expect(read('src/components/CookieNotice.astro')).toMatch(/data-cookie-windows[\s\S]*data-cookie-banner[\s\S]*data-cookie-dialog/);
+    const layout = read('src/layouts/BaseLayout.astro');
+    expect(layout.indexOf('<CookieNotice />')).toBeGreaterThan(layout.indexOf('<Footer />'));
   });
 
   it('keeps the fixed cookie notice anchored to the viewport on desktop', () => {

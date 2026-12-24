@@ -21,6 +21,7 @@ it('makes them the same size on the phone', () => {
 });
 
 // 2026-12-24: the theme button lay on top of the "Got it" button of the cookie notice.
-it('steps aside while the cookie notice is open in its corner', () => {
-  expect(theme).toMatch(/@media \(min-width: 64em\) \{\s*body:has\(\.cookie-notice:not\(\[hidden\]\)\) \.theme-toggle \{\s*visibility: hidden;/);
+it('steps aside while the cookie notice lies over the corners', () => {
+  expect(theme).toMatch(/^body:has\(\.cookie-notice:not\(\[hidden\]\)\) \.theme-toggle \{\s*visibility: hidden;/m);
+  expect(theme).toMatch(/@media \(max-width: 768px\) \{\s*body:has\(\.cookie-notice:not\(\[hidden\]\)\) \.qa-bot-toggle \{\s*visibility: hidden;/);
 });

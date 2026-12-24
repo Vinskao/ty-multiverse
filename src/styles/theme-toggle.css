@@ -24,9 +24,13 @@ body .theme-toggle {
   }
 }
 
-/* The cookie notice opens in this corner on wide screens (it lives inside the nav, so no z-index can lift it above this button). */
-@media (min-width: 64em) {
-  body:has(.cookie-notice:not([hidden])) .theme-toggle {
+/* The two round buttons step aside while the cookie notice lies over their corners. */
+body:has(.cookie-notice:not([hidden])) .theme-toggle {
+  visibility: hidden;
+}
+
+@media (max-width: 768px) {
+  body:has(.cookie-notice:not([hidden])) .qa-bot-toggle {
     visibility: hidden;
   }
 }

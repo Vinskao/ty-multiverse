@@ -38,6 +38,7 @@ import { showsPublisherAds } from '../scripts/ads/placement';
 
 import Footer from '../components/Footer.astro';
 import QAPlatform from '../components/QAPlatform.astro';
+import CookieNotice from '../components/CookieNotice.astro';
 import QABot from '../components/QABot.astro';
 import { ClientRouter } from 'astro:transitions';
 
@@ -239,6 +240,7 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 		</div>
 		
 		<!-- QA Platform (shared UI) + the chat script -->
+		<CookieNotice />
 		<QAPlatform />
 		<QABot />
 		

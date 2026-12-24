@@ -87,4 +87,20 @@ describe('cookie consent controls', () => {
     expect(document.querySelector<HTMLElement>('[data-cookie-banner]')!.hidden).toBe(true);
     expect(JSON.parse(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)!).advertising).toBe(true);
   });
+
+  it('works when the notice and the choices stand outside the nav', () => {
+    document.body.innerHTML = `<nav><div data-cookie-consent><button data-cookie-gear></button><section data-cookie-menu><button id="change" data-cookie-open-preferences></button></section></div></nav>
+      <div data-cookie-windows><aside data-cookie-banner hidden><p data-cookie-copy="banner"></p><button id="more" data-cookie-open-preferences></button><button data-cookie-accept></button></aside>
+      <dialog data-cookie-dialog><input data-cookie-analytics type="checkbox"><input data-cookie-advertising type="checkbox"><button data-cookie-save></button><button data-cookie-close></button></dialog></div>`;
+    const dialog = document.querySelector<HTMLDialogElement>('dialog')!;
+    dialog.showModal = vi.fn(() => { dialog.open = true; }); dialog.close = vi.fn(() => { dialog.open = false; });
+    mountCookieConsent();
+    const banner = document.querySelector<HTMLElement>('[data-cookie-banner]')!;
+    expect(banner.hidden).toBe(false);
+    expect(banner.textContent).toContain('Cookie');
+    for (const id of ['more', 'change']) { document.getElementById(id)!.click(); expect(dialog.open).toBe(true); dialog.close(); }
+    document.querySelector<HTMLButtonElement>('[data-cookie-accept]')!.click();
+    expect(banner.hidden).toBe(true);
+    expect(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).not.toBeNull();
+  });
 });

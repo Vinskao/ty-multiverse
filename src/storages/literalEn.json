@@ -1,4 +1,7 @@
 {
+  "請先重新登入再同步。": "Sign in again, then sync.",
+  "只有管理員可以同步。": "Only an administrator can sync.",
+  "試算表沒有回應，請再試一次。": "The sheet did not answer. Please try again.",
   "Uiobbeci 研究員每日精讀": "Daily reading by Uiobbeci",
   "陳子晴 研究員每日精讀": "Daily reading by 陳子晴",
   "把這個網址貼給 ChatGPT、Claude 或 Gemini，它就知道有哪些公開資料、該怎麼查。": "Paste this address into ChatGPT, Claude or Gemini and it knows which public data exists and how to query it.",
