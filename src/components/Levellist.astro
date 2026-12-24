@@ -1037,7 +1037,8 @@
             physicPower: parseInt(physicInput.value) || 0,
             magicPower: parseInt(magicInput.value) || 0,
             utilityPower: parseInt(utilityInput.value) || 0, // 現在包含武器戰力的編輯值
-            dob: character.dob || '',
+            // Only administrators receive these two; an empty value would erase the stored one, a missing one keeps it.
+            dob: character.dob || undefined,
             race: character.race || '',
             attributes: character.attributes || '',
             gender: character.gender || '',
@@ -1062,7 +1063,7 @@
             deptName: character.deptName || '',
             originArmyId: character.originArmyId || 0,
             originArmyName: character.originArmyName || '',
-            email: character.email || '',
+            email: character.email || undefined,
             proxy: character.proxy || '',
             hei: character.hei || '',
             physicsFallout4: character.physicsFallout4 || '',
