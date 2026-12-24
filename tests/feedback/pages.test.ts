@@ -70,6 +70,13 @@ describe('the Palais panel', () => {
     expect(rows[0].slice(2)).toEqual(['10', '4', '0', '12/25 10:00']);
   });
 
+  it('tells a channel that works but has nothing yet from one that cannot be read', () => {
+    const read = (ok: boolean, why: string | null = null) => ({ ok, posts: ok ? 12 : 0, at: '2026-12-25T02:00:00+00:00', why });
+    const rows = [...draw({ ...view, channels: [{ ...channel('threads'), read: read(true) }, { ...channel('facebook'), read: read(false, 'permission') }, { ...channel('facebook', 3, 1), read: read(false, 'permission') }] }).querySelectorAll('tbody tr')];
+    expect(rows.map(row => row.children[1].textContent)).toEqual(['已連上', '讀不到讚', '收得到']);
+    expect(rows[1].children[1].getAttribute('title')).toContain('權限');
+  });
+
   it('shows the newest answers in words, with a way to the thing', () => {
     const item = draw(view).querySelector('.feedback-latest li')!;
     expect(item.textContent).toMatch(/不太懂.*太難/);

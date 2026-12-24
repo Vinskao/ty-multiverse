@@ -24,7 +24,9 @@
   .feedback-table tbody th { font-weight: 600; }
   .feedback-table [data-state='ok'] .feedback-state { color: var(--aiv-hit); font-weight: 700; }
   .feedback-table [data-state='none'] .feedback-state { opacity: .65; }
-  .theme-light .feedback-inbox, :root:not(.theme-dark) .feedback-inbox { --aiv-hit: #117a48; }
+  .feedback-table [data-state='broken'] .feedback-state { color: var(--feedback-broken); font-weight: 700; }
+  .feedback-inbox { --feedback-broken: #f0b429; }
+  .theme-light .feedback-inbox, :root:not(.theme-dark) .feedback-inbox { --aiv-hit: #117a48; --feedback-broken: #8a5a00; }
   .feedback-kinds, .feedback-latest { list-style: none; margin: 0; padding: 0; }
   .feedback-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .25rem 2rem; }
   .feedback-kinds li, .feedback-latest li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .9rem; padding-block: .45rem; border-bottom: 1px solid var(--aiv-line); font-size: .9rem; }

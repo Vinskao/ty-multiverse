@@ -4,7 +4,8 @@ import { whereIs, wordsOf, type Answer, type Channel, type Kind, type Reason } f
 type Group = { channel: string; kind: string; shown: number; answered: number; useful: number; okay: number; unclear: number; likes: number; lastAt: string | null };
 export type FeedbackView = {
   days: number; lastTest: string | null; totals: { shown: number; answered: number; today: number; lastAt: string | null };
-  channels: { channel: string; shown: number; answered: number; likes: number; lastAt: string | null }[];
+  /** `read`: how the last reading of likes went, only for channels where we try. */
+  channels: { channel: string; shown: number; answered: number; likes: number; lastAt: string | null; read?: { ok: boolean; posts: number; at: string; why: string | null } | null }[];
   groups: Group[]; latest: { channel: string; kind: string; target: string; answer: string; reason: string | null; votes: number; at: string }[];
 };
 const CHANNEL: Record<Channel, [string, string]> = { site: ['網站', 'Website'], line: ['LINE', 'LINE'], threads: ['Threads', 'Threads'], facebook: ['Facebook', 'Facebook'], instagram: ['Instagram', 'Instagram'],
@@ -44,9 +45,14 @@ export function renderFeedback(box: HTMLElement, view: FeedbackView, lang: 'zh' 
   for (const one of view.channels) {
     const row = body.insertRow();
     const arrives = one.answered > 0 || one.likes > 0;
-    row.dataset.state = arrives ? 'ok' : one.shown ? 'waiting' : 'none';
+    const says: [string, string, string] = arrives ? ['ok', '收得到', 'Arriving'] : one.shown ? ['waiting', '沒人按', 'Not pressed']
+      : one.read?.ok ? ['waiting', '已連上', 'Connected'] : one.read ? ['broken', '讀不到讚', 'Likes blocked'] : ['none', '沒資料', 'No data'];
+    row.dataset.state = says[0];
+    const state = make('td', says[at + 1], 'feedback-state');
+    if (one.read) state.title = one.read.ok ? (zh ? `讀了最近 ${one.read.posts} 篇貼文的讚` : `Likes of the last ${one.read.posts} posts were read`)
+      : one.read.why === 'permission' ? (zh ? '平台沒有給讀取權限' : 'The platform has not given the permission to read') : (zh ? '沒有可用的登入' : 'No working sign-in');
     const title = make('th', name(CHANNEL, one.channel)); title.scope = 'row';
-    row.append(title, make('td', arrives ? (zh ? '收得到' : 'Arriving') : one.shown ? (zh ? '沒人按' : 'Not pressed') : (zh ? '沒資料' : 'No data'), 'feedback-state'),
+    row.append(title, state,
       make('td', String(one.shown)), make('td', String(one.answered)), make('td', String(one.likes)), make('td', moment(one.lastAt)));
   }
   const scroll = make('div', '', 'ai-visibility-scroll');
