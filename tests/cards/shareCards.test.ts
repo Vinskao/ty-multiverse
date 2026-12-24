@@ -28,6 +28,14 @@ it('shows the table, the day of the data, who made it and where it comes from, i
   expect(document.querySelectorAll('th[scope="col"]')).toHaveLength(3);   // the Chinese-only column is not shown half empty
   expect(document.body.textContent).toContain('Data to 2026-12-25');
   expect(document.body.textContent).not.toContain('資料到');
+  // An English reader stays in English on the next page.
+  expect([...document.querySelectorAll('.data-card-about a')].map(link => link.getAttribute('href'))).toEqual(['/about/?lang=en#researcher-maya', '/stocks/?lang=en']);
+});
+
+it('tells the truth about how often and which shares: a new table after every trading day, from the shares this site follows', () => {
+  const words = readFileSync('src/scripts/tools/catalog.ts', 'utf8') + readFileSync('src/scripts/tools/promos.ts', 'utf8');
+  expect(words).not.toMatch(/市場類的表每週一期|come out once a week|10 名的台股列出來/);
+  expect(words).toContain('每個交易日收盤後出一期');
 });
 
 it('turns rows that do not fit a phone into blocks, and keeps a small table a table', () => {

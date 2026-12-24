@@ -198,7 +198,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           '一則新聞常常只給一個數字，你看不出它算高還是低。一張表把同一件事的前後期、同類的公司或國家放在一起，自己就能比。',
           '每一張都是快照：做好之後不會再改。你分享出去的連結，別人明天打開看到的還是同一張，不會出現文字寫一個數字、頁面顯示另一個數字。'] },
         { title: '多久更新一次', body: [
-          '市場類的表每週一期，例如爆大量、強勢股、三大法人買賣超。總經和財報類的表，等官方或公司公布新的數字才出下一期。',
+          '市場類的表每個交易日收盤後出一期，例如爆大量、強勢股、三大法人買賣超。總經和財報類的表，等官方或公司公布新的數字才出下一期。',
           '資料還沒收齊就不會出表。例如月營收，要等大多數公司都公布了才排名，不會拿少數先公布的公司來比。'] },
         { title: '表上的日期怎麼看', body: [
           '「資料到」是表裡最新一筆資料的日期或月份，不是製作的日期。官方沒有公布的月份會寫「—」或「尚未公布」，不會補一個估計值。',
@@ -219,7 +219,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           'A headline often gives you one number, and you cannot tell whether it is high or low. A table puts the same thing next to its earlier periods, or next to similar companies and countries, so you can compare.',
           'Each one is a snapshot and is never changed afterwards. Whoever opens your link tomorrow sees the table you shared today.'] },
         { title: 'How often they are made', body: [
-          'Market tables such as volume spikes, strong shares and fund flows come out once a week. Tables on the economy and on company filings wait for the next official number.',
+          'Market tables such as volume spikes, strong shares and fund flows come out after every trading day. Tables on the economy and on company filings wait for the next official number.',
           'A table is not made from half the data. The revenue ranking, for example, waits until most companies have reported.'] },
         { title: 'How to read the date', body: [
           '“Data to” is the last day or month in the table, not the day it was made. A month that was never published shows a dash; nothing is estimated.',
