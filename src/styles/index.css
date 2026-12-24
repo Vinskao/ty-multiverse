@@ -1989,6 +1989,7 @@
 .home-page .section-header h5 { font-size:1.5rem; line-height:1.5; }
 .home-page .section.with-cta { gap:1.25rem; }
 .home-page .gallery .grid { gap:1rem; }
+.home-page .gallery .knowledge-note { margin-top:0; height:100%; box-sizing:border-box; }
 .home-page .portfolio-preview.card { height:clamp(11rem,22vw,16rem); }
 .home-page .portfolio-preview.card:hover { transform:translateY(-2px); }
 .home-transparency { padding:.85rem 1rem; border:1px solid var(--gray-700); border-radius:.75rem; min-width:0; }
