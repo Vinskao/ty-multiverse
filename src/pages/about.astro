@@ -46,7 +46,7 @@ const lang: LangKey = requestedLang?.startsWith("zh") ? "zh" : "en";
 const experienceData = aboutData.experience as unknown as ExperienceItem[];
 
 // Jobs that also show skill tags and architecture diagrams under their projects.
-const jobsWithTech = ["Software Engineer", "Open Source Backend Engineer"];
+const jobsWithTech = ["Software Engineer", "Open Source Backend Engineer", "Freelance Software Engineer"];
 
 // Calculate experience years
 const softwareTitles = [
@@ -505,7 +505,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
                       </div>
                     )}
 
-                  {job.title === "Freelancer" && (
+                  {job.title === "Freelance Software Engineer" && (
                     <div class="skills-section">
                       {skillsData.categories
                         .filter((category) =>
@@ -519,7 +519,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
                             {category.subcategories ? (
                               category.subcategories
                                 .filter((subcategory) => {
-                                  // Only show relevant subcategories for Freelancer
+                                  // Only show relevant subcategories for freelance work
                                   if (category.name === "Backend Development") {
                                     return [
                                       "PHP",

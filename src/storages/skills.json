@@ -231,7 +231,7 @@
             }
           ],
           "descriptions": {
-            "Freelancer": {
+            "Freelance Software Engineer": {
               "zh": [
                 "以 FastAPI 與 LangChain 架構知識管理問答系統；透過 Laravel API 注入資料，儲存於 PostgreSQL 並轉換為向量嵌入以進行語義檢索"
               ],

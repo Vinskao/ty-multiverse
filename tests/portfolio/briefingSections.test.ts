@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { prepareBriefingContent, prepareResumeContent } from '../../src/scripts/portfolio/resumePrint';
 import { diagramCard } from '../../src/scripts/portfolio/briefingSource';
+import about from '../../src/storages/about.json';
+import skills from '../../src/storages/skills.json';
 import topics from '../../src/storages/diagram-map.json';
 
 // The live About page wraps the resume sections in a team section whose own heading is not wanted.
@@ -67,5 +69,16 @@ describe('About page source', () => {
         const source = readFileSync('src/pages/about.astro', 'utf8');
         expect(source.match(/experienceData\.map\(|experienceData\s*\n\s*\.filter\(/g)).toHaveLength(1);
         expect(source).not.toContain('"Tech Experience"');
+    });
+
+    it('uses the job titles of the job data, so a renamed job cannot lose its skills and diagrams', () => {
+        const source = readFileSync('src/pages/about.astro', 'utf8');
+        const titles = about.experience.map((job) => job.title);
+        const listed = source.match(/jobsWithTech = \[([^\]]*)\]/)![1];
+        const used = [...listed.matchAll(/"([^"]+)"/g), ...source.matchAll(/job\.title === "([^"]+)"/g)].map((m) => m[1]);
+        expect(new Set(used).size).toBe(3);
+        for (const title of used) expect(titles).toContain(title);
+        const described = skills.categories.flatMap((c: any) => (c.subcategories ?? []).flatMap((s: any) => Object.keys(s.descriptions ?? {})));
+        for (const key of described) expect([...titles, ...about.experience.map((job) => job.company)]).toContain(key);
     });
 });
