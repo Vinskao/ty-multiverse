@@ -27,6 +27,7 @@ const one = (id: string) => `/${encodeURIComponent(id)}`;
 export const mineSource = (founder: boolean, runs: OwnRun[], removed: () => void): MineSource => ({
   founder, runs, removed,
   route: id => ask(one(id)),
+  bests: founder ? undefined : async () => (await myFigures()).records?.prs ?? [],
   share: (id, shared) => ask(`${one(id)}/sharing`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ shared }) }),
   remove: id => ask(one(id), { method: 'DELETE' }),
 });

@@ -56,6 +56,7 @@ flowchart TD
 |---|---|
 | `src/scripts/home/runShare.ts` | 網址、路線在畫面上的位置、每一格的數字 |
 | `src/scripts/home/runFilm.ts` | 立體地圖影片：螢幕外的地圖、逐格取圖、編碼 |
+| `src/scripts/home/runMarks.ts`、`runRoads.ts` | 路線上的獎牌、最快路段與路名（見 [RUN_FLYOVER_PLAN](RUN_FLYOVER_PLAN.md#路線上的標示2026-12-24)） |
 | `src/scripts/home/runFilmStore.ts` | 存取做好的影片：先看裝置、再看網站 |
 | `scripts/film-runs.mjs`、`.github/workflows/run-films.yml` | 雲端製作缺少的影片 |
 | `src/scripts/home/runVideo.ts` | 照片版錄影、照片縮圖、兩種影片共用的數字與跑者圓點 |

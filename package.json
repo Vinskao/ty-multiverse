@@ -1,7 +1,7 @@
 {
   "name": "ty-multiverse",
   "type": "module",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -19,6 +19,7 @@
     "@astrojs/mdx": "^8.0.3",
     "@astrojs/node": "^11.1.7",
     "@astrojs/react": "^7.0.1",
+    "@mapbox/vector-tile": "^3.0.0",
     "astro": "^7.3.8",
     "bpmn-js": "^18.3.0",
     "d3": "^7.8.5",
@@ -29,6 +30,7 @@
     "maplibre-gl": "^6.23.1",
     "mediabunny": "^1.66.8",
     "micromark": "^3.2.0",
+    "pbf": "^5.2.1",
     "postcss": "^8.4.32",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

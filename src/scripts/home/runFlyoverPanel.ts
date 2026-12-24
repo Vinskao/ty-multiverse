@@ -2,6 +2,7 @@ import { formatNumber } from '../format/numbers';
 import { formatSplitPace } from './runDetail';
 import { flatProjection, momentAt, routeLines, validRoute, type Moment, type RouteSummary, type RunRoute } from './runFlyover';
 import type { FlyoverMap } from './runFlyoverMap';
+import { runMarks, type PersonalBest, type RunMark } from './runMarks';
 import { iconPaths } from '../../components/IconPaths';
 import { handOver, NETWORKS, REPLAY_S, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
 // Part of the page code on purpose: loaded on demand, its file is gone for a tab opened before an update.
@@ -18,6 +19,8 @@ export type MineSource = {
   local?: boolean;
   runs: OwnRun[];
   route: (id: string) => Promise<unknown>;
+  /** This person's best values; without them no medal is given. */
+  bests?: () => Promise<PersonalBest[]>;
   share: (id: string, shared: boolean) => Promise<unknown>;
   remove: (id: string) => Promise<unknown>;
   removed: () => void;
@@ -27,6 +30,7 @@ export type FlyoverDeps = {
   lang: () => Lang;
   onLang: (callback: () => void) => void;
   map: (container: HTMLElement, route: RunRoute, zh: boolean, light: boolean) => Promise<FlyoverMap>;
+  roads: (marks: RunMark[]) => Promise<RunMark[]>;
   /** Waits before another try at the 3D map. */
   retryMs?: number[];
   /** The visitor asked for less motion: the route stays still and can be replayed with the button. */
@@ -38,7 +42,8 @@ const defaults: FlyoverDeps = {
   lang: () => (appLang()?.get() === 'zh' ? 'zh' : 'en'),
   onLang: callback => { appLang()?.onChange(callback); },
   // The map code is only downloaded when the first card comes into view.
-  map: async (container, route, zh, light) => (await import('./runFlyoverMap')).createFlyoverMap(container, route.segments, zh, light),
+  map: async (container, route, zh, light) => (await import('./runFlyoverMap')).createFlyoverMap(container, route, zh, light),
+  roads: async marks => (await import('./runRoads')).nameRoads(marks).catch(() => marks),
   calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 
@@ -88,7 +93,7 @@ const OVERVIEW_MS = 1400;
 
 /** `member`: a run of somebody other than the founder. The site keeps no film of it and never shows the founder's photo behind it. */
 /** The video of a run, made in this browser as soon as the menu opens: the 3D flight (runFilm.ts), or a photo with the route drawn on it (runVideo.ts). */
-function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: string, en: string) => string, pauseMap: () => void, member: boolean, local = false) {
+function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: string, en: string) => string, pauseMap: () => void, member: boolean, local: boolean, marks: () => Promise<RunMark[]>) {
   const button = (className = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = className; return b; };
   const icons = NETWORKS.map(network => {
     const b = button('rf-network');
@@ -257,7 +262,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
             state = 'making';
             relabel();
             const { filmRun } = await import('./runFilm');
-            const make = (signal: AbortSignal) => filmRun(shown, zh, progress, signal);
+            const make = async (signal: AbortSignal) => filmRun(shown, zh, progress, signal, await marks());
             const { film, madeHere } = local ? { film: await make(mine.signal), madeHere: false } : await makeOrReceive(shown, zh, mine.signal, make);
             made = film;
             if (madeHere) void keepFilm(shown, zh, film, token() && !member ? ownerToken : null);
@@ -359,6 +364,14 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     return (await response.json()).data;
   };
 
+  let bests: Promise<PersonalBest[]> | null = null;
+  /** The best values of whoever's runs these are. Somebody else's shared run gets no medals: their other runs are private. */
+  const bestsOf = () => (bests ??= (async () => {
+    if (source?.bests) return source.bests();
+    if (memberRun || (source && !source.founder)) return [];
+    return (await get('summary'))?.records?.prs ?? [];
+  })().catch(error => { console.warn('Personal records unavailable', error); return []; }));
+
   const makeCard = (run: OwnRun): Card => {
     const el = document.createElement('article');
     el.className = 'rf-card';
@@ -382,6 +395,15 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     menu.hidden = true;
     let copied = 0;
     const link = () => `${location.origin}${runPath(run.id)}`;
+    /** What the map and the video point at; road names come from the map tiles, so nothing waits for them but these two. */
+    const marks = () => (marked ??= (async () => {
+      const found = runMarks(route!, run.activity, await bestsOf());
+      return found.length ? deps.roads(found) : found;
+    })());
+    const showMarks = () => {
+      const here = map;
+      if (here?.mark && route) void marks().then(found => { if (map === here) here.mark!(found, deps.lang() === 'zh'); });
+    };
     const closeMenu = () => { menu.hidden = true; share.setAttribute('aria-expanded', 'false'); };
     /** Own runs are private until this button makes one public. */
     const owned = source && !source.founder && !source.local ? source : null;
@@ -411,7 +433,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       if (!story.box.isConnected) menu.replaceChildren(...story.icons, ...(source?.local ? [] : [copyButton]), story.box);
       story.show();
     };
-    const story = makeStory(run, () => route, t, () => { stop(); label(); }, Boolean(owned || source?.local) || memberRun, source?.local);
+    const story = makeStory(run, () => route, t, () => { stop(); label(); }, Boolean(owned || source?.local) || memberRun, Boolean(source?.local), marks);
     share.addEventListener('click', () => {
       if (menu.hidden) { buildMenu(); menu.hidden = false; share.setAttribute('aria-expanded', 'true'); } else closeMenu();
     });
@@ -458,6 +480,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     let frame = 0;
     let last = 0;
     let wait = 0;
+    let marked: Promise<RunMark[]> | null = null;
     /** Changes on every opening and closing, so a late answer for a card that has left the screen is dropped. */
     let ticket = 0;
     let tries = 0;
@@ -516,7 +539,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
 
     const draw = (follow: boolean) => {
       if (!route) return;
-      map?.show(momentAt(route.segments, progress), follow);
+      map?.show(momentAt(route.segments, progress), follow, progress);
       numbers();
     };
     const stop = () => {
@@ -568,6 +591,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
         delete layer.dataset.waiting;
         map = { ...made, destroy: () => { made.destroy(); layer.remove(); } };
         message = '';
+        showMarks();
       } catch (error) {
         layer.remove();
         if (mine !== ticket) return;
@@ -616,7 +640,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     };
 
     label();
-    return { el, open, close, relabel: () => { label(); numbers(); } };
+    return { el, open, close, relabel: () => { label(); numbers(); showMarks(); } };
   };
 
   const label = () => {

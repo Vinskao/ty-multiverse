@@ -66,7 +66,7 @@ export function storyState(route: RunRoute, progress: number) {
 /** How long following the route takes, on the page and in the video alike. */
 export const REPLAY_S = 45;
 /** The 3D video: the whole route, down to the runner, along the route, and back up to the whole route. */
-const FLIGHT = { look: 1, dive: 1.4, run: REPLAY_S, rise: 1.4, end: 2.2 };
+const FLIGHT = { look: 1, dive: 1.4, run: REPLAY_S, rise: 1.4, end: 3 };
 export const FLIGHT_S = Object.values(FLIGHT).reduce((sum, s) => sum + s, 0);
 const smooth = (x: number) => { const v = Math.min(1, Math.max(0, x)); return v * v * (3 - 2 * v); };
 

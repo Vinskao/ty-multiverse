@@ -1,10 +1,11 @@
 import { Map as MapLibreMap, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { BufferTarget, canEncodeVideo, CanvasSource, Mp4OutputFormat, Output } from 'mediabunny';
-import { insideTaiwan, routeBounds, routeLines, turnTowards, type RunRoute } from './runFlyover';
-import { dressMap, lineData, runMapStyle } from './runFlyoverMap';
+import { insideTaiwan, routeBounds, routeLines, turnTowards, type LngLat, type RunRoute } from './runFlyover';
+import { dressMap, lineData, onPicture, runMapStyle } from './runFlyoverMap';
+import { bannerAt, markText, markView, placeMarks, routeEnds, type RunMark } from './runMarks';
 import { filmPatience, FLIGHT_S, flightAt, flightZoom, storyState, tooSlow } from './runShare';
-import { drawNumbers, drawRunner, drawShade, HEIGHT, WIDTH } from './runVideo';
+import { drawEnd, drawLabel, drawMedal, drawNumbers, drawRunner, drawShade, HEIGHT, labelSize, WIDTH } from './runVideo';
 
 const FPS = 30;
 /** About 25 MB a film; the site takes 30 (maya-sawa api/run_film.py). The camera moves slowly, so this is enough. */
@@ -16,7 +17,10 @@ const LOAD_MS = 25000;
 const FRAME_MS = 2500;
 /** The cloud job has time: it waits until the picture is really complete. */
 const PATIENT_FRAME_MS = 20000;
-
+/** Medals and their words, in points of the finished picture. */
+const MEDAL = 36;
+const LABEL = 32;
+const BANNER = 50;
 
 const pause = (ms: number) => new Promise<void>(done => setTimeout(done, ms));
 
@@ -24,7 +28,7 @@ const pause = (ms: number) => new Promise<void>(done => setTimeout(done, ms));
  * Films the 3D flight of a run in this browser. Every frame waits for its map tiles and gets its own time stamp, so a
  * slow phone takes longer but the film never stutters. Rejects when the browser cannot do it (no WebGL, no H.264 encoder).
  */
-export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: number) => void, signal: AbortSignal): Promise<File> {
+export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: number) => void, signal: AbortSignal, marks: RunMark[] = []): Promise<File> {
   if (typeof VideoEncoder === 'undefined' || !await canEncodeVideo('avc', { width: WIDTH, height: HEIGHT, bitrate: BITRATE })) throw new Error('No H.264 encoder');
   signal.throwIfAborted();
   setWorkerUrl(workerUrl);
@@ -70,6 +74,27 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
     const patience = filmPatience();
     const frameMs = patience > 600000 ? PATIENT_FRAME_MS : FRAME_MS;
     let heading: number | null = null;
+    const words = marks.map(mark => ({ mark, ...markText(mark, zh) }));
+    const sizes = words.map(({ head, body }) => labelSize(ctx, head, body, LABEL));
+    const ends = routeEnds(route);
+    const at = (position: LngLat) => { const p = onPicture(map, position); return p && { x: p.x * SCALE, y: p.y * SCALE }; };
+    const drawMarks = (progress: number, near: number) => {
+      for (const [name, position] of Object.entries(ends)) { const p = position && at(position); if (p) drawEnd(ctx, p.x, p.y, name === 'finish'); }
+      const seen = words.flatMap((word, i) => {
+        const p = at(word.mark.position);
+        const view = markView(word.mark, progress, near);
+        return p && view.medal > 0 ? [{ ...word, p, view, size: sizes[i] }] : [];
+      });
+      const places = placeMarks(seen.map(({ p, size }) => ({ x: p.x, y: p.y - 74, ...size })), { left: 40, top: 640, right: WIDTH - 40, bottom: HEIGHT - 250 }, MEDAL);
+      seen.forEach(({ badge, mark, p, view }, i) => drawMedal(ctx, places[i].x, places[i].y, p.y, MEDAL, badge, mark.record, view.medal));
+      seen.forEach(({ head, body, mark, view }, i) => { const box = places[i].label; if (box) drawLabel(ctx, box.x, box.y, head, body, LABEL, mark.record, view.label); });
+      const now = near > 0 ? bannerAt(marks, progress) : null;
+      if (now) {
+        const { head, body, mark } = words[marks.indexOf(now.mark)];
+        const { height } = labelSize(ctx, head, body, BANNER);
+        drawLabel(ctx, 80, HEIGHT - 260 - height, head, body, BANNER, mark.record, now.seen);
+      }
+    };
     for (let i = 0; i < frames; i++) {
       signal.throwIfAborted();
       if (lost) throw new Error('The phone ran out of graphics memory');
@@ -92,8 +117,9 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
       // Taken in the same task as the drawing: a WebGL canvas is empty afterwards.
       ctx.drawImage(map.getCanvas(), 0, 0, WIDTH, HEIGHT);
       drawShade(ctx);
-      const at = map.project(state.now.position);
-      drawRunner(ctx, at.x * SCALE, at.y * SCALE, 16);
+      drawMarks(progress, near);
+      const runner = map.project(state.now.position);
+      drawRunner(ctx, runner.x * SCALE, runner.y * SCALE, 16);
       // Networks use the first frame as the cover, so the film opens with the result and then counts up.
       drawNumbers(ctx, route, progress > 0 ? state : total, zh, credit);
       await video.add(i / FPS, 1 / FPS);

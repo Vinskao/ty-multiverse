@@ -78,6 +78,92 @@ export function drawNumbers(ctx: CanvasRenderingContext2D, route: RunRoute, stat
   if (credit) { ctx.font = font(24, 400); ctx.fillText(credit, 80, HEIGHT - 60, WIDTH - 160); }
 }
 
+const GOLD = '#f5b301';
+/** A pin with a round medal: gold for a personal record, white for the best of this run. */
+export function drawMedal(ctx: CanvasRenderingContext2D, x: number, y: number, foot: number, radius: number, badge: string, record: boolean, scale: number) {
+  if (scale <= 0) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = record ? GOLD : '#fff';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x, y + (foot - y) * scale);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, radius * scale, 0, Math.PI * 2);
+  ctx.shadowColor = 'rgba(0,0,0,.5)';
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = record ? GOLD : '#fff';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = record ? '#fff' : '#fc5200';
+  ctx.stroke();
+  ctx.fillStyle = '#1b1300';
+  ctx.font = font(radius * 0.86 * scale, 800);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(badge, x, y + 2);
+  ctx.restore();
+}
+
+const PAD = 20;
+const labelFonts = (size: number) => [font(size * 0.82, 700), font(size, 700)];
+export function labelSize(ctx: CanvasRenderingContext2D, head: string, body: string[], size: number) {
+  const [small, large] = labelFonts(size);
+  ctx.font = small;
+  const top = ctx.measureText(head).width;
+  ctx.font = large;
+  return { width: Math.max(top, ...body.map(line => ctx.measureText(line).width)) + PAD * 2, height: size * 1.3 * (body.length + 0.9) + PAD * 1.2 };
+}
+
+/** The dark plate with the words of a mark, beside its medal or as the announcement during the flight. */
+export function drawLabel(ctx: CanvasRenderingContext2D, x: number, y: number, head: string, body: string[], size: number, record: boolean, opacity: number) {
+  if (opacity <= 0) return;
+  const { width, height } = labelSize(ctx, head, body, size);
+  const [small, large] = labelFonts(size);
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = 'rgba(10,16,30,.84)';
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, 18);
+  ctx.fill();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = small;
+  ctx.fillStyle = record ? GOLD : '#ffb38a';
+  ctx.fillText(head, x + PAD, y + PAD * 0.75);
+  ctx.font = large;
+  ctx.fillStyle = '#fff';
+  body.forEach((line, i) => ctx.fillText(line, x + PAD, y + PAD * 0.75 + size * 1.3 * (i + 0.9)));
+  ctx.restore();
+}
+
+/** Start: a green dot. Finish: a chequered one. */
+export function drawEnd(ctx: CanvasRenderingContext2D, x: number, y: number, finish: boolean) {
+  const radius = 17;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = finish ? '#fff' : '#1f9d3a';
+  ctx.fill();
+  if (finish) {
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#111';
+    const cell = radius / 2;
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) ctx.fillRect(x - radius + i * cell, y - radius + j * cell, cell, cell);
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+  ctx.restore();
+}
+
 /** Draws the parts that never change once: the owner's photo, or the aerial photo of the place, or a plain colour. */
 async function background(route: RunRoute, photo: HTMLImageElement | null, view: ReturnType<typeof pictureView>) {
   const canvas = document.createElement('canvas');
