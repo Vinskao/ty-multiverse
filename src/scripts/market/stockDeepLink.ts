@@ -10,6 +10,13 @@ export function stockDeepLink(search: string): { code: string; name: string; tab
   return { code, name: params.get('name')?.trim() || code, tab: tab && TABS.includes(tab) ? tab : null };
 }
 
+/** A short link such as /stocks/?stock=2330 (LINE replies) carries no name; the industry groups know it. */
+export function nameInGroups(payload: unknown, code: string): string | null {
+  const groups = (payload as { groups?: { members?: { recordCode?: string; name?: string }[] }[] } | null)?.groups;
+  if (!Array.isArray(groups)) return null;
+  return groups.flatMap(group => group.members ?? []).find(member => member.recordCode === code)?.name?.trim() || null;
+}
+
 let taken = '';
 /** The link in the address, once per address: the list is drawn again every few minutes. */
 export function takeStockDeepLink(search: string) {

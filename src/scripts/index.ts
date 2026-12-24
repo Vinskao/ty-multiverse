@@ -2,7 +2,7 @@ import { initPeerSection, showPeerComparison } from './market/peerComparison';
 import { openFold } from './home/fold';
 import { sharedFetch } from './net/sharedFetch';
 import { removeOpportunity, removeWatched } from './market/removeOpportunity';
-import { takeStockDeepLink } from './market/stockDeepLink';
+import { nameInGroups, takeStockDeepLink } from './market/stockDeepLink';
 import { marketSizeView, type MarketSize } from './market/marketSize';
 import { prioritizeMacroGroups, type MacroCountry } from './market/macroCountry';
 import type { Portfolio, PortfolioPosition } from '../types/portfolio';
@@ -1631,7 +1631,16 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
                 row.scrollIntoView?.({ block: 'center' });
             } else {
                 // Not held (e.g. a benchmark company): open the detail panel from code and name alone.
-                setMarketDetailInstrument({ code: link.code, name: link.name, productType: 'stock' } as DashboardInstrument);
+                const instrument = { code: link.code, name: link.name, productType: 'stock' } as DashboardInstrument;
+                setMarketDetailInstrument(instrument);
+                if (link.name === link.code) void sharedFetch(astroApiPath('/api/market/dashboard/peers'))
+                    .then((response) => (response.ok ? response.json() : null))
+                    .then((payload) => {
+                        const name = nameInGroups(payload, link.code);
+                        if (!name || selectedMarketInstrument !== instrument) return;
+                        instrument.name = name;
+                        renderMarketDetailHeader(instrument);
+                    }).catch(() => undefined);
                 (openFold(document.getElementById('market-instrument-detail')), document.getElementById('market-instrument-detail'))?.scrollIntoView({ block: 'start' });
             }
         }
