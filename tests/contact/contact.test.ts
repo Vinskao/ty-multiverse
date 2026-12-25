@@ -35,11 +35,11 @@ describe('ways to send without a mail app', () => {
 
 describe('homepage contact', () => {
     it('opens a mail with a topic subject and a fill-in template, encoded so mail apps keep spaces and line breaks', () => {
-        const href = mailtoHref('trial', 'zh');
+        const href = mailtoHref('api', 'zh');
         expect(href.startsWith(`mailto:${CONTACT_EMAIL}?subject=`)).toBe(true);
         const url = new URL(href);
-        expect(url.searchParams.get('subject')).toBe('[TY 市場研究室] 申請試用');
-        expect(url.searchParams.get('body')).toContain('目前的研究方式：');
+        expect(url.searchParams.get('subject')).toBe('[TY 市場研究室] API 需求');
+        expect(url.searchParams.get('body')).toContain('用途：\n預估每日請求次數：');
         expect(href).not.toContain('+'); // RFC 6068: "+" would show up literally in Outlook / Apple Mail
         expect(href).toContain('%0A');
     });
@@ -50,11 +50,15 @@ describe('homepage contact', () => {
             expect(url.searchParams.get('subject')).toMatch(/^\[TY Market Lab\] /);
             expect(url.searchParams.get('body')!.length).toBeGreaterThan(20);
         }
-        expect(CONTACT_TOPICS.map(topic => topic.id)).toEqual(['trial', 'data', 'feature']);
+        expect(CONTACT_TOPICS.map(topic => topic.id)).toEqual(['api', 'data', 'feature']);
     });
 
-    it('falls back to the trial topic for unknown values and to Chinese for unknown languages', () => {
-        expect(contactTopic('nope').id).toBe('trial');
-        expect(mailtoHref('nope', 'fr')).toBe(mailtoHref('trial', 'zh'));
+    it('falls back to the api topic for unknown values and to Chinese for unknown languages', () => {
+        expect(contactTopic('nope').id).toBe('api');
+        expect(mailtoHref('nope', 'fr')).toBe(mailtoHref('api', 'zh'));
     });
+});
+
+it('asks for the use case and daily volume in English', () => {
+    expect(mailText('api', 'en')).toContain('Use case:\nEstimated requests per day:');
 });

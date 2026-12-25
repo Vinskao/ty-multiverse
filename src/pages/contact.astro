@@ -1,13 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CONTACT_EMAIL as email } from '../scripts/contact';
+import { CONTACT_EMAIL } from '../scripts/contact';
+import HomeContact from '../components/HomeContact.astro';
 ---
 <BaseLayout title="聯絡我們 | TY Multiverse" description="與 TY Multiverse 的經營者聯絡：合作洽詢、內容更正、隱私或廣告相關問題。" lang="zh-TW">
+  <HomeContact>
+    <a slot="address" class="home-cta-address" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+  </HomeContact>
   <article class="wrapper page-text" data-ui-narrow>
     <p>TY Multiverse（TY 市場研究室）由 Wavo 個人經營，內容包含市場研究、工程筆記與個人專案紀錄。歡迎來信。</p>
 
-    <h2>電子郵件</h2>
-    <p><a href={`mailto:${email}`}>{email}</a></p>
 
     <h2>可以寫信的事</h2>
     <ul>

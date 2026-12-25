@@ -105,3 +105,12 @@ it('lists IB-sourced holdings (Japan, Korea, US) in the holdings chip summary, w
     expect(brief).toMatch(/overseas\.filter\(\(s\) => s\.signals\?\.length\)/);
     expect(brief).toContain('海外持股沒有外資、投信、融資與集保籌碼');
 });
+
+it('offers direct free reading links and an API enquiry on both pages', () => {
+    const contact = read('src/components/HomeContact.astro');
+    expect(read('src/pages/contact.astro')).toContain('<HomeContact>');
+    expect(contact).toContain('href="/learn/#reading"');
+    expect(contact).toContain('href="/reports/"');
+    expect(contact).toContain('data-contact-topic="api"');
+    expect(contact).not.toMatch(/trial|試用/i);
+});

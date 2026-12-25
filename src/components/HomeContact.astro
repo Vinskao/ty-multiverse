@@ -1,30 +1,34 @@
 ---
-import { CONTACT_EMAIL, CONTACT_TOPICS, mailtoHref } from '../scripts/contact';
+import { CONTACT_EMAIL, mailtoHref } from '../scripts/contact';
 import i18n from '../storages/i18n.json';
 
-const topicText = i18n.home.contactTopic as Record<string, Record<'title' | 'body', { zh: string; en: string }>>;
+import '../styles/contact.css';
 ---
 
 <section class="home-cta" id="contact" aria-labelledby="home-cta-title">
     <div class="home-cta-inner">
-        <p class="home-cta-eyebrow" data-i18n="home.contactEyebrow">聯繫 · 試用 · 合作</p>
-        <h2 id="home-cta-title" class="home-cta-title" data-i18n="home.contactTitle">把你的研究流程，變成看得見的決策</h2>
-        <p class="home-cta-lead" data-i18n="home.contactBody">試用、資料整合與功能需求都直接以 email 討論。選一個主題，信件會帶好要回答的問題。</p>
+        <p class="home-cta-eyebrow" data-i18n="home.contactEyebrow">聯絡我們</p>
+        <h2 id="home-cta-title" class="home-cta-title" data-i18n="home.contactTitle">看研究或提出 API 需求</h2>
+        <p class="home-cta-lead" data-i18n="home.contactBody">每日精讀與研究報告免費閱讀。付費 API 仍在評估中。</p>
         <ol class="home-cta-topics">
-            {CONTACT_TOPICS.map((topic, i) => (
-                <li>
-                    <a class="home-cta-topic" href={mailtoHref(topic.id, 'zh')} data-contact-topic={topic.id}>
-                        <span class="home-cta-topic-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                        <strong data-i18n={`home.contactTopic.${topic.id}.title`}>{topicText[topic.id].title.zh}</strong>
-                        <span class="home-cta-topic-body" data-i18n={`home.contactTopic.${topic.id}.body`}>{topicText[topic.id].body.zh}</span>
-                        <span class="home-cta-topic-arrow" aria-hidden="true">→</span>
-                    </a>
-                </li>
-            ))}
+            <li class="home-cta-topic">
+                <span class="home-cta-topic-index" aria-hidden="true">01</span>
+                <strong data-i18n="home.contactTopic.read.title">免費看內容</strong>
+                <a href="/learn/#reading" data-i18n="home.contactTopic.read.daily">每日精讀</a>
+                <a href="/reports/" data-i18n="home.contactTopic.read.reports">研究報告</a>
+            </li>
+            <li>
+                <a class="home-cta-topic" href={mailtoHref('api', 'zh')} data-contact-topic="api">
+                    <span class="home-cta-topic-index" aria-hidden="true">02</span>
+                    <strong data-i18n="home.contactTopic.api.title">想用 API</strong>
+                    <span class="home-cta-topic-body" data-i18n="home.contactTopic.api.body">{i18n.home.contactTopic.api.body.zh}</span>
+                    <span class="home-cta-topic-arrow" aria-hidden="true">→</span>
+                </a>
+            </li>
         </ol>
         <div class="home-cta-direct">
             <span data-i18n="home.contactDirect">或直接寫信到</span>
-            <a class="home-cta-address" href={mailtoHref('trial', 'zh')} data-contact-topic="trial">{CONTACT_EMAIL}</a>
+            <slot name="address"><a class="home-cta-address" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></slot>
             <button type="button" class="home-cta-copy" data-contact-copy={CONTACT_EMAIL} data-i18n="home.contactCopy">複製地址</button>
             <span class="home-cta-status" role="status" aria-live="polite"></span>
         </div>
@@ -98,7 +102,7 @@ const topicText = i18n.home.contactTopic as Record<string, Record<'title' | 'bod
         if (!dialog || dialog.dataset.bound) return;
         dialog.dataset.bound = 'true';
         document.querySelectorAll<HTMLAnchorElement>('a[data-contact-topic]').forEach(link => link.addEventListener('click', event => {
-            if (openChooser(link.dataset.contactTopic ?? 'trial')) event.preventDefault();
+            if (openChooser(link.dataset.contactTopic ?? 'api')) event.preventDefault();
         }));
         dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }); // backdrop
         const copyMail = document.getElementById('contact-dialog-copy')!;

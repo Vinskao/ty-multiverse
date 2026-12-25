@@ -4,13 +4,13 @@ export const CONTACT_EMAIL = 'postmaster@tymultiverse.cc';
 
 type Lang = 'zh' | 'en';
 type Text = Record<Lang, string>;
-export type ContactTopic = { id: 'trial' | 'data' | 'feature'; subject: Text; body: Text };
+export type ContactTopic = { id: 'api' | 'data' | 'feature'; subject: Text; body: Text };
 
 export const CONTACT_TOPICS: readonly ContactTopic[] = [
-    { id: 'trial',
-      subject: { zh: '申請試用', en: 'Trial access' },
-      body: { zh: '目前的研究方式：\n最常看的市場與標的：\n希望先試用的功能：\n',
-              en: 'How I research today:\nMarkets and instruments I follow:\nWhat I would like to try first:\n' } },
+    { id: 'api',
+      subject: { zh: 'API 需求', en: 'API interest' },
+      body: { zh: '用途：\n預估每日請求次數：\n需要的資料：\n',
+              en: 'Use case:\nEstimated requests per day:\nData needed:\n' } },
     { id: 'data',
       subject: { zh: '資料整合', en: 'Data integration' },
       body: { zh: '想整合的資料來源（券商、試算表、報告…）：\n資料更新頻率：\n想在圖表上看到的比較：\n',
