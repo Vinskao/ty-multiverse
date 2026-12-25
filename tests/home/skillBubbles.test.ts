@@ -18,8 +18,8 @@ it('scores each category by summing its skills, with or without subcategories', 
 
 it('matches the scores of the current skills.json', () => {
     const scores = Object.fromEntries(skillBubbles(skillsData.categories as any).map((b) => [b.name, b.value]));
-    expect(scores['Backend Development']).toBe(225);
-    expect(scores['AI']).toBe(87);
+    expect(scores['Backend Development']).toBe(226);
+    expect(scores['AI']).toBe(88);
     expect(scores['CI/CD']).toBe(8);
 });
 

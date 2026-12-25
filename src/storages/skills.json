@@ -408,6 +408,10 @@
             {
               "name": "Market Data Freshness Monitoring",
               "level": "shade5"
+            },
+            {
+              "name": "API Gateway Rate Limiting",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -1455,6 +1459,14 @@
             {
               "name": "Playwright",
               "level": "shade5"
+            },
+            {
+              "name": "Git Worktrees",
+              "level": "shade5"
+            },
+            {
+              "name": "TCX Track Processing",
+              "level": "shade5"
             }
           ],
           "descriptions": {
@@ -1577,6 +1589,10 @@
             },
             {
               "name": "OpenID Connect (OIDC)",
+              "level": "shade5"
+            },
+            {
+              "name": "Data Minimization",
               "level": "shade5"
             }
           ],
@@ -1704,6 +1720,10 @@
             },
             {
               "name": "AI Output Review Workflows",
+              "level": "shade5"
+            },
+            {
+              "name": "Local Text-to-Speech",
               "level": "shade5"
             }
           ],
