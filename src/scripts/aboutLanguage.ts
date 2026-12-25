@@ -10,18 +10,31 @@ function normalizeLanguage(code: string | null | undefined): 'zh' | 'en' {
   return code?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
 }
 
+/** The language of the text on screen. The address and <html lang> already name the new one while a switch is under way. */
+export function renderedAboutLanguage(): 'zh' | 'en' {
+  return normalizeLanguage(document.querySelector<HTMLElement>('main.about-mono')?.dataset.language ?? document.documentElement.dataset.defaultLanguage);
+}
+
 /** Keep the shared language toggle and About's server-rendered profile in sync. */
 export function bindAboutLanguage(appLang: AboutLanguageController): () => void {
   return appLang.onChange(({ code }) => {
     const nextLanguage = normalizeLanguage(code);
-    const currentUrl = new URL(window.location.href);
-    const currentLanguage = normalizeLanguage(currentUrl.searchParams.get('lang'));
-    if (currentLanguage === nextLanguage) return;
+    if (renderedAboutLanguage() === nextLanguage) {
+      cancelAboutSwap(); // the reader changed their mind: text still on its way must not replace the page
+      return;
+    }
 
     void replaceAboutContent(nextLanguage).then((updated) => {
-      if (!updated) appLang.set(currentLanguage);
+      if (!updated) appLang.set(renderedAboutLanguage());
     });
   });
+}
+
+function cancelAboutSwap(): void {
+  latestSwap += 1;
+  document.querySelector('main.about-mono')?.removeAttribute('aria-busy');
+  const status = document.querySelector<HTMLElement>('[data-about-language-status]');
+  if (status) status.hidden = true;
 }
 
 function showLanguageFailure(language: 'zh' | 'en'): false {
@@ -80,19 +93,20 @@ export async function replaceAboutContent(language: 'zh' | 'en'): Promise<boolea
   const cached = prefetched.get(language);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), SWITCH_TIMEOUT_MS);
-  const progressTimer = cached ? undefined : setTimeout(() => showLanguageProgress(language), PROGRESS_DELAY_MS);
+  const progressTimer = cached ? undefined : setTimeout(() => { if (requestId === latestSwap) showLanguageProgress(language); }, PROGRESS_DELAY_MS);
   try {
     let html = cached;
     if (html === undefined) {
       const response = await fetch(nextUrl.toString(), { cache: 'no-store', credentials: 'same-origin', signal: controller.signal });
+      if (requestId !== latestSwap) return true;
       if (!response.ok) return showLanguageFailure(language);
       html = await response.text();
     }
+    if (requestId !== latestSwap) return true;
     const parsed = new DOMParser().parseFromString(html, 'text/html');
     const currentProfile = document.querySelector('main.about-mono');
     const nextProfile = parsed.querySelector('main.about-mono');
     if (!currentProfile || !nextProfile) return showLanguageFailure(language);
-    if (requestId !== latestSwap) return true;
 
     currentProfile.replaceWith(document.importNode(nextProfile, true));
     window.history.replaceState(null, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
@@ -107,6 +121,7 @@ export async function replaceAboutContent(language: 'zh' | 'en'): Promise<boolea
     document.dispatchEvent(new Event('tym:mermaid-refresh'));
     return true;
   } catch {
+    if (requestId !== latestSwap) return true;
     return showLanguageFailure(language);
   } finally {
     clearTimeout(timer);

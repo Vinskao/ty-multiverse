@@ -34,5 +34,5 @@ const back = whereIs(thing);
 </style>
 <script>
   import { startLanding } from '../../../scripts/feedback/landing';
-  document.addEventListener('astro:page-load', () => { void startLanding(document, location.href, document.documentElement.lang !== 'en'); });
+  document.addEventListener('astro:page-load', () => { void startLanding(document, location.href, new URL(location.href).searchParams.get('lang') !== 'en'); });
 </script>

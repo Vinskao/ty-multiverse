@@ -513,7 +513,7 @@ export default function AiTokenUsageDashboard() {
   const selectedWeeks = visibleWeeks || allWeekKeys.length;
   const visibleWeekKeys = new Set(allWeekKeys.slice(Math.max(0, allWeekKeys.length - selectedWeeks)));
   const weeklyTrendDaily = daily.filter((row) => visibleWeekKeys.has(getWeekKey(row.period)));
-  const selectedRangeLabel = selectedWeeks === allWeekKeys.length ? 'All weeks' : `Last ${selectedWeeks} weeks`;
+  const selectedRangeLabel = selectedWeeks === allWeekKeys.length ? '全部週數' : `最近 ${selectedWeeks} 週`;
 
   useEffect(() => {
     if (allWeekKeys.length === 0) return;
@@ -601,13 +601,13 @@ export default function AiTokenUsageDashboard() {
       <div style={styles.topBar}>
         <h2 style={styles.title}>
           <span style={{ fontSize: '1.1em' }}></span>
-          AI Token Usage
+          AI 用量
         </h2>
       </div>
 
       {overview?.dataSince && (
         <div style={{ fontSize: '0.7rem', opacity: 0.55, margin: '0 0 1rem 0' }}>
-          統計起始：{overview.dataSince} · 時區：{overview.timezone}
+          {`統計起始：${overview.dataSince} · 時區：${overview.timezone}`}
         </div>
       )}
 
@@ -628,17 +628,17 @@ export default function AiTokenUsageDashboard() {
 
       {/* Third row: 3 KPI cards (trailing metrics) */}
       <div style={styles.kpiRow}>
-        <KpiCard label="Trailing WoW" value={formatGrowth(trailingWow ?? overview?.wowPercent)} />
-        <KpiCard label="Trailing MoM" value={formatGrowth(trailingMom ?? overview?.momPercent)} />
-        <KpiCard label="Trailing YoY" value={formatGrowth(trailingYoy ?? overview?.yoyPercent)} />
+        <KpiCard label="近 7 日較前 7 日" value={formatGrowth(trailingWow ?? overview?.wowPercent)} />
+        <KpiCard label="近 30 日較前 30 日" value={formatGrowth(trailingMom ?? overview?.momPercent)} />
+        <KpiCard label="近 365 日較前 365 日" value={formatGrowth(trailingYoy ?? overview?.yoyPercent)} />
       </div>
 
       <div ref={weeklyPanelRef} style={{ ...styles.panel, marginBottom: '0.75rem' }}>
-        <div style={styles.panelLabel}>Weekly Cost Trend</div>
+        <div style={styles.panelLabel}>每週費用走勢</div>
         {allWeekKeys.length > 0 && (
           <div style={styles.rangeControl}>
             <input
-              aria-label="Weekly cost visible weeks"
+              aria-label="顯示幾週的費用"
               type="range"
               min={1}
               max={allWeekKeys.length}
@@ -652,8 +652,8 @@ export default function AiTokenUsageDashboard() {
           </div>
         )}
         {weeklyTrendDaily.length === 0
-          ? <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>No data</div>
-          : <svg ref={weeklyCostSvgRef} aria-label="Weekly cost trend chart" role="img" style={{ width: '100%', display: 'block' }} />
+          ? <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>沒有資料</div>
+          : <svg ref={weeklyCostSvgRef} aria-label="每週費用走勢圖" role="img" style={{ width: '100%', display: 'block' }} />
         }
       </div>
 
@@ -661,10 +661,10 @@ export default function AiTokenUsageDashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 13rem), 1fr))', gap: '0.75rem', alignItems: 'start' }}>
         {/* Line chart */}
         <div ref={linePanelRef} style={{ ...styles.panel, minWidth: 0 }}>
-          <div style={styles.panelLabel}>Daily Token Usage · {selectedRangeLabel}</div>
+          <div style={styles.panelLabel}>{`每日用量 · ${selectedRangeLabel}`}</div>
           {weeklyTrendDaily.length === 0
-            ? <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>No data</div>
-            : <svg ref={svgRef} aria-label="Daily token usage chart" role="img" style={{ width: '100%', display: 'block' }} />
+            ? <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>沒有資料</div>
+            : <svg ref={svgRef} aria-label="每日用量圖" role="img" style={{ width: '100%', display: 'block' }} />
           }
           <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
             {Object.entries(PROVIDER_COLORS).map(([p, c]) => (
@@ -678,9 +678,9 @@ export default function AiTokenUsageDashboard() {
 
         {/* Provider breakdown table */}
         <div style={{ ...styles.panel, minWidth: 0 }}>
-          <div style={styles.panelLabel}>Provider / Model · {selectedRangeLabel}</div>
+          <div style={styles.panelLabel}>{`供應商與模型 · ${selectedRangeLabel}`}</div>
           {usageTree.length === 0
-            ? <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>No data</div>
+            ? <div style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>沒有資料</div>
             : (
               <table style={styles.table}>
                 <colgroup>
@@ -691,7 +691,7 @@ export default function AiTokenUsageDashboard() {
                 </colgroup>
                 <thead>
                   <tr>
-                    {['Vendor / Generation / Version', 'Calls', 'Tokens', 'Cost'].map((h, i) => (
+                    {['供應商／世代／版本', '呼叫次數', 'Token 數', '費用'].map((h, i) => (
                       <th key={h} style={{ ...styles.th, ...(i > 0 ? { textAlign: 'right' as const } : {}) }}>{h}</th>
                     ))}
                   </tr>

@@ -1,5 +1,7 @@
 // Home card: has the TAIEX turned bull->bear or bear->bull? The backend judges each condition (maya-sawa docs/TREND_TURN.md);
 // this module only words and lays it out. Colours follow the site's Taiwan convention: bull red, bear green.
+import { onLanguage } from '../lang/onLanguage';
+
 export type Side = 'bull' | 'bear' | 'neutral';
 export interface TrendSignal { key: string; name: string; side: Side; detail: string; detailEn?: string; bearRule: string; bullRule: string }
 export interface TrendAverage { label: string; level: number; distancePct: number; above: boolean }
@@ -174,6 +176,7 @@ export async function initTrendTurn(url: string, lang: 'zh' | 'en'): Promise<voi
   root.dataset.bound = 'true';
   let mode: MarketsMode = localStorage.getItem('trendTurnMode') === 'chart' ? 'chart' : 'numbers';
   let current: TrendTurnView | null = null;
+  let data: TrendTurn | null = null;
   root.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLElement>('[data-mode]');
     if (!button || !current) return;
@@ -184,8 +187,10 @@ export async function initTrendTurn(url: string, lang: 'zh' | 'en'): Promise<voi
   const load = async (first: boolean) => {
     try {
       const response = await fetch(url, { cache: 'no-store' });
-      const view = response.ok ? trendTurnView(await response.json(), lang) : null;
+      const fresh: TrendTurn | null = response.ok ? await response.json() : null;
+      const view = fresh && trendTurnView(fresh, lang);
       if (view) {
+        data = fresh;
         current = view;
         renderTrendTurn(root, view, mode);
         root.hidden = false;
@@ -195,6 +200,11 @@ export async function initTrendTurn(url: string, lang: 'zh' | 'en'): Promise<voi
       if (first) root.hidden = true;   // a failed refresh keeps what is on screen
     }
   };
+  onLanguage((code) => {
+    lang = code;
+    current = data && trendTurnView(data, code);
+    if (current) renderTrendTurn(root, current, mode);
+  });
   // Skipped in a background tab; refreshed as soon as the reader comes back to it.
   let loadedAt = Date.now();
   const refresh = () => {

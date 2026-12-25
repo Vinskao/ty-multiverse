@@ -349,6 +349,8 @@ const pageLabel = textLinks.find((link) => link.i18nKey === pageKey)?.label ?? (
       if (!AppLang) return false;
       
       const current = AppLang.get();
+      // The server writes one language into <html lang>; the reader may have chosen the other one.
+      document.documentElement.lang = current === "zh" ? "zh-Hant" : "en";
       updateBtn(current);
       translatePage(current);
       

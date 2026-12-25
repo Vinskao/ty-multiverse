@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindAboutLanguage, clearAboutPrefetch, prefetchAboutLanguage, replaceAboutContent } from '../../src/scripts/aboutLanguage';
 
-const markup = (language: string, label: string) => `<!doctype html><html lang="${language}"><body><main class="wrapper about about-mono"><p data-about-language-status role="status" hidden></p><h1>${label}</h1><section id="about-resume-preview">${label} resume</section></main></body></html>`;
+const markup = (language: string, label: string) => `<!doctype html><html lang="${language}"><body><main class="wrapper about about-mono" data-language="${language.slice(0, 2)}"><p data-about-language-status role="status" hidden></p><h1>${label}</h1><section id="about-resume-preview">${label} resume</section></main></body></html>`;
 
 describe('About language content swap', () => {
   beforeEach(() => {
     clearAboutPrefetch();
     document.documentElement.lang = 'en';
-    document.body.innerHTML = '<main class="wrapper about about-mono"><p data-about-language-status role="status" hidden></p><h1>English</h1><section id="about-resume-preview">English resume</section></main>';
+    document.body.innerHTML = '<main class="wrapper about about-mono" data-language="en"><p data-about-language-status role="status" hidden></p><h1>English</h1><section id="about-resume-preview">English resume</section></main>';
     window.history.replaceState(null, '', '/about/?lang=en');
   });
 
@@ -84,7 +84,7 @@ describe('About language switch feedback (the server render can take seconds)', 
   beforeEach(() => {
     clearAboutPrefetch();
     document.documentElement.lang = 'zh-Hant';
-    document.body.innerHTML = '<main class="wrapper about about-mono"><p data-about-language-status role="status" hidden></p><h1>繁體中文</h1></main>';
+    document.body.innerHTML = '<main class="wrapper about about-mono" data-language="zh"><p data-about-language-status role="status" hidden></p><h1>繁體中文</h1></main>';
     window.history.replaceState(null, '', '/about/?lang=zh');
   });
 

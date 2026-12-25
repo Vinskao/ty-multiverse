@@ -309,12 +309,12 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 								<div id="market-automation" class="market-automation" role="status" aria-live="polite" hidden></div>
 								<div class="market-watchlist-heading"><span>Instrument</span><span>Price / change</span><span>Data time</span></div>
 								<button id="txf-quote-section" class="market-watch-row" type="button" aria-expanded="false" aria-controls="market-instrument-detail" data-market-symbol="TXF" aria-live="polite">
-									<span class="market-watch-instrument"><strong>TXF</strong><small>TAIEX Futures · front month</small></span>
+									<span class="market-watch-instrument"><strong>TXF</strong><small>臺股期貨 · 近月</small></span>
 									<span class="market-watch-price"><strong id="txf-price">--</strong><small id="txf-change">--</small></span>
 									<span id="txf-updated" class="market-updated">Loading...</span>
 									<span id="txf-market-status" class="market-status">Loading</span>
 								</button>
-								<div class="market-watch-group"><h5><span data-i18n="home.marketAutomaticHoldings">All holdings · largest positions first</span> <small id="market-auto-updated"></small></h5><div id="market-holding-filters" class="market-report-filters" role="group" aria-label="依產業篩選持倉與報告" hidden></div><div id="market-auto-list" class="market-watch-list"><p class="market-updated">Waiting for a valid portfolio snapshot.</p></div></div>
+								<div class="market-watch-group"><h5><span data-i18n="home.marketAutomaticHoldings">All holdings · largest positions first</span> <small id="market-auto-updated"></small></h5><div id="market-holding-filters" class="market-report-filters" role="group" aria-label="依產業篩選持倉與報告" hidden></div><div id="market-auto-list" class="market-watch-list"><p class="market-updated">等待有效的持股快照。</p></div></div>
 								<div class="market-watch-group"><h5><span data-i18n="home.marketOpportunityTitle">AI 機會池</span> <button id="market-custom-edit" class="mcd-edit" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg><span data-i18n="home.marketCustomEdit">Edit</span></button></h5><p class="market-updated" data-i18n="home.marketOpportunityDescription">以報告證據與總經脈絡，研究目前持股之外的機會標的。</p><div id="market-custom-list" class="market-watch-list"><p class="market-updated">Loading...</p></div><p id="market-custom-notice" class="market-updated" role="status"></p></div>
 								<dialog id="market-custom-dialog" class="market-custom-dialog" aria-labelledby="market-custom-title">
 									<header class="mcd-head">

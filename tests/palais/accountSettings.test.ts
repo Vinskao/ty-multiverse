@@ -23,6 +23,17 @@ afterEach(() => {
 });
 
 describe('Palais account settings', () => {
+  it('rewrites the sign-in line when a signed-out reader switches language', async () => {
+    layout();
+    vi.spyOn(localStorage, 'getItem').mockReturnValue(null);
+    initPalaisAccountSettings();
+    const status = document.querySelector('#access-status')!;
+    expect(status.textContent).toBe('Sign in to manage Palais access.');
+    document.documentElement.lang = 'zh-Hant';
+    await vi.waitFor(() => expect(status.textContent).toBe('請登入後管理 Palais 權限。'));
+    expect(status.querySelectorAll('a')).toHaveLength(1);
+  });
+
   it('lets a Maker submit their reason and shows the saved application', async () => {
     layout();
     const fetcher = vi.fn()

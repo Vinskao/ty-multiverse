@@ -247,9 +247,9 @@ const { lang = 'en' } = Astro.props;
   function fillInlineBriefing() {
     var target = document.querySelector('.briefing-inline-content');
     if (!target) return;
-    // Detect current language from URL
-    var urlLang = new URLSearchParams(window.location.search).get('lang');
-    var lang = (urlLang && urlLang.toLowerCase().startsWith('zh')) ? 'zh' : 'en';
+    // The language of the text on screen: the address changes first, and a cancelled switch never changes the text.
+    var profile = target.closest('main.about-mono');
+    var lang = profile && profile.dataset.language === 'zh' ? 'zh' : 'en';
 
     // Diagram metadata map (from window, injected by bundled script)
     var diagramMap = (window.__diagramMap || {});

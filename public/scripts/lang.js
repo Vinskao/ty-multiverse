@@ -45,6 +45,8 @@
         window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
       }
     } catch (_) {}
+    // Screen readers, the browser's own translator and several panels go by <html lang> (2026-12-25).
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
     const detail = {
       code: lang, // 'en' | 'zh'
       qaLang: lang === 'zh' ? 'chinese' : 'english'

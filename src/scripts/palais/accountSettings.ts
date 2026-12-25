@@ -252,15 +252,17 @@ export function initPalaisAccountSettings(): void {
       await load();
     });
   });
-  const language = new MutationObserver(render);
-  language.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  document.addEventListener('astro:before-swap', () => { controller.abort(); language.disconnect(); }, { once: true });
-  render();
-  if (localStorage.getItem('token')) void run(load);
-  else {
+  const invite = () => {
     const login = document.createElement('a');
     login.href = '/login?redirect=%2Faccount-settings';
     login.textContent = t('login');
-    status.append(login);
-  }
+    status.replaceChildren(login);
+  };
+  const signedIn = Boolean(localStorage.getItem('token'));
+  const language = new MutationObserver(() => { render(); if (!signedIn) invite(); });
+  language.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  document.addEventListener('astro:before-swap', () => { controller.abort(); language.disconnect(); }, { once: true });
+  render();
+  if (signedIn) void run(load);
+  else invite();
 }

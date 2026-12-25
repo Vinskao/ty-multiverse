@@ -205,7 +205,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
     <link rel="stylesheet" href={briefingCssUrl} />
   </Fragment>
   <div class="stack gap-20">
-    <main class="wrapper about about-mono">
+    <main class="wrapper about about-mono" data-language={lang === "zh" ? "zh" : "en"}>
 
       <div class="hero-section">
         <Hero title={lang === "zh" ? "關於" : "About"} tagline={lang === "zh" ? "TY Multiverse 的旅程" : "The TY Multiverse Journey"} />
@@ -899,7 +899,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
     </script>
     <script src="/scripts/lang.js" is:inline></script>
     <script>
-      import { bindAboutLanguage, prefetchAboutLanguage, replaceAboutContent } from "../scripts/aboutLanguage";
+      import { bindAboutLanguage, prefetchAboutLanguage, renderedAboutLanguage, replaceAboutContent } from "../scripts/aboutLanguage";
 
       type AboutLanguageWindow = Window & {
         AppLang?: {
@@ -935,12 +935,13 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
         state.cleanup?.();
         state.cleanup = bindAboutLanguage(appLang);
 
-        const renderedLanguage = normalizeLang(document.documentElement.dataset.defaultLanguage);
-        if (renderedLanguage !== targetLanguage) void replaceAboutContent(targetLanguage);
+        if (renderedAboutLanguage() !== targetLanguage) void replaceAboutContent(targetLanguage);
         // fetch the other language now so the toggle swaps instantly (its server render takes 1-5 s)
         const idle = (window as unknown as { requestIdleCallback?: (callback: () => void) => void }).requestIdleCallback;
         const prefetchOther = () => void prefetchAboutLanguage(targetLanguage === "zh" ? "en" : "zh");
         if (idle) idle(prefetchOther); else setTimeout(prefetchOther, 1500);
+        // after the first switch, the language the page started in is needed for the way back
+        document.addEventListener("about:content-updated", () => void prefetchAboutLanguage(targetLanguage), { once: true });
       }
 
       if (!state.pageLoadBound) {

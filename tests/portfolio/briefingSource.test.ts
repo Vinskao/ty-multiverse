@@ -37,4 +37,11 @@ describe('the overview block uses it', () => {
     expect(fill).not.toMatch(/var src = origPre && origPre\.dataset && origPre\.dataset\.original;/);
     expect(preview).toMatch(/__diagramSource\s*=\s*diagramSource/);
   });
+
+  it('takes the language from the text on screen, not from the address, which changes first', () => {
+    const preview = readFileSync('src/components/ResumePreview.astro', 'utf8');
+    const fill = preview.slice(preview.indexOf('function fillInlineBriefing()'), preview.indexOf('// Diagram metadata map'));
+    expect(fill).toContain('dataset.language');
+    expect(fill).not.toContain('URLSearchParams');
+  });
 });

@@ -40,12 +40,12 @@ describe('AI token usage chart names', () => {
   it('gives both rendered charts an accessible name', async () => {
     const { container } = render(<AiTokenUsageDashboard />);
 
-    await waitFor(() => expect(screen.getByLabelText('Daily token usage chart')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText('每日用量圖')).toBeInTheDocument());
     // The dashboard also holds the commit/cost timeline, so check that no chart is left unnamed.
     container.querySelectorAll('svg[role="img"]').forEach(svg => expect(svg.getAttribute('aria-label')).toBeTruthy());
 
-    expect(screen.getByLabelText('Weekly cost trend chart')).toBeInTheDocument();
-    expect(screen.getByLabelText('Daily token usage chart')).toBeInTheDocument();
+    expect(screen.getByLabelText('每週費用走勢圖')).toBeInTheDocument();
+    expect(screen.getByLabelText('每日用量圖')).toBeInTheDocument();
   });
 });
 
@@ -74,7 +74,7 @@ describe('AI token usage Provider / Model panel (vendor > generation > version)'
 
   async function renderPanel() {
     const utils = render(<AiTokenUsageDashboard />);
-    const panel = (await screen.findByText(/^Provider \/ Model/)).closest('div')!.parentElement as HTMLElement;
+    const panel = (await screen.findByText(/^供應商與模型/)).closest('div')!.parentElement as HTMLElement;
     return { ...utils, panel };
   }
 

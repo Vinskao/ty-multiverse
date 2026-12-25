@@ -46,7 +46,7 @@ const people = team.people.map(person => ({ ...person, grown: developmentOf(reco
 
 <script>
   import { latestEpisodeOf } from "../scripts/about/researchTeam";
-  document.addEventListener("astro:page-load", () => {
+  const showLatest = () => {
     const cards = document.querySelectorAll<HTMLElement>("[data-researcher]");
     if (!cards.length) return;
     fetch(`${import.meta.env.BASE_URL}api/market/audio`, { signal: AbortSignal.timeout(20000) })
@@ -57,5 +57,7 @@ const people = team.people.map(person => ({ ...person, grown: developmentOf(reco
         if (latest && link) link.textContent = `${link.dataset.latest}${latest.title}（${latest.day.slice(5).replace("-", "/")}）`;
       }))
       .catch(error => console.warn("Latest episodes unavailable", error));  // the plain link stays
-  });
+  };
+  document.addEventListener("astro:page-load", showLatest);
+  document.addEventListener("about:content-updated", showLatest); // a language switch replaces the cards
 </script>
