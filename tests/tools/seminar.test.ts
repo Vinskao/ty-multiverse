@@ -79,9 +79,9 @@ describe('the pages', () => {
     expect(component).toContain('data-feedback-end={`reading:${invitation.day}`}');
   });
 
-  it('say that the speakers are AI and the voices synthetic, and never show the founder', () => {
-    expect(seminarWords(true).note).toMatch(/AI 研究員.*合成語音/);
-    expect(seminarWords(false).note).toMatch(/AI researchers.*synthetic/);
+  it('say that the speakers are AI researchers, and never show the founder', () => {
+    expect(seminarWords(true).note).toMatch(/AI 研究員.*非投資建議/);
+    expect(seminarWords(false).note).toMatch(/AI researchers.*not investment advice/);
     for (const source of [component, day, latest]) expect(source).not.toMatch(/founder|創辦人|Wavo/i);
   });
 

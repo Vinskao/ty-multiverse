@@ -13,6 +13,8 @@ const SECTION_KEYS: Record<string, string> = {
   about: 'nav.about',
   'api-reference': 'nav.api',
   learn: 'nav.learn',
+  vitality: 'nav.run',
+  'my-assets': 'nav.myAssets',
   palais: 'nav.palais',
 };
 

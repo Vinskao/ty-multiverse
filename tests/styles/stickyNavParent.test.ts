@@ -14,7 +14,7 @@ describe('sticky navbar parent', () => {
 describe('mobile navbar', () => {
     it('stays sticky on phones instead of scrolling away with the page', () => {
         const navCss = readFileSync('src/styles/nav.css', 'utf8');
-        const mobile = navCss.slice(navCss.indexOf('@media (max-width: 63.99em)'));
+        const mobile = navCss.slice(navCss.indexOf('@media (max-width: 71.99em)'));
         const header = mobile.match(/nav:has\(> \.menu-header\)\s*\{([^}]*)\}/)?.[1] ?? '';
         expect(header).not.toMatch(/position:\s*relative/);
     });

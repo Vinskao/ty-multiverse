@@ -74,6 +74,18 @@ const textLinks: {
     href: isLoggedIn ? `/learn/?username=${username}` : "/learn/",
     isActive: currentPath.startsWith("/learn"),
   },
+  {
+    label: "Vitality",
+    i18nKey: "nav.run",
+    href: "/vitality",
+    isActive: currentPath.startsWith("/vitality"),
+  },
+  {
+    label: "My assets",
+    i18nKey: "nav.myAssets",
+    href: "/my-assets",
+    isActive: currentPath.startsWith("/my-assets"),
+  },
   // Always in the markup: login state and the admin role are read in the browser (NavScript), and the server only
   // sees ?username=, so rendering this link only for that parameter hid it on every page opened without it.
   // It stays hidden (.admin-only) until the script confirms an admin.
@@ -186,8 +198,6 @@ const pageLabel = textLinks.find((link) => link.i18nKey === pageKey)?.label ?? (
           </li>
         ))
       }
-      <li class="nav-item-phone"><a class="link" href="/vitality" data-i18n="nav.run">Vitality</a></li>
-      <li class="nav-item-phone"><a class="link" href="/my-assets" data-i18n="nav.myAssets">My assets</a></li>
     </ul>
     <div class="menu-footer">
       <div class="social-dropdown">
@@ -400,7 +410,7 @@ const pageLabel = textLinks.find((link) => link.i18nKey === pageKey)?.label ?? (
         setExpanded(e.matches);
         btn.hidden = e.matches;
       };
-      const mediaQueries = window.matchMedia("(min-width: 64em)");
+      const mediaQueries = window.matchMedia("(min-width: 72em)");
       handleViewports(mediaQueries);
       mediaQueries.addEventListener("change", handleViewports);
     }

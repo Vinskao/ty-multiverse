@@ -31,8 +31,8 @@ it('signs out with the existing sign-out button', () => {
   expect(out).toHaveBeenCalledTimes(1);
 });
 
-it('leads to the running maps from every page, also in the phone menu', () => {
+it('leads to the running maps from every page', () => {
   const nav = readFileSync('src/components/Nav.astro', 'utf8');
-  expect(nav.match(/href="\/vitality"/g)).toHaveLength(2);
-  expect(nav).toContain('nav-item-phone');
+  expect(nav).toContain('<a href="/vitality" data-i18n="nav.myRuns">');
+  expect(nav).toContain('href: "/vitality"');
 });

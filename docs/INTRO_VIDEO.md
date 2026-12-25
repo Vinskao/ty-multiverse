@@ -26,7 +26,8 @@ python scripts/intro-video/build.py <工作資料夾> <陳子晴的照片>
 - `puppeteer-core` 若用資料夾連結放進 `scripts/intro-video/node_modules`，做完要移除，否則 `tests/site/unusedFiles.test.ts` 會一直走不完。
 
 ## 規則
-- 影片旁要寫明旁白是 AI 語音。照片只用臉和肩膀。
+- 影片旁寫「由 AI 研究員陳子晴介紹」，不加「旁白是 AI 語音」這類附註（使用者 2026-12-25，skill `ai-colleagues`）。照片只用臉和肩膀。
+- 封面放網站內容，不放陳子晴的人像：`scripts/intro-video/cover.mjs` 畫四格（大盤、總經、研究報告、問 AI），沒有會過期的數字。只換封面就單獨跑這支，再把 `introFilm.json` 的 `version` 加一。
 - 老闆一律稱 Wavo，不出現本名。
 - 示範回答用研究 MCP 的真實結果，寫明來源與資料日期；數字過期就更新 `script.json` 和 `deck.html` 兩處。
 - MCP 要獲授權的帳號，影片要講清楚；不出現買賣建議。

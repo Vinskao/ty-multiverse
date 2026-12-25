@@ -281,7 +281,6 @@ nav:has(> .menu-header) {
 .nav-user-menu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 10001; display: grid; min-width: 13rem; padding: .25rem; border: 1px solid var(--gray-700); border-radius: .75rem; background: var(--gray-999); }
 .nav-user-menu a, .nav-user-menu button { display: flex; align-items: center; min-height: 2.75rem; box-sizing: border-box; padding: .5rem .75rem; border: 0; border-radius: .5rem; background: transparent; color: var(--gray-0); font: inherit; text-align: start; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .nav-user-menu a:hover, .nav-user-menu button:hover, .nav-user-menu a:focus-visible, .nav-user-menu button:focus-visible { background: var(--gray-800); }
-@media (min-width: 64em) { .nav-items .nav-item-phone { display: none; } }
 .nav-logout-button { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: var(--nav-control-size); height: var(--nav-control-size); padding: 0; border: 1px solid #dc2626; border-radius: 50%; background: #dc2626; color: #fff; cursor: pointer; box-shadow: 0 1px 2px #0003; transition: background-color .15s ease, transform .15s ease; }
 .nav-logout-button:hover { background: #b91c1c; transform: translateY(-1px); }
 .nav-logout-button:focus-visible { outline: 2px solid #ef4444; outline-offset: 3px; }
@@ -292,7 +291,7 @@ nav:has(> .menu-header) {
 .nav-auth-popover a { display: flex; align-items: center; gap: .7rem; padding: .85rem 1rem; border: 1px solid var(--gray-700); border-radius: .8rem; background: var(--gray-999); color: var(--gray-100); text-decoration: none; box-shadow: 0 8px 24px #0004; }
 .nav-auth-popover a:focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 2px; }
 .nav-google-mark { color: #4285f4; font: 700 1.25rem Arial, sans-serif; }
-@media (min-width: 64em) { nav:has(> #menu-content) { overflow: visible; } }
+@media (min-width: 72em) { nav:has(> #menu-content) { overflow: visible; } }
 
 .lang-toggle-btn {
   display: inline-flex;
@@ -423,7 +422,7 @@ nav:has(> .menu-header) {
 }
 
 /* 桌面版樣式 */
-@media (min-width: 64em) {
+@media (min-width: 72em) {
   nav:has(> .menu-header) {
     display: grid;
     /* Side columns never shrink below their content, so the brand cannot slide under the links. */
@@ -520,15 +519,15 @@ nav:has(> .menu-header) {
 }
 
 /* Between the mobile menu and a wide screen the bar is tight: drop the page name and the search label. */
-@media (min-width: 64em) and (max-width: 91.99em) {
+@media (min-width: 72em) and (max-width: 103.99em) {
   .site-page, .site-search-open span, .site-search-open kbd { display: none; }
   .nav-user-name { max-width: 7rem; }
 }
 
 /* Every control stays visible at every width, also signed in (admin link, account name, logout) and with the browser zoomed,
-   which is the same as a narrower window (2026-12-23). Under 77em the brand keeps its icon only; under 64em the bar becomes
+   which is the same as a narrower window (2026-12-23). Under 88em the brand keeps its icon only; under 72em the bar becomes
    the menu. Measured by scripts/nav-fit.mjs: rerun it after adding a link or a control. */
-@media (min-width: 64em) and (max-width: 76.99em) {
+@media (min-width: 72em) and (max-width: 87.99em) {
   nav:has(> .menu-header) { padding: 0 .75rem; gap: .4rem; }
   .site-title-text { display: none; }
   .nav-items .link { padding: .25rem .25rem; }
@@ -536,7 +535,7 @@ nav:has(> .menu-header) {
 }
 
 /* 手機版 RWD 樣式 */
-@media (max-width: 63.99em) {
+@media (max-width: 71.99em) {
   nav:has(> .menu-header) {
     margin-bottom: 0;
     padding: 0;
@@ -794,8 +793,8 @@ nav:has(> .menu-header) {
 .podcast-more li button { display: grid; gap: .25rem; width: 100%; padding: .5rem; border: 0; border-top: 1px solid var(--glass-border); background: transparent; color: var(--gray-0); font: inherit; font-size: .9rem; text-align: start; cursor: pointer; }
 .podcast-more li button:hover, .podcast-more li button[aria-current="true"] { background: var(--glass-bg-strong); }
 .podcast-more small { color: var(--gray-200); font-variant-numeric: tabular-nums; }
-@media (max-width: 76.99em) {
+@media (max-width: 87.99em) {
   .podcast-open span { display: none; }
   .podcast-open { padding: .25rem .5rem; }
 }
-@media (max-width: 63.99em) { .podcast-panel { left: .75rem; } }
+@media (max-width: 71.99em) { .podcast-panel { left: .75rem; } }

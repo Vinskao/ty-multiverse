@@ -29,11 +29,11 @@ export function seminarWords(zh: boolean) {
   return zh ? {
     people: {} as typeof EN_PEOPLE, series: '市場精讀分享會', kind: '邀請函', lab: 'TY 市場研究室', programme: '今天的議程', from: (time: string, topic: string) => `從 ${time} 開始聽：${topic}`, also: '另談',
     listen: '收聽這一場', waiting: '錄音正在準備，通常幾分鐘就好。文字可以先看。', text: '文字版', others: '其他場次',
-    note: '講者是 AI 研究員，聲音為合成語音；內容由公開資料整理，非投資建議。',
+    note: '講者是 TY Multiverse 的 AI 研究員。內容由公開資料整理，非投資建議。',
   } : {
     people: EN_PEOPLE, series: 'Market reading seminar', kind: 'Invitation', lab: 'TY Market Lab', programme: 'Programme', from: (time: string, topic: string) => `Listen from ${time}: ${topic}`, also: 'Also',
     listen: 'Listen to this seminar', waiting: 'The recording is being made and usually takes a few minutes. The text is ready.', text: 'Text (in Chinese)', others: 'Other days',
-    note: 'The speakers are AI researchers and the voices are synthetic. Compiled from public data; not investment advice.',
+    note: 'The speakers are the AI researchers of TY Multiverse. Compiled from public data; not investment advice.',
   };
 }
 const NUMBER = { zh: ['', '一', '兩', '三'], en: ['', 'One', 'Two', 'Three'] };

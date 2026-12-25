@@ -66,8 +66,8 @@ describe('the introduction video', () => {
     expect(document.querySelectorAll('.product-intro-bar .share-button')).toHaveLength(1);
     expect(button().textContent).toBe('Share this film');
   });
-  it('says who presents and that the voice is made by AI', () => {
-    expect(component).toContain('由 AI 研究員陳子晴介紹，旁白是 AI 語音');
+  it('says who presents', () => {
+    expect(component).toContain('<p>由 AI 研究員陳子晴介紹</p>');
   });
   it('plays the wide film on a wide screen, in a window of the same shape', () => {
     const condition = component.match(/-wide\.mp4'\)\} type="video\/mp4" media="([^"]+)"/)?.[1];

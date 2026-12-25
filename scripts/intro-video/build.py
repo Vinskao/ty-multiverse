@@ -40,13 +40,12 @@ def build(work, portrait):
     def film(shape):
         run("node", HERE / "render.mjs", work, shape)
         run("ffmpeg", "-v", "error", "-y", "-i", work / f"slides-{shape}.mp4", "-i", work / "voice.wav", "-vf", f"scale={SIZE[shape]}:flags=lanczos:out_range=tv:out_color_matrix=bt709,format=yuv420p", *CODEC, MEDIA / f"product-intro-{shape}.mp4")
-        run("ffmpeg", "-v", "error", "-y", "-i", work / f"frames-{shape}/00002.jpg", "-vf", f"scale={SIZE[shape]}:flags=lanczos", "-quality", "82", MEDIA / f"product-intro-{shape}.webp")   # before the first caption
     with ThreadPoolExecutor(2) as pool: list(pool.map(film, SIZE))
     # The English line stands above the Chinese one in the picture. Broken here: Chrome cuts a placed line off at the edge of a phone.
     stamp = lambda s: f"{int(s // 3600):02}:{int(s // 60 % 60):02}:{s % 60:06.3f}"
     cues = [(line["start"], line["end"], text) for scene, s in zip(timeline, scenes) for line, text in zip(scene["lines"], s["en"])]
     (MEDIA / "product-intro.en.vtt").write_text("WEBVTT\n\n" + "\n".join(f"{stamp(a)} --> {stamp(b)} line:70%\n{textwrap.fill(text, 44)}\n" for a, b, text in cues), "utf8", newline="\n")
-    run("ffmpeg", "-v", "error", "-y", "-i", work / "host.jpg", "-vf", "scale=360:360:flags=lanczos,pad=360:440:0:80:white,pad=360:600:0:0:0x16181d", "-frames:v", "1", MEDIA / "product-intro.webp")
+    run("node", HERE / "cover.mjs")   # the covers show the site, not the presenter
     length = seconds(MEDIA / "product-intro-wide.mp4")
     facts = {"version": json.loads(FACTS.read_text("utf8"))["version"] + 1 if FACTS.exists() else 3, "made": datetime.date.today().isoformat(), "seconds": int(length),
              "chapters": [{"id": s["id"], "start": scene["lines"][0]["start"], "zh": "".join(s["lines"]), "en": " ".join(s["en"])} for scene, s in zip(timeline, scenes)]}

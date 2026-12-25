@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // 231px left and 96px down between touch-down and touch-up (measured in a 389px viewport), and iOS needed a second tap.
 describe('mobile sign-in layout', () => {
   const css = readFileSync('src/styles/nav.css', 'utf8');
-  const start = css.indexOf('@media (max-width: 63.99em) {');
+  const start = css.indexOf('@media (max-width: 71.99em) {');
   const mobile = css.slice(start, css.indexOf('/* 小螢幕手機版 RWD 樣式 */', start));
 
   it('does not reflow the drawer when the sign-in button is touched', () => {

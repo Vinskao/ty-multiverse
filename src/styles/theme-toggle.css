@@ -18,7 +18,7 @@ body .theme-toggle {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
 }
 
-@media (max-width: 63.99em) {
+@media (max-width: 71.99em) {
   body .theme-toggle {
     z-index: 10001; /* above the opened mobile menu */
   }

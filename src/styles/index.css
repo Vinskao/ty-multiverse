@@ -1985,7 +1985,7 @@
 .home-page .hero-header p { line-height:1.7; }
 /* Introduction video: the poster fills the empty right side on a wide screen and is one row on a phone. */
 .product-intro { position:relative; display:flex; align-items:center; gap:.9rem; width:100%; margin:1rem 0 0; padding:.5rem; border:1px solid var(--gray-800); border-radius:.9rem; color:var(--gray-100); background:var(--gray-999_40); font:inherit; text-align:left; cursor:pointer; }
-.product-intro img { flex:none; width:4.5rem; height:5.5rem; border-radius:.6rem; object-fit:cover; object-position:50% 30%; }
+.product-intro img { flex:none; width:4.5rem; height:5.5rem; border-radius:.6rem; object-fit:cover; object-position:50% 14%; }
 .product-intro-play { position:absolute; left:2.75rem; top:50%; width:2rem; height:2rem; border-radius:50%; background:rgb(0 0 0 / .62); transform:translate(-50%,-50%); transition:transform .2s ease; }
 .product-intro-play::before { content:""; position:absolute; left:55%; top:50%; border-style:solid; border-width:.4rem 0 .4rem .65rem; border-color:transparent transparent transparent #fff; transform:translate(-50%,-50%); }
 .product-intro:hover .product-intro-play { transform:translate(-50%,-50%) scale(1.08); }
@@ -1998,8 +1998,8 @@
   .home-page .hero-header:has(.product-intro) > * { grid-column:1; }
   .home-page .hero-header:has(.product-intro) > dialog { grid-column:auto; }
   .home-page .hero-header > .product-intro { grid-column:2; grid-row:1 / span 6; align-self:center; display:block; margin:0; padding:0; overflow:hidden; }
-  .product-intro img { display:block; width:100%; height:auto; aspect-ratio:9 / 15; border-radius:0; object-position:50% 40%; }
-  .product-intro-play { left:50%; top:42%; width:3.25rem; height:3.25rem; }
+  .product-intro img { display:block; width:100%; height:auto; aspect-ratio:9 / 15; border-radius:0; object-position:50% 50%; }
+  .product-intro-play { left:50%; top:40.5%; width:3.25rem; height:3.25rem; }
   .product-intro-play::before { border-width:.6rem 0 .6rem 1rem; }
   .product-intro-text { position:absolute; inset:auto 0 0; padding:2.5rem .9rem .8rem; color:#fff; background:linear-gradient(transparent, rgb(0 0 0 / .85)); }
   .product-intro-text small { color:rgb(255 255 255 / .85); }

@@ -18,7 +18,7 @@ const length = en ? `${Math.floor(FILM.seconds / 60)} min ${FILM.seconds % 60} s
         <span class="film-mark" aria-hidden="true"></span>
       </button>
     </div>
-    <figcaption class="tool-note">{length}{en ? '. Presented by Chen Tzu-ching, an AI researcher. The voice is made by AI and speaks Chinese; English captions are on.' : '，由 AI 研究員陳子晴介紹，旁白是 AI 語音。'}</figcaption>
+    <figcaption class="tool-note">{length}{en ? '. Presented by Chen Tzu-ching, an AI researcher. In Chinese with English captions.' : '，由 AI 研究員陳子晴介紹。'}</figcaption>
   </figure>
   <section class="film-words" aria-labelledby="film-words">
     <h2 id="film-words">{en ? 'What the film says' : '影片說了什麼'}</h2>
@@ -41,8 +41,8 @@ const length = en ? `${Math.floor(FILM.seconds / 60)} min ${FILM.seconds % 60} s
   .film-play { position: absolute; inset: 0; padding: 0; border: 0; color: #08080a; background: none; font: inherit; cursor: pointer; }
   .film-play[hidden] { display: none; }
   .film-play img { object-fit: cover; }
-  /* At the lower right of the portrait: high enough to be seen above the cookie notice on a phone. */
-  .film-mark { position: absolute; left: 71%; top: 48%; width: 4.75rem; height: 4.75rem; border: 5px solid #08080a; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
+  /* Where the four tiles of the cover meet (scripts/intro-video/cover.mjs). */
+  .film-mark { position: absolute; left: 50%; top: 62.7%; width: 4.75rem; height: 4.75rem; border: 5px solid #08080a; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
   .film-mark::before { content: ''; position: absolute; left: 55%; top: 50%; border: solid transparent; border-width: .9rem 0 .9rem 1.45rem; border-left-color: #08080a; transform: translate(-50%, -50%); }
   .film-play:hover .film-mark { background: #e4e4ea; }
   .film-play:focus-visible { outline: none; }
@@ -59,6 +59,6 @@ const length = en ? `${Math.floor(FILM.seconds / 60)} min ${FILM.seconds % 60} s
   .film-words button:hover { border-color: var(--gray-0); }
   .film-words button:focus-visible { outline: 2px solid var(--gray-0); outline-offset: 2px; }
   @keyframes film-wait { to { transform: rotate(1turn); } }
-  @media (min-aspect-ratio: 1/1) { .film { width: min(100%, calc(80dvh * 16 / 9)); } .film-frame { aspect-ratio: 16 / 9; } .film-mark { left: 58.6%; top: 40.6%; } .film-frame :global(video::cue) { font-size: 1.25rem; } }
+  @media (min-aspect-ratio: 1/1) { .film { width: min(100%, calc(80dvh * 16 / 9)); } .film-frame { aspect-ratio: 16 / 9; } .film-mark { left: 72.4%; top: 50%; } .film-frame :global(video::cue) { font-size: 1.25rem; } }
   @media (prefers-reduced-motion: reduce) { .film[aria-busy='true'] .film-frame::after { animation-duration: 3s; } }
 </style>

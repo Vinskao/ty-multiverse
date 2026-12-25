@@ -7,7 +7,7 @@ describe('mobile navigation layout', () => {
 
   it('floats the expanded menu under the header as a scrollable drawer', () => {
     const glass = readFileSync('src/styles/liquid-glass.css', 'utf8');
-    expect(navCss).toMatch(/@media\s*\(max-width:\s*63\.99em\)\s*\{[\s\S]*?backdrop-filter:\s*none/);
+    expect(navCss).toMatch(/@media\s*\(max-width:\s*71\.99em\)\s*\{[\s\S]*?backdrop-filter:\s*none/);
     expect(navCss).toMatch(/\.menu-content\[hidden\]\s*\{\s*display:\s*none/);
     expect(glass).toMatch(/\.menu-content\s*\{[^}]*position:\s*absolute;[^}]*max-height:\s*calc\(100dvh - var\(--nav-height\)\);[^}]*overflow-y:\s*auto/);
   });
@@ -17,7 +17,7 @@ describe('mobile navigation layout', () => {
   });
 
   it('opens the social, account and settings menus as a row of the drawer, never over its links', () => {
-    const phone = navCss.slice(navCss.indexOf('@media (max-width: 63.99em)'), navCss.indexOf('@media (max-width: 30em)'));
+    const phone = navCss.slice(navCss.indexOf('@media (max-width: 71.99em)'), navCss.indexOf('@media (max-width: 30em)'));
     for (const menu of ['.social-popover', '.nav-user-menu', '.menu-footer .cookie-settings-menu']) {
       const rule = phone.match(new RegExp(`${menu.replaceAll('.', '\\.')}\\s*\\{([^}]*)\\}`))![1];
       expect(rule).toContain('position: static');
