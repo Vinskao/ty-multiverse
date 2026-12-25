@@ -99,14 +99,14 @@ export function secFundamentalsMetrics(financials: SecFinancials | undefined) {
 }
 
 const FILINGS_GAP: Record<string, string> = {
-    JP: 'Japan results come from J-Quants (two years, ending 12 weeks back) and TDnet 決算短信 (recent releases); nothing is stored for this company yet. 日本財報來自 J-Quants（兩年歷史，止於 12 週前）與 TDnet 決算短信（近期公布），此公司尚未有資料。',
-    KR: 'Korea results come from OpenDART periodic reports; none stored for this company yet. 韓國財報來自 OpenDART 定期報告，此公司尚未有保存紀錄。',
+    JP: '日本財報來自 J-Quants（兩年歷史，止於 12 週前）與 TDnet 決算短信（近期公布），此公司尚未有資料。',
+    KR: '韓國財報來自 OpenDART 定期報告，此公司尚未有保存紀錄。',
 };
 
 export function overseasFundamentalsPayload(research: OverseasResearch) {
     const financials = research.datasets?.financials?.payload;
     const errors = financials ? [] : [FILINGS_GAP[research.market]
-        || 'No SEC companyfacts stored for this company yet. 尚未保存此公司的 SEC 財報。'];
+        || '尚未保存此公司的 SEC 財報。'];
     return {
         code: research.code, historyPending: false, errors,
         metrics: financials ? secFundamentalsMetrics(financials) : { monthly: [], quarterly: [], balance: [], cashFlow: [] },

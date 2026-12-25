@@ -3,15 +3,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout title="Account settings" indexable={false}>
   <main class="wrapper stack gap-8 account-settings">
-    <h1 data-copy="heading">Account settings</h1>
+    <h1 data-copy="heading">帳號設定</h1>
     <section class="stack gap-4" aria-labelledby="access-heading">
-      <h2 id="access-heading" data-copy="access">Palais access and review</h2>
-      <p data-copy="roles">Maker: any signed-in account can apply here. Checker: an approved account that reviews applications.</p>
+      <h2 id="access-heading" data-copy="access">Palais 存取與審核權</h2>
+      <p data-copy="roles">Maker（申請者）：登入後即可在此申請。Checker（審核者）：已核准的帳號，負責審核他人申請。</p>
       <p id="access-status" role="status" aria-live="polite"></p>
       <form id="access-apply" hidden>
-        <label for="access-reason" data-copy="reason">Application reason</label>
+        <label for="access-reason" data-copy="reason">申請理由</label>
         <textarea id="access-reason" maxlength="1000" required></textarea>
-        <button data-copy="apply">Apply for access and review rights</button>
+        <button data-copy="apply">申請存取與審核權</button>
       </form>
       <div id="access-requests"></div>
       <div id="access-queue"></div>

@@ -1364,7 +1364,7 @@ if (!isLoggedIn) {
         }, {}),
       )
         .sort(([a], [b]) => Number(a) - Number(b))
-        .map(([size, count]) => `${size}人${count}`)
+        .map(([size, count]) => `${size} 人 ${count}`)
         .join('・');
 
       if (label) {

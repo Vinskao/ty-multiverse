@@ -13,7 +13,11 @@ const currentLanguage = (): 'zh' | 'en' => ((window as unknown as { AppLang?: Ap
 function run(root: Node = document.body) {
   if (busy) return;
   busy = true;
-  try { translator.apply(root, currentLanguage()); } finally { busy = false; }
+  try {
+    translator.apply(root, currentLanguage());
+    const title = document.head.querySelector('title');
+    if (title) translator.apply(title, currentLanguage()); // the name on the browser tab
+  } finally { busy = false; }
 }
 
 /** English layer for Chinese-written pages (Learn, API, QA bot): runs now, on language change, and on content the page adds later. */

@@ -55,3 +55,25 @@ describe('createLiteralTranslator', () => {
     expect(p.textContent).toBe('已完成 2 輪｜上次 5/10');
   });
 });
+
+describe('text built from several parts', () => {
+  const built = { '發布 {date}': 'published {date}', '{n} 項主張': '{n} claims', '網路文章': 'web article', '未知 {n}': 'unknown {n}', '未知 {n}（{total} 項）': 'unknown {n} ({total} checks)' };
+  it('translates the parts it knows and leaves names alone', () => {
+    expect(translateLiteral('聯發科 · 發布 2026-12-03 · 網路文章 · 3 項主張', built)).toBe('聯發科 · published 2026-12-03 · web article · 3 claims');
+  });
+  it('prefers the most specific wording', () => {
+    expect(translateLiteral('未知 25%（4 項）', built)).toBe('unknown 25% (4 checks)');
+  });
+});
+
+describe('labels and lists', () => {
+  const words = { '本週：{days}': 'This week: {days}', '{day}第 {n} 名': '{day} #{n}', '週一': 'Mon', '週二': 'Tue' };
+  it('keeps the English half of a label written in both languages', () => {
+    expect(translateLiteral('存入並發布 / Save & publish', {})).toBe('Save & publish');
+    expect(translateLiteral('營收 / 毛利', {})).toBe('營收 / 毛利');
+  });
+  it('translates a list only when it knows every part', () => {
+    expect(translateLiteral('本週：週一第 1 名、週二第 8 名', words)).toBe('This week: Mon #1, Tue #8');
+    expect(translateLiteral('週一、沒有翻譯的字', words)).toBe('週一、沒有翻譯的字');
+  });
+});

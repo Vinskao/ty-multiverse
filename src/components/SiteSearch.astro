@@ -27,7 +27,7 @@ const pages = [
 			<p id="site-search-status" class="site-search-status" role="status" aria-live="polite"></p>
 			<div id="site-search-results" class="site-search-results"></div>
 			<div id="site-search-pages" class="site-search-pages">
-				{pages.map(({ href, zh, en }) => <a href={href} data-search-page>{zh} <span>{en}</span></a>)}
+				{pages.map(({ href, zh, en }) => <a href={href} data-search-page>{zh} <span lang="en">{en}</span></a>)}
 			</div>
 		</div>
 		<p class="site-search-hint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> 移動 <kbd>↵</kbd> 開啟</p>

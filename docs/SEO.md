@@ -52,12 +52,12 @@ Monetag 網站驗證依序為「待驗證 → 驗證中 → 已驗證／未通�
 
 ## 驗證
 
-- 測試：`tests/seo/technicalSeo.test.ts`、`tests/seo/sitemap.test.ts`、`tests/seo/homeSeo.test.ts`、`tests/seo/homeLayout.test.ts`、`tests/home/adPlacements.test.ts`、`tests/lang/literalCoverage.test.ts`。
+- 測試：`tests/seo/technicalSeo.test.ts`、`tests/seo/sitemap.test.ts`、`tests/seo/homeSeo.test.ts`、`tests/seo/homeLayout.test.ts`、`tests/home/adPlacements.test.ts`、`tests/lang/everyText.test.ts`。
 - 命令（Windows，從前端專案目錄）：
 
   ```powershell
   $node = Get-ChildItem "$env:LOCALAPPDATA\OpenAI\Codex\bin\*\node.exe" | Select-Object -First 1 -ExpandProperty FullName
-  & $node node_modules\vitest\vitest.mjs run tests/seo tests/home/adPlacements.test.ts tests/lang/literalCoverage.test.ts
+  & $node node_modules\vitest\vitest.mjs run tests/seo tests/home/adPlacements.test.ts tests/lang/everyText.test.ts
   ```
 
 - 目前尚未由 Search Console 驗證索引狀態，也未取得真實使用者 Core Web Vitals 報告；發布 sitemap 只會提供抓取線索，不保證收錄或排名。

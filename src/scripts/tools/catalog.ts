@@ -101,7 +101,7 @@ export const TOOLS: Record<ToolId, Tool> = {
         NOT_ADVICE.en],
     },
     sources: [
-      { name: '中華經濟研究院 PMI', url: 'https://www.cier.edu.tw/pmi-trend/' }, { name: 'FRED', url: 'https://fred.stlouisfed.org/' },
+      { name: '中華經濟研究院 PMI / CIER PMI', url: 'https://www.cier.edu.tw/pmi-trend/' }, { name: 'FRED', url: 'https://fred.stlouisfed.org/' },
       { name: '中央銀行 / CBC', url: 'https://www.cbc.gov.tw/' }, { name: 'U.S. Bureau of Labor Statistics', url: 'https://www.bls.gov/' }],
   },
   trend: {

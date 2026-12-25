@@ -664,7 +664,7 @@ export default function SkillsBubbleChart({ data, categoriesData }: SkillsBubble
       
       {selectedCategory && (
         <div className="treemap-legend">
-          <p className="legend-hint">Hover to see details. Larger areas = higher scores.</p>
+          <p className="legend-hint">移到方塊上看內容；面積越大，分數越高。</p>
         </div>
       )}
 

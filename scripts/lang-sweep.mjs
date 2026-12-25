@@ -1,82 +1,142 @@
-// Opens every public page in one language, presses the real language button, and lists what did not change.
-//   "stuck":   text on screen after the switch that a fresh load in that language does not have, still in the old language
-//   "missing": whole phrases in the old language that a fresh load shows too, so nobody has translated them
-// Usage: node scripts/lang-sweep.mjs [base url] [page ...]   (PUPPETEER_CORE = file URL of puppeteer-core when it is not installed here)
-const { default: puppeteer } = await import(process.env.PUPPETEER_CORE || 'puppeteer-core');
-const base = (process.argv[2] || 'https://tymultiverse.cc').replace(/\/$/, '');
-const pages = process.argv.length > 3 ? process.argv.slice(3) : ['/', '/reports/', '/macro/', '/stocks/', '/work/', '/about/', '/api-reference/', '/learn/', '/vitality/', '/my-assets/', '/contact/', '/privacy/', '/ai-usage/', '/account-settings/',
-  '/tools/', '/tools/bottom/', '/tools/cards/', '/tools/fear/', '/tools/intro/', '/tools/peers/', '/tools/race/', '/tools/reading/', '/tools/run-video/', '/tools/trend/'];
-const executablePath = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+// Opens every page of the live site, presses the real language button both ways, and fails when a reader would see text in
+// the other language. Pages come from the sitemap and src/pages, so a new page is checked without being registered here.
+//   "stuck":   still in the old language after the switch, although a fresh load has it in the new one
+//   "missing": nobody has translated it (a fresh load shows it too)
+// Text that belongs in its own language (report claims, reading titles, company names) is listed in lang-content.json.
+// Usage: node scripts/lang-sweep.mjs [base url] [page ...]
+//   PUPPETEER_CORE = file URL of puppeteer-core when it is not installed here; WORKERS (default 4); SHOW (default 12); PART=1/3 checks one third
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HAN = /[\u3400-\u9fff]/;
+/** Would a reader of `lang` see this as the other language? One or two Latin words are usually a name, so they pass. */
+export function isForeign(text, lang) {
+  if (lang === 'en') return HAN.test(text);
+  if (HAN.test(text) || /^\S+@\S+$|^https?:|^[\w./?=&-]+$/.test(text) || text === text.toUpperCase()) return false;
+  return (text.match(/[A-Za-z][A-Za-z'’-]*[a-z]/g) || []).length >= 3;
+}
+
+/** Fixed pages, plus one page of each kind that has many (/work/x, /tools/peers/x). */
+export function pickPages(sitemapPaths, sourceFiles) {
+  const fixed = sourceFiles.map((file) => file.replace(/\\/g, '/')).filter((file) => file.endsWith('.astro') && !file.includes('['))
+    .map((file) => `/${file.replace(/\.astro$/, '').replace(/(^|\/)index$/, '')}`).filter((path) => !/^\/(404|login|palais)/.test(path));
+  const known = new Set(fixed.map((path) => path.replace(/\/$/, '') || '/'));
+  const kinds = new Map();
+  for (const path of sitemapPaths.map((p) => p.replace(/\/$/, '') || '/')) {
+    if (known.has(path)) continue;
+    const kind = path.split('/').slice(0, path.startsWith('/tools/') ? 3 : 2).join('/');
+    if (!kinds.has(kind)) kinds.set(kind, path);
+  }
+  return [...known, ...kinds.values(), '/404-check'];
+}
+
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
-// Runs in the page: visible text, one entry per text node.
-const read = () => {
-  const out = new Set();
+// Runs in the page: every visible text, without what `content` says stays in its own language.
+const read = (content) => {
+  const out = new Map();
+  const skip = ['script,style,noscript,code,pre,svg,textarea,[translate="no"],.lang-switch', ...content].join(',');
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const el = walker.currentNode.parentElement;
     const text = walker.currentNode.textContent.replace(/\s+/g, ' ').trim();
-    if (!text || !el || el.closest('script,style,noscript,code,pre,svg,textarea,[translate="no"]') || text === '繁' || text === '中文' || !el.checkVisibility({ visibilityProperty: true })) continue;
-    out.add(text);
+    // a lang attribute inside the page says "this text is in that language on purpose"
+    if (!text || !el || el.closest(skip) || el.closest('body [lang]') || !el.checkVisibility({ visibilityProperty: true })) continue;
+    if (out.has(text)) continue;
+    const place = [];
+    for (let up = el; up && up !== document.body && place.length < 3; up = up.parentElement) place.unshift(up.id ? `#${up.id}` : up.tagName.toLowerCase() + (up.classList.length ? `.${up.classList[0]}` : ''));
+    out.set(text, place.join(' > '));
   }
+  const title = document.title.trim();
+  if (title) out.set(title, '<title>');
   return [...out];
 };
-const han = /[\u3400-\u9fff]/;
-const foreign = { zh: (t) => !han.test(t) && (t.match(/[A-Za-z]{2,}/g) || []).length >= 3 && /[a-z]{3}/.test(t), en: (t) => han.test(t) };
 
-// Ready = the visible text has not changed for 1.2 s (22 s at most), instead of a fixed wait.
-async function settle(page) {
-  let before = '', since = Date.now();
-  for (const end = Date.now() + 22000; Date.now() < end; await wait(300)) {
-    // a page that says it is still loading has not settled
-    const busy = await page.evaluate(() => document.documentElement.classList.contains('page-loading') || !!document.querySelector('main[aria-busy="true"]')).catch(() => true);
-    const now = busy ? `busy ${Date.now()}` : JSON.stringify(await page.evaluate(read).catch(() => ''));
-    if (now !== before) { before = now; since = Date.now(); } else if (Date.now() - since > 1200) return;
+async function main() {
+  const { default: puppeteer } = await import(process.env.PUPPETEER_CORE || 'puppeteer-core');
+  const root = new URL('..', import.meta.url);
+  const base = (process.argv[2] || 'https://tymultiverse.cc').replace(/\/$/, '');
+  const content = JSON.parse(readFileSync(new URL('scripts/lang-content.json', root), 'utf8')).map((rule) => rule.selector);
+  const executablePath = [process.env.CHROME_PATH, '/usr/bin/google-chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((path) => path && existsSync(path));
+  let pages = process.argv.slice(3);
+  if (!pages.length) {
+    const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
+    pages = pickPages([...sitemap.matchAll(/<loc>([^<]+)/g)].map((match) => new URL(match[1]).pathname), readdirSync(fileURLToPath(new URL('src/pages', root)), { recursive: true }));
   }
-}
 
-async function open(browser, path, lang) {
-  const context = await browser.createBrowserContext();
-  const page = await context.newPage();
-  await page.setViewport({ width: 1440, height: 1000 });
-  await page.setRequestInterception(true);
-  page.on('request', (r) => (/\/market\/track|google-analytics|googletagmanager|adsbygoogle|monetag/.test(r.url()) ? r.abort() : r.continue())); // not a visitor
-  await page.evaluateOnNewDocument((code) => { if (!sessionStorage.swept) { sessionStorage.swept = 1; localStorage.setItem('site_language', code); } }, lang);
-  await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 40000 });
-  await settle(page);
-  return { page, close: () => context.close() };
-}
-
-async function check(browser, path, to) {
-  const from = to === 'zh' ? 'en' : 'zh';
-  const [switched, fresh] = await Promise.all([open(browser, path, from), open(browser, path, to)]);
-  try {
-    const pressed = await switched.page.evaluate((code) => {
-      const group = [...document.querySelectorAll('.lang-switch')].find((el) => el.checkVisibility()) || document.querySelector('.lang-switch');
-      if (group) { group.click(); return true; }
-      const link = [...document.querySelectorAll('a[href*="lang="], a[hreflang]')].find((el) => (code === 'zh' ? /中文|繁/ : /English|EN/).test(el.textContent));
-      if (link) { link.click(); return true; }
-      return false;
-    }, to);
-    if (!pressed) return { path, to, note: 'no language button' };
-    await wait(400);
-    await settle(switched.page);
-    const [after, wanted] = await Promise.all([switched.page.evaluate(read), fresh.page.evaluate(read)]);
-    const known = new Set(wanted);
-    return { path, to, stuck: after.filter((t) => foreign[to](t) && !known.has(t)), missing: wanted.filter(foreign[to]) };
-  } finally { await Promise.allSettled([switched.close(), fresh.close()]); }
-}
-
-const jobs = pages.flatMap((path) => ['zh', 'en'].map((to) => ({ path, to })));
-let failed = false;
-await Promise.all(Array.from({ length: Number(process.env.WORKERS || 7) }, async () => {
-  const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
-  for (let job; (job = jobs.shift());) {
-    const r = await check(browser, job.path, job.to).catch((error) => ({ ...job, note: String(error.message).slice(0, 120) }));
-    if (r.note || r.stuck.length) failed = true;
-    const show = (list) => list.slice(0, Number(process.env.SHOW || 12)).map((t) => `\n      ${t.slice(0, 110)}`).join('');
-    console.log(`${r.path} → ${r.to}: ${r.note ?? `stuck ${r.stuck.length}, missing ${r.missing.length}`}${r.stuck?.length ? `\n    stuck:${show(r.stuck)}` : ''}${r.missing?.length ? `\n    missing:${show(r.missing)}` : ''}`);
+  // Ready = nothing requested for 1.2 s and the page does not say it is loading (`limit` at most). Waiting for the text itself
+  // to stand still never ends: quotes and clocks keep changing.
+  async function settle(page, traffic, limit) {
+    for (const end = Date.now() + limit; Date.now() < end; await wait(250)) {
+      if (Date.now() - traffic.at < 1200) continue;
+      const busy = await page.evaluate(() => document.documentElement.classList.contains('page-loading') || !!document.querySelector('main[aria-busy="true"]')).catch(() => true);
+      if (!busy) return;
+    }
   }
-  await browser.close();
-}));
-process.exit(failed ? 1 : 0);
+  const unfold = (page) => page.evaluate(() => document.querySelectorAll('details:not([open])').forEach((fold) => { fold.open = true; }));
+
+  // One visit per starting language: read the page as loaded, press the button, read it again.
+  async function visit(browser, path, from, limit) {
+    const context = await browser.createBrowserContext();
+    try {
+      const page = await context.newPage();
+      await page.setViewport({ width: 1440, height: 1000 });
+      await page.setRequestInterception(true);
+      const traffic = { at: Date.now() };
+      for (const event of ['request', 'requestfinished', 'requestfailed']) page.on(event, () => { traffic.at = Date.now(); });
+      page.on('request', (r) => (['image', 'media', 'font'].includes(r.resourceType()) || /\/market\/track|google-analytics|googletagmanager|adsbygoogle|monetag/.test(r.url()) ? r.abort() : r.continue())); // text only, and not a visitor
+      await page.evaluateOnNewDocument((code) => { if (!sessionStorage.swept) { sessionStorage.swept = 1; localStorage.setItem('site_language', code); } }, from);
+      await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await settle(page, traffic, limit);
+      await unfold(page);
+      await settle(page, traffic, limit);
+      const fresh = await page.evaluate(read, content);
+      const pressed = await page.evaluate((to) => {
+        const group = [...document.querySelectorAll('.lang-switch')].find((el) => el.checkVisibility()) || document.querySelector('.lang-switch');
+        if (group) { group.click(); return true; }
+        const link = [...document.querySelectorAll('a[href*="lang="]')].find((el) => (to === 'zh' ? /中文|繁/ : /English|EN/).test(el.textContent));
+        if (link) { link.click(); return true; }
+        return false;
+      }, from === 'zh' ? 'en' : 'zh');
+      if (!pressed) throw new Error('no language button');
+      traffic.at = Date.now();
+      await settle(page, traffic, limit);
+      await unfold(page);
+      return { fresh, switched: await page.evaluate(read, content) };
+    } finally { await context.close().catch(() => {}); }
+  }
+
+  async function check(browser, path, limit) {
+    const [zh, en] = await Promise.all([visit(browser, path, 'zh', limit), visit(browser, path, 'en', limit)]);
+    const seen = { zh, en };
+    return ['zh', 'en'].map((to) => {
+      const known = new Set(seen[to].fresh.map(([text]) => text));
+      return { to, stuck: seen[to === 'zh' ? 'en' : 'zh'].switched.filter(([text]) => isForeign(text, to) && !known.has(text)), missing: seen[to].fresh.filter(([text]) => isForeign(text, to)) };
+    });
+  }
+
+  const [part, parts] = (process.env.PART || '1/1').split('/').map(Number);
+  pages = pages.filter((_, index) => index % parts === part - 1);
+  const jobs = [...pages];
+  console.log(`${pages.length} pages, both ways`);
+  let failed = 0;
+  const show = (name, list) => (list.length ? `\n    ${name}:${list.slice(0, Number(process.env.SHOW || 12)).map(([text, place]) => `\n      ${text.slice(0, 90)}   ‹${place}›`).join('')}` : '');
+  await Promise.all(Array.from({ length: Number(process.env.WORKERS || 4) }, async () => {
+    const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+    for (let path; (path = jobs.shift());) {
+      const once = (limit) => check(browser, path, limit).catch((error) => [{ to: '?', note: String(error.message).slice(0, 120), stuck: [], missing: [] }]);
+      let results = await once(7000);
+      if (results.some((result) => result.note || result.stuck.length)) results = await once(20000); // a slow answer is not a missing translation
+      for (const { to, note, stuck, missing } of results) {
+        if (!note && !stuck.length && !missing.length) { console.log(`✓ ${path} → ${to}`); continue; }
+        failed += 1;
+        console.log(`✗ ${path} → ${to}: ${note ?? `stuck ${stuck.length}, missing ${missing.length}${show('stuck', stuck)}${show('missing', missing)}`}`);
+      }
+    }
+    await browser.close();
+  }));
+  console.log(failed ? `${failed} checks failed` : 'every page is complete in both languages');
+  process.exit(failed ? 1 : 0);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

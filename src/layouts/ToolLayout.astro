@@ -92,7 +92,7 @@ const phrases = id === 'cards' && !en ? [...new Intl.Segmenter('zh-Hant', { gran
       <ToolAd en={en} />
       <div class="tool-words">
         {words.sections.slice(half).map(section => <section><h2>{section.title}</h2>{section.body.map(text => <p>{text}</p>)}</section>)}
-        <section><h2>{en ? 'Sources' : '資料來源'}</h2><ul>{tool.sources.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a></li>)}</ul></section>
+        <section><h2>{en ? 'Sources' : '資料來源'}</h2><ul>{tool.sources.map(source => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{en ? source.name.split(' / ').pop() : source.name}</a></li>)}</ul></section>
       </div>
     </main>
     <footer class="tool-foot wrapper">

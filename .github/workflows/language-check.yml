@@ -1,0 +1,51 @@
+# Opens every page of the live site in Chinese and in English and fails when a reader would see text in the other language
+# (docs/I18N_LITERAL_LAYER.md). Pages are found from the sitemap and src/pages, so a new page needs no change here.
+# A failed run makes GitHub e-mail the owner; the log names the page, the text and where it is.
+name: Language check
+
+on:
+  schedule:
+    - cron: '47 23 * * *' # 07:47 Asia/Taipei: text that comes from the database or the API can be new without a deploy
+  workflow_run:
+    workflows: [Frontend image]
+    types: [completed]
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: language-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts --prefix /tmp/sweep puppeteer-core@24
+      - name: Wait until this version is live
+        if: github.event_name == 'workflow_run'
+        env:
+          REVISION: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          for attempt in $(seq 1 40); do
+            curl -fsS https://tymultiverse.cc/ | grep -q "title=\"${REVISION:0:8}\"" && exit 0
+            sleep 20
+          done
+          echo "::warning::${REVISION:0:8} is not live after 13 minutes; a newer version may have replaced it. Checking what is live."
+      - run: node scripts/lang-sweep.mjs https://tymultiverse.cc
+        env:
+          PART: ${{ matrix.part }}
+          WORKERS: 3
+          PUPPETEER_CORE: file:///tmp/sweep/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js

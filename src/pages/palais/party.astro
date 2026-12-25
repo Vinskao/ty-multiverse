@@ -28,7 +28,7 @@ const peopleImageUrl =
     "https://tymultiverse.cc";
 ---
 
-<BaseLayout title="Party | TY Multiverse" description="Create your choir party" indexable={false}>
+<BaseLayout title="派對 | TY Multiverse" description="Create your choir party" indexable={false}>
     <Fragment slot="head">
         <link rel="stylesheet" href={partyCssUrl} />
     </Fragment>
@@ -75,16 +75,16 @@ const peopleImageUrl =
                             <div class="row-selector-container">
                                 <label for="active-row-select" class="party-select-label">Select Row:</label>
                                 <select id="active-row-select" class="party-select">
-                                    <option value="5">Front Row (Row 5)</option>
+                                    <option value="5">前排（第 5 排）</option>
                                     <option value="4">Row 4</option>
                                     <option value="3">Row 3</option>
                                     <option value="2">Row 2</option>
-                                    <option value="1">Back Row (Row 1)</option>
+                                    <option value="1">後排（第 1 排）</option>
                                 </select>
                             </div>
                             <div id="selection-status" class="selection-status" style="flex-grow: 1;">
                             </div>
-                            <button id="download-btn" class="btn is-outline">Download (No BG)</button>
+                            <button id="download-btn" class="btn is-outline">下載（去背）</button>
                             <button id="download-gif-btn" class="btn is-accent">Download GIF</button>
                         </div>
                     </div>

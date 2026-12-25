@@ -6,11 +6,13 @@ const en = Astro.url.searchParams.get('lang') === 'en';
 ---
 <BaseLayout title={en ? 'Single services | TY Market Lab' : '單一服務入口 | TY 市場研究室'} description={en ? 'One service per page, free and without signing in.' : '一頁一個服務，免費、不用登入。'} lang={en ? 'en' : 'zh-TW'} indexable={false}>
   <main class="wrapper tool-list">
-    <h1>{en ? 'One service per page' : '單一服務入口'}</h1>
-    <ul>{TOOL_IDS.map(id => { const words = en ? TOOLS[id].en : TOOLS[id].zh; return <li><a href={toolPath(id) + (en ? '?lang=en' : '')} data-astro-reload><strong>{words.question}</strong><span>{words.lead}</span></a></li>; })}</ul>
+    <h1>單一服務入口</h1>
+    {(['zh', 'en'] as const).map(lang => <ul lang={lang === 'zh' ? 'zh-Hant' : 'en'}>{TOOL_IDS.map(id => <li><a href={toolPath(id) + (lang === 'en' ? '?lang=en' : '')} data-astro-reload><strong>{TOOLS[id][lang].question}</strong><span>{TOOLS[id][lang].lead}</span></a></li>)}</ul>)}
   </main>
 </BaseLayout>
 <style>
+  /* both lists are in the page; the reader's language decides which one shows */
+  :global(html[lang='en']) .tool-list ul:not([lang='en']), :global(html:not([lang='en'])) .tool-list ul[lang='en'] { display: none; }
   .tool-list { padding-block: 2rem 4rem; }
   .tool-list h1 { margin-bottom: 1.5rem; font-size: 1.75rem; }
   .tool-list ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0 3rem; padding: 0; list-style: none; }

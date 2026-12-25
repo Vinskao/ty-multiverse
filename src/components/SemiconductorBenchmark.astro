@@ -34,7 +34,7 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
   </details>
   <p><a href="#market-reports" data-i18n="home.zoneReports">研究報告</a> · <span>年報與年度財務報告分開查閱。</span></p>
   {current && <details class="benchmark-version">
-    <summary><strong>第 {current.version} 版・{current.name}</strong></summary>
+    <summary><strong><span>{`第 ${current.version} 版`}</span>・<span lang="zh-Hant">{current.name}</span></strong></summary>
     <p>{current.rationale}</p>
   </details>}
   <section id="benchmark-overview" class="overview" aria-labelledby="benchmark-overview-title">
@@ -51,7 +51,7 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
   </section>
   <details class="benchmark-key">
     <summary>圖例</summary>
-    {current && lineupLegend(current).length ? <p class="benchmark-legend">箭頭從供應者指向客戶。{lineupLegend(current).map(item => item.label).join('；')}。</p> : null}
+    {current && lineupLegend(current).length ? <p class="benchmark-legend"><span>箭頭從供應者指向客戶。</span>{lineupLegend(current).map((item, index) => <>{index ? ' · ' : ' '}<span>{item.label}</span></>)}</p> : null}
   <div class="benchmark-icons">
     <ul>
       <li><i class="benchmark-icon benchmark-icon--up" aria-hidden="true">▲</i><span>順風</span></li>
@@ -78,12 +78,12 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
   </select></label> : null}
   <div data-benchmark-readout aria-live="polite"></div>
   <p data-benchmark-status role="status"></p>
-  {outlook ? <details id="benchmark-outlook" class="benchmark-outlook"><summary>年度 AI 長線格局（第 {outlook.revision} 版）</summary>
+  {outlook ? <details id="benchmark-outlook" class="benchmark-outlook"><summary>{`年度 AI 長線格局（第 ${outlook.revision} 版）`}</summary>
     <div class="benchmark-outlook-body">{outlook.content}</div>
   </details> : null}
   {earlier.length ? <details class="benchmark-versions"><summary>先前版本</summary>
     {earlier.map(version => <div>
-      <p><strong>第 {version.version} 版・{version.name}</strong>　{version.rationale}</p>
+      <p><strong><span>{`第 ${version.version} 版`}</span>・<span lang="zh-Hant">{version.name}</span></strong>　<span lang="zh-Hant">{version.rationale}</span></p>
       <p>{version.layers.flatMap(layer => layer.stages.flatMap(stage => stage.companies.map(company => `${company.company_name} ${company.code}`))).join('、')}</p>
     </div>)}
   </details> : null}

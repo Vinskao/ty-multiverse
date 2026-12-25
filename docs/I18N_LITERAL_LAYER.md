@@ -16,10 +16,34 @@ flowchart LR
     X -->|文字節點 / aria-label / title / placeholder| DOM["頁面 DOM"]
     M["MutationObserver<br/>頁面稍後加入的內容"] --> X
     DOM -.原文存 WeakMap，切回中文可還原.-> X
-    G["tests/lang/literalCoverage.test.ts<br/>Learn / API 的每個中文字串都要有英文"] -.守門.-> D
+    G["tests/lang/everyText.test.ts<br/>全站原始碼：每個字都要有中英文"] -.守門.-> D
 ```
 
 About 是例外：它由 `aboutLanguage.ts` 向伺服器要另一種語言的 HTML 後換掉 `main.about-mono`；切換時會先顯示「Switching language…」並設 `aria-busy`，20 秒沒回應就中止並顯示失敗訊息（伺服器冷啟動時一次要 1–5 秒，過去切換期間完全沒有回饋，看起來像「沒換英文」）。
+
+## 新的東西少了一種語言，系統怎麼自己知道（2026-12-25）
+
+兩道檢查都自己找對象，沒有要人維護的頁面清單。
+
+```mermaid
+flowchart TD
+    N["新頁面、新按鈕、新句子"] -->|push| S["everyText.test.ts<br/>讀 src 底下全部頁面、元件、腳本"]
+    S -->|少一種語言| X["測試失敗，不建映像、不部署<br/>訊息列出檔案與那句話"]
+    S -->|齊全| P["部署上線"]
+    P --> W["language-check.yml<br/>等到這一版真的上線"]
+    DB["資料庫或 API 新出現的字<br/>（不經過 push）"] --> C["每天 07:47"]
+    W --> L["lang-sweep.mjs<br/>從 sitemap 與 src/pages 找出全部頁面<br/>兩個方向都真的按語言鈕"]
+    C --> L
+    L -->|看得到另一種語言的字| M["執行失敗，GitHub 寄信給網站擁有者"]
+```
+
+| | 推送時 | 上線後 |
+|---|---|---|
+| 看什麼 | 原始碼裡的字，包括要登入的頁面與少見的錯誤訊息 | 訪客實際看到的畫面，包括資料庫、API 來的字 |
+| 看不到什麼 | 後端送來的字 | 要登入的頁面（`/palais`） |
+| 刻意只有一種語言的 | `tests/lang/oneLanguage.json`：檔案、文字、理由；用不到的例外也會失敗 | `scripts/lang-content.json`：畫面位置與理由 |
+
+例外只給「本來就該是那種語言」的字：文章與報告原文、公司名、證照名、給 AI 的提示詞。介面文字不列例外，補翻譯。
 
 ## 切換時誰先變（2026-12-25）
 
@@ -42,20 +66,22 @@ sequenceDiagram
 ## 字典規則
 
 - 鍵是完整中文字串；含 `{name}` 的鍵是範本（`已完成 {n} 輪` ↔ `{n} rounds completed`），被捕捉的值若本身有字典條目會一併翻譯。
-- 用 `｜` 串起來的組合句會拆開逐段翻譯，再用 ` | ` 接回。
+- 用 `｜`、` | `、` · `、`・` 串起來的組合句會拆開逐段翻譯，認得的翻、認不得的（公司名）留著。用 `、`、`；` 串的只有每一段都認得才翻，避免半句中文半句英文。
+- 「發布 / Publish」這種兩種語言並列的標籤，EN 模式只留英文那半。
+- 範本由最具體的先試；有範本能整句翻完就用它。
+- 瀏覽器分頁上的 `<title>` 也會換。
 - 只做完全比對（含範本），不做模糊比對；英文版本的同一個鍵不能有兩種意思（例如「主題」固定為 Topics）。
 
 ## 開發方法
 
-1. **先量缺口。** 在 EN 模式逐一開每個分頁，掃出仍含中文的文字節點與 aria/title，區分「頁面自己寫的」與「資料內容」（只處理前者）。
-2. **純函式先行。** `translateLiteral`（完全比對、範本、`｜` 拆段）與 `createLiteralTranslator`（可還原、跳過 script/code、頁面改寫文字後視為新原文）先寫測試（`tests/lang/literal.test.ts`）再寫程式。
-3. **守門測試。** `tests/lang/literalCoverage.test.ts` 從 `learn.astro`、`api-reference.astro` 抽出所有中文字串（markup、屬性、字串與樣板字面值），逐一要求字典有英文；新增中文字串忘了翻譯會直接失敗。抽取器刻意簡單、會略過像程式碼的片段，是防呆不是剖析器。
-4. **加新頁面時：** 把頁面加進 `literalCoverage.test.ts` 的檔案清單、補字典、在 EN 模式實際看一遍；動態組句時用 `｜` 或把標籤與資料放在不同節點，讓字典能對上。
-5. **真的按一次。** `node scripts/lang-sweep.mjs [網址] [頁面…]` 逐頁按語言鈕，列出沒換的文字（stuck）和還沒翻的文字（missing）；stuck 要是 0。測試切換時載入真正的 `public/scripts/lang.js`（`tests/lang/realSwitch.test.ts`），不要用假的切換器：About 的問題就是假切換器沒改網址才漏掉的。
-6. **測試指令：** `node_modules\vitest\vitest.mjs run tests/lang tests/about`（用 Codex 附的 Node 24）。
+1. **寫中文，補英文。** 新字直接寫中文，在 `literalEn.json` 加英文；腳本用 `t(zh, en)`、`marketText(en, zh)` 或 `{ zh, en }`。忘了就推不上去，訊息會指出檔案與句子。
+2. **純函式先行。** `translateLiteral` 與掃描器的規則先寫測試（`tests/lang/literal.test.ts`、`everyText.test.ts` 的「the scan itself」）再寫程式。掃描器用 TypeScript 的語法樹讀程式，認得哪些字已經成對、哪些只給開發者看。
+3. **掃描器不認得新的雙語寫法時**，教它認得（`tests/lang/textScan.ts`）並補一個測試，不要用例外蓋過去。
+4. **切換後要重畫。** 腳本寫出來的字用 `onLanguage.ts` 或重抓資料時重寫。測試切換時載入真正的 `public/scripts/lang.js`（`tests/lang/realSwitch.test.ts`），不要用假的切換器：About 的問題就是假切換器沒改網址才漏掉的。
+5. **上線後看結果。** `gh run list --workflow=language-check.yml`；自己跑一頁用 `node scripts/lang-sweep.mjs https://tymultiverse.cc /work`。stuck＝切換後沒換，missing＝沒翻。
 
 ## 已知缺口
 
-- 首頁大部分是資料內容（AI 分析、通知、報告），本來就不翻譯；首頁自己的介面字串仍以 `data-i18n` 為準，尚未全面稽核。
-- 隱私權頁只有中文（加一段英文摘要）；API 頁由資料產生的說明還有約 28 條沒有英文（2026-12-25 掃描）。
-- `<title>` / meta description 在 SSR 時是中文，不會被這一層改。
+- 隱私權頁的正式英文版等網站擁有者看過才上線，目前只有一段英文摘要。兩道檢查都把這一頁列為例外，上線時要刪掉。
+- 沒有登入就看不到的頁面只有推送時的檢查，沒有上線後的檢查。
+- 送到搜尋引擎的 HTML 是中文版；EN 模式的 `<title>` 是在瀏覽器裡換的，meta description 不換。

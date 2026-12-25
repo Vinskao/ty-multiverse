@@ -231,15 +231,15 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
           <div class="git-commit-ingest" data-admin-git-commit hidden>
             <div class="git-commit-toolbar">
               <div>
-                <h2>Git Commit Ingest</h2>
-                <p>Paste raw git log output and store searchable commit knowledge.</p>
+                <h2>{lang === "zh" ? "匯入 Git 紀錄" : "Git Commit Ingest"}</h2>
+                <p>{lang === "zh" ? "貼上 git log 的原始輸出，存成可以搜尋的開發紀錄。" : "Paste raw git log output and store searchable commit knowledge."}</p>
               </div>
               <button type="button" class="git-copy-command" data-copy-git-command title="Copy command" aria-label="Copy command">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               </button>
             </div>
             <pre class="git-command" data-git-command>{gitCommitCommand}</pre>
-            <textarea data-git-commit-text rows="10" placeholder="Paste agent output here"></textarea>
+            <textarea data-git-commit-text rows="10" placeholder="在這裡貼上 AI 的輸出"></textarea>
             <div class="git-commit-actions">
               <label>
                 <input type="checkbox" data-git-embedding checked />

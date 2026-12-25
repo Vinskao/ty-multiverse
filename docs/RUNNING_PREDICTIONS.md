@@ -25,4 +25,4 @@ flowchart TD
 
 ## 測試
 
-先加入預測、跑量、跨語言呈現及校準驗證測試，再實作。執行 `node node_modules/vitest/vitest.mjs run tests/home/racePrediction.test.ts tests/home/raceCalibration.test.ts tests/home/healthProgress.test.ts tests/home/healthRecord.test.ts tests/lang/literalCoverage.test.ts`。
+先加入預測、跑量、跨語言呈現及校準驗證測試，再實作。執行 `node node_modules/vitest/vitest.mjs run tests/home/racePrediction.test.ts tests/home/raceCalibration.test.ts tests/home/healthProgress.test.ts tests/home/healthRecord.test.ts tests/lang/everyText.test.ts`。

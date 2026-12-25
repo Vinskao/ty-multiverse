@@ -161,7 +161,9 @@ export function metricCharts({ metrics, series }: HealthOther, lang: Lang): Metr
   });
 }
 
-const SPORTS: Record<string, [string, string]> = { Hiking: ['健行', 'Hiking'], Cycling: ['單車', 'Cycling'], Walking: ['走路', 'Walking'], Swimming: ['游泳', 'Swimming'], CoreTraining: ['核心訓練', 'Core Training'], Other: ['其他運動', 'Other'] };
+const SPORTS: Record<string, [string, string]> = { Hiking: ['健行', 'Hiking'], Cycling: ['單車', 'Cycling'], Walking: ['走路', 'Walking'], Swimming: ['游泳', 'Swimming'], CoreTraining: ['核心訓練', 'Core Training'],
+  FunctionalStrengthTraining: ['功能性肌力訓練', 'Functional Strength Training'], TraditionalStrengthTraining: ['重量訓練', 'Strength Training'], HighIntensityIntervalTraining: ['高強度間歇訓練', 'High Intensity Interval Training'],
+  Yoga: ['瑜伽', 'Yoga'], Pilates: ['皮拉提斯', 'Pilates'], Elliptical: ['橢圓機', 'Elliptical'], Rowing: ['划船', 'Rowing'], StairClimbing: ['爬樓梯', 'Stair Climbing'], Flexibility: ['伸展', 'Flexibility'], Cooldown: ['緩和運動', 'Cooldown'], Dance: ['舞蹈', 'Dance'], Badminton: ['羽球', 'Badminton'], Basketball: ['籃球', 'Basketball'], Tennis: ['網球', 'Tennis'], Other: ['其他運動', 'Other'] };
 /** Other sports as horizontal bars sized by time spent. */
 export function activityBars({ activities }: HealthOther, lang: Lang): ActivityBar[] {
   const t = (zh: string, en: string) => (lang === 'zh' ? zh : en);

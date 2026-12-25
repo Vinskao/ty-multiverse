@@ -758,6 +758,7 @@ nav:has(> .menu-header) {
 .site-search-body a[hidden] { display: none; }
 .site-search-body a:hover, .site-search-body a[data-search-active] { background: var(--gray-800); color: var(--gray-0); }
 .site-search-pages a { flex-direction: row; gap: .5rem; }
+html[lang='en'] .site-search-pages a span { display: none; } /* the name itself is already in English */
 .site-search-pages a span, .site-search-hit span { color: var(--gray-400); font-size: .8rem; }
 .site-search-hit small { color: var(--gray-400); font-size: .8rem; line-height: 1.5; overflow-wrap: anywhere; }
 .site-search-hint { margin: 0; padding: .55rem 1rem; color: var(--gray-400); border-top: 1px solid var(--gray-800); font-size: .78rem; }

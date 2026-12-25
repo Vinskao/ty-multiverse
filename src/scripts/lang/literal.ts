@@ -8,7 +8,9 @@ const CJK = /[一-鿿]/;
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export function compileTemplates(dict: LiteralDict): Template[] {
-  return Object.entries(dict).filter(([zh]) => /\{\w+\}/.test(zh)).map(([zh, english]) => {
+  // the most specific wording first, so "未知 {n}（{total} 項）" is tried before "未知 {n}"
+  const fixed = (zh: string) => zh.replace(/\{\w+\}/g, '').length;
+  return Object.entries(dict).filter(([zh]) => /\{\w+\}/.test(zh)).sort(([a], [b]) => fixed(b) - fixed(a)).map(([zh, english]) => {
     const names: string[] = [];
     const source = zh.split(/(\{\w+\})/).map((part) => {
       const slot = part.match(/^\{(\w+)\}$/);
@@ -26,17 +28,31 @@ export function translateLiteral(text: string, dict: LiteralDict, templates: Tem
   const lead = text.slice(0, start), tail = text.slice(start + trimmed.length);
   const exact = Object.prototype.hasOwnProperty.call(dict, trimmed) ? dict[trimmed] : undefined;
   if (exact !== undefined && !/\{\w+\}/.test(trimmed)) return lead + exact + tail;
+  let partly: string | undefined; // a template fits, but a {slot} still holds Chinese
   for (const template of templates) {
     const match = trimmed.match(template.pattern);
     if (!match) continue;
     // a captured value may itself be Chinese that has an entry (e.g. a difficulty label)
     const values = Object.fromEntries(template.names.map((name, index) => [name, translateLiteral(match[index + 1], dict, templates)]));
-    return lead + template.english.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '') + tail;
+    const english = lead + template.english.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? '') + tail;
+    if (!CJK.test(english)) return english;
+    partly ??= english;
   }
-  // built-up text such as "已完成 3 輪｜上次 17/20": translate each ｜ part on its own
-  if (trimmed.includes('｜')) {
-    const parts = trimmed.split('｜').map((part) => translateLiteral(part, dict, templates));
-    if (parts.join('｜') !== trimmed) return lead + parts.join(' | ') + tail;
+  // a list or a sentence in clauses: only when every part is known, never half a sentence.
+  for (const [mark, english] of [['；', '; '], ['、', ', ']]) {
+    if (!trimmed.includes(mark)) continue;
+    const parts = trimmed.split(mark).map((part) => translateLiteral(part, dict, templates));
+    if (!parts.some((part) => CJK.test(part))) return lead + parts.join(english) + tail;
+  }
+  if (partly !== undefined) return partly;
+  // a label that already carries both languages, "發布 / Publish": keep the English half
+  const both = trimmed.match(/^(.*[\u3400-\u9fff].*?) \/ ([^\u3400-\u9fff]*[A-Za-z][^\u3400-\u9fff]*)$/);
+  if (both) return lead + both[2] + tail;
+  // built-up text such as "已完成 3 輪｜上次 17/20" or "發布 12/03 · 3 項主張": translate each part on its own
+  for (const [mark, english] of [['｜', ' | '], [' | ', ' | '], [' · ', ' · '], ['・', ' · ']]) {
+    if (!trimmed.includes(mark)) continue;
+    const parts = trimmed.split(mark).map((part) => translateLiteral(part, dict, templates));
+    if (parts.join(mark) !== trimmed) return lead + parts.join(english) + tail;
   }
   return text;
 }

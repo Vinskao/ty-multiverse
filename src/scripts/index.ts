@@ -1226,7 +1226,7 @@ async function loadReportViewpoints(code: string, analysis: string) {
         const item = document.createElement('p');
         item.className = `market-report-claim${reportClaimTone(claim.direction, lean) === 'opposed' ? ' market-report-claim--opposed' : ''}`;
         const citation = `${claim.publisher} ${claimDateLabel(claim)}〈${claim.title}〉p.${claim.page}`.trim();
-        item.textContent = `${reportClaimTone(claim.direction, lean) === 'opposed' ? '方向相反｜' : ''}${claim.claim}（${citation}）`;
+        item.textContent = `${reportClaimTone(claim.direction, lean) === 'opposed' ? marketText('Opposite direction | ', '方向相反｜') : ''}${claim.claim}（${citation}）`;
         list.append(item);
     }
     section.hidden = claims.size === 0;
@@ -2807,7 +2807,7 @@ function renderMarketReports(reports: MarketReport[]) {
     for (const { group, industry, tagId } of categorized) {
         const report = group.reports[0];
         const card = document.createElement('article'); card.className = 'market-report-card'; card.dataset.industry = industry; card.dataset.tagId = tagId; card.dataset.reportIds = group.reports.map(({ id }) => id).join(' ');
-        const category = document.createElement('span'); category.className = 'market-report-industry'; category.textContent = industry; card.append(category);
+        const category = document.createElement('span'); category.className = 'market-report-industry'; category.textContent = researchTagLabel(tagId, marketLocale() === 'zh-TW' ? 'zh' : 'en'); card.append(category);
         const title = document.createElement('h5'); title.textContent = group.title; card.append(title);
         const meta = document.createElement('p');
         meta.textContent = reportDocumentGroupMeta(group);
@@ -4306,7 +4306,7 @@ function refreshMarketLanguage() {
     }
     // The server is slow: keep the page spinner up until the refetched data is back (AppLang.busy, public/scripts/lang.js).
     const jobs: Promise<unknown>[] = [fetchMarketDashboard()];
-    if (macroLoader?.isLoaded()) jobs.push(fetchMacroDashboard());
+    if (macroLoader?.isLoaded()) jobs.push(fetchMacroDashboard(), loadMacroCommentary());
     jobs.push(Promise.resolve(fetchTxfQuote()), Promise.resolve(fetchMarketUsage()), Promise.resolve(fetchPortfolio()));
     const work = Promise.allSettled(jobs);
     const appLang = (window as any).AppLang;
