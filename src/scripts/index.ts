@@ -2810,7 +2810,13 @@ function renderMarketReports(reports: MarketReport[]) {
         const category = document.createElement('span'); category.className = 'market-report-industry'; category.textContent = researchTagLabel(tagId, marketLocale() === 'zh-TW' ? 'zh' : 'en'); card.append(category);
         const title = document.createElement('h5'); title.textContent = group.title; card.append(title);
         const meta = document.createElement('p');
-        meta.textContent = reportDocumentGroupMeta(group);
+        // the publisher is a name and stays as it is; the rest is translated
+        const line = reportDocumentGroupMeta(group), publisher = group.reports[0]?.publisher;
+        if (publisher && line.startsWith(`${publisher} · `)) {
+            const name = document.createElement('span'), rest = document.createElement('span');
+            name.translate = false; name.textContent = publisher; rest.textContent = line.slice(publisher.length + 3);
+            meta.replaceChildren(name, ' · ', rest);
+        } else meta.textContent = line;
         card.append(meta);
         const extractionNote = document.createElement('p');
         if (group.isSecFiling && group.reports.length > 1) {

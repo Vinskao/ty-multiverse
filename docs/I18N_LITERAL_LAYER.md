@@ -78,7 +78,7 @@ sequenceDiagram
 2. **純函式先行。** `translateLiteral` 與掃描器的規則先寫測試（`tests/lang/literal.test.ts`、`everyText.test.ts` 的「the scan itself」）再寫程式。掃描器用 TypeScript 的語法樹讀程式，認得哪些字已經成對、哪些只給開發者看。
 3. **掃描器不認得新的雙語寫法時**，教它認得（`tests/lang/textScan.ts`）並補一個測試，不要用例外蓋過去。
 4. **切換後要重畫。** 腳本寫出來的字用 `onLanguage.ts` 或重抓資料時重寫。測試切換時載入真正的 `public/scripts/lang.js`（`tests/lang/realSwitch.test.ts`），不要用假的切換器：About 的問題就是假切換器沒改網址才漏掉的。
-5. **上線後看結果。** `gh run list --workflow=language-check.yml`；自己跑一頁用 `node scripts/lang-sweep.mjs https://tymultiverse.cc /work`。stuck＝切換後沒換，missing＝沒翻。
+5. **上線後看結果。** `gh run list --workflow=language-check.yml`；自己跑一頁用 `node scripts/lang-sweep.mjs https://tymultiverse.cc /work`。stuck＝切換後沒換，missing＝沒翻。檢查會擋掉 `/market/track` 和 `/market/feedback`，不算成訪客；新增會記錄訪客行為的網址時，要一起加進 `lang-sweep.mjs`。
 
 ## 已知缺口
 

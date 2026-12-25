@@ -76,8 +76,13 @@ async function main() {
   }
   // Open what is folded and scroll to the end like a reader does: many parts load or start only when they come into view.
   const unfold = (page) => page.evaluate(async () => {
-    document.querySelectorAll('details:not([open])').forEach((fold) => { fold.open = true; });
-    for (let y = 0; y < document.documentElement.scrollHeight && y < 40000; y += 900) { scrollTo(0, y); await new Promise((done) => setTimeout(done, 30)); }
+    const kinds = new Map(); // a few of each kind: opening a hundred reports only loads the same words a hundred times
+    document.querySelectorAll('details:not([open])').forEach((fold) => {
+      const kind = `${fold.className}|${fold.parentElement?.className}`;
+      kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+      if (kinds.get(kind) <= 4) fold.open = true;
+    });
+    for (let y = 0; y < document.documentElement.scrollHeight && y < 25000; y += 900) { scrollTo(0, y); await new Promise((done) => setTimeout(done, 30)); }
     scrollTo(0, 0);
   });
 
@@ -93,7 +98,7 @@ async function main() {
         traffic.at = Date.now();
         if (event === 'request' && !['eventsource', 'websocket', 'ping'].includes(r.resourceType())) traffic.open.add(r); else traffic.open.delete(r);
       });
-      page.on('request', (r) => (['image', 'media', 'font'].includes(r.resourceType()) || /\/market\/track|google-analytics|googletagmanager|adsbygoogle|monetag/.test(r.url()) ? r.abort() : r.continue())); // text only, and not a visitor
+      page.on('request', (r) => (['image', 'media', 'font'].includes(r.resourceType()) || /\/market\/(track|feedback)|google-analytics|googletagmanager|adsbygoogle|monetag/.test(r.url()) ? r.abort() : r.continue())); // text only, and not a visitor
       await page.evaluateOnNewDocument((code) => { if (!sessionStorage.swept) { sessionStorage.swept = 1; localStorage.setItem('site_language', code); } }, from);
       await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 60000 });
       await settle(page, traffic, limit);

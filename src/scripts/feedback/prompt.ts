@@ -38,21 +38,22 @@ export function startFeedback({ language, send = sendFeedback }: Options): () =>
   let card: HTMLElement | null = null;
   let closing: ReturnType<typeof setTimeout> | undefined;
 
-  const close = () => { clearTimeout(closing); card?.remove(); card = null; };
+  let relabel: (() => void) | undefined; // writes the open card again in the reader's language
+  const close = () => { clearTimeout(closing); card?.remove(); card = null; relabel = undefined; };
   const closeIn = (ms: number) => { clearTimeout(closing); closing = setTimeout(close, ms); };
 
   const ask = (thing: Thing, near: Element) => {
     const name = nameOf(thing);
     if ((card?.isConnected && card.dataset.thing === name) || done().includes(name)) return;
     close();
-    const words = wordsOf(!language().toLowerCase().startsWith('en'));
+    let words = wordsOf(!language().toLowerCase().startsWith('en'));
+    let stage: 'ask' | 'why' | 'thanks' | 'failed' = 'ask';
     const reader = readerId(localStorage);
     // With statistics off an answer still counts, under an id made for this one card.
     const visitor = reader ?? crypto.randomUUID();
     const box = document.createElement('aside');
     box.className = 'feedback-card';
     box.dataset.thing = name;
-    box.setAttribute('aria-label', words.label);
     const say = document.createElement('p');
     say.setAttribute('role', 'status');
     const row = document.createElement('div');
@@ -60,10 +61,18 @@ export function startFeedback({ language, send = sendFeedback }: Options): () =>
     const shut = document.createElement('button');
     shut.type = 'button';
     shut.className = 'feedback-close';
-    shut.setAttribute('aria-label', words.close);
     shut.textContent = '×';
     shut.addEventListener('click', () => { remember(thing); close(); });
     box.append(say, shut, row);
+    const write = () => {
+      words = wordsOf(!language().toLowerCase().startsWith('en'));
+      box.setAttribute('aria-label', words.label);
+      shut.setAttribute('aria-label', words.close);
+      say.textContent = stage === 'ask' ? words.ask(thing.kind) : words[stage];
+      row.querySelectorAll('button').forEach(button => {
+        button.textContent = button.dataset.answer ? words.answers[button.dataset.answer as Answer] : words.reasons[button.dataset.reason as Reason];
+      });
+    };
 
     const press = async (answer: Answer, reason?: Reason) => {
       clearTimeout(closing);
@@ -72,37 +81,38 @@ export function startFeedback({ language, send = sendFeedback }: Options): () =>
       const stored = await send({ visitor, channel, ...thing, answer, ...(reason ? { reason } : {}) });
       row.removeAttribute('aria-busy');
       if (!stored) {
-        say.textContent = words.failed;
+        stage = 'failed'; write();
         row.querySelectorAll('button').forEach(button => { button.disabled = false; });
         return;
       }
       remember(thing);
       if (answer !== 'useful' && !reason) {
-        say.textContent = words.why;
-        row.replaceChildren(...reasonsFor(thing.kind).map(one => choice(words.reasons[one], 'reason', one, () => press(answer, one))));
+        stage = 'why';
+        row.replaceChildren(...reasonsFor(thing.kind).map(one => choice('reason', one, () => press(answer, one))));
+        write();
         closeIn(REASONS_MS);
         return;
       }
-      say.textContent = words.thanks;
+      stage = 'thanks'; write();
       row.remove();
       closeIn(THANKS_MS);
     };
-    const choice = (text: string, kind: 'answer' | 'reason', value: string, act: () => void) => {
+    const choice = (kind: 'answer' | 'reason', value: string, act: () => void) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset[kind] = value;
-      button.textContent = text;
       button.addEventListener('click', act);
       return button;
     };
-    row.append(...ANSWERS.map(answer => choice(words.answers[answer], 'answer', answer, () => void press(answer))));
-    say.textContent = words.ask(thing.kind);
+    row.append(...ANSWERS.map(answer => choice('answer', answer, () => void press(answer))));
+    write();
     // While a dialog is open nothing outside it can be pressed.
     (near.closest('dialog[open]') ?? document.body).append(box);
     // On a first visit the cookie notice stands at the bottom too: the question goes above it.
     const notice = document.querySelector<HTMLElement>('[data-cookie-banner]:not([hidden])');
     if (notice) box.style.setProperty('--feedback-lift', `${notice.getBoundingClientRect().height + 12}px`);
     card = box;
+    relabel = write;
     if (reader && !asked.has(name)) { asked.add(name); void send({ visitor: reader, channel, ...thing }); }
   };
 
@@ -119,6 +129,9 @@ export function startFeedback({ language, send = sendFeedback }: Options): () =>
   // These events do not bubble, but they can be caught on the way down. A film in a loop never ends: it jumps back to its start.
   const EVENTS = ['ended', 'pause', 'seeked'];
   for (const event of EVENTS) document.addEventListener(event, played, true);
+
+  const switched = () => relabel?.();
+  window.addEventListener('site:language-change', switched);
 
   // ---- texts ----
   /** `since`: when any part of the text (the element around the mark) was first on the screen. */
@@ -168,6 +181,7 @@ export function startFeedback({ language, send = sendFeedback }: Options): () =>
 
   return () => {
     for (const event of EVENTS) document.removeEventListener(event, played, true);
+    window.removeEventListener('site:language-change', switched);
     drawn.disconnect();
     clearTimeout(scanning);
     [...texts.keys()].forEach(forget);

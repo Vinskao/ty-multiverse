@@ -12,7 +12,9 @@ let seen: Map<Element, (visible: boolean) => void>;
 const card = () => document.querySelector<HTMLElement>('.feedback-card');
 const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('.feedback-card [data-answer], .feedback-card [data-reason]')];
 const press = async (name: string) => { buttons().find(button => button.textContent === name)!.click(); await vi.advanceTimersByTimeAsync(0); };
-const start = (language = 'zh') => { stop = startFeedback({ language: () => language, send: async payload => { sent.push(payload); return works; } }); };
+const switchTo = (code: string) => { now = code; window.dispatchEvent(new CustomEvent('site:language-change', { detail: { code } })); };
+let now = 'zh';
+const start = (language = 'zh') => { stop = now = language; stop = startFeedback({ language: () => now, send: async payload => { sent.push(payload); return works; } }); };
 
 /** A player of 100 seconds of which `played` were really heard. */
 function player(tag: 'audio' | 'video', attribute: string, played = 100, at = played) {
@@ -245,5 +247,20 @@ describe('privacy and language', () => {
     player('video', 'video:product-intro').dispatchEvent(new Event('ended'));
     expect(card()!.textContent).toContain('Was this video useful?');
     expect(buttons().map(button => button.textContent)).toEqual(['Useful', 'So-so', 'Unclear']);
+  });
+});
+
+describe('switching the language while the question is open', () => {
+  it('writes the question and its answers again, and records nothing twice', async () => {
+    start('zh');
+    player('audio', 'reading:2026-12-25').dispatchEvent(new Event('ended'));
+    const before = sent.length;
+    switchTo('en');
+    expect(card()!.textContent).not.toMatch(/[\u3400-\u9fff]/);
+    await press(buttons()[1].textContent!);
+    expect(buttons()[0].dataset.reason).toBeTruthy();
+    switchTo('zh');
+    expect(buttons().every(button => /[\u3400-\u9fff]/.test(button.textContent!))).toBe(true);
+    expect(sent.length).toBe(before + 1);
   });
 });
