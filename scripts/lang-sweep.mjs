@@ -24,11 +24,13 @@ const read = () => {
 const han = /[\u3400-\u9fff]/;
 const foreign = { zh: (t) => !han.test(t) && (t.match(/[A-Za-z]{2,}/g) || []).length >= 3 && /[a-z]{3}/.test(t), en: (t) => han.test(t) };
 
-// Ready = the visible text has not changed for 1.2 s (12 s at most), instead of a fixed wait.
+// Ready = the visible text has not changed for 1.2 s (22 s at most), instead of a fixed wait.
 async function settle(page) {
   let before = '', since = Date.now();
-  for (const end = Date.now() + 12000; Date.now() < end; await wait(300)) {
-    const now = JSON.stringify(await page.evaluate(read).catch(() => ''));
+  for (const end = Date.now() + 22000; Date.now() < end; await wait(300)) {
+    // a page that says it is still loading has not settled
+    const busy = await page.evaluate(() => document.documentElement.classList.contains('page-loading') || !!document.querySelector('main[aria-busy="true"]')).catch(() => true);
+    const now = busy ? `busy ${Date.now()}` : JSON.stringify(await page.evaluate(read).catch(() => ''));
     if (now !== before) { before = now; since = Date.now(); } else if (Date.now() - since > 1200) return;
   }
 }
