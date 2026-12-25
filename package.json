@@ -1,7 +1,7 @@
 {
   "name": "ty-multiverse",
   "type": "module",
-  "version": "1.30.4",
+  "version": "1.31.0",
   "engines": {
     "node": ">=22.12.0"
   },
