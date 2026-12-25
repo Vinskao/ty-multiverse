@@ -50,7 +50,7 @@ export function renderFeedback(box: HTMLElement, view: FeedbackView, lang: 'zh' 
     row.dataset.state = says[0];
     const state = make('td', says[at + 1], 'feedback-state');
     if (one.read) state.title = one.read.ok ? (zh ? `讀了最近 ${one.read.posts} 篇貼文的讚` : `Likes of the last ${one.read.posts} posts were read`)
-      : one.read.why === 'permission' ? (zh ? '平台沒有給讀取權限' : 'The platform has not given the permission to read') : (zh ? '沒有可用的登入' : 'No working sign-in');
+      : one.read.why === 'permission' ? (zh ? '平台沒有給讀取權限' : 'The platform has not given the permission to read') : one.read.why === 'failed' ? (zh ? '這一輪一篇都沒讀到，6 小時後再試' : 'No post could be read this round; next try in 6 hours') : (zh ? '登入過期或還沒設定' : 'The sign-in has expired or is not set');
     const title = make('th', name(CHANNEL, one.channel)); title.scope = 'row';
     row.append(title, state,
       make('td', String(one.shown)), make('td', String(one.answered)), make('td', String(one.likes)), make('td', moment(one.lastAt)));

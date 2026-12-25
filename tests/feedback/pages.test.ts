@@ -75,6 +75,9 @@ describe('the Palais panel', () => {
     const rows = [...draw({ ...view, channels: [{ ...channel('threads'), read: read(true) }, { ...channel('facebook'), read: read(false, 'permission') }, { ...channel('facebook', 3, 1), read: read(false, 'permission') }] }).querySelectorAll('tbody tr')];
     expect(rows.map(row => row.children[1].textContent)).toEqual(['已連上', '讀不到讚', '收得到']);
     expect(rows[1].children[1].getAttribute('title')).toContain('權限');
+    const title = (why: string) => draw({ ...view, channels: [{ ...channel('threads'), read: read(false, why) }] }).querySelector('tbody td[title]')?.getAttribute('title');
+    expect(title('token')).toBe('登入過期或還沒設定');
+    expect(title('failed')).toBe('這一輪一篇都沒讀到，6 小時後再試');
   });
 
   it('shows the newest answers in words, with a way to the thing', () => {
