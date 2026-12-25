@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Hero from "../../components/Hero.astro";
 import Levellist from "../../components/Levellist.astro";
 import Galwall from "../../components/Galwall.astro";
 import palaisCssUrl from "../../styles/palais.css?url";
@@ -23,7 +22,6 @@ if (!isLoggedIn) {
   </Fragment>
   <div class="stack gap-20">
     <main class="wrapper stack gap-8">
-      <Hero title="Palais" tagline="Level List" align="start" />
       <div class="system-container">
         <Levellist />
       </div>

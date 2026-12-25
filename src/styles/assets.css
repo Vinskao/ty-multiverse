@@ -1,8 +1,7 @@
 /* Members' own assets: the page /my-assets and the switch on the home page (docs/MY_ASSETS.md). */
-.my-assets { display: grid; gap: 1.5rem; padding-block: 2rem 4rem; }
+.my-assets { display: grid; gap: 1.5rem; padding-block: 0 1rem; }
 .my-assets > * { min-width: 0; }
 .my-assets [hidden] { display: none !important; }
-.my-assets h1 { margin: 0 0 .5rem; font-size: 1.75rem; }
 .my-assets h2 { margin: 0 0 .75rem; font-size: 1.05rem; }
 .my-assets p { margin: 0; color: var(--gray-300); max-width: 70ch; }
 .my-assets small { display: block; color: var(--gray-300); font-size: .85rem; }

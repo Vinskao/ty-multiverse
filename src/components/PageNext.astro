@@ -1,0 +1,21 @@
+---
+// The ending of every public page: the one next step, and the whole research route with the visitor's place on it.
+import { ROUTE, station as find, stationHref, type Station } from '../scripts/site/stations';
+interface Props { station: Station; next?: { href: string; name: string; lead: string } }
+const { station, next } = Astro.props;
+const after = station.next ? find(station.next) : null;
+const target = next ?? (after && { href: stationHref(after), name: after.name, lead: after.lead });
+---
+{target && <aside class="page-next wrapper" aria-label="下一步">
+  <a class="page-next-main" href={target.href}>
+    <span class="page-next-label">下一步</span>
+    <strong>{target.name}</strong>
+    <span class="page-next-lead">{target.lead}</span>
+  </a>
+  <div class="page-next-route">
+    <p>先看證據，再自己決定</p>
+    <ol>
+      {ROUTE.map(find).map(stop => <li><a href={stationHref(stop)} aria-current={stop.id === station.id ? 'step' : undefined}>{stop.name}</a></li>)}
+    </ol>
+  </div>
+</aside>}

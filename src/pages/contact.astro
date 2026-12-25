@@ -3,9 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { CONTACT_EMAIL as email } from '../scripts/contact';
 ---
 <BaseLayout title="聯絡我們 | TY Multiverse" description="與 TY Multiverse 的經營者聯絡：合作洽詢、內容更正、隱私或廣告相關問題。" lang="zh-TW">
-  <article class="wrapper contact-page">
-    <p class="knowledge-eyebrow">TY MULTIVERSE / CONTACT</p>
-    <h1>聯絡我們</h1>
+  <article class="wrapper page-text" data-ui-narrow>
     <p>TY Multiverse（TY 市場研究室）由 Wavo 個人經營，內容包含市場研究、工程筆記與個人專案紀錄。歡迎來信。</p>
 
     <h2>電子郵件</h2>
@@ -24,9 +22,3 @@ import { CONTACT_EMAIL as email } from '../scripts/contact';
     <p><span>工程筆記與開發紀錄：</span><a href="/work/">部落格</a></p>
   </article>
 </BaseLayout>
-<style>
-  .contact-page { max-width: 56rem; padding-block: 3rem 6rem; color: var(--gray-100); line-height: 1.75; }
-  .contact-page h1 { margin: .4rem 0 1.5rem; }
-  .contact-page h2 { margin: 2rem 0 .5rem; font-size: 1.25rem; }
-  .contact-page a { color: inherit; text-underline-offset: 4px; }
-</style>

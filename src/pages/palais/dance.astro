@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Hero from "../../components/Hero.astro";
 import danceCssUrl from "../../styles/dance.css?url";
 
 const url = new URL(Astro.request.url);
@@ -19,12 +18,6 @@ if (!isLoggedIn) {
   </Fragment>
   <div class="stack gap-20">
     <main class="wrapper stack gap-8">
-      <Hero
-        title="Dance"
-        tagline="Enjoy the dance performances."
-        align="start"
-      />
-
       <div class="dance" data-palais-dance>
         <div class="loading-status" data-status role="status">
           <div class="loading-spinner"></div>

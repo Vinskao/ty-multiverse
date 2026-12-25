@@ -7,11 +7,6 @@ const sample = [['台積電 2330', '1,000', '800', 'NT$ 1,000,000'], ['Apple AAP
 ---
 <BaseLayout title="我的資產 | TY Multiverse" description="記下自己的持股和現金，每天用收盤價算總值。不用給券商帳號密碼，只有自己看得到。" lang="zh-TW">
   <main class="wrapper my-assets" data-my-assets data-state="loading">
-    <header>
-      <h1>我的資產</h1>
-      <p>記下自己的持股和現金，每天用收盤價算總值。只有你看得到，不用給券商帳號密碼。</p>
-    </header>
-
     <div class="assets-actions" data-when="out" hidden>
       <a class="assets-primary" href="/login?provider=google&redirect=%2Fmy-assets" data-astro-reload>用 Google 登入</a>
       <a class="assets-button" href="/login?redirect=%2Fmy-assets" data-astro-reload>其他登入方式</a>

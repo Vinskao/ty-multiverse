@@ -1505,12 +1505,6 @@
 	margin-bottom: 2rem;
 }
 
-.hero-header h1 {
-	font-size: var(--text-4xl);
-	color: var(--gray-100);
-	margin-bottom: 0.5rem;
-}
-
 .hero-header p {
 	font-size: var(--text-lg);
 	color: var(--gray-300);
@@ -1518,7 +1512,6 @@
 
 .home-product-brand { font-size:.85rem !important; letter-spacing:.04em; }
 .home-product-name { margin:.2rem 0 .65rem; font-size:1rem !important; font-weight:650; letter-spacing:.01em; color:var(--gray-100); }
-.hero-header h1.home-product-title { font-size:clamp(1.65rem,2.6vw,2.4rem); line-height:1.35; }
 .home-product-audience { font-size:.95rem !important; line-height:1.65; max-width:52rem; }
 .home-product-actions { display:flex; flex-wrap:wrap; gap:.8rem 1.25rem; align-items:center; margin-top:1.2rem; }
 .home-product-actions a, .home-product-intro a { color:var(--gray-100); text-underline-offset:.2em; }
@@ -1552,10 +1545,6 @@
 	.hero-header {
 		text-align: center;
 		margin-bottom: 1.5rem;
-	}
-
-	.hero-header h1 {
-		font-size: var(--text-3xl);
 	}
 
 	.hero-header p {
@@ -1916,9 +1905,8 @@
 
 /* Phones: the home page nests wrapper → hero → market overview → macro dashboard → card, each with its own
    padding and border, which left charts ~74px from each edge on a 390px screen. Collapse the gutters so data
-   runs nearly edge to edge; the outer 6px clears rounded screen corners. */
+   runs nearly edge to edge; the outer margin is the one of every page (--page-side). */
 @media (max-width: 640px) {
-  .wrapper:has(> header.hero-layout) { padding-inline: max(6px, env(safe-area-inset-left, 0px)) max(6px, env(safe-area-inset-right, 0px)); }
   header.hero.hero-layout { padding-inline: 0; }
   section.market-overview { padding-inline: 4px; border-left-width: 0; border-right-width: 0; border-radius: 0; }
   section.macro-dashboard { padding-inline: 0; border-left-width: 0; border-right-width: 0; border-radius: 0; }
@@ -2103,7 +2091,6 @@
   .maintenance-team-heading { flex-direction:column; gap:.65rem; }
 }
 @media (max-width:640px) {
-  .home-page > .wrapper, .home-page main.wrapper { padding-inline:10px; }
   .home-page.stack, .home-page > .wrapper.stack { gap:1.5rem; }
   .home-page .hero-header { text-align:left; }
   .home-page .home-product-actions { justify-content:flex-start; gap:.7rem; }
@@ -2199,8 +2186,7 @@
 :root.theme-dark .home-page { --home-accent: #f5f5f7; --home-ink: #f5f5f7; --home-muted: #a1a1a6; }
 .home-page .hero-layout { gap: clamp(2.5rem, 7vw, 7rem); }
 .home-page .home-product-brand { color: var(--home-accent); font-size: .82rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-.home-page .home-product-title { max-width: 13ch; margin: .2em 0 .35em; color: var(--home-ink); font-size: clamp(3rem, 8.5vw, 8.25rem); font-weight: 850; line-height: .98; letter-spacing: -.065em; text-wrap: balance; }
-.home-page .home-product-title::after { content: ''; display: block; width: clamp(3.5rem, 12vw, 10rem); height: .12em; margin-top: .32em; background: var(--home-accent); }
+.home-page .home-product-title { margin: .2em 0 .35em; color: var(--home-ink); font-size: var(--page-title); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
 .home-page .home-product-audience { max-width: 55rem; color: var(--home-muted); font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.55; }
 .home-page .home-product-actions { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.5rem; }
 .home-page .home-product-actions a { border:1px solid color-mix(in srgb, var(--home-accent) 70%, transparent); border-radius:999px; padding:.72rem 1.05rem; font-weight:700; }
@@ -2348,7 +2334,6 @@
 .home-topic-counts { grid-column: 1 / -1; color: var(--home-muted); font-size: .8rem; }
 .home-topic-bar { grid-column: 1 / -1; display: block; height: 4px; border-radius: 2px; background: var(--gray-800); overflow: hidden; }
 .home-topic-bar > span { display: block; height: 100%; background: var(--home-accent); }
-.hero-title-block .home-product-title { max-width: 18ch; font-size: clamp(2.25rem, 5vw, 5rem); line-height: 1.05; }
 .hero-events { margin: 0; min-width: 0; align-self: center; justify-self: end; width: 100%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--home-accent, #fff) 12%, transparent); }
 .hero-events .market-company-events-heading { margin-bottom: .5rem; }
 .hero-events .market-company-events-heading p { max-width: 36ch; }

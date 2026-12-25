@@ -74,7 +74,7 @@ export default function OperationsTimelineChart({ usage, usageLoading }: { usage
   const dollars = new Intl.NumberFormat(lang, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 
   return (
-    <section style={{ maxWidth: 1000, margin: '1rem auto', minWidth: 0, padding: '.85rem', border: '1px solid var(--gray-800)', borderRadius: '.85rem' }}>
+    <section style={{ maxWidth: 1000, margin: '0 0 1rem', minWidth: 0, padding: '.85rem', border: '1px solid var(--gray-800)', borderRadius: '.85rem' }}>
       <h3 style={{ margin: '0 0 .5rem', fontSize: '1rem' }}>{title}</h3>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.25rem 1rem', fontSize: '.8rem' }}>
         <span><span style={{ color: commitColor }} aria-hidden="true">■</span> {commitLabel}</span>

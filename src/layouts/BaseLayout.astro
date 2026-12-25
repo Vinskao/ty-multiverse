@@ -9,6 +9,7 @@ import callToActionCssUrl from '../styles/call-to-action.css?url';
 import contactCtaCssUrl from '../styles/contact-cta.css?url';
 import footerCssUrl from '../styles/footer.css?url';
 import globalCssUrl from '../styles/global.css?url';
+import pageSystemCssUrl from '../styles/page-system.css?url';
 import scrollbarsCssUrl from '../styles/scrollbars.css?url';
 import feedbackCssUrl from '../styles/feedback.css?url';
 import liquidGlassCssUrl from '../styles/liquid-glass.css?url';
@@ -38,6 +39,9 @@ import MonetagInPagePush from '../components/MonetagInPagePush.astro';
 import { showsPublisherAds } from '../scripts/ads/placement';
 
 import Footer from '../components/Footer.astro';
+import PageHead from '../components/PageHead.astro';
+import PageNext from '../components/PageNext.astro';
+import { stationFor } from '../scripts/site/stations';
 import QAPlatform from '../components/QAPlatform.astro';
 import CookieNotice from '../components/CookieNotice.astro';
 import FeedbackPrompt from '../components/FeedbackPrompt.astro';
@@ -54,9 +58,16 @@ interface Props {
 	indexable?: boolean;
 	image?: string;
 	imageAlt?: string;
+	/** Words of this one item (an article, a lesson). Left out: the page's own station. `false`: the page draws its heading itself (home only). */
+	heading?: { title?: string; lead?: string | { zh: string; en: string }; where?: string } | false;
+	/** The next item in a series, instead of the station's next step. */
+	next?: { href: string; name: string; lead: string };
+	/** The station when the address does not say it (the 404 page). */
+	stationPath?: string;
 }
 
-const { title, description, canonical, lang = 'en', indexable = true, image, imageAlt } = Astro.props;
+const { title, description, canonical, lang = 'en', indexable = true, image, imageAlt, heading, next, stationPath } = Astro.props;
+const station = stationFor(stationPath ?? Astro.url.pathname);
 const pageMetadata = resolvePageMetadata(Astro.url.pathname, { canonical, indexable });
 const websiteStructuredData = Astro.url.pathname === '/' ? {
 	'@context': 'https://schema.org',
@@ -223,6 +234,7 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 		<link rel="stylesheet" href={knowledgeCssUrl} />
 		<link rel="stylesheet" href={learnCssUrl} />
 		<link rel="stylesheet" href={marketMacroCssUrl} />
+		<link rel="stylesheet" href={pageSystemCssUrl} />
 		<link rel="stylesheet" href={feedbackCssUrl} />
 		<link rel="stylesheet" href={liquidGlassCssUrl} />
 		<slot name="head" />
@@ -236,7 +248,9 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 {!Astro.url.pathname.startsWith('/palais') && <MarketHeat />}
 			<!-- 頁面主要內容容器 - 用於 AI 分析 -->
 			<main class="page-content" data-page-type="content">
+				{station && heading !== false && <PageHead station={station} {...(heading ?? {})}><slot name="page-actions" /></PageHead>}
 				<slot />
+				{station && <PageNext station={station} next={next} />}
 			</main>
 			<Footer />
 			<MonetagInPagePush showSlot={showsPublisherAds(Astro.url.pathname)} />

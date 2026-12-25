@@ -1,3 +1,4 @@
+import { station } from '../../src/scripts/site/stations';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -65,7 +66,7 @@ describe('the API tab', () => {
     expect(nav).toContain('"/api-reference/"');
     const page = read('src/pages/api-reference.astro');
     expect(page).toContain('/maya-sawa/public-openapi.json');
-    expect(page).toContain('行情、總體經濟資料、財報與研究報告的 API 規格文件');
+    expect(station('api').lead).toContain('行情、總體經濟資料、財報與研究報告的 API 規格文件'); // drawn by the page system
     expect(page).toContain('API 採授權制');
     expect(page).not.toContain('所以不會和實際有出入');
     expect(JSON.parse(read('src/storages/i18n.json')).nav.api.zh).toBe('API');

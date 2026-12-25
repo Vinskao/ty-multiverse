@@ -1,0 +1,14 @@
+---
+// The heading of every page (docs/PAGE_SYSTEM.md). BaseLayout draws it from the station list; a page only passes its own words
+// when it shows one thing out of many (an article, a lesson, one run). Its buttons come through the "page-actions" slot.
+import { ROUTE, ZONES, routeStep, type Station } from '../scripts/site/stations';
+interface Props { station: Station; title?: string; /** `{ zh, en }` when the words are content, not interface text (a lesson's question). */ lead?: string | { zh: string; en: string }; where?: string }
+const { station, title = station.title, lead = title === station.title ? station.lead : undefined, where = ZONES[station.zone] } = Astro.props;
+const step = routeStep(station);
+---
+<header class="page-head wrapper" data-station={station.id}>
+  <p class="page-head-where"><span>{where}</span>{step > 0 && <span class="page-head-step">{step} / {ROUTE.length}</span>}</p>
+  <h1>{title}</h1>
+  {lead && <p class="page-head-lead">{typeof lead === 'string' ? lead : <><span lang="zh-Hant">{lead.zh}</span><span lang="en">{lead.en}</span></>}</p>}
+  <div class="page-head-actions"><slot /></div>
+</header>

@@ -1,0 +1,66 @@
+---
+// One lesson: the same three steps every time (docs/PAGE_SYSTEM.md). The text is in the page in both languages; the reader's language decides which one shows.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { learnCatalog, lessonPath, lessonPlace } from '../../scripts/learn/catalog';
+import { lesson, type Both } from '../../scripts/learn/lessons';
+const { lesson: id = '' } = Astro.params;
+const place = lessonPlace(id), content = lesson(id);
+if (!place || !content) return Astro.redirect('/learn/', 302);
+const { course, subject, next } = place;
+const following = next && { href: lessonPath(next.id), name: next.title, lead: '下一課' };
+---
+<BaseLayout title={`${course.title}：${content.question.zh}｜TY 市場研究室`} description={`${content.question.zh}${content.points[0].zh}`.slice(0, 150)} lang="zh-TW"
+  heading={{ title: course.title, where: subject.title, lead: content.question }} next={following ?? undefined}>
+  <div class="wrapper lesson" data-lesson-page={id}>
+    <nav class="lesson-list" aria-label="這個領域的課">
+      <ol>
+        {subject.courses.map(one => <li><a href={lessonPath(one.id)} data-lesson={one.id} aria-current={one.id === id ? 'page' : undefined}>{one.title}</a></li>)}
+      </ol>
+      <p>{learnCatalog.filter(other => other !== subject && other.courses[0].kind === 'lesson').map(other => <a href={lessonPath(other.courses[0].id)}>{other.title}</a>)}<a href="/learn/">全部課程</a></p>
+    </nav>
+    {(['zh', 'en'] as const).map(lang => {
+      const t = (zh: string, en: string) => (lang === 'zh' ? zh : en);
+      const say = (text: Both) => text[lang];
+      return <article class="lesson-body" lang={lang === 'zh' ? 'zh-Hant' : 'en'}>
+        <div class="lesson-steps">
+          <div class="lesson-step lesson-learn">
+            <h2><span>1</span>{t('看懂', 'Understand it')}</h2>
+            <ul>{content.points.map(point => <li>{say(point)}</li>)}</ul>
+            {content.code && <pre><code>{content.code}</code></pre>}
+            <p class="lesson-trap"><strong>{t('常見誤會', 'A common mistake')}</strong>{say(content.trap)}</p>
+            {content.chapters && <div class="lesson-chapters">{content.chapters.map(chapter => <details>
+              <summary>{say(chapter.title)}</summary>
+              <dl>{chapter.items.map(item => <div><dt>{say(item.term)}</dt><dd>{say(item.note)}</dd></div>)}</dl>
+            </details>)}</div>}
+          </div>
+          <div class="lesson-side">
+            <div class="lesson-step">
+              <h2><span>2</span>{subject.id === 'object-oriented' ? t('對照實際的程式', 'Compare it with real code') : t('對照今天的數字', 'Compare it with today’s figures')}</h2>
+              <p>{say(content.see.look)}</p>
+              <a class="page-action" href={content.see.href}>{say(content.see.label)}</a>
+            </div>
+            <div class="lesson-step" data-lesson-check>
+              <h2><span>3</span>{t('考自己', 'Test yourself')}</h2>
+              <p>{say(content.check.ask)}</p>
+              <ul class="lesson-answers">{content.check.answers.map((answer, at) => <li>
+                <button type="button" data-answer={at} data-ok={String(Boolean(answer.ok))} aria-expanded="false">{say(answer)}</button>
+                <p hidden aria-live="polite">{say(answer.why)}</p>
+              </li>)}</ul>
+            </div>
+          </div>
+        </div>
+        <p class="lesson-source">{t('資料來源：', 'Source: ')}<a href={content.source.url} target="_blank" rel="noopener noreferrer">{say(content.source.name)}</a></p>
+      </article>;
+    })}
+  </div>
+</BaseLayout>
+<script>
+  import { bindCheck, finishLesson, showProgress } from '../../scripts/learn/progress';
+  document.addEventListener('astro:page-load', () => {
+    const page = document.querySelector<HTMLElement>('[data-lesson-page]');
+    if (!page || page.dataset.bound) return;
+    page.dataset.bound = 'true';
+    showProgress(page);
+    bindCheck(page, () => { finishLesson(page.dataset.lessonPage!); showProgress(page); });
+  });
+</script>

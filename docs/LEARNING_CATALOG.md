@@ -1,5 +1,29 @@
 ﻿# 學習中心：領域與考試架構
 
+## 現況（2026-12-25，先讀這節；下面是較早的紀錄）
+
+原本標示「規劃中」的課都改成真的課。每一課同樣三步，見 [PAGE_SYSTEM.md](PAGE_SYSTEM.md)。
+
+```mermaid
+flowchart TD
+  Learn[/learn：12 堂課＋多益＋每日精讀/] --> Lesson["/learn/課程代號"]
+  Lesson --> One[1 看懂：重點與常見誤會]
+  One --> Two[2 對照：站上的圖表、個股頁或文章]
+  Two --> Three[3 考自己：一題三個選項，每個都有說明]
+  Three -->|選對| Done[瀏覽器記下已完成]
+  Done --> Next[下一課]
+  Learn -->|"/learn/#reading"| Audio[每日市場精讀]
+  Learn -->|需要登入| TOEIC[多益練習：沿用原本的題庫 API]
+```
+
+- 課程順序在 `src/scripts/learn/catalog.ts`，內容在 `src/scripts/learn/lessons.ts`，中英文寫在一起。新增一課：兩個檔案各加一筆，sitemap 和下一課會自己接上。
+- 每一課要有官方或教科書來源。連結由每日的頁面檢查確認站內部分；站外來源在新增時打開確認。
+- 未登入時不顯示「最近作答」；按多益才提示登入。
+
+### 開發方法
+
+先寫 `tests/learn/lessons.test.ts`（每課三步齊全、兩種語言、只有一個正確答案、進度只存瀏覽器），再寫內容。12 個站外來源逐一用瀏覽器打開，確認回應 200 與標題相符。
+
 ```mermaid
 flowchart TD
   Learn[學習中心] --> English[英文]

@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-import Hero from "../components/Hero.astro";
 import ResearchTeam from "../components/ResearchTeam.astro";
 import AboutMermaidDiagram from "../components/AboutMermaidDiagram.astro";
 import MermaidLoader from "../components/MermaidLoader.astro";
@@ -208,7 +207,6 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
     <main class="wrapper about about-mono" data-language={lang === "zh" ? "zh" : "en"}>
 
       <div class="hero-section">
-        <Hero title={lang === "zh" ? "關於" : "About"} tagline={lang === "zh" ? "TY Multiverse 的旅程" : "The TY Multiverse Journey"} />
         <section class:list={["product-story", { "product-story-text-only": !SHOW_FOUNDER_VIDEO }]} aria-labelledby="product-story-title">
           <div class="product-story-copy">
             <p class="about-eyebrow">THE STORY</p>

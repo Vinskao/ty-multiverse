@@ -29,28 +29,26 @@ it('offers each catalog subject and nests Maya and semiconductors under their su
   expect(page).toContain('learnCatalog.map(subject =>');
   expect(page).toContain("subject.id === 'macroeconomics' && <button id=\"learn-maya-open\"");
   expect(page).toContain('node.dataset.catalogSubject !== subjectId');
-  expect(page).toContain('node.dataset.catalogCourse !== courseId');
   const css = readFileSync(resolve(__dirname, '../../src/styles/learn.css'), 'utf8');
   expect(css).toMatch(/\.learn-course\[hidden\],\s*\.learn-subject\[hidden\]\s*\{\s*display:\s*none/);
 });
 
-it('offers linked market research, accessible filters and a collapsible catalog outline', () => {
+it('opens the recordings from the page heading and by link, and keeps the filters accessible', () => {
   const page = readFileSync(resolve(__dirname, '../../src/pages/learn.astro'), 'utf8');
-  expect(page).toContain('id="learn-catalog-maya"');
-  expect(page).toContain('href="/#zone-macro"');
-  expect(page).toContain('href="/reports#benchmark"');
+  expect(page).toContain('href="#reading" data-learn-reading');
+  expect(page).toContain('location.hash !== "#reading"');
   expect(page).toContain('node.dataset.catalogFilter === subjectId');
   expect(page).toContain('aria-controls="learn-catalog-results"');
-  expect(page).toContain('<details class="learn-course-outline">');
 });
 
 it('opens every subject into same-level sub-items generated from the catalog, with 市場快報 beside the macro courses', () => {
   const page = readFileSync(resolve(__dirname, '../../src/pages/learn.astro'), 'utf8');
   // one sidebar sub-item per catalog course, for every subject (英文 → TOEIC, 總體經濟 → 通膨… , 個體經濟, 物件導向)
-  expect(page).toMatch(/subject\.courses\.map\(course => <button[^>]*data-submenu=\{subject\.id\}[^>]*data-course-id=\{course\.id\}/);
+  expect(page).toMatch(/<a class="learn-topic learn-topic-link" data-submenu=\{subject\.id\} href=\{lessonPath\(course\.id\)\}/);
+  expect(page).toMatch(/<button[^>]*data-submenu=\{subject\.id\} data-learn-toeic/);
   // the market briefing is a sibling of the macro courses, not a child of anything else
   const macro = page.indexOf("subject.id === 'macroeconomics' && <button id=\"learn-maya-open\"");
-  const courses = page.indexOf('subject.courses.map(course => <button');
+  const courses = page.indexOf('subject.courses.map(course =>');
   expect(courses).toBeGreaterThan(-1);
   expect(macro).toBeGreaterThan(courses);
   expect(page.slice(macro, macro + 260)).toContain('data-submenu="macroeconomics"');
@@ -65,11 +63,9 @@ it('lists the sub-items the user named', async () => {
   expect(titles('macroeconomics')).toEqual(['通膨與物價', '利率與貨幣政策', '就業與消費', '貿易與匯率']);
 });
 
-it('shows semiconductor chapter headings and their subtopics without lesson content', async () => {
-  const { learnCatalog } = await import('../../src/scripts/learn/catalog');
-  const semiconductor = learnCatalog.flatMap(subject => subject.courses).find(course => course.id === 'semiconductor');
-  expect(semiconductor?.outline?.flatMap(chapter => chapter.titles)).toEqual(expect.arrayContaining([
-    '離子植入與摻雜', 'CMP 化學機械平坦化', 'AI 晶片、HBM 與 CoWoS',
-  ]));
-  expect(semiconductor?.status).toBe('planned');
+it('explains the semiconductor chapters inside the lesson', async () => {
+  const { lesson } = await import('../../src/scripts/learn/lessons');
+  const items = lesson('semiconductor')!.chapters!.flatMap(chapter => chapter.items);
+  expect(items.map(item => item.term.zh)).toEqual(expect.arrayContaining(['離子植入與摻雜', 'CMP 化學機械平坦化', 'HBM', 'CoWoS']));
+  expect(items.every(item => item.note.zh && item.note.en)).toBe(true);
 });

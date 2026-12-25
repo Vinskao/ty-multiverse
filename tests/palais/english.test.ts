@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { station } from '../../src/scripts/site/stations';
 import dict from '../../src/storages/literalEn.json';
 import { translateLiteral } from '../../src/scripts/lang/literal';
 
@@ -17,7 +18,7 @@ for (const name of ['dance', 'fight', 'levels', 'wall', 'media', 'fileTools', 'a
 }
 
 it('the Palais front page has English for its title and introduction', () => {
-  const hero = /<Hero title="([^"]+)" tagline="([^"]+)"/.exec(readFileSync('src/pages/palais.astro', 'utf8'))!;
-  expect(hero.slice(1).map((text) => translateLiteral(text, dict)).filter((text) => CJK.test(text))).toEqual([]);
+  const { title, lead } = station('palais');
+  expect([title, lead].map((text) => translateLiteral(text, dict)).filter((text) => CJK.test(text))).toEqual([]);
   expect(translateLiteral('屬性：無', dict)).toBe('Attributes: none');
 });

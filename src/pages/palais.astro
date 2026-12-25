@@ -1,10 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/Hero.astro";
 import DiaryPanel from "../components/DiaryPanel.astro";
 import BrokerAccountPanel from "../components/BrokerAccountPanel.astro";
 import SsoSyncPanel from "../components/SsoSyncPanel.astro";
 import AiVisibilityPanel from "../components/AiVisibilityPanel.astro";
+import SystemsBoard from "../components/SystemsBoard.astro";
 import FeedbackPanel from "../components/FeedbackPanel.astro";
 import Clutches from "../components/Clutches.astro";
 import { palaisModules, palaisTools } from "../scripts/palais/modules";
@@ -37,10 +37,9 @@ if (!isLoggedIn) {
   </Fragment>
   <div class="stack gap-20">
     <main class="wrapper stack gap-8">
+      <SystemsBoard />
       <FeedbackPanel />
       <AiVisibilityPanel />
-      <Hero title="皇宮" tagline="你的工作台：角色、社群與管理工具。" align="start" />
-
       <div class="system-container module-buttons" role="navigation" aria-label="Palais modules">
         {
           palaisModules(username!).map(({ key, href }, index) => (

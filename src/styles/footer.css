@@ -3,7 +3,7 @@ footer {
 	flex-direction: column;
 	gap: 2.5rem;
 	margin-top: auto;
-	padding: 3rem 1.25rem;
+	padding: 3rem var(--page-side);
 	border-top: 1px solid var(--gray-800);
 	color: var(--gray-300);
 	font-size: var(--text-sm);
@@ -111,7 +111,7 @@ footer .footer-subscribe-note { margin: 0.4rem 0 0; line-height: 1.6; }
 footer .footer-subscribe-note a { text-decoration-color: currentColor; }
 
 @media (min-width: 50em) {
-	footer { padding: 3rem 5rem; }
+
 
 	footer .footer-columns {
 		grid-template-columns: minmax(12rem, 1.4fr) repeat(4, minmax(0, 1fr));

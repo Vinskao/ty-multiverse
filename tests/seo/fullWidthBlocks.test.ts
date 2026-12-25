@@ -28,5 +28,6 @@ describe('pages are as wide as the header', () => {
 
 it('leaves a narrow margin that grows with the window, never none and never a wide band', () => {
     const [wrapper] = rules(read('src/styles/global.css'), '\\.wrapper');
-    expect(wrapper).toMatch(/padding-inline:\s*clamp\(1\.5rem,\s*4vw,\s*5rem\)/);
+    expect(wrapper).toContain('padding-inline: var(--page-side)');
+    expect(read('src/styles/global.css')).toMatch(/--page-side:\s*clamp\(1rem,\s*4vw,\s*5rem\)/); // 2026-12-25: one margin for every page and the footer, 1rem on phones
 });

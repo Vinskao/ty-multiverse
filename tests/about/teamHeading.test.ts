@@ -1,10 +1,11 @@
 ﻿import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { station } from '../../src/scripts/site/stations';
 
 describe('About founder, story and future team', () => {
   const page = readFileSync('src/pages/about.astro', 'utf8');
   it('presents a product journey, with the founder video kept but hidden', () => {
-    expect(page).toContain('TY Multiverse 的旅程');
+    expect(station('about').lead).toContain('TY Multiverse 的旅程'); // drawn by the page system
     expect(page).toContain('創辦人的話');
     expect(page).toContain('founder-message.mp4');
     expect(page).toContain('preload="auto"');

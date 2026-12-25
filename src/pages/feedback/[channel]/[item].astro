@@ -12,9 +12,8 @@ const words = wordsOf(zh);
 const about = thing.kind === 'reading' && DAY.test(thing.target) ? await invitationOf(thing.target).then(found => found.title).catch(() => '') : '';
 const back = whereIs(thing);
 ---
-<BaseLayout title={`${words.label} | TY Multiverse`} description={words.ask(thing.kind)} lang={zh ? 'zh-TW' : 'en'} indexable={false}>
+<BaseLayout title={`${words.label} | TY Multiverse`} description={words.ask(thing.kind)} lang={zh ? 'zh-TW' : 'en'} indexable={false} heading={{ title: words.ask(thing.kind) }}>
   <section class="wrapper feedback-page" data-feedback-page data-channel={channel as Channel} data-thing={`${thing.kind}:${thing.target}`}>
-    <h1>{words.ask(thing.kind)}</h1>
     {about && <p class="feedback-about" lang="zh-Hant">{about}</p>}
     <p role="status"></p>
     <div class="feedback-buttons" data-ui-narrow>{ANSWERS.map(answer => <button type="button" data-answer={answer}>{words.answers[answer]}</button>)}</div>
@@ -22,8 +21,7 @@ const back = whereIs(thing);
   </section>
 </BaseLayout>
 <style>
-  .feedback-page { display: grid; gap: 1.25rem; align-content: start; min-height: 55vh; padding-block: clamp(2rem, 8vh, 5rem); }
-  .feedback-page h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.3; }
+  .feedback-page { display: grid; gap: 1.25rem; align-content: start; min-height: 35vh; }
   .feedback-page p { margin: 0; }
   .feedback-page [role=status]:empty { display: none; }
   .feedback-about { color: var(--gray-200); font-size: 1.1rem; }

@@ -8,11 +8,6 @@ import RunFlyover from '../../components/RunFlyover.astro';
 <BaseLayout title="活力 | TY Multiverse" description="上傳跑步、健行等運動的 TCX 檔，看自己的 3D 路線、個人紀錄、連續週數與完賽預測。預設只有自己看得到。" lang="zh-TW">
   <link slot="head" rel="manifest" href="/vitality.webmanifest" />
   <main class="wrapper my-runs" data-my-runs data-state="loading">
-    <header>
-      <h1>活力</h1>
-      <p>上傳跑步、健行或其他運動的 TCX 檔，就有自己的 3D 路線、個人紀錄、連續週數與完賽預測。</p>
-    </header>
-
     <div class="my-runs-actions" data-when="out" hidden>
       <a class="my-runs-primary" href="/login?provider=google&redirect=%2Fvitality" data-astro-reload>用 Google 登入</a>
       <a class="my-runs-button" href="/login?redirect=%2Fvitality" data-astro-reload>其他登入方式</a>
@@ -126,9 +121,8 @@ import RunFlyover from '../../components/RunFlyover.astro';
 </script>
 
 <style>
-  .my-runs { display: grid; gap: 1.5rem; padding-block: 2rem 4rem; }
+  .my-runs { display: grid; gap: 1.5rem; padding-block: 0 1rem; }
   .my-runs > * { min-width: 0; }
-  .my-runs h1 { margin: 0 0 .5rem; font-size: 1.75rem; }
   .my-runs h2 { margin: 0; font-size: 1.05rem; }
   .my-runs p { margin: 0; color: var(--gray-300); max-width: 70ch; }
   .my-runs [hidden] { display: none !important; }

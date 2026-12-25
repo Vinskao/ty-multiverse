@@ -38,7 +38,7 @@ const people = team.people.map(person => ({ ...person, grown: developmentOf(reco
             )}
           </div>
         )}
-        <a href={`${import.meta.env.BASE_URL}learn`} data-latest={team.latest[lang]}>{team.listen[lang].replace("{name}", person.name[lang])}</a>
+        <a href={`${import.meta.env.BASE_URL}learn/#reading`} data-latest={team.latest[lang]}>{team.listen[lang].replace("{name}", person.name[lang])}</a>
       </li>
     ))}
   </ul>

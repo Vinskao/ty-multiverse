@@ -2,6 +2,7 @@
 import { filterArticles, loadFilter, saveFilter } from './catalog';
 import i18n from '../../storages/i18n.json';
 
+const PAGE = 12;
 let cleanup: (() => void) | undefined;
 const storageOf = () => { try { return window.sessionStorage; } catch { return null; } };
 
@@ -17,10 +18,13 @@ export function initArticleFilter(doc: Document = document): (() => void) | unde
   const saved = loadFilter(storage);
   input.value = saved.query;
   category.value = [...category.options].some((option) => option.value === saved.category) ? saved.category : '';
+  const more = doc.querySelector<HTMLButtonElement>('#article-more'); // only on the index page; the sidebar scrolls by itself
+  let shown = PAGE;
   const render = () => {
     const found = filterArticles(articles, input.value, category.value)
       .filter(({ data }) => !narrative?.value || data.tags.includes(narrative.value));
-    const ids = new Set(found.map((row: { id: string }) => row.id));
+    const ids = new Set((more ? found.slice(0, shown) : found).map((row: { id: string }) => row.id));
+    if (more) more.hidden = found.length <= shown;
     doc.querySelectorAll<HTMLElement>('[data-article-id]').forEach((row) => { row.hidden = !ids.has(row.dataset.articleId!); });
     const lang = (window as any).AppLang?.get() === 'en' ? 'en' : 'zh';
     const results = doc.getElementById('article-results');
@@ -28,16 +32,20 @@ export function initArticleFilter(doc: Document = document): (() => void) | unde
     const empty = doc.getElementById('article-empty');
     if (empty) empty.hidden = found.length > 0;
   };
-  const change = () => { saveFilter(storage, { query: input.value, category: category.value }); render(); };
+  const again = () => { shown = PAGE; render(); };
+  const showMore = () => { shown += PAGE; render(); };
+  const change = () => { saveFilter(storage, { query: input.value, category: category.value }); again(); };
   input.addEventListener('input', change);
   category.addEventListener('change', change);
-  narrative?.addEventListener('change', render);
+  narrative?.addEventListener('change', again);
+  more?.addEventListener('click', showMore);
   const off = (window as any).AppLang?.onChange(render);
   cleanup = () => {
     off?.();
     input.removeEventListener('input', change);
     category.removeEventListener('change', change);
-    narrative?.removeEventListener('change', render);
+    narrative?.removeEventListener('change', again);
+    more?.removeEventListener('click', showMore);
   };
   render();
   doc.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' }); // the open article stays visible in the list

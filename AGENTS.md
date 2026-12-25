@@ -582,7 +582,9 @@ Before changing product-facing pages, read [`docs/DESIGN_PRINCIPLES.md`](docs/DE
 
 For the current screen-by-screen scope, see [`docs/MONOCHROME_WORKSPACE_REDESIGN.md`](docs/MONOCHROME_WORKSPACE_REDESIGN.md). For the intended social publishing workflow, see [`docs/THREADS_LINKEDIN_AUTOMATION.md`](docs/THREADS_LINKEDIN_AUTOMATION.md).
 
-學習中心分類、既有多益流程與規劃中考試主題：[docs/LEARNING_CATALOG.md](docs/LEARNING_CATALOG.md)。
+**頁面系統（新增或修改任何頁面前先讀）：** 每一頁的標題區和「下一步」由 `src/scripts/site/stations.ts` 產生，頁面不寫自己的 `<h1>`；/palais 的系統總覽也在這份：[docs/PAGE_SYSTEM.md](docs/PAGE_SYSTEM.md)。
+
+學習中心的課程、多益與每日精讀：[docs/LEARNING_CATALOG.md](docs/LEARNING_CATALOG.md)。
 
 首頁各資料來源、服務端快取與正式站計時：[docs/HOME_CACHE.md](docs/HOME_CACHE.md)。
 

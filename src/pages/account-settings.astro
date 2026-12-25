@@ -3,7 +3,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout title="Account settings" indexable={false}>
   <main class="wrapper stack gap-8 account-settings">
-    <h1 data-copy="heading">帳號設定</h1>
     <section class="stack gap-4" aria-labelledby="access-heading">
       <h2 id="access-heading" data-copy="access">Palais 存取與審核權</h2>
       <p data-copy="roles">Maker（申請者）：登入後即可在此申請。Checker（審核者）：已核准的帳號，負責審核他人申請。</p>
@@ -21,10 +20,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <style>
-  .account-settings { max-width: 55rem; padding-block: 2rem; overflow-wrap: anywhere; }
+  .account-settings { overflow-wrap: anywhere; }
+  .account-settings > section > * { max-width: 55rem; }
   #access-apply:not([hidden]) { display: grid; gap: .75rem; }
   textarea { width: 100%; min-height: 5rem; color: inherit; background: var(--gray-999); }
-  .account-settings h1 { font-size: var(--text-2xl); }
   .account-settings h2 { font-size: var(--text-xl); }
   .account-settings :global(h3) { font-size: var(--text-lg); }
   .account-settings :global(button) {

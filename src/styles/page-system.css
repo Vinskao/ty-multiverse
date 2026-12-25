@@ -1,0 +1,51 @@
+/* The page system (docs/PAGE_SYSTEM.md): one heading and one ending for every page. Pages must not style their own h1. */
+.page-head { display: grid; gap: .5rem; padding-block: clamp(1.5rem, 3.5vw, 3rem) 1.5rem; }
+.page-head > * { margin: 0; min-width: 0; }
+.page-head h1 { font-size: var(--page-title); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--gray-0); overflow-wrap: anywhere; text-wrap: balance; }
+.page-head-where { display: flex; align-items: baseline; gap: .5rem; color: var(--gray-300); font-size: .85rem; line-height: 1.5; }
+.page-head-step { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.page-head-lead { max-width: 70ch; color: var(--gray-200); font-size: 1rem; line-height: 1.7; }
+.page-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .5rem; }
+.page-head-actions:not(:has(*)) { display: none; }
+
+/* doubled: stronger than the older button styles some pages still have */
+.page-action.page-action { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 2.75rem; padding: .5rem 1.5rem; border: 1px solid var(--gray-500); border-radius: 999px; background: transparent; color: var(--gray-0); font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.3; text-decoration: none; cursor: pointer; }
+.page-action.page-action.is-main { background: var(--gray-0); border-color: var(--gray-0); color: var(--gray-999); }
+.page-action.page-action:hover { border-color: var(--gray-0); }
+.page-action:focus-visible, .page-next a:focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 3px; }
+
+html[lang='en'] .page-head-lead [lang='zh-Hant'], html:not([lang='en']) .page-head-lead [lang='en'] { display: none; }
+
+/* Long text pages: the same left edge as every page, with lines short enough to read. */
+.page-text { padding-block: 0 3rem; color: var(--gray-100); line-height: 1.75; }
+.page-text > * { max-width: 70ch; }
+.page-text h2 { margin: 2rem 0 .5rem; font-size: 1.25rem; }
+.page-text > h2:first-child { margin-top: 0; }
+.page-text a { color: inherit; text-underline-offset: 4px; }
+
+.page-next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 3rem; align-items: end; margin-top: 2rem; padding-block: 1.5rem 3rem; }
+.page-next::before { content: ''; grid-column: 1 / -1; height: 1px; background: var(--gray-800); }
+.page-next-main { display: grid; gap: .25rem; min-width: 0; color: inherit; text-decoration: none; }
+.page-next-label, .page-next-route p { margin: 0; color: var(--gray-300); font-size: .85rem; }
+.page-next-main strong { color: var(--gray-0); font-size: 1.5rem; line-height: 1.35; }
+.page-next-main strong::after { content: ' →' / ''; }
+.page-next-main:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.page-next-lead { color: var(--gray-200); line-height: 1.7; }
+.page-next-route { display: grid; gap: .5rem; min-width: 0; justify-self: end; }
+.page-next-route ol { display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; list-style: none; }
+.page-next-route li { display: flex; align-items: center; white-space: nowrap; }
+.page-next-route li + li::before { content: '›' / ''; padding-inline: .5rem; color: var(--gray-500); }
+.page-next-route a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--gray-200); text-decoration: none; }
+.page-next-route a:hover { color: var(--gray-0); text-decoration: underline; text-underline-offset: 4px; }
+.page-next-route a[aria-current] { color: var(--gray-0); font-weight: 700; }
+@media (max-width: 48em) {
+  .page-next { grid-template-columns: minmax(0, 1fr); margin-top: 1.5rem; }
+  .page-next-route { justify-self: stretch; }
+  .page-next-route li + li::before { padding-inline: .25rem; }
+}
+
+/* /reports, /macro and /stocks draw their name in the page heading, so the zone's own title row stays away. */
+.home-page[data-view] .home-fold > summary { display: none; }
+.home-page[data-view] #market-reports-title { display: none; }
+
+.page-action.page-action[hidden] { display: none; }

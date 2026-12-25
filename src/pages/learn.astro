@@ -1,87 +1,68 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { learnCatalog } from "../scripts/learn/catalog";
+import { firstLesson, learnCatalog, lessonPath, lessonPaths } from "../scripts/learn/catalog";
+import { lesson } from "../scripts/learn/lessons";
 
 ---
 
-<BaseLayout title="學習中心與多益練習 | TY 市場研究室" description="依主題探索學習內容，進行多益練習並回顧作答紀錄。" lang="zh-TW">
-  <div class="learn-shell">
+<BaseLayout title="學習中心：看懂總經、財報與半導體 | TY 市場研究室" description="十二堂短課：通膨、利率、就業、匯率、半導體供應鏈、財報與物件導向。每一課先看懂，再對照今天的數字，最後考自己。" lang="zh-TW">
+  <a slot="page-actions" class="page-action is-main" href={lessonPath(firstLesson.id)} data-lesson-start>開始第一課</a>
+  <a slot="page-actions" class="page-action" href="#reading" data-learn-reading>聽每日精讀</a>
+  <div class="wrapper learn-shell">
     <aside class="learn-sidebar" aria-label="主題">
-      <p class="learn-meta">LEARN</p>
-      <button id="learn-home" class="learn-home-link" type="button">← 學習中心</button>
+      <button id="learn-home" class="learn-home-link" type="button">全部課程</button>
       <nav class="learn-subject-menu" aria-label="學習領域">
         {learnCatalog.map(subject => <div class="learn-sidebar-section">
           <button type="button" class="learn-topic learn-subject-button" data-subject-id={subject.id}>{subject.title}</button>
-          {subject.courses.map(course => <button type="button" class="learn-topic learn-topic-link" data-submenu={subject.id} data-subject-id={subject.id} data-course-id={course.id} hidden>{course.title}</button>)}
+          {subject.courses.map(course => course.kind === 'lesson'
+            ? <a class="learn-topic learn-topic-link" data-submenu={subject.id} href={lessonPath(course.id)} hidden>{course.title}</a>
+            : <button type="button" class="learn-topic learn-topic-link" data-submenu={subject.id} data-learn-toeic hidden>{course.title}</button>)}
           {subject.id === 'english' && <nav id="learn-topics" class="learn-topics" data-submenu="english" aria-label="多益題目" hidden>載入中…</nav>}
           {subject.id === 'macroeconomics' && <button id="learn-maya-open" class="learn-topic learn-topic-link" data-submenu="macroeconomics" type="button" hidden>市場快報｜研究員精讀</button>}
         </div>)}
       </nav>
       <button id="learn-mentor-open" class="learn-mentor-link" type="button" hidden>導師模式：全班作答狀況</button>
-      <section class="learn-history" aria-labelledby="history-title">
+      <section class="learn-history" aria-labelledby="history-title" hidden>
         <h3 id="history-title">最近作答</h3>
         <div id="learn-history-content">尚無紀錄</div>
       </section>
     </aside>
 
-    <main class="learn-main">
-      <!-- 主題總覽：尚未進入任何主題時顯示 -->
+    <div class="learn-main">
+      <!-- 課程總覽：尚未進入任何主題時顯示 -->
       <section id="learn-overview" class="learn-overview">
-        <header class="learn-overview-header">
-          <p class="learn-eyebrow">TY MULTIVERSE / LEARNING</p>
-          <h1>學習中心</h1>
-          <p>從經濟指標讀懂市場，再沿著財報與供應鏈追蹤產業變化。</p>
-          <div class="learn-research-links" aria-label="市場研究入口">
-            <button type="button" class="learn-research-link" id="learn-catalog-maya">
-              <strong>每日市場精讀</strong><span>聽研究員解讀最新市場變化</span>
-            </button>
-            <a class="learn-research-link" href="/#zone-macro">
-              <strong>總經儀表板</strong><span>追蹤物價、利率與就業</span>
-            </a>
-            <a class="learn-research-link" href="/reports#benchmark">
-              <strong>半導體供應鏈研究圖</strong><span>從年報看產業與企業的關係</span>
-            </a>
+        <div class="learn-intro">
+          <ol class="learn-method" aria-label="每一課的三個步驟">
+            <li><strong>看懂</strong><span>四個重點，加一個常見誤會。</span></li>
+            <li><strong>對照今天的數字</strong><span>到站上的圖表，找到同一個指標。</span></li>
+            <li><strong>考自己</strong><span>一題，每個選項都說明為什麼。</span></li>
+          </ol>
+          <div class="learn-catalog-video" data-full="false" aria-hidden="true">
+            <video src="https://tymultiverse.cc/images/people/walking.mp4" poster="/assets/learn-poster-walking.jpg" autoplay muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
+            <video src="https://tymultiverse.cc/images/people/hiking.mp4" poster="/assets/learn-poster-walking.jpg" muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
           </div>
-        </header>
-        <div class="learn-catalog-video" data-full="false" aria-hidden="true">
-          <video src="https://tymultiverse.cc/images/people/walking.mp4" poster="/assets/learn-poster-walking.jpg" autoplay muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
-          <video src="https://tymultiverse.cc/images/people/hiking.mp4" poster="/assets/learn-poster-walking.jpg" muted playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
         </div>
-        <div class="learn-catalog-heading"><h2 id="learn-catalog-title" tabindex="-1">探索學習領域</h2></div>
+        <div class="learn-catalog-heading"><h2 id="learn-catalog-title" tabindex="-1">課程</h2><p class="learn-progress-note"><span>已完成</span> <b data-lessons-done>0</b> / {lessonPaths.length}</p></div>
         <div class="learn-catalog-filters" role="group" aria-label="篩選課程領域">
           <button type="button" data-catalog-filter="" aria-pressed="true" aria-controls="learn-catalog-results">全部領域</button>
           {learnCatalog.map(subject => <button type="button" data-catalog-filter={subject.id} aria-pressed="false" aria-controls="learn-catalog-results">{subject.title}</button>)}
         </div>
-        <div id="learn-catalog-results" class="learn-catalog learn-catalog-results" aria-labelledby="learn-catalog-title">
+        <div id="learn-catalog-results" class="learn-catalog-results" role="group" aria-labelledby="learn-catalog-title">
           {learnCatalog.map(subject => <section class="learn-subject" data-catalog-subject={subject.id} aria-labelledby={`subject-${subject.id}`}>
-            <header class="learn-subject-head">
-              <h3 id={`subject-${subject.id}`}>{subject.title}</h3>
-              {subject.courses.every(course => course.status === 'planned') && <span class="learn-subject-state">課程規劃中</span>}
-            </header>
+            <h3 id={`subject-${subject.id}`}>{subject.title}</h3>
             <p class="learn-subject-intro">{subject.subtitle}</p>
-            <ul class="learn-course-list">
-              {subject.courses.map(course => <li class="learn-course" data-catalog-course={course.id}>
-                <h4>{course.title}</h4>
-                {course.outline ? <details class="learn-course-outline">
-                  <summary>查看課程大綱</summary>
-                  {course.outline.map(chapter => <section>
-                    <h5>{chapter.title}</h5>
-                    <ul>{chapter.titles.map(title => <li>{title}</li>)}</ul>
-                  </section>)}
-                </details> : <p>{course.topics.join(' · ')}</p>}
-                <div class="learn-course-footer">
-                  {course.status === 'available' ? <a href={course.source} data-learn-toeic>開始練習 <span aria-hidden="true">→</span></a> : <a href={course.source}>參考資料 <span aria-hidden="true">→</span></a>}
-                </div>
-              </li>)}
-            </ul>
+            <ol class="learn-course-list">
+              {subject.courses.map(course => <li>{course.kind === 'lesson'
+                ? <a class="learn-course" href={lessonPath(course.id)} data-lesson={course.id}><strong>{course.title}</strong><span lang="zh-Hant">{lesson(course.id)!.question.zh}</span><span lang="en">{lesson(course.id)!.question.en}</span></a>
+                : <button type="button" class="learn-course" data-learn-toeic><strong>{course.title}</strong><span>文法、短文填空、閱讀理解。需要登入。</span></button>}</li>)}
+            </ol>
           </section>)}
         </div>
-
       </section>
 
       <!-- 作答階段：只有題目，沒有任何答案或歷史數據 -->
       <section id="learn-audio" class="learn-phase learn-audio-view" hidden>
-        <header class="learn-header market-audio-header"><div><p class="learn-eyebrow">MARKET BRIEFING</p><h1 id="market-audio-heading" tabindex="-1">每日市場精讀</h1><p class="learn-meta" id="market-audio-description">每日市場分析語音</p></div><button id="learn-audio-back" class="learn-home-link" type="button">← 學習中心</button></header>
+        <header class="learn-header market-audio-header"><div><h2 id="market-audio-heading" tabindex="-1">每日市場精讀</h2><p class="learn-meta" id="market-audio-description">每日市場分析語音</p></div><button id="learn-audio-back" class="learn-home-link" type="button">← 學習中心</button></header>
         <section class="learn-catalog" aria-labelledby="market-audio-title">
           <div class="learn-catalog-heading"><h2 id="market-audio-title">市場快報｜研究員精讀</h2><span>完整語音</span></div>
           <div id="market-audio-list" aria-live="polite"><p class="learn-catalog-loading">載入已完成的市場快報…</p></div>
@@ -92,7 +73,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
         <header class="learn-header">
           <div>
             <p class="learn-meta"><span class="learn-phase-tag">作答中</span> <span id="answering-resumed"></span></p>
-            <h1 id="answering-title">—</h1>
+            <h2 id="answering-title">—</h2>
             <p id="answering-description" class="learn-meta"></p>
           </div>
           <div class="learn-timer" id="learn-timer" aria-live="polite">00:00</div>
@@ -117,7 +98,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
         <header class="learn-header">
           <div>
             <p class="learn-meta"><span class="learn-phase-tag review">檢討中</span></p>
-            <h1 id="review-title">—</h1>
+            <h2 id="review-title">—</h2>
             <p id="review-summary" class="learn-meta"></p>
           </div>
           <div class="learn-review-actions">
@@ -135,7 +116,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
         <header class="learn-header">
           <div>
             <p class="learn-meta"><span class="learn-phase-tag mentor">導師模式</span></p>
-            <h1>全班作答狀況</h1>
+            <h2>全班作答狀況</h2>
             <p id="mentor-summary" class="learn-meta"></p>
           </div>
           <button id="mentor-refresh" type="button" class="ghost">重新整理</button>
@@ -148,7 +129,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
         <header class="learn-header">
           <div>
             <p class="learn-meta"><span class="learn-phase-tag">累計成績單</span></p>
-            <h1 id="scorecard-title">—</h1>
+            <h2 id="scorecard-title">—</h2>
             <p id="scorecard-summary" class="learn-meta"></p>
           </div>
           <button id="scorecard-back" type="button" class="ghost">返回</button>
@@ -156,9 +137,8 @@ import { learnCatalog } from "../scripts/learn/catalog";
         <div id="learn-scorecard-body"></div>
       </section>
 
-      <p id="learn-status" class="learn-status" hidden></p>
-    </main>
-    
+      <p id="learn-status" class="learn-status" role="status" hidden></p>
+    </div>
   </div>
 </BaseLayout>
 
@@ -310,6 +290,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
   import { learningRequest, LoginRequiredError } from "../scripts/learn/learnRequest";
   import { groupLearnTopics } from "../scripts/learn/catalog";
   import { learnDate } from "../scripts/learn/dates";
+  import { showProgress } from "../scripts/learn/progress";
 
   type Topic = {
     id: string; title: string; description: string; partCode?: string; recommendedMinutes?: number;
@@ -427,6 +408,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
     if (!status) return;
     status.textContent = message;
     status.hidden = false;
+    status.scrollIntoView({ block: "center" });
   }
 
   // Quizzes need a login (2026-11-03): signed out, the page says so and links to the sign-in page instead of loading topics.
@@ -436,6 +418,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
     status.textContent = "";
     status.append("請先登入才能使用測驗。", " ", Object.assign(document.createElement("a"), { href: "/login", textContent: "前往登入" }));
     status.hidden = false;
+    status.scrollIntoView({ block: "center" });
     const topicList = query("#learn-topics");
     if (topicList) topicList.textContent = "";
   }
@@ -886,7 +869,15 @@ import { learnCatalog } from "../scripts/learn/catalog";
     node.addEventListener(type, handler);
   }
 
-  function setCatalogFilters(subjectId: string, courseId?: string) {
+  /** /learn/#reading (the footer, the home page) opens the recordings directly. */
+  function openReading(asked: boolean) {
+    if (!asked && location.hash !== "#reading") { showPhase("overview"); return; }
+    setCatalogFilters("macroeconomics");
+    stopTimer(); showPhase("audio");
+    query("#market-audio-heading")?.focus({ preventScroll: !asked });
+  }
+
+  function setCatalogFilters(subjectId: string) {
     document.querySelectorAll<HTMLElement>("[data-catalog-filter]").forEach(node => {
       node.setAttribute("aria-pressed", String(node.dataset.catalogFilter === subjectId));
     });
@@ -896,9 +887,6 @@ import { learnCatalog } from "../scripts/learn/catalog";
     });
     document.querySelectorAll<HTMLElement>("[data-catalog-subject]").forEach(node => {
       node.hidden = Boolean(subjectId) && node.dataset.catalogSubject !== subjectId;
-    });
-    document.querySelectorAll<HTMLElement>("[data-catalog-course]").forEach(node => {
-      node.hidden = Boolean(courseId) && node.dataset.catalogCourse !== courseId;
     });
   }
 
@@ -920,7 +908,7 @@ import { learnCatalog } from "../scripts/learn/catalog";
       const button = (event.target as HTMLElement).closest<HTMLElement>("[data-subject-id]");
       if (!button?.dataset.subjectId) return;
       stopTimer(); showPhase("overview");
-      setCatalogFilters(button.dataset.subjectId, button.dataset.courseId);
+      setCatalogFilters(button.dataset.subjectId);
       query("#learn-catalog-title")?.focus();
     });
     bindOnce(query(".learn-catalog-filters"), "bound", "click", event => {
@@ -928,17 +916,13 @@ import { learnCatalog } from "../scripts/learn/catalog";
       if (button?.dataset.catalogFilter !== undefined) setCatalogFilters(button.dataset.catalogFilter);
     });
     bindOnce(query("#learn-maya-open"), "bound", "click", () => { stopTimer(); showPhase("audio"); });
-    bindOnce(query("#learn-catalog-maya"), "bound", "click", () => {
-      setCatalogFilters("macroeconomics");
-      stopTimer(); showPhase("audio");
-      query("#market-audio-heading")?.focus();
-    });
+    bindOnce(query("[data-learn-reading]"), "bound", "click", event => { event.preventDefault(); openReading(true); });
     bindOnce(query("#learn-audio-back"), "bound", "click", () => {
       showPhase("overview");
       setCatalogFilters("");
-      query("#learn-catalog-maya")?.focus();
+      query("[data-learn-reading]")?.focus();
     });
-    bindOnce(query("#learn-overview"), "toeicBound", "click", event => {
+    bindOnce(query(".learn-shell"), "toeicBound", "click", event => {
       const target = (event.target as HTMLElement).closest("[data-learn-toeic]");
       if (!target) return;
       event.preventDefault();
@@ -974,20 +958,24 @@ import { learnCatalog } from "../scripts/learn/catalog";
     bindOnce(query("#learn-mentor-open"), "bound", "click", () => void loadMentor());
     bindOnce(query("#mentor-refresh"), "bound", "click", () => void loadMentor());
 
-    if (!localStorage.getItem("token")) {
-      showPhase("overview");
-      showLoginRequired();
+    showProgress(document);
+    const signedIn = Boolean(localStorage.getItem("token"));
+    const history = query(".learn-history");
+    if (history) history.hidden = !signedIn;
+    openReading(false);
+    if (!signedIn) {
+      const topicList = query("#learn-topics");
+      if (topicList) topicList.textContent = "";
       return;
     }
     try {
-      showPhase("overview");
       await loadTopics();
       await loadHistory();
       // 導師帳號一進來就直接看到全班作答狀況，不必先挑主題。
       profile = localStorage.getItem("token") ? await request<Profile>("/learn/profile").catch(() => null) : null;
       const mentorButton = query("#learn-mentor-open");
       if (mentorButton) mentorButton.hidden = !profile?.mentor;
-      if (profile?.mentor) await loadMentor();
+      if (profile?.mentor && location.hash !== "#reading") await loadMentor();
     } catch (error) {
       if (error instanceof LoginRequiredError) return showLoginRequired();
       const topicList = query("#learn-topics");
@@ -997,4 +985,5 @@ import { learnCatalog } from "../scripts/learn/catalog";
   }
 
   document.addEventListener("astro:page-load", initLearn);
+  window.addEventListener("hashchange", () => { if (location.hash === "#reading" && query("#learn-audio")) openReading(true); });
 </script>

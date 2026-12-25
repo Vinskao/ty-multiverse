@@ -1,0 +1,29 @@
+# Opens every page of the live site and fails when a page does not follow the page system or links to a page that is gone
+# (docs/PAGE_SYSTEM.md). Pages come from the sitemap, so a new page needs no change here. A failed run makes GitHub e-mail the owner.
+# Once a day: a push is already checked by tests/site/pageSystem.test.ts.
+name: Page check
+
+on:
+  schedule:
+    - cron: '37 23 * * *' # 07:37 Asia/Taipei: an article can be renamed or removed without a deploy
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts --prefix /tmp/sweep puppeteer-core@24
+      - run: mkdir -p node_modules && cp -r /tmp/sweep/node_modules/. node_modules/ # the package finds its own entry file
+      - run: node scripts/page-check.mjs https://tymultiverse.cc

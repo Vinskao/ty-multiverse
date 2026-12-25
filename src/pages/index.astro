@@ -79,6 +79,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 	image={shared ? SITE_ORIGIN + shared.image : undefined}
 	imageAlt={shared?.title}
 	indexable={!view}
+	heading={view ? undefined : false}
 	lang="zh-Hant"
 >
 	<Fragment slot="head">
@@ -158,7 +159,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 					<section class="home-zone" id="zone-briefing" aria-labelledby="zone-briefing-title">
 						<header class="home-zone-head"><h3 id="zone-briefing-title" class="home-zone-title" data-i18n="home.zoneBriefing">每日精讀與公司事件</h3></header>
 					<section class="market-ai-panel" aria-labelledby="home-daily-maya-title">
-						<div class="macro-commentary-heading"><div class="home-presenter"><h3 id="home-daily-maya-title">研究員每日精讀</h3></div><a href={`${import.meta.env.BASE_URL}learn`}>前往市場快報</a></div>
+						<div class="macro-commentary-heading"><div class="home-presenter"><h3 id="home-daily-maya-title">研究員每日精讀</h3></div><a href={`${import.meta.env.BASE_URL}learn/#reading`}>前往市場快報</a></div>
 						<div id="home-daily-maya" aria-live="polite"><p class="market-updated">載入最新已審核精讀…</p></div>
 					</section>
 						<div class="home-briefing-row">

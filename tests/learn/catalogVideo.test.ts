@@ -10,7 +10,7 @@ describe('learn catalog looping video', () => {
   const page = readFileSync('src/pages/learn.astro', 'utf8');
   const css = readFileSync('src/styles/learn.css', 'utf8');
 
-  it('loops walking.mp4 above the 探索學習領域 heading with no play button', () => {
+  it('loops walking.mp4 above the lesson list with no play button', () => {
     const video = page.indexOf('walking.mp4');
     expect(video).toBeGreaterThan(-1);
     expect(video).toBeLessThan(page.indexOf('id="learn-catalog-title"'));

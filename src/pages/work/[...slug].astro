@@ -27,13 +27,13 @@ const marketReading = article && isDailyReading({ id: slug, tags: article.tags }
 const day = /^daily-reading-(\d{4}-\d{2}-\d{2})/.exec(slug)?.[1];
 const asked = day ? `reading:${day}` : `article:${slug.slice(0, 80)}`;
 ---
-<BaseLayout title={`${article?.title || (status === 404 ? '找不到文章' : '文章服務暫時無法使用')} | TY Multiverse`} description={article?.description} lang="zh-TW" indexable={status === 200 && !!article && !isDailyReading({ id: slug, tags: article.tags })}>
+<BaseLayout title={`${article?.title || (status === 404 ? '找不到文章' : '文章服務暫時無法使用')} | TY Multiverse`} description={article?.description} lang="zh-TW" indexable={status === 200 && !!article && !isDailyReading({ id: slug, tags: article.tags })} heading={article ? { title: article.title, lead: marketReading ? undefined : article.description, where: marketReading ? '市場研究' : articleTopic(article) } : { title: status === 404 ? '找不到文章' : '文章服務暫時無法使用，請稍後再試。' }}>
   {article && !isDailyReading({ id: slug, tags: article.tags }) && <script slot="head" type="application/ld+json" set:html={JSON.stringify(articleStructuredData(article, slug)).replace(/</g, '\u003c')} />}
   <div class="wrapper knowledge-page knowledge-detail knowledge-split" data-ui-narrow>
     <ArticleSidebar projects={catalog} currentId={slug} />
     <div class="knowledge-article">
     {article ? <>
-      <header class="knowledge-header"><p class="knowledge-eyebrow">{marketReading ? <span data-i18n="work.marketResearch">市場研究</span> : articleTopic(article)}</p><h1>{article.title}</h1>{!marketReading && <p class="knowledge-intro">{article.description}</p>}<time datetime={article.publishDate}>{article.publishDate.slice(0,10)}</time><div class="knowledge-tags">{article.tags.map(tag => <span>{tag}</span>)}</div></header>
+      <div class="knowledge-article-facts"><time datetime={article.publishDate}>{article.publishDate.slice(0,10)}</time><div class="knowledge-tags">{article.tags.map(tag => <span>{tag}</span>)}</div></div>
       <article class="knowledge-prose" set:html={html} />
       <div data-feedback-end={asked}></div>
       {marketReading && <nav class="knowledge-header-links" aria-label="Research tools">
@@ -42,7 +42,7 @@ const asked = day ? `reading:${day}` : `article:${slug.slice(0, 80)}`;
         <a href="/stocks/" data-i18n="home.stockJourney">搜尋公司或代號</a>
       </nav>}
       {html.includes('class="mermaid"') && <MermaidLoader />}
-    </> : <h1>{status === 404 ? '找不到文章' : '文章服務暫時無法使用，請稍後再試。'}</h1>}
+    </> : <p>{status === 404 ? '這篇文章已經移走或改名。從左邊的清單搜尋，或回到部落格首頁。' : '文章清單仍可使用，請過幾分鐘再打開這一篇。'}</p>}
     </div>
   </div>
 </BaseLayout>

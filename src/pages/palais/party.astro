@@ -9,7 +9,6 @@ declare global {
 }
 
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Hero from "../../components/Hero.astro";
 import partyCssUrl from "../../styles/party.css?url";
 
 const url = new URL(Astro.request.url);
@@ -34,8 +33,6 @@ const peopleImageUrl =
     </Fragment>
     <div class="stack gap-20">
         <main class="wrapper stack gap-8">
-            <Hero title="Party" tagline="Arrange your choir." align="start" />
-
             <div class="party-scroll-wrapper">
                 <div class="party-container">
                     <!-- Visualizer -->

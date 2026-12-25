@@ -1,0 +1,66 @@
+---
+// First block of /palais: every part of the site that runs as a system, and what should become one next (scripts/palais/systems.ts).
+import { NEXT, SYSTEMS } from '../scripts/palais/systems';
+---
+<section class="systems" data-systems aria-labelledby="systems-title">
+  <header>
+    <h2 id="systems-title">系統總覽</h2>
+    <p>系統的意思是：有一份清單，少了什麼會自己被抓到。</p>
+  </header>
+  <ul class="systems-list">
+    {SYSTEMS.map(one => <li data-system={one.id} data-live={one.live}>
+      <h3>{one.href ? <a href={one.href}>{one.name}</a> : one.name}</h3>
+      <p class="systems-figure">{one.figure !== null || one.live ? <><b data-figure>{one.figure ?? '…'}</b> <span>{one.unit}</span></> : <span>每週一次</span>}</p>
+      <p>{one.unifies}</p>
+      <p class="systems-check"><span>{one.check}</span>{one.live && <span class="systems-day"><span>最近一次</span> <time data-day>…</time></span>}</p>
+    </li>)}
+  </ul>
+  <details class="systems-next">
+    <summary><span>接下來適合系統化</span> <b>{NEXT.length}</b></summary>
+    <ol>
+      {NEXT.map(one => <li>
+        <h3>{one.name}</h3>
+        <p class="systems-figure"><b>{one.figure}</b> <span>{one.unit}</span></p>
+        <p>{one.now}</p>
+        <p class="systems-check">{one.then}</p>
+      </li>)}
+    </ol>
+  </details>
+</section>
+<style is:global>
+  .systems { display: grid; gap: 1rem; min-width: 0; padding: 0; color: var(--gray-100); font-size: 1rem; }
+  .systems p, .systems h2, .systems h3 { margin: 0; }
+  .systems h2 { font-size: 1.5rem; line-height: 1.35; }
+  .systems h3 { font-size: 1rem; line-height: 1.5; }
+  .systems h3 a { color: inherit; text-underline-offset: 4px; }
+  .systems header p, .systems-check { color: var(--gray-300); font-size: .875rem; line-height: 1.6; }
+  .systems-list, .systems-next ol { margin: 0; padding: 0; list-style: none; }
+  .systems li { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(8rem, 1fr) minmax(0, 3fr) minmax(0, 3fr); gap: .25rem 1.5rem; align-items: baseline; padding-block: .75rem; border-top: 1px solid var(--gray-800); line-height: 1.6; }
+  .systems-figure { white-space: nowrap; }
+  .systems-figure b { color: var(--gray-0); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .systems-figure span { color: var(--gray-300); font-size: .875rem; }
+  .systems-day { display: block; color: var(--gray-100); font-variant-numeric: tabular-nums; }
+  .systems [data-late="true"] .systems-day { font-weight: 700; color: #f0b429; }
+  .theme-light .systems [data-late="true"] .systems-day { color: #8a5a00; }
+  .systems-next summary { min-height: 2.75rem; padding-block: .75rem; box-sizing: border-box; border-top: 1px solid var(--gray-800); color: var(--gray-0); font-weight: 600; cursor: pointer; }
+  @media (max-width: 60em) {
+    .systems li { grid-template-columns: minmax(0, 1fr) auto; }
+    .systems li > p:not(.systems-figure) { grid-column: 1 / -1; }
+  }
+</style>
+<script>
+  import { isLate, readLive } from '../scripts/palais/systems.live';
+  const SOURCES = { reading: '/api/podcast.json', cards: '/api/market/share-cards' } as const;
+  async function load() {
+    for (const row of document.querySelectorAll<HTMLElement>('[data-systems] [data-live]')) {
+      const kind = row.dataset.live as keyof typeof SOURCES;
+      const found = await fetch(SOURCES[kind], { signal: AbortSignal.timeout(20000) }).then(response => response.ok ? response.json() : null).then(data => data && readLive(kind, data)).catch(() => null);
+      const day = row.querySelector<HTMLElement>('[data-day]')!, figure = row.querySelector<HTMLElement>('[data-figure]')!;
+      day.textContent = found?.day ?? '暫時讀不到';
+      row.dataset.late = String(!found || isLate(found.day));
+      if (found?.figure) figure.textContent = String(found.figure);
+      else if (figure.textContent === '…') figure.textContent = '—';
+    }
+  }
+  document.addEventListener('astro:page-load', () => { if (document.querySelector('[data-systems]')) void load(); });
+</script>

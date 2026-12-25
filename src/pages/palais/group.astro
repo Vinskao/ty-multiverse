@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Hero from "../../components/Hero.astro";
 import palaisCssUrl from "../../styles/palais.css?url";
 import peopleGalleryCssUrl from "../../styles/people-gallery.css?url";
 import profilePanelCssUrl from "../../styles/profile-panel.css?url";
@@ -21,7 +20,6 @@ if (!isLoggedIn) {
   </Fragment>
   <div class="stack gap-20">
     <main class="wrapper stack gap-8 group-page">
-      <Hero title="Palais" tagline="Group Module" align="start" />
       <div class="system-container">
         <div class="action-bar">
           <button id="refresh-data" class="btn is-outline"><span class="button-label">刷新數據</span></button>

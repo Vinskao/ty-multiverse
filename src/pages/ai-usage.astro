@@ -1,12 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/Hero.astro";
 import AiTokenUsageDashboard from "../components/AiTokenUsageDashboard";
 // Public: the figures come from the public /tymb/ai-usage endpoints. The home page links here instead of showing them a second time.
 ---
 <BaseLayout title="AI 使用紀錄 | TY Multiverse" description="這個網站用了多少 AI：每日與每月的用量、模型和費用。" lang="zh-TW" indexable={false}>
   <main class="wrapper stack gap-8">
-    <Hero title="AI 使用紀錄" align="start" />
     <AiTokenUsageDashboard client:load />
   </main>
 </BaseLayout>

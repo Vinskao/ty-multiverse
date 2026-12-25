@@ -15,19 +15,12 @@ const title = run ? `${run.day} 跑步 ${formatNumber(run.km, 'decimal')} 公里
 const description = run ? `時間 ${clock(run.seconds)}，平均配速 ${pace(run)} /公里。看 3D 路線。` : '路線暫時無法載入。';
 ---
 <BaseLayout title={`${title} | TY Multiverse`} description={description} lang="zh-TW" indexable={false}
-  image={run ? `https://tymultiverse.cc/api/run-image/${id}.png` : undefined} imageAlt={title}>
+  image={run ? `https://tymultiverse.cc/api/run-image/${id}.png` : undefined} imageAlt={title} heading={{ title: run ? title : description, lead: run ? `時間 ${clock(run.seconds)} · 平均配速 ${pace(run)} /公里` : undefined }}>
   <main class="wrapper run-page">
-    {run ? <>
-      <h1>{run.day} <span>跑步</span> <b>{formatNumber(run.km, 'decimal')} <span>公里</span></b></h1>
-      <p><span>時間</span> {clock(run.seconds)} · <span>平均配速</span> {pace(run)} <span>/公里</span></p>
-    </> : <h1>{description}</h1>}
     <RunFlyover only={id} />
     <p><a href="/#health-record-title">看所有跑步紀錄</a> · <a href="/vitality">建立自己的活力頁</a></p>
   </main>
 </BaseLayout>
 <style>
-  .run-page { padding-block: 2rem 4rem; }
-  .run-page h1 { margin: 0 0 .5rem; font-size: 1.75rem; }
-  .run-page h1 b { font-weight: inherit; white-space: nowrap; }
   .run-page p { margin: 0; color: var(--gray-300); }
 </style>
