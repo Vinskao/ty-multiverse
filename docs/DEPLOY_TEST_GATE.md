@@ -8,6 +8,7 @@ flowchart LR
   T -- 失敗 --> X[不建映像；Jenkins 不部署]
   T -- 通過 --> I[image job：建置並推送]
   I --> J[Jenkins scripts/deploy_wait.py 看到 success]
+  J -- 斷線：20 秒後再問 --> J
   J --> D[滾動更新]
 ```
 
@@ -15,6 +16,7 @@ flowchart LR
 
 ## 開發方法
 
+- 等待時連線中斷、逾時或 GitHub 回 5xx／429，20 秒後再問，最多等 40 分鐘；憑證被拒則立刻中止。只有看到 success 才部署（2026-12-26 一次斷線讓建好的前端沒有上線）。
 - 改畫面文字或版面時，同一個 commit 更新對應測試；很多測試是直接比對原始碼字串。
 - 在 Linux（LF 換行、UTC）上跑。Windows 的 CRLF 會讓少數比對字串的測試結果不同，以 CI 為準。
 - 緊急情況要略過關卡，必須改 workflow 並說明原因；不要刪測試換綠燈。
