@@ -10,7 +10,7 @@ import { NEXT, SYSTEMS } from '../scripts/palais/systems';
   <ul class="systems-list">
     {SYSTEMS.map(one => <li data-system={one.id} data-live={one.live}>
       <h3>{one.href ? <a href={one.href}>{one.name}</a> : one.name}</h3>
-      <p class="systems-figure">{one.figure !== null || one.live ? <><b data-figure>{one.figure ?? '…'}</b> <span>{one.unit}</span></> : <span>每週一次</span>}</p>
+      <p class="systems-figure">{one.figure !== null || one.live ? <><b data-figure>{one.figure ?? '…'}</b> <span>{one.unit}</span></> : <span>{one.unit}</span>}</p>
       <p>{one.unifies}</p>
       <p class="systems-check"><span>{one.check}</span>{one.live && <span class="systems-day"><span>最近一次</span> <time data-day>…</time></span>}</p>
     </li>)}

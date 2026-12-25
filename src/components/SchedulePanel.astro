@@ -1,0 +1,66 @@
+---
+// Owner-only: every schedule of the site and whether it ran (docs/PALAIS_SYSTEMS.md). Nothing about them is in the page itself.
+---
+<section class="schedules" id="schedule-board" aria-labelledby="schedules-title" hidden>
+  <header>
+    <h2 id="schedules-title">排程總表</h2>
+    <p>時間都是台北時間。沒跑好的會排在最前面，也會寫進每晚 22:40 的工作回報。</p>
+  </header>
+  <p class="schedule-loading" data-schedules-note role="status">讀取中…</p>
+  <div data-schedules></div>
+</section>
+<style is:global>
+  .schedules { --schedule-bad: #f0b429; display: grid; gap: 1rem; min-width: 0; color: var(--gray-100); font-size: 1rem; line-height: 1.6; }
+  .theme-light .schedules { --schedule-bad: #8a5a00; }
+  .schedules[hidden], .schedule-loading[hidden] { display: none; }
+  .schedules :is(h2, p) { margin: 0; }
+  .schedules h2 { font-size: 1.5rem; line-height: 1.35; }
+  .schedules header p, .schedule-when, .schedule-last { color: var(--gray-300); font-size: .875rem; }
+  .schedules [data-schedules] { display: grid; min-width: 0; }
+  .schedules .schedule-summary { padding-bottom: .75rem; color: var(--gray-0); font-size: 1.25rem; font-weight: 600; }
+  .schedules [data-trouble="true"], .schedules [data-trouble="true"] b, .schedule-stranger, .schedules li:is([data-state="failed"], [data-state="late"]) .schedule-state { color: var(--schedule-bad); }
+  .schedule-stranger { padding-block: .75rem; }
+  .schedule-list { margin: 0; padding: 0; list-style: none; }
+  .schedule-list li { display: grid; grid-template-columns: minmax(10rem, 2fr) minmax(7rem, 1fr) minmax(0, 3fr) minmax(8rem, 1fr); gap: .25rem 1.5rem; align-items: baseline; padding-block: .5rem; border-top: 1px solid var(--gray-800); }
+  .schedule-state { font-weight: 600; white-space: nowrap; }
+  .schedule-list li:is([data-state="off"], [data-state="unseen"], [data-state="waiting"]) .schedule-state { color: var(--gray-300); font-weight: 400; }
+  .schedule-last { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .schedules summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; min-height: 2.75rem; border-top: 1px solid var(--gray-800); color: var(--gray-0); font-weight: 600; cursor: pointer; }
+  .schedules summary b { color: var(--gray-300); font-weight: 400; font-variant-numeric: tabular-nums; }
+  @media (max-width: 60em) {
+    .schedule-list li { grid-template-columns: minmax(0, 1fr) auto; }
+    .schedule-state, .schedule-last { text-align: end; }
+  }
+</style>
+<script>
+  import { renderSchedules, type ScheduleView } from '../scripts/palais/scheduleBoard';
+
+  const token = () => window.localStorage.getItem('token') || window.localStorage.getItem('accessToken');
+  const language = () => (window as any).AppLang?.get?.() === 'en' ? 'en' as const : 'zh' as const;
+  let last: ScheduleView | null = null;
+  const draw = () => { const box = document.querySelector<HTMLElement>('[data-schedules]'); if (box && last) renderSchedules(box, last, language()); };
+
+  async function load() {
+    const root = document.getElementById('schedule-board');
+    const bearer = token();
+    if (!root || (bearer && root.dataset.loadedFor === bearer)) return;
+    root.dataset.loadedFor = bearer ?? '';
+    root.hidden = !bearer;
+    if (!bearer) return;
+    const note = root.querySelector<HTMLElement>('[data-schedules-note]')!;
+    note.hidden = false;
+    note.textContent = '讀取中…';
+    const response = await fetch('/api/market/schedules', { headers: { Authorization: `Bearer ${bearer}` }, cache: 'no-store', signal: AbortSignal.timeout(30000) }).catch(() => null);
+    if (token() !== bearer) return;
+    if (response?.status === 401 || response?.status === 403) { root.hidden = true; return; }
+    const found = response?.ok ? await response.json().catch(() => null) as ScheduleView | null : null;
+    if (!found) { delete root.dataset.loadedFor; note.textContent = '現在讀不到排程狀態，請重新整理再試。'; return; }
+    last = found;
+    note.hidden = true;
+    draw();
+  }
+
+  document.addEventListener('tym:auth-changed', () => void load());
+  document.addEventListener('astro:page-load', () => { void load(); (window as any).AppLang?.onChange?.(draw); });
+  void load();
+</script>

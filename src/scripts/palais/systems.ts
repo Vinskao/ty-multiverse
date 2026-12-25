@@ -26,12 +26,12 @@ export const SYSTEMS: System[] = [
   { id: 'wall', name: '功能牆', unifies: '首頁的功能格子都來自同一份清單。', figure: wall.flat().length, unit: '格', check: '每天 07:17 逐格點過', href: '/' },
   { id: 'notices', name: '手機通知', unifies: '每則訊息只屬於一類：要你處理、市場即時、定時閱讀、工作回報。', figure: 4, unit: '類', check: '推送時檢查分類' },
   { id: 'delivery', name: '上線流程', unifies: '測試通過才上線，上線後自動檢查，失敗就退回前一版。', figure: 5, unit: '個服務', check: '每次上線' },
-  { id: 'skills', name: '工作技能', unifies: 'Claude 和 Codex 讀同一份做事方法。', figure: null, unit: '', check: '每週日 03:30 稽核' },
+  { id: 'skills', name: '工作技能', unifies: 'Claude 和 Codex 讀同一份做事方法。', figure: null, unit: '每週一次', check: '每週日 03:30 稽核' },
+  { id: 'schedules', name: '排程總表', unifies: '五個地方的排程列在同一張表，沒跑好的排在最前面。', figure: null, unit: '每輪回報', check: '推送時檢查有沒有漏登記，每晚 22:40 寫進工作回報' },
 ];
 
 /** Most useful first. */
 export const NEXT: Candidate[] = [
-  { id: 'schedules', name: '排程總表', now: 'Claude、ChatGPT、Codex、GitHub 和伺服器各有排程，要知道有沒有跑，得到五個地方看。', figure: 5, unit: '個地方', then: '每個排程跑完回報一次，全部列在同一張表，逾時就變色。' },
   { id: 'dates', name: '日期與時間', now: '各個檔案自己排格式，中文畫面會出現 12/25/2026, 3:06 PM。', figure: debt.dateFiles, unit: '個檔案', then: '和數字一樣，只用一個共用格式。' },
   { id: 'freshness', name: '資料時間', now: '有的寫「資料到」，有的寫更新時間，有的沒寫，看不出哪一塊過期。', figure: 3, unit: '種寫法', then: '每塊資料用同一個標示，過期時自動提醒。' },
   { id: 'states', name: '載入、空白與錯誤', now: '每個區塊有自己的轉圈動畫和錯誤說法。', figure: debt.spinners, unit: '種轉圈', then: '一個共用元件，固定寫出原因和下一步。' },

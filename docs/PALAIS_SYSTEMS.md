@@ -28,6 +28,20 @@ flowchart LR
 | 本機檔案轉換 | `/palais` | `scripts/palais/fileTools.ts` | 圖片與文字檔互轉，全程在瀏覽器，不上傳 |
 | 投遞紀錄 | `/palais` | `scripts/palais/applications.ts` | 見 `LINKEDIN_JOBS.md` |
 
+## 排程總表
+
+清單、判斷和證據都在 maya-sawa（`docs/SCHEDULE_BOARD.md`），這裡只負責顯示：`SchedulePanel.astro`、`scripts/palais/scheduleBoard.ts`。
+
+```mermaid
+flowchart LR
+    P[SchedulePanel<br/>有登入才顯示] -->|登入憑證| A["/api/market/schedules"] --> B[maya-sawa<br/>確認是站主]
+    B -->|401、403| H[整塊收起]
+    B -->|清單與狀態| R[沒跑好的在最前面<br/>其他依地方收合]
+```
+
+- 頁面 HTML 裡沒有任何排程名稱，因為 `/palais` 的 HTML 任何人都讀得到。
+- 這個倉庫新增 GitHub 排程時，先在 maya-sawa 的清單加一列，再改 `tests/palais/scheduleBoard.test.ts`，否則測試失敗。
+
 ## 開發方法
 
 - **啟動用 `mountOnPage(選擇器, (root, signal) => …)`**（`scripts/palais/mount.ts`）。網站換頁不會重新載入，`DOMContentLoaded` 與 `window.onload` 不會再觸發；2026-12-24 之前從 /palais 點進 Levels、Fight 會是空白就是這個原因。所有監聽與計時器都掛在 `signal` 上，離開頁面會自動停。
