@@ -67,10 +67,10 @@ async function check({ label, w, h, path }) {
     const context = await browser.createBrowserContext();
     const page = await context.newPage();
     await page.setViewport({ width: w, height: h });
-    // A check is not a visitor: keep it out of the anonymous reader statistics.
+    // A check is not a visitor: keep it out of the anonymous reader statistics and the feedback.
     const network = await page.createCDPSession();
     await network.send('Network.enable');
-    await network.send('Network.setBlockedURLs', { urls: ['*/api/market/track'] });
+    await network.send('Network.setBlockedURLs', { urls: ['*/api/market/track', '*/api/market/feedback'] });
     const response = await page.goto(site + path, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => null);
     if (!response?.ok()) { total += 1; console.log(`${label} ${path}: NOT CHECKED (${response?.status() ?? 'no response'})`); await context.close(); return; }
     await new Promise((r) => setTimeout(r, 4500));
