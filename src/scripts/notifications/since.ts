@@ -1,15 +1,14 @@
-const SINCE_KEY = 'tym:notifications:since';
+const KEY = 'tym:notifications:visit';
+const LONGEST = 24 * 3_600_000;      // the same as VISIT in maya-sawa api/market.py, which enforces it
 
-/** When this browser started using the site, as an ISO time; the bell shows routine messages from then on and nothing older.
- *  A browser that already used the bell before this rule existed (it has read receipts) keeps its whole history (null). */
-export function notificationsSince(storage: Storage, now = new Date()): string | null {
+/** When this visit (this browser tab) began, as an ISO time. The bell shows a visitor only what was published after it, whether they
+ *  came before or not; only the owner reads the history, and that is decided by the server (2026-12-25). */
+export function visitStart(session: Storage = sessionStorage, now = new Date()): string {
   try {
-    const saved = storage.getItem(SINCE_KEY);
-    if (saved) return saved === 'all' ? null : saved;
-    let used = false;
-    for (let i = 0; i < storage.length; i++) if (storage.key(i)?.startsWith('tym:notifications:read:') || storage.key(i)?.startsWith('tym:receipt-cache:')) used = true;
-    const value = used ? 'all' : now.toISOString();
-    storage.setItem(SINCE_KEY, value);
-    return used ? null : value;
-  } catch { return null; }
+    localStorage.removeItem('tym:notifications:since');      // until 1.34 the first visit ever, so a returning visitor collected weeks of messages
+    const saved = Date.parse(session.getItem(KEY) ?? '');
+    if (saved <= now.getTime() && now.getTime() - saved < LONGEST) return new Date(saved).toISOString();
+    session.setItem(KEY, now.toISOString());
+  } catch { /* no storage: this page is the visit */ }
+  return now.toISOString();
 }

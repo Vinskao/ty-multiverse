@@ -4,7 +4,7 @@ import { GET } from '../../src/pages/api/market/notifications';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('notifications proxy', () => {
-  it('forwards since, so a new browser sees only messages from its first visit on', async () => {
+  it('forwards since, so a visitor sees only the messages of this visit', async () => {
     const calls: string[] = [];
     vi.stubGlobal('fetch', vi.fn(async (url: string) => { calls.push(url); return new Response('{"notifications":[]}'); }));
     const url = new URL('https://x/api/market/notifications?limit=100&since=2026-12-12T01%3A00%3A00.000Z');

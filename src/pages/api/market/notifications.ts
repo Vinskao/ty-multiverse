@@ -2,11 +2,11 @@ import type { APIRoute } from 'astro';
 
 const MAYA_SAWA_URL = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
 
-/** What the scheduled routines sent to Telegram. Anyone gets the updates; the backend adds 'attention' rows for the owner's token. */
+/** What the scheduled routines sent to Telegram. The backend gives a visitor the updates of this visit, and the owner's token everything. */
 export const GET: APIRoute = async ({ request, url }) => {
   const authorization = request.headers.get('authorization');
   const limit = Math.max(1, Math.min(Number(url.searchParams.get('limit')) || 100, 200));
-  // A browser's first visit: guests see routine messages from then on (notifications/since.ts). Only a valid time is passed on.
+  // When this visit began: a visitor sees messages from then on (notifications/since.ts). Only a valid time is passed on.
   const sinceRaw = url.searchParams.get('since');
   const since = sinceRaw && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(sinceRaw) ? `&since=${encodeURIComponent(new Date(sinceRaw).toISOString())}` : '';
   try {

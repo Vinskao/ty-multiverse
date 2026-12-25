@@ -11,7 +11,7 @@ export function routineNotification(row: RoutineRow, _lang = 'zh'): SiteNotifica
 
 export type RoutineHistory = { items: SiteNotification[]; status: 'ok' | 'forbidden' | 'unavailable' };
 
-/** Anyone reads the routine updates; the owner's token also brings the 'attention' rows. `status` says why the list is empty. */
+/** A visitor reads the updates of this visit (`since`); the owner's token brings the whole history. `status` says why the list is empty. */
 export async function loadRoutineHistory(token: string | null, lang = 'zh', request: typeof fetch = fetch, base = '', since: string | null = null): Promise<RoutineHistory> {
   try {
     const response = await request(`${base.replace(/\/$/, '')}/api/market/notifications?limit=100${since ? `&since=${encodeURIComponent(since)}` : ''}`, { cache: 'no-store', headers: token ? { Authorization: `Bearer ${token}` } : {} });
