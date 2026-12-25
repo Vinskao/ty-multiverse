@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="隱私權與 Cookie 說明 | TY Multiverse" description="了解 TY Multiverse 使用的必要儲存、廣告 Cookie、第三方廣告服務與偏好設定方式。" lang="zh-TW">
-  <article class="wrapper privacy-page">
+  <article class="wrapper privacy-page" lang="zh-Hant">
     <p class="knowledge-eyebrow">TY MULTIVERSE / PRIVACY</p>
     <h1>隱私權與 Cookie 說明</h1>
     <p>本頁說明 TY Multiverse 網站如何使用瀏覽器儲存及第三方廣告服務。你可以使用導覽列鈴鐺旁的齒輪開啟「變更 Cookie 設定」，隨時調整選擇。</p>
@@ -43,12 +43,52 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <h2>偏好保存</h2>
     <p>你的 Cookie 選擇會以版本化設定儲存在目前瀏覽器。清除網站資料或更換瀏覽器後，網站會重新顯示提示並套用預設值。</p>
+  </article>
+  <article class="wrapper privacy-page" lang="en">
+    <p class="knowledge-eyebrow">TY MULTIVERSE / PRIVACY</p>
+    <h1>Privacy and cookies</h1>
+    <p>This page explains how the TY Multiverse website uses browser storage and third-party advertising services. You can change your choice at any time: use the gear next to the bell in the navigation bar, “Change cookie settings”.</p>
 
-    <h2>English summary</h2>
-    <p>After a report, a recording or a video, feedback buttons ask whether it was useful. The site stores the option you press, the id of that item, the channel you came from, the random id described above and the time, but no IP address, browser details, account or page address; with statistics turned off, only an answer you press is stored, under a one-time id. Necessary storage supports sign-in, security and site preferences. The site shows ads served by Google AdSense and Monetag, which may use cookies to personalise ads; you can turn ad cookies off in the Cookie settings and manage Google ad personalisation at adssettings.google.com. When running maps approach the viewport, they load images from NLSC (Taiwan), Amazon Web Services and OpenFreeMap, which receive your IP address. If you upload runs at /run, the site keeps the date, distance, time, climb and the route with heights and heart rate under your account number; the route is kept in full, including where it starts and ends. Only you can see them unless you make a run public (without heart rate or your name), and you can delete them at any time. If you keep your assets at /my-assets, the site stores what you enter (market, code, name, quantity, cost, the account name you chose) and a daily total under your account number. It never asks for broker logins or screenshots, there is no public or shared view, and you can delete it at any time; the site operator can access the database for maintenance. Questions: see the <a href="/contact/">contact page</a>.</p>
+    <h2>Necessary storage</h2>
+    <p>Necessary cookies and browser storage are used for sign-in, site security, interface preferences and remembering your cookie choice. They keep the site working and cannot be turned off in the settings panel.</p>
+
+    <h2>Maps of running records</h2>
+    <p>When you view the running records on the home page and a map comes close to the visible area, your browser downloads map images directly from the National Land Surveying and Mapping Center of Taiwan (NLSC), Amazon Web Services and OpenFreeMap. These services receive your IP address.</p>
+
+    <h2>Workouts you upload</h2>
+    <p>When you upload a TCX file on the <a href="/vitality">Vitality</a> page, the site stores the type of workout, its date, distance, time and climb, the pace and heart rate for every 100 metres, and the position, altitude and heart rate along the route, together with your account number. The route is stored in full, from start to finish. The time of day you started, the device name and the original file are not stored.</p>
+    <p>By default only you can see your records, after signing in. When you press “Make public” on a run, anyone who knows the address can see its full route (including the start and the finish) and its results, but not your heart rate or your name. You can make it private again at any time. This data is not given to third parties and is not used for advertising. You can delete one record or all of them on the same page; they are removed from the database immediately, and copies in backups disappear as the backups are rotated. Videos for sharing are made on your device and are not uploaded.</p>
+    <p>If you create an upload key for the iPhone shortcut on the Vitality page, the site stores only a hash of the key and your account number. The key can only add workouts, and it is deleted as soon as you press “Stop the key”.</p>
+
+    <h2>Assets you record</h2>
+    <p>From what you type or paste on the <a href="/my-assets">My assets</a> page, the site stores the market, code, name, quantity, average cost, the account name you chose and a total value converted each day, together with your account number. The site does not accept broker accounts, passwords, trading keys or screenshots. If you give a screenshot to your own AI, that image is handled by the company that runs that AI.</p>
+    <p>Only you can see this data, after signing in. There is no way to publish or share it, it is not given to third parties, and it is not used for advertising or research content. The site operator can access the database for maintenance. To get closing prices, the site asks its price sources by stock code, and never sends who holds a stock or how much. You can delete one entry or everything; it is removed from the database immediately, and copies in backups disappear as the backups are rotated.</p>
+
+    <h2>Advertising cookies and third-party services</h2>
+    <p>The site shows ads provided by Google AdSense and Monetag. These providers may use cookies or similar technologies to serve ads based on your visits to this and other websites. Google uses advertising cookies so that Google and its partners can serve ads based on your visits. You can manage personalised ads in <a href="https://adssettings.google.com" rel="noopener noreferrer">Google Ads Settings</a> or read <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer">how Google uses cookies in advertising</a>. For Monetag, see <a href="https://monetag.com/privacy-policy/" rel="noopener noreferrer">its privacy policy</a>.</p>
+    <p>You can turn off advertising cookies in the cookie settings. This site does not give your account or personal data to advertising providers. Personal, sign-in and privacy pages show no ads.</p>
+
+    <h2>Tools without sign-in</h2>
+    <p>The workout file you choose for the <a href="/tools/run-video">3D running video</a> is read only in your browser; it is neither uploaded nor stored. What you enter for the race time prediction is also calculated only on your device.</p>
+
+    <h2>Anonymous usage statistics</h2>
+    <p>This site does not load any third-party analytics tool. To learn whether readers come back to the research, the site stores a randomly generated id in your browser. When you open the research or AI analysis tab of a stock, expand a report claim, use the home page search, select a research topic, or open and use a <a href="/tools/">tool without sign-in</a>, it sends that id, the type of action and its subject (for example a stock code, a report number, or the tool's name and which social platform you came from) to this site's own server.</p>
+    <p>The server stores only these three items and the date. It does not store your IP address, browser details, account or page address, and the text you type into the home page search is not sent. This data is not given to third parties and is used only to count how many readers return each week. The statistics are on by default; when you turn them off in the cookie settings, the site deletes the id from your browser and stops sending.</p>
+
+    <h2>Feedback buttons</h2>
+    <p>When you finish a report, a recording or a video, the bottom of the screen asks whether it was useful. The site stores the option you press, the id of the item (for example which day's reading, or which version of a stock's analysis), the channel you came from (for example LINE or Threads), the random id described above and the time. It does not store your IP address, browser details, account or page address. With anonymous usage statistics turned off, nothing is recorded when the question appears; if you press an answer, a one-time id is used and only that answer is stored.</p>
+    <p>For feedback given in LINE, the site stores only a one-way code that cannot be turned back into who you are, so that the same item is not counted twice. This data is not given to third parties and is not used for advertising.</p>
+
+    <h2>Contact</h2>
+    <p>If you have questions about privacy or cookies, please reach us through the <a href="/contact/">contact page</a>.</p>
+
+    <h2>How your choice is kept</h2>
+    <p>Your cookie choice is stored in this browser as a versioned setting. After you clear site data or switch browsers, the site shows the notice again and applies the defaults.</p>
   </article>
 </BaseLayout>
 <style>
+  /* both versions are in the page; the reader's language decides which one shows */
+  :global(html[lang='en']) .privacy-page:not([lang='en']), :global(html:not([lang='en'])) .privacy-page[lang='en'] { display: none; }
   .privacy-page { max-width: 56rem; padding-block: 3rem 6rem; color: var(--gray-100); line-height: 1.75; }
   .privacy-page h1 { margin: .4rem 0 1.5rem; }
   .privacy-page h2 { margin: 2rem 0 .5rem; font-size: 1.25rem; }
