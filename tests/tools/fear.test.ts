@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { fearFrom, fearLevel, fearReading, withLive, type Close } from '../../src/scripts/tools/fear';
+import { fearFrom, fearLevel, fearReading, isEstimate, withLive, type Close } from '../../src/scripts/tools/fear';
 
 const day = (n: number) => new Date(Date.UTC(2026, 9, n)).toISOString().slice(0, 10);
 const closes: Close[] = Array.from({ length: 41 }, (_, i) => ({ date: day(i + 1), value: 10 + i / 4 }));
@@ -19,6 +19,12 @@ it('lets the live number replace the close of its own day and never go back in t
   expect(withLive(closes, { value: 30, asOf: day(2) })).toBe(closes);
   expect(withLive(closes, { value: 0, asOf: day(42) })).toBe(closes);
   expect(withLive(closes, null)).toBe(closes);
+});
+
+it('calls a Taiwan day an estimate only after the last close the exchange published to us', () => {
+  expect(isEstimate('tw', '2026-12-24')).toBe(false);
+  expect(isEstimate('tw', '2026-12-28')).toBe(true);
+  expect(isEstimate('us', '2026-12-28')).toBe(false);
 });
 
 it('says how many earlier days were calmer', () => {

@@ -14,6 +14,14 @@ describe('volatility charts at the top of the macro page', () => {
     expect(MACRO_VOLATILITY_CHARTS[1].title.zh).toContain('VIX');
   });
 
+  // 2026-12-25: the exchange's site refuses programs, so the Taiwan number is worked out from its option prices once a day.
+  it('says the Taiwan number is an estimate and promises no minute-by-minute update', () => {
+    const { zh, en } = MACRO_VOLATILITY_CHARTS[0].note;
+    expect(zh).toContain('依期交所的選擇權結算價估算');
+    expect(en).toContain('our estimate from TAIFEX option settlement prices');
+    expect(`${zh} ${en}`).not.toMatch(/每分鐘|every minute/);
+  });
+
   it('sits above the borrowing-rate charts on the page', () => {
     const page = readFileSync('src/pages/index.astro', 'utf8');
     expect(page.indexOf('id="macro-volatility"')).toBeGreaterThan(0);

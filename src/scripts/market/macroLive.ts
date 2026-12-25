@@ -1,4 +1,4 @@
-// Live volatility readings (Taiwan VIX from TAIFEX, U.S. VIX from Yahoo) joined to the stored daily history.
+// Live volatility readings (U.S. VIX from Yahoo; the Taiwan VIX is daily only) joined to the stored daily history.
 // Covered by tests/market/macroVolatility.test.ts.
 import { dayText } from '../format/dates';
 

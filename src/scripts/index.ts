@@ -2233,8 +2233,8 @@ function bindMacroCountryControls() {
     });
 }
 
-// Very top of the macro page: Taiwan VIX (left) and U.S. VIX (right). Daily closes from the macro snapshot, today's point and
-// the readout line from the live endpoint, polled every minute while the page is visible. See MACRO_VOLATILITY_CHARTS.
+// Very top of the macro page: Taiwan VIX (left) and U.S. VIX (right). Daily closes from the macro snapshot; for the U.S. VIX
+// today's point and the readout line come from the live endpoint, polled every minute while the page is visible. See MACRO_VOLATILITY_CHARTS.
 let volatilityLive: Record<string, LiveVolatility | null> = {};
 let futuresProxyLive: LiveFuturesProxy | null = null;
 let volatilityByCode: Map<string, MacroIndicator> | null = null;

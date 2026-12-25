@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 
 const MAYA_SAWA_URL = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
 
-// Live Taiwan VIX (TAIFEX) and U.S. VIX; maya-sawa caches the two sources for 30 seconds.
+// Live U.S. VIX and its futures stand-in; maya-sawa caches the sources for 30 seconds.
 export const GET: APIRoute = async () => {
   try {
     const response = await fetch(`${MAYA_SAWA_URL}/market/dashboard/volatility/live`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });

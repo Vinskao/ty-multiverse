@@ -1,4 +1,4 @@
-import { fearReading, LEVEL_TEXT, withLive, type Close, type Fear, type Live } from './fear';
+import { fearReading, isEstimate, LEVEL_TEXT, withLive, type Close, type Fear, type Live } from './fear';
 
 const SHOWN = 120;
 const LIVE_MS = 60_000;
@@ -57,8 +57,8 @@ function chart(closes: Close[], name: string, zh: boolean): HTMLElement[] {
 }
 
 function card(market: 'tw' | 'us', closes: Close[], zh: boolean): HTMLElement {
-  const name = NAMES[market][zh ? 'zh' : 'en'];
   const now = fearReading(closes);
+  const name = NAMES[market][zh ? 'zh' : 'en'] + (isEstimate(market, now.date) ? (zh ? '（估算）' : ' (estimated)') : '');
   const box = el('section', 'fear-market');
   const line = el('div', 'fear-now');
   const level = el('span', 'fear-level', LEVEL_TEXT[now.level][zh ? 'zh' : 'en']);

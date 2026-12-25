@@ -4,6 +4,10 @@ export type Close = { date: string; value: number };
 export type Fear = { tw: Close[] | null; us: Close[] | null };
 export type Live = Record<string, { value?: number; asOf?: string } | null | undefined>;
 
+/** The last Taiwan close the exchange published to us; later days are worked out from its option settlement prices. */
+export const TAIWAN_OFFICIAL_UNTIL = '2026-12-24';
+export const isEstimate = (market: 'tw' | 'us', date: string): boolean => market === 'tw' && date > TAIWAN_OFFICIAL_UNTIL;
+
 /** Too few closes say nothing about how unusual a day is. */
 const LEAST = 20;
 

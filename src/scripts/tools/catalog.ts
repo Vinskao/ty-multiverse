@@ -154,7 +154,7 @@ export const TOOLS: Record<ToolId, Tool> = {
       title: '市場現在有多恐慌？台灣 VIX 與美國 VIX',
       question: '市場現在有多恐慌？',
       lead: '台灣和美國的恐慌指數放在一起，告訴你今天比過去多少天更緊張。',
-      description: '台灣 VIX 與美國 VIX 即時對照：現在的數字、比過去多少交易日更恐慌、近期走勢圖。盤中自動更新，免登入。',
+      description: '台灣 VIX 與美國 VIX 對照：最新的數字、比過去多少交易日更恐慌、近期走勢圖。自動更新，免登入。',
       sections: [
         { title: 'VIX 是什麼', body: [
           'VIX 是從選擇權價格算出來的，代表市場預期未來 30 天會波動多大。大家搶著買保險時，保險變貴，VIX 就上升，所以常被叫做恐慌指數。',
@@ -165,14 +165,15 @@ export const TOOLS: Record<ToolId, Tool> = {
         { title: '台灣高、美國低代表什麼', body: [
           '兩邊差很多時，壓力多半來自本地：例如融資追繳、個別產業的壞消息，或台灣選擇權的避險需求突然增加。兩邊一起升高，才比較像全球性的風險。',
           '恐慌指數高的時候，市場常常已經跌了一段。它適合回答「現在有多緊張」，不適合單獨用來猜最低點：2008 年 9 月底 VIX 就升破 40，美股到隔年 3 月才見到低點。'] },
-        { title: '多久更新一次', body: ['台灣 VIX 在交易時間內大約每分鐘更新，美國 VIX 在美股時間更新。頁面開著會自己重抓，不用重新整理。收盤後顯示最後一筆。'] },
+        { title: '多久更新一次', body: ['台灣 VIX 每個交易日晚上更新一次，美國 VIX 在美股時間大約每分鐘更新。頁面開著會自己重抓，不用重新整理。收盤後顯示最後一筆。',
+          '2026 年 12 月 25 日起，台灣 VIX 是我們用期交所公布的選擇權結算價、依相同的公式估算，不是期交所公布的數字。和之前的官方收盤比對過，多數日子相差不到 0.3。'] },
         NOT_ADVICE.zh],
     },
     en: {
       title: 'How scared is the market? Taiwan VIX and U.S. VIX',
       question: 'How scared is the market?',
       lead: 'The Taiwan and U.S. fear gauges side by side, and how many past days were calmer than today.',
-      description: 'Taiwan VIX and U.S. VIX together: the live number, the share of past trading days that were calmer, and the recent path. Refreshes by itself, no sign-in.',
+      description: 'Taiwan VIX and U.S. VIX together: the latest number, the share of past trading days that were calmer, and the recent path. Refreshes by itself, no sign-in.',
       sections: [
         { title: 'What the VIX is', body: [
           'The VIX comes from option prices and shows how much movement the market expects over the next 30 days. When everybody buys insurance the price rises, and so does the VIX.',
@@ -183,7 +184,8 @@ export const TOOLS: Record<ToolId, Tool> = {
         { title: 'When Taiwan is high and the U.S. is low', body: [
           'A wide gap usually points to local pressure: margin calls, bad news in one industry, or a rush to hedge with Taiwan options. Both rising together looks more like a global risk.',
           'By the time the gauge is high the market has often fallen already. It tells you how tense things are, not where the low is: the VIX passed 40 in late September 2008, and U.S. shares reached their low in March 2009.'] },
-        { title: 'How often it updates', body: ['Taiwan VIX updates about every minute in trading hours and the U.S. VIX during U.S. hours. An open page refreshes by itself; after the close it shows the last value.'] },
+        { title: 'How often it updates', body: ['Taiwan VIX updates once each trading evening and the U.S. VIX about every minute during U.S. hours. An open page refreshes by itself; after the close it shows the last value.',
+          'Since December 25, 2026 the Taiwan VIX is our own estimate, worked out with the same formula from the option settlement prices TAIFEX publishes. It is not the figure TAIFEX publishes. Against earlier official closes it was within 0.3 on most days.'] },
         NOT_ADVICE.en],
     },
     sources: [{ name: '臺灣期貨交易所 / TAIFEX', url: 'https://www.taifex.com.tw/cht/7/vixDaily3MNew' }, { name: 'Cboe', url: 'https://www.cboe.com/tradable_products/vix/' }],
