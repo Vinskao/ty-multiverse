@@ -15,6 +15,8 @@ export interface Choice {
     search?: boolean;
     /** Sends the last question again. */
     retry?: boolean;
+    /** Does this instead of any of the above. */
+    run?: () => void;
 }
 type Text = (zh: string, en: string) => string;
 const pick = (zh: boolean): Text => (a, b) => (zh ? a : b);
@@ -104,11 +106,13 @@ export function afterAnswer(path: string, zh: boolean, answer: string, aboutPage
     ];
 }
 
-export function exits(kind: 'login' | 'busy' | 'error', zh: boolean, here: string): Choice[] {
+/** `again`: what to try once more, instead of the last question. `report`: tells the owner (docs/SERVICE_NOTICE.md). */
+export function exits(kind: 'login' | 'busy' | 'error', zh: boolean, here: string, acts: { again?: () => void; report?: () => void } = {}): Choice[] {
     const t = pick(zh);
     if (kind === 'login') return [{ label: t('登入', 'Sign in'), href: `/login?redirect=${encodeURIComponent(here)}` }, { label: t('為什麼要登入？', 'Why sign in?'), menu: 'help' }, back(t)];
     return [
-        ...(kind === 'error' ? [{ label: t('重試', 'Try again'), retry: true }] : []),
+        ...(kind === 'error' ? [{ label: t('重試', 'Try again'), ...(acts.again ? { run: acts.again } : { retry: true }) }] : []),
+        ...(acts.report ? [{ label: t('回報問題', 'Report a problem'), run: acts.report }] : []),
         { label: t('看常見問題', 'Common questions'), menu: 'help' },
         { label: t('聯絡真人', 'Contact a person'), href: MESSENGER_URL },
         back(t),

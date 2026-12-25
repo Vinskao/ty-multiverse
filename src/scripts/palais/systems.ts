@@ -6,6 +6,7 @@ import { lessonPaths } from '../learn/catalog';
 import { TOOL_IDS } from '../tools/catalog';
 import { PROMOS } from '../tools/promos';
 import { CHANNELS, KINDS } from '../feedback/feedback';
+import { KINDS as OUTAGES } from '../notice/problem';
 import dictionary from '../../storages/literalEn.json';
 import wall from '../../storages/featureWall.json';
 import team from '../../storages/researchers.json';
@@ -23,6 +24,7 @@ export const SYSTEMS: System[] = [
   { id: 'cards', name: '資料卡', unifies: '一張表講一件事，每一期存成不再改的快照。', figure: null, unit: '種資料卡', check: '每種卡有自己的更新日', href: '/tools/cards', live: 'cards' },
   { id: 'reading', name: '每日精讀', unifies: '撰稿、審核、錄音、Podcast 與 YouTube 走同一條流程。', figure: team.people.length, unit: '位研究員', check: '每天一集，日期寫在右邊', href: '/learn/#reading', live: 'reading' },
   { id: 'feedback', name: '回饋', unifies: '報告、錄音、影片看完，都用同樣的三個按鈕問。', figure: KINDS.length - 1, unit: '種內容', check: `${CHANNELS.length} 個管道，可以按「測試能不能寫入」` },
+  { id: 'problems', name: '服務說明與回報', unifies: '資料讀不到時，全站用同樣幾句話說明，按一下就寄信給你。', figure: OUTAGES.length - 1, unit: '種狀況', check: '推送時檢查；新功能不用登記就會套用' },
   { id: 'wall', name: '功能牆', unifies: '首頁的功能格子都來自同一份清單。', figure: wall.flat().length, unit: '格', check: '每天 07:17 逐格點過', href: '/' },
   { id: 'notices', name: '手機通知', unifies: '每則訊息只屬於一類：要你處理、市場即時、定時閱讀、工作回報。', figure: 4, unit: '類', check: '推送時檢查分類' },
   { id: 'delivery', name: '上線流程', unifies: '測試通過才上線，上線後自動檢查，失敗就退回前一版。', figure: 5, unit: '個服務', check: '每次上線' },

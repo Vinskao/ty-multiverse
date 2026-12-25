@@ -138,6 +138,31 @@ spec:
               key: MARKET_INTERNAL_SECRET
         - name: MAYA_SAWA_INTERNAL_URL
           value: "http://maya-sawa/maya-sawa"
+        # Mails 「回報問題」 (docs/SERVICE_NOTICE.md); the maya-sawa pipeline creates this secret.
+        - name: BRIEF_MAIL_SMTP_HOST
+          valueFrom:
+            secretKeyRef:
+              name: brief-mail-credentials
+              key: BRIEF_MAIL_SMTP_HOST
+              optional: true
+        - name: BRIEF_MAIL_SMTP_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: brief-mail-credentials
+              key: BRIEF_MAIL_SMTP_USERNAME
+              optional: true
+        - name: BRIEF_MAIL_SMTP_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: brief-mail-credentials
+              key: BRIEF_MAIL_SMTP_PASSWORD
+              optional: true
+        - name: BRIEF_MAIL_FROM
+          valueFrom:
+            secretKeyRef:
+              name: brief-mail-credentials
+              key: BRIEF_MAIL_FROM
+              optional: true
 ---
 apiVersion: v1
 kind: Service

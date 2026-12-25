@@ -26,7 +26,8 @@
   // @ts-ignore
   import { asksAboutPageByDefault, visiblePageText } from "../scripts/pageContext";
   // @ts-ignore
-  import { getErrorMessage, parseJsonOrThrow } from "../services/core/apiError";
+  import { parseJsonOrThrow } from "../services/core/apiError";
+  import { chatFailure, problemHere, reportProblem, wordsOf, type Failure, type Kind } from "../scripts/notice/problem";
   import { checkQaRateLimit, formatQaRateLimitMessage } from "../services/core/qaRateLimiter";
   import { chatUserLabel } from "../scripts/qabot/chatUserLabel";
   import { chatSpecialists, RESEARCHERS } from "../scripts/qabot/specialists";
@@ -975,7 +976,8 @@
 
     private choose(choice: Choice) {
       this.resetInactivityTimer();
-      if (choice.href) {
+      if (choice.run) choice.run();
+      else if (choice.href) {
         // On a phone the chat covers the page it has just opened.
         if (!choice.href.startsWith("https://") && window.matchMedia("(max-width: 640px)").matches) this.hideChat();
       } else if (choice.menu) void this.showMenu(choice.menu, choice.label);
@@ -1209,8 +1211,26 @@
           this.addErrorMessage(zh ? "向 AI 提問要先登入；上面的選單不用登入就能用。" : "Questions to the AI need a sign-in; the menu works without one.", exits("login", zh, here));
           return;
         }
-        this.addErrorMessage(getErrorMessage(error, zh ? "連線失敗，請檢查網路後再試。" : "Connection failed. Check your network and try again."), exits("error", zh, here));
+        await this.explainFailure(error, "answer", "/maya-sawa/qa/query");
       }
+    }
+
+    /** Says in plain words why something could not be read, with a way to try again and one to tell the owner. */
+    private async explainFailure(error: unknown, what: "history" | "answer", path: string, again?: () => void) {
+      const zh = this.state.currentLanguage === "chinese";
+      const { text, kind, failure } = await chatFailure(error, what, path, zh);
+      const report = kind && kind !== "offline" ? () => void this.report(kind, failure) : undefined;
+      this.addErrorMessage(text, exits("error", zh, location.pathname + location.search, { again, report }));
+    }
+
+    private async report(kind: Kind, failure: Failure) {
+      const zh = this.state.currentLanguage === "chinese";
+      const words = wordsOf(zh);
+      this.addMessage(words.report, "user");
+      const loading = this.addLoadingMessage();
+      const outcome = await reportProblem(problemHere(kind, failure, zh ? "zh" : "en"));
+      this.removeMessage(loading);
+      this.addChoices(this.addMessage(`<p>${this.escapeHtml(words.outcomes[outcome])}</p>`), exits("busy", zh, location.pathname + location.search));
     }
 
     private enforceQaRateLimit() {
@@ -1363,7 +1383,7 @@
         }
       } catch (error) {
         console.error("載入聊天歷史失敗:", error);
-        this.addErrorMessage(`載入聊天歷史失敗：${getErrorMessage(error)}`, []);
+        await this.explainFailure(error, "history", "/maya-sawa/qa/chat-history/:id", () => void this.loadChatHistory());
       }
     }
 
@@ -1447,7 +1467,7 @@
         }
       } catch (error) {
         console.error("載入更多歷史記錄失敗:", error);
-        this.addErrorMessage(`載入更多記錄失敗：${getErrorMessage(error)}`, []);
+        await this.explainFailure(error, "history", "/maya-sawa/qa/chat-history/:id", () => void this.loadMoreHistory());
       }
     }
 

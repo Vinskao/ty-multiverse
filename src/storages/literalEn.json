@@ -1,4 +1,8 @@
 {
+  "服務說明與回報": "Service notes and reports",
+  "資料讀不到時，全站用同樣幾句話說明，按一下就寄信給你。": "When data cannot be read, every page explains it in the same few sentences, and one press mails you.",
+  "種狀況": "situations",
+  "推送時檢查；新功能不用登記就會套用": "Checked on every push; new features are covered without registering",
   "請先重新登入再同步。": "Sign in again, then sync.",
   "只有管理員可以同步。": "Only an administrator can sync.",
   "試算表沒有回應，請再試一次。": "The sheet did not answer. Please try again.",
@@ -1134,8 +1138,7 @@
   "圖片": "Picture",
   "📚 參考文檔：": "📚 References:",
   "相關度: {n}": "Relevance: {n}",
-  "載入聊天歷史失敗：{reason}": "The chat history could not be loaded: {reason}",
-  "載入更多記錄失敗：{reason}": "More messages could not be loaded: {reason}",
+  "服務暫時出了問題，請稍後再試。": "The service has a problem right now. Please try again later.",
   "QA 使用頻率過高：{who}每分鐘最多 {n} 次，請 {s} 秒後再試。": "Too many questions: {who} can ask {n} per minute. Try again in {s} seconds.",
   "Palais 使用者": "Palais members",
   "匿名使用者": "anonymous visitors",

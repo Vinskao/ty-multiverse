@@ -1,4 +1,5 @@
 [
+  {"file": "src/services/server/problemMail.ts", "text": "", "why": "寄給管理員本人的信，訪客看不到"},
   {"file": "src/scripts/tools/promos.ts", "text": "", "why": "社群貼文只發中文，不是頁面上的字"},
   {"file": "src/scripts/work/writingGuide.ts", "text": "", "why": "寫中文文章的規範，給撰稿的人與 AI，只在文章管理頁"},
   {"file": "src/components/WritingGuide.astro", "text": "", "why": "同上，撰稿規範的說明"},

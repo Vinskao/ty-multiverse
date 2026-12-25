@@ -18,3 +18,7 @@
 @media (max-width: 40rem) { .feedback-card { bottom: calc(6.25rem + var(--feedback-lift, 0px) + env(safe-area-inset-bottom, 0px)); } .tool-body .feedback-card { bottom: calc(1rem + var(--feedback-lift, 0px) + env(safe-area-inset-bottom, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .feedback-card { animation: none; } .feedback-buttons[aria-busy='true']::after, .feedback-test[aria-busy='true']::before { animation-duration: 3s; } }
 @media print { .feedback-card { display: none; } }
+/* What the site says when something cannot be read (src/scripts/notice/notice.ts): the same card, at the top, so it never covers the chat, the question or the cookie notice. */
+.feedback-card.service-notice { z-index: 1495; top: calc(var(--sticky-top, 4.5rem) + .75rem); bottom: auto; }
+.tool-body .feedback-card.service-notice { top: calc(.75rem + env(safe-area-inset-top, 0px)); }
+.service-notice .feedback-buttons a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem .9rem; color: inherit; font-size: .95rem; }

@@ -133,6 +133,8 @@ function parseMaybeJson(value: string): unknown {
 
 function cleanErrorMessage(message: string): string {
   const cleaned = message.replace(/^Error:\s*/i, "").trim();
+  // The gateway's sentence for the owner, not for a reader; the number travels with 「回報問題」 (scripts/notice).
+  if (/errorId=[0-9a-f]{8}/.test(cleaned)) return "服務暫時出了問題，請稍後再試。";
   const openAiStyle = cleaned.match(/^(Error code:\s*\d+\s*-\s*)[\s\S]*['"]message['"]:\s*['"]([^'"]+)['"]/);
   if (openAiStyle) {
     return `${openAiStyle[1]}${openAiStyle[2]}`;

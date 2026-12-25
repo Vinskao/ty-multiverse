@@ -11,6 +11,7 @@ import MainHead from '../components/MainHead.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import CookieNotice from '../components/CookieNotice.astro';
 import FeedbackPrompt from '../components/FeedbackPrompt.astro';
+import ServiceNotice from '../components/ServiceNotice.astro';
 import ToolAd from '../components/tools/ToolAd.astro';
 import { TOOLS, toolPath, type ToolId } from '../scripts/tools/catalog';
 import { SITE_ORIGIN, resolvePageMetadata } from '../scripts/seo/siteMetadata';
@@ -70,6 +71,7 @@ const phrases = id === 'cards' && !en ? [...new Intl.Segmenter('zh-Hant', { gran
     <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
   </head>
   <body class="tool-body" data-tool={id}>
+    <ServiceNotice />
     <header class="tool-bar wrapper">
       <a class="tool-brand" href="/">{en ? 'TY Market Lab' : 'TY 市場研究室'}</a>
       <div class="tool-bar-end">

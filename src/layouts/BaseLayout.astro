@@ -45,6 +45,7 @@ import { stationFor } from '../scripts/site/stations';
 import QAPlatform from '../components/QAPlatform.astro';
 import CookieNotice from '../components/CookieNotice.astro';
 import FeedbackPrompt from '../components/FeedbackPrompt.astro';
+import ServiceNotice from '../components/ServiceNotice.astro';
 import QABot from '../components/QABot.astro';
 import { ClientRouter } from 'astro:transitions';
 
@@ -243,6 +244,7 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 		<ClientRouter />
 	</head>
 	<body>
+		<ServiceNotice />
 		<div class="stack backgrounds">
 			<Nav />
 {!Astro.url.pathname.startsWith('/palais') && <MarketHeat />}

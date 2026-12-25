@@ -1,0 +1,8 @@
+---
+// What the site says when something cannot be read, with 「回報問題」 (docs/SERVICE_NOTICE.md). In both layouts, before every other script that reads data.
+---
+<script>
+  import { startServiceNotice } from '../scripts/notice/notice';
+  const language = () => document.body.dataset.tool ? document.documentElement.lang : (window as any).AppLang?.get?.() ?? document.documentElement.lang;
+  startServiceNotice({ language });
+</script>

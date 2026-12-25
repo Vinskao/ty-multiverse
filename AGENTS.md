@@ -592,6 +592,8 @@ For the current screen-by-screen scope, see [`docs/MONOCHROME_WORKSPACE_REDESIGN
 
 看完報告或影片自動詢問的回饋按鈕（新的報告、錄音、影片都要取名）：[docs/FEEDBACK.md](docs/FEEDBACK.md)。
 
+資料讀不到時全站共用的說明與「回報問題」寄信（新功能不用登記；不要把伺服器原文或錯誤編號給訪客看）：[docs/SERVICE_NOTICE.md](docs/SERVICE_NOTICE.md)。
+
 首頁「空頭見底訊號」卡片（聯準會暫停升息＋PMI 上升、空頭情境比較）：[docs/BOTTOM_SIGNAL.md](docs/BOTTOM_SIGNAL.md)。
 
 ## 沒用的檔案不留（2026-12-24）
