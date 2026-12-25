@@ -8,6 +8,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: any = {}) => {
     const authorization = new Headers(init.headers).get('authorization');
     sent.push({ url: String(url), authorization });
+    if (authorization === 'Bearer old') return Response.json({ detail: 'Token expired' }, { status: 401 });
     const all = !!authorization;
     if (String(url).endsWith('/portfolio/returns')) return all ? Response.json({ history: [{ date: '2026-10-12', returnPercent: 0, totalAssets: 99 }], basis: { accounts: ['sinopac'], estimated: [] }, extra: 1 }) : Response.json({ detail: 'no' }, { status: 401 });
     if (String(url).endsWith('/company-names')) return Response.json({ names: { 甲公司: 'ALPHA' } });
@@ -30,6 +31,20 @@ describe('the site passes a sign-in on', () => {
     for (const answer of [visitor, member, after]) expect(answer.headers.get('cache-control')).toBe('no-store');
     expect(sent.map(call => call.authorization)).toEqual([null, 'Bearer abc', null]);
   });
+  it('company events: visitors share an answer for half a minute, a member’s own answer is never kept', async () => {
+    const { GET } = await import('../../src/pages/api/market/dashboard/events');
+    const visitor = await ask(GET), member = await ask(GET, 'Bearer abc'), after = await ask(GET);
+    expect((await member.json()).automatic.positions).toHaveLength(5);
+    for (const answer of [visitor, after]) expect((await answer.json()).automatic.positions).toHaveLength(3);
+    expect(sent.map(call => call.authorization)).toEqual([null, 'Bearer abc']);
+  });
+  it('an expired sign-in gets what visitors get, not an error; the page asks again once the sign-in is renewed', async () => {
+    const { GET } = await import('../../src/pages/api/market/dashboard');
+    const answer = await ask(GET, 'Bearer old');
+    expect(answer.status).toBe(200);
+    expect((await answer.json()).automatic.positions).toHaveLength(3);
+    expect(sent.map(call => call.authorization)).toEqual(['Bearer old', null]);
+  });
   it('gives the return only to a signed-in reader, and only dates and percentages', async () => {
     const { GET } = await import('../../src/pages/api/market/research-economics.ts');
     expect((await ask(GET)).status).toBe(401);
@@ -50,6 +65,22 @@ describe('what a visitor is told', () => {
     expect(moreHoldings(document, 1, false, '/')!.textContent).toBe('1 more after you sign in. Sign in');
     expect(moreHoldings(document, 0, true, '/')).toBeNull();
     expect(moreHoldings(document, undefined, true, '/')).toBeNull();
+  });
+  it('says how many events are left out', async () => {
+    const { moreEvents } = await import('../../src/scripts/market/founderView');
+    expect(moreEvents(document, 12, true, '/')!.textContent).toBe('還有 12 則事件，登入後可看。登入');
+    expect(moreEvents(document, 1, false, '/')!.textContent).toBe('1 more event after you sign in. Sign in');
+    expect(moreEvents(document, 12, false, '/')!.textContent).toBe('12 more events after you sign in. Sign in');
+    expect(moreEvents(document, 0, true, '/')).toBeNull();
+  });
+  it('the home page has a place for that line and does not call the events holdings', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('src/pages/index.astro', 'utf-8')).toContain('id="market-company-events-more"');
+    const home = JSON.parse(readFileSync('src/storages/i18n.json', 'utf-8')).home;
+    for (const key of ['marketEventsEmpty', 'marketEventsLoadingRows', 'marketEventsLoading']) {
+      expect(home[key].zh).not.toContain('持股');
+      expect(home[key].en).not.toMatch(/holdings|\?/);       // the ellipsis had been stored as a question mark
+    }
   });
   it('names the accounts in the return, and the estimate only when there is one', async () => {
     const { returnNote } = await import('../../src/scripts/market/founderView');

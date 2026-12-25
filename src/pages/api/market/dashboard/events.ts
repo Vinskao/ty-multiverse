@@ -1,4 +1,4 @@
-import type { APIRoute } from 'astro';
-import { publicResponseSnapshot } from '../../../../services/server/homePublicReads';
+import { visitorOrSignedIn } from '../../../../services/server/homePublicReads';
 
-export const GET: APIRoute = publicResponseSnapshot('/market/dashboard/events', 30000, 180000, 15000, 502);
+// News of the founder's three largest holdings; a signed-in reader gets all of it (maya-sawa docs/PUBLIC_API.md).
+export const GET = visitorOrSignedIn('/market/dashboard/events', { freshMs: 30_000, maxAgeMs: 180_000 });

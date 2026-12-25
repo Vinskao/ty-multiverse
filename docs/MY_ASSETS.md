@@ -60,6 +60,8 @@ flowchart LR
 | 地方 | 沒登入 | 登入 |
 |---|---|---|
 | 首頁「個人資產」、個股清單、籌碼摘要、供應鏈圖的 ★、聊天選單 | 前三大，並寫出還有幾檔 | 全部 |
+| 首頁「近期公司事件」（2026-12-26） | 前三大的事件，並寫出還有幾則 | 全部 |
+| 鈴鐺裡的盤前摘要等訊息（2026-12-26） | 沒有「持股與觀察清單」那一段 | 原文 |
 | 報酬率（個人資產、首頁報酬率圖） | 一句話與登入連結 | 全部帳戶合計 |
 | `/brief.md`、`/brief.json`、`/llms.txt`、搜尋引擎看到的 HTML | 前三大 | 相同（這些檔案不認登入） |
 
@@ -69,4 +71,4 @@ flowchart LR
 1. 先寫後端規則與測試，前端只加三樣：`visitorOrSignedIn()`（代理）、`signInHeaders()`（請求）、`founderView.ts`（說明文字）。新的頁面要讀持股時沿用這三個，不要自己判斷前三大。
 2. 登入後的回答絕不放進共用快取；`sharedFetch` 以憑證區分。測試：`tests/market/founderHoldings.test.ts`、`tests/net/sharedFetch.test.ts`。
 3. 首頁的籌碼摘要由伺服器寫成訪客版；登入後 `showWholeBrief()` 向 `/partials/market-brief` 要完整表格換上，共用同一個元件。
-4. 登入、續期或登出（`tym:auth-changed`）時重抓。
+4. 登入、續期或登出（`tym:auth-changed`）時重抓。憑證過期時先給訪客版，不顯示錯誤；續期成功後自動換成完整版。

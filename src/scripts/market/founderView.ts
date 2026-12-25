@@ -19,6 +19,12 @@ export function moreHoldings(doc: Document, more: number | undefined, zh: boolea
   return invitation(doc, zh ? `還有 ${more} 檔，登入後可看。` : `${more} more after you sign in. `, zh, page);
 }
 
+/** "還有 12 則事件，登入後可看。登入" under the company events. */
+export function moreEvents(doc: Document, more: number | undefined, zh: boolean, page: string): HTMLElement | null {
+  if (!more) return null;
+  return invitation(doc, zh ? `還有 ${more} 則事件，登入後可看。` : `${more} more ${more === 1 ? 'event' : 'events'} after you sign in. `, zh, page);
+}
+
 export function invitation(doc: Document, text: string, zh: boolean, page: string): HTMLElement {
   const line = doc.createElement('p');
   line.className = 'holdings-more';

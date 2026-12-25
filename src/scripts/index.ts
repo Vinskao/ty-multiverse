@@ -52,7 +52,7 @@ import { MACRO_GROWTH_CHARTS, macroGrowthMode, macroGrowthModes, setMacroGrowthM
 import { automationNotice, type AutomationStatus } from './market/automationStatus';
 import { ibLoginControl } from './market/ibLogin';
 import { buildResearchEconomicsFromReturns, tokenCostsFromDaily, type TokenCostPoint } from './market/researchEconomics';
-import { here, invitation, moreHoldings, returnNote, type FounderReturn } from './market/founderView';
+import { here, invitation, moreEvents, moreHoldings, returnNote, type FounderReturn } from './market/founderView';
 import { callWithSignIn, signInHeaders, signInToken, SignedOut } from './auth/callWithSignIn';
 import { renderResearchReturnChart } from './market/researchEconomicsChart';
 import { initHeroSearch } from './home/heroSearch';
@@ -1762,9 +1762,9 @@ async function fetchMarketCompanyEvents() {
     const updated = document.getElementById('market-company-events-updated');
     if (!body) return;
     try {
-        const response = await sharedFetch(astroApiPath('/api/market/dashboard/events'));
+        const response = await sharedFetch(astroApiPath('/api/market/dashboard/events'), signInHeaders());
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json() as { events?: MarketCompanyEvent[]; checkedAt?: string };
+        const payload = await response.json() as { events?: MarketCompanyEvent[]; checkedAt?: string; more?: number };
         const events = payload.events || [];
         const otherConferenceSchedules = conferenceOtherScheduleCounts(events);
         marketEventsByCode = new Map();
@@ -1786,7 +1786,7 @@ async function fetchMarketCompanyEvents() {
         if (!events.length) {
             const row = document.createElement('tr'); const cell = document.createElement('td');
             cell.colSpan = 4; cell.className = 'market-updated';
-            cell.textContent = marketI18n('marketEventsEmpty', 'No recent releases or upcoming conferences for selected targets.');
+            cell.textContent = marketI18n('marketEventsEmpty', 'No recent releases or upcoming conferences.');
             row.append(cell); body.append(row);
         }
         for (const event of events) {
@@ -1831,6 +1831,8 @@ async function fetchMarketCompanyEvents() {
             if (event.source && event.sourceUrl) row.title = `${event.source}: ${event.sourceUrl}`;
             body.append(row);
         }
+        const more = moreEvents(document, payload.more, marketLocale() === 'zh-TW', here());
+        document.getElementById('market-company-events-more')?.replaceChildren(...(more ? [more] : []));
         if (updated) updated.textContent = payload.checkedAt ? `${marketI18n('marketEventsUpdated', 'Updated')} ${momentText(payload.checkedAt)}` : '';
     } catch (error) {
         console.error('Market company events unavailable:', error);
