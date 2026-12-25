@@ -18,6 +18,11 @@ import { formatNumber } from "../scripts/format/numbers";
 import { CONTACT_EMAIL } from "../scripts/contact";
 import skillsData from "../storages/skills.json";
 
+// This page doubles as a resume, so it alone shows the owner's real name and address (2026-12-25). Everywhere else: Wavo.
+const RESUME_EMAIL = "tianyikao@tymultiverse.cc";
+// The founder video is hidden until a better one is ready (2026-12-25). Set to true to bring it back.
+const SHOW_FOUNDER_VIDEO = false;
+
 type LangKey = "en" | "zh";
 type LangText = { en: string[]; zh: string[] };
 interface ExperienceItem {
@@ -204,14 +209,14 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
 
       <div class="hero-section">
         <Hero title={lang === "zh" ? "關於" : "About"} tagline={lang === "zh" ? "TY Multiverse 的旅程" : "The TY Multiverse Journey"} />
-        <section class="product-story" aria-labelledby="product-story-title">
+        <section class:list={["product-story", { "product-story-text-only": !SHOW_FOUNDER_VIDEO }]} aria-labelledby="product-story-title">
           <div class="product-story-copy">
             <p class="about-eyebrow">THE STORY</p>
             <h2 id="product-story-title">{lang === "zh" ? "從想法到共同研究" : "From an idea to shared research"}</h2>
             <p>{lang === "zh" ? "TY Multiverse 源自一個想法：讓分散的市場數據、研究報告與個股觀點能在同一個地方相互對照，讓研究過程更容易追蹤。" : "TY Multiverse began with an idea: bring market data, research reports and company perspectives together so the reasoning behind research is easier to follow."}</p>
             <p>{lang === "zh" ? "從整理自己的研究與打造工具出發，我們逐步把總經、產業與個股連成脈絡，希望它能成為大家一起探索、分享與驗證想法的平台。這段旅程仍在持續，也期待更多夥伴一起參與。" : "Starting with personal research and tools, the platform is gradually connecting macroeconomics, industries and companies. The aim is a place where people can explore, share and test ideas together. The journey continues, and we welcome others to help shape it."}</p>
           </div>
-          <div class="founder-message">
+          {SHOW_FOUNDER_VIDEO && <div class="founder-message">
             <h2>{lang === "zh" ? "創辦人的話" : "A message from the founder"}</h2>
             <div class="founder-video"><video autoplay preload="auto" playsinline data-feedback="video:founder-message" aria-label={lang === "zh" ? "創辦人 Wavo 的話" : "A message from founder Wavo"}>
               <source src="/assets/media/founder-message.mp4?v=2" type="video/mp4" />
@@ -220,7 +225,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
               {lang === "zh" ? "您的瀏覽器不支援影片播放。" : "Your browser does not support video playback."}
             </video>
             </div>
-          </div>
+          </div>}
         </section>
         <div class="work-photo-wrapper" style="position:relative; width:100%;">
           <div class="git-commit-ingest" data-admin-git-commit hidden>
@@ -264,7 +269,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
         <article class="team-member" aria-labelledby="team-founder-title">
           <header class="team-member-heading">
             <span>{lang === "zh" ? "創辦人" : "FOUNDER"}</span>
-            <h3 id="team-founder-title">Wavo</h3>
+            <h3 id="team-founder-title">{lang === "zh" ? "高天逸" : "Tianyi Kao"}</h3>
             <p data-i18n="home.productName">{i18n.home.productName[lang]}</p>
           </header>
           <div class="founder-overview">
@@ -285,7 +290,7 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
             <span class="exp-badge-label">
               {lang === "zh" ? "金融經驗" : "Finance Experience"}
             </span>
-            <strong>{financeYears}{lang === "zh" ? " 年" : " yrs"} ({formatNumber(financeMonths, "count")}{lang === "zh" ? " 個月" : " months"})</strong>
+            <strong>{financeYears}{lang === "zh" ? " 年" : " yrs"}</strong>
           </span>
           <span class="exp-badge exp-badge-total">
             <span class="exp-badge-label">
@@ -299,9 +304,9 @@ function formatForResume(job: ExperienceItem, l: LangKey): string {
         <div class="content background-content">
           <div class="name-section">
             <h1 class="majestic-name">
-              Wavo
+              {lang === "zh" ? "高天逸" : "KAO TIAN YI"}
             </h1>
-            <p class="email">{CONTACT_EMAIL}</p>
+            <p class="email">{RESUME_EMAIL}</p>
           </div>
           <p set:html={aboutData.background[lang].replace(/\n/g, "<br>")} />
         </div>

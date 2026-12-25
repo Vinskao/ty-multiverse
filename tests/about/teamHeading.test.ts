@@ -3,12 +3,14 @@ import { describe, expect, it } from 'vitest';
 
 describe('About founder, story and future team', () => {
   const page = readFileSync('src/pages/about.astro', 'utf8');
-  it('presents a product journey and a founder video near the top', () => {
+  it('presents a product journey, with the founder video kept but hidden', () => {
     expect(page).toContain('TY Multiverse 的旅程');
     expect(page).toContain('創辦人的話');
     expect(page).toContain('founder-message.mp4');
     expect(page).toContain('preload="auto"');
-    // 2026-11-06: the video autoplays once; the separate play button was removed.
+    // 2026-12-25: hidden until a better one is ready; the markup stays behind one switch.
+    expect(page).toContain('const SHOW_FOUNDER_VIDEO = false;');
+    expect(page).toContain('{SHOW_FOUNDER_VIDEO && <div class="founder-message">');
     expect(page).toContain('<video autoplay preload="auto"');
     expect(page).not.toContain('"????"');
     expect(page).not.toContain('aria-hidden="true">?</span>');
@@ -20,6 +22,7 @@ describe('About founder, story and future team', () => {
     expect(page.indexOf('class="exp-badges"')).toBeGreaterThan(founder);
     expect(page.indexOf('class="exp-badges"')).toBeLessThan(page.indexOf('</article>', founder));
     for (const label of ['開發經驗', '專案管理經驗', '金融經驗', '總工作經驗']) expect(page).toContain(label);
+    expect(page).not.toContain('formatNumber(financeMonths, "count")'); // years only, like the other figures
   });
   it('uses the shared localized product name beside the founder', () => {
     const heading = page.match(/<h3 id="team-founder-title">[^\n]+\n\s*([^\r\n]+)/)?.[1];

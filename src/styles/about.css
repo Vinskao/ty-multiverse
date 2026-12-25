@@ -2477,6 +2477,7 @@ section:nth-child(3) {
 .about-mono .team-recruitment h2 { margin:.2rem 0 .7rem; color:var(--gray-100); font-size:clamp(1.3rem, 2.5vw, 1.8rem); }
 .about-mono .team-recruitment a { display:inline-block; margin-top:.5rem; color:var(--gray-100); font-weight:700; text-decoration:underline; text-underline-offset:.2em; }
 .about-mono .team-recruitment a:focus-visible { outline:2px solid var(--accent-regular); outline-offset:4px; }
+.about-mono .product-story-text-only { grid-template-columns:minmax(0, 1fr); } .about-mono .product-story-text-only .product-story-copy > p:not(.about-eyebrow) { max-width:none; }
 @media (max-width: 700px) { .about-mono .product-story { grid-template-columns:minmax(0, 1fr); } .about-mono .founder-message video { width:min(100%, 22rem); } }
 .about-mono .experience-item, .about-mono .education-item, .about-mono .technical-experience-item { border-color:var(--gray-800); }
 .about-mono .btn.is-accent, .about-mono .btn.is-primary, .about-mono .btn.is-success { color:var(--accent-text-over); background:var(--accent-regular); border-color:var(--gray-600); }

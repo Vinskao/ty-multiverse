@@ -1,4 +1,5 @@
 // Owner's rule of 2026-12-24: the real name of the site's owner appears nowhere on the site, "Wavo" stands in for it.
+// Exception of 2026-12-25: /about doubles as a resume, so that page alone shows the real name and address.
 // This repository is public, so the names are only here as hashes. Rule: skill people-data-privacy.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -40,6 +41,8 @@ const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', 'src
   .split('\n').filter(Boolean);
 const readable = files.filter((file) => /\.(astro|ts|tsx|js|mjs|json|html|css|md|mdx|txt|vtt|svg|xml|py|webmanifest)$/.test(file));
 
+const RESUME_PAGE = 'src/pages/about.astro';
+
 describe('the owner is called Wavo', () => {
   it('finds a name however it is written, and leaves ordinary words alone', () => {
     LATIN.set(sha('tomkin'), 6);
@@ -54,9 +57,9 @@ describe('the owner is called Wavo', () => {
     }
   });
 
-  it('appears in no page, text, caption, document or test', () => {
+  it('appears in no page, text, caption, document or test, except the resume page', () => {
     expect(readable.length).toBeGreaterThan(300);
-    const named = readable.flatMap((file) => {
+    const named = readable.filter((file) => file !== RESUME_PAGE).flatMap((file) => {
       let text: string;
       try { text = readFileSync(file, 'utf8'); } catch { return []; }
       return findNames(text).map((at) => `${file}:${text.slice(0, at).split('\n').length}`);
@@ -76,8 +79,16 @@ describe('the owner is called Wavo', () => {
   it('gives one contact address, and it does not carry the name', () => {
     expect(CONTACT_EMAIL).toMatch(/^[a-z]+@tymultiverse\.cc$/);
     expect(findNames(CONTACT_EMAIL)).toEqual([]);
-    const about = readFileSync('src/pages/about.astro', 'utf8');
-    expect(about).toContain('CONTACT_EMAIL');
-    expect(about).not.toMatch(/[\w.]+@tymultiverse\.cc/);
+  });
+
+  it('shows the real name and address in the founder part of the resume page, and Wavo nowhere there', () => {
+    const about = readFileSync(RESUME_PAGE, 'utf8');
+    const founder = about.slice(about.indexOf('id="team-founder-title"'), about.indexOf('aboutData.background[lang]'));
+    const [heading, title] = founder.split('class="majestic-name"');
+    for (const part of [heading, title]) expect(findNames(part).length).toBeGreaterThan(0);
+    expect(founder).not.toContain('Wavo');
+    expect(founder).toContain('{RESUME_EMAIL}');
+    expect(about).toContain('mailto:${CONTACT_EMAIL}'); // general enquiries keep the shared address
+    expect(findNames(about.slice(about.indexOf('<BaseLayout'), about.indexOf('</Fragment>')))).toEqual([]); // title and description
   });
 });

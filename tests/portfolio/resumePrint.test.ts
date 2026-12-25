@@ -7,7 +7,7 @@ describe('resume print content', () => {
     source = document.createElement('main');
     source.className = 'about';
     source.innerHTML = `<div class="hero-section"><h1 class="title">About</h1>
-      <div class="exp-badges"><span class="exp-badge"><span class="exp-badge-label">Finance Experience</span><strong>0.9 yrs (11 months)</strong></span></div></div>
+      <div class="exp-badges"><span class="exp-badge"><span class="exp-badge-label">Finance Experience</span><strong>0.9 yrs</strong></span></div></div>
       <section><h2>Background</h2><div class="name-section"><h1>WAVO</h1><p>owner@example.com</p></div><p>Enterprise backend engineer.</p></section>
       <section><h2>Expertise</h2><p>Python, Spring Boot, PostgreSQL</p></section>
       <section><h2>Work Experience</h2><details class="experience-item" data-copy="private clipboard text"><summary class="job-header"><div><h3>Software Engineer</h3><span>Tata Consultancy Services</span></div><button class="copy-resume-btn">Copy</button></summary><ul><li>2026/08 ~ 2026/10 - Payment Review &amp; Confirmation Reprinting</li></ul><div class="job-tech"><p>Duplicate skill diagrams</p></div></details></section>
@@ -43,7 +43,7 @@ describe('resume print content', () => {
   it('moves exact experience totals into a compact line below the name', () => {
     const result = prepareResumeContent(source);
     expect(result.querySelector('.hero-section, .exp-badge')).toBeNull();
-    expect(result.querySelector('.resume-experience-summary')?.textContent).toContain('Finance Experience: 0.9 yrs (11 months)');
+    expect(result.querySelector('.resume-experience-summary')?.textContent).toContain('Finance Experience: 0.9 yrs');
     expect(result.classList.contains('resume-document')).toBe(true);
   });
 
