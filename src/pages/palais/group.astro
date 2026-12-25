@@ -2557,7 +2557,7 @@ if (!isLoggedIn) {
     });
     const result = await response.json();
     if (!response.ok) {
-      throw new Error(result.error || 'Local image save failed');
+      throw new Error(result.error || '本機圖片儲存失敗');
     }
     return result;
   }

@@ -74,7 +74,7 @@ sequenceDiagram
 
 ## 開發方法
 
-1. **寫中文，補英文。** 新字直接寫中文，在 `literalEn.json` 加英文；腳本用 `t(zh, en)`、`marketText(en, zh)` 或 `{ zh, en }`。忘了就推不上去，訊息會指出檔案與句子。
+1. **寫中文，補英文。** 新字直接寫中文，在 `literalEn.json` 加英文；腳本用 `t(zh, en)`、`marketText(en, zh)` 或 `{ zh, en }`。`alert()` 和丟給使用者看的錯誤，字典換不到，用 `src/scripts/lang/say.ts` 的 `say(zh, en)`。忘了就推不上去，訊息會指出檔案與句子；腳本裡寫死的英文句子也算。`throw new Error()` 視為只給開發者看，不檢查，要顯示給人看的請自己用 `say`。
 2. **純函式先行。** `translateLiteral` 與掃描器的規則先寫測試（`tests/lang/literal.test.ts`、`everyText.test.ts` 的「the scan itself」）再寫程式。掃描器用 TypeScript 的語法樹讀程式，認得哪些字已經成對、哪些只給開發者看。
 3. **掃描器不認得新的雙語寫法時**，教它認得（`tests/lang/textScan.ts`）並補一個測試，不要用例外蓋過去。
 4. **切換後要重畫。** 腳本寫出來的字用 `onLanguage.ts` 或重抓資料時重寫。測試切換時載入真正的 `public/scripts/lang.js`（`tests/lang/realSwitch.test.ts`），不要用假的切換器：About 的問題就是假切換器沒改網址才漏掉的。

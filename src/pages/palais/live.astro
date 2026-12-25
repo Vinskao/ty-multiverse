@@ -489,14 +489,14 @@ const mergeEndpoint = isDev
     const totalBytes = files.reduce((sum, f) => sum + (f ? f.size : 0), 0);
     const totalMb = totalBytes / 1048576;
     if (totalBytes > MAX_TOTAL_BYTES) {
-      statusMsg.innerText = `Total size ${totalMb.toFixed(1)} MB exceeds the ${(MAX_TOTAL_BYTES / 1048576).toFixed(0)} MB limit. Please trim or compress your videos.`;
+      statusMsg.innerText = `總大小 ${totalMb.toFixed(1)} MB，超過 ${(MAX_TOTAL_BYTES / 1048576).toFixed(0)} MB 上限，請剪短或壓縮影片。`;
       statusMsg.style.color = "#ff6b6b";
       return;
     }
 
     setLoading(true);
     statusMsg.style.color = "";
-    statusMsg.innerText = `Uploading ${totalMb.toFixed(1)} MB and processing... This may take a few minutes.`;
+    statusMsg.innerText = `上傳 ${totalMb.toFixed(1)} MB 並處理中，可能要幾分鐘。`;
 
     const formData = new FormData();
     if (files[0]) formData.append("v1", files[0]);
@@ -553,8 +553,8 @@ const mergeEndpoint = isDev
       resultArea.hidden = false;
 
       statusMsg.innerText = data.gif_url
-        ? "Synthesis complete!"
-        : "Synthesis complete! (GIF generation failed, MP4 is ready)";
+        ? "合成完成！"
+        : "合成完成！（GIF 產生失敗，MP4 可用）";
       resultArea.scrollIntoView({ behavior: "smooth" });
     } catch (err) {
       console.error(err);

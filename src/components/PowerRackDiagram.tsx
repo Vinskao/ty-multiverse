@@ -42,7 +42,7 @@ export default function PowerRackDiagram({ parts, lang }: Props) {
 
   return (
     <div ref={wrapperRef} className="power-rack" onMouseLeave={hide}>
-      <svg viewBox="0 0 520 600" role="img" aria-label="Datacenter 800VDC to 48VDC power rack diagram" className="power-rack-svg">
+      <svg viewBox="0 0 520 600" role="img" aria-label="資料中心 800VDC 轉 48VDC 電源機櫃圖" className="power-rack-svg">
         {/* Rack frame */}
         <rect x="120" y="20" width="280" height="540" rx="10" className="rack-frame" />
         <text x="260" y="14" className="rack-caption">800 VDC &#8594; 48 VDC</text>

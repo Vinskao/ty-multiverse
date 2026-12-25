@@ -11,7 +11,6 @@
   {"file": "src/pages/about.astro", "text": "^中文$", "why": "語言名稱用自己的語言寫"},
   {"file": "src/components/Nav.astro", "text": "^繁$", "why": "語言名稱用自己的語言寫"},
   {"file": "src/components/Nav.astro", "text": "^JavaScript is disabled$", "why": "瀏覽器沒有執行程式時才出現，無法得知語言"},
-  {"file": "src/components/HealthRecord.astro", "text": "^Powered by Apple Health", "why": "產品名稱"},
   {"file": "src/pages/palais/live.astro", "text": "^Mac \\(Fast", "why": "產品名稱"},
   {"file": "src/pages/palais/group.astro", "text": "^1（|^⚠ 這次|^讀不到|^原因|^probe|^三人以上|^所以那些人|^解法|^產生 pair|^有 1 支|^hover|^請用以下|^例如|^完整清單", "why": "影片快取的診斷訊息，只有網站擁有者按按鈕時看到"},
   {"file": "src/scripts/pairVideoIndex.ts", "text": "", "why": "同上，影片快取的診斷訊息"},
@@ -28,5 +27,16 @@
   {"file": "src/components/Nav.astro", "text": "^Switch to English$", "why": "切換語言的按鈕，兩種語言各有一句"},
   {"file": "src/pages/palais.astro", "text": "^Palais", "why": "頁名與品牌名"},
   {"file": "src/pages/palais/levels.astro", "text": "^Palais Levels", "why": "頁名與品牌名"},
-  {"file": "src/pages/work/manage.astro", "text": "^Astro, TDD", "why": "標籤範例，標籤本來就是英文"}
+  {"file": "src/pages/work/manage.astro", "text": "^Astro, TDD", "why": "標籤範例，標籤本來就是英文"},
+  {"file": "src/components/HealthRecord.astro", "text": "^Powered by Apple Health", "why": "產品名稱"},
+  {"file": "src/components/AboutMermaidDiagram.astro", "text": "", "why": "架構圖節點，履歷用的技術圖只有英文"},
+  {"file": "src/components/Levellist.astro", "text": "^Jardin des Dieux$", "why": "地名"},
+  {"file": "src/components/MainHead.astro", "text": "^The personal site of Wavo$", "why": "沒有給描述的頁面才用到的搜尋引擎備用文字"},
+  {"file": "src/components/OpenSourceProjects.astro", "text": " · ", "why": "技術名稱"},
+  {"file": "src/pages/about.astro", "text": "^(Open Source Backend Engineer|Freelance Software Engineer|Fintech PM)", "why": "履歷的職稱與學程名稱"},
+  {"file": "src/scripts/credentials.ts", "text": "^(Red Hat|Digital Transformation)", "why": "證照名稱"},
+  {"file": "src/scripts/home/runFlyoverMap.ts", "text": "^Noto Sans", "why": "字型名稱"},
+  {"file": "src/scripts/index.ts", "text": "^Your ", "why": "給 AI 的 API 範例"},
+  {"file": "src/scripts/market/overseasResearch.ts", "text": "^Interactive Brokers", "why": "產品名稱"},
+  {"file": "src/scripts/market/researchContext.ts", "text": "^Use researchTags", "why": "給 AI 的提示詞"}
 ]

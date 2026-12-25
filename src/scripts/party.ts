@@ -1,3 +1,4 @@
+import { say } from './lang/say';
 import CharacterService from '../services/api/characterService';
 import html2canvas from 'html2canvas';
 
@@ -11,11 +12,11 @@ const ROW_SPACING_METERS = 1.2; // Distance between rows
 const ROW_RISER_HEIGHT_PX = 75; // Visual vertical rise per row
 
 const ROWS_DATA = [
-    { id: 1, max: 13, name: 'Back Row (Row 1)' },
+    { id: 1, max: 13, name: '後排（第 1 排）' },
     { id: 2, max: 12, name: 'Row 2' },
     { id: 3, max: 11, name: 'Row 3' },
     { id: 4, max: 10, name: 'Row 4' },
-    { id: 5, max: 9, name: 'Front Row (Row 5)' },
+    { id: 5, max: 9, name: '前排（第 5 排）' },
 ];
 
 const ROW_CONFIG = ROWS_DATA.map(data => {
@@ -258,7 +259,7 @@ function handleMergedSelection(charId: string, isChecked: boolean) {
         if (mergedSelectedChars.length >= MERGE_MAX_TOTAL) {
             const checkbox = document.querySelector(`#merged-party-controls input[value="${charId}"]`) as HTMLInputElement;
             if (checkbox) checkbox.checked = false;
-            alert(`Merged preview supports up to ${MERGE_MAX_TOTAL} characters (3 + 3).`);
+            alert(say(`合併預覽最多 ${MERGE_MAX_TOTAL} 個角色（3 + 3）。`, `Merged preview supports up to ${MERGE_MAX_TOTAL} characters (3 + 3).`));
             return;
         }
         if (!mergedSelectedChars.includes(charId)) {
@@ -325,7 +326,7 @@ function handleSelection(rowId: number, charName: string, isChecked: boolean) {
             // Prevent selection
             const checkbox = document.querySelector(`input[data-row="${rowId}"][value="${charName}"]`) as HTMLInputElement;
             if (checkbox) checkbox.checked = false;
-            alert(`Row ${rowId} is full! Max ${rowMax}.`);
+            alert(say(`第 ${rowId} 排滿了，最多 ${rowMax} 人。`, `Row ${rowId} is full! Max ${rowMax}.`));
             return;
         }
         if (!currentList.includes(charName)) {
@@ -518,7 +519,7 @@ async function handleDownload() {
         link.click();
     } catch (err) {
         console.error("Capture failed:", err);
-        alert("Failed to generate image. Please check console.");
+        alert(say("圖片產生失敗，請再試一次。", "Failed to generate image. Please check console."));
     }
 }
 
@@ -580,7 +581,7 @@ async function handleDownloadGif() {
 
     } catch (err: any) {
         console.error("GIF Generation failed:", err);
-        alert("Failed to generate GIF: " + err.message);
+        alert(say("GIF 產生失敗：", "Failed to generate GIF: ") + err.message);
         btn.textContent = originalText;
         btn.disabled = false;
     }
@@ -748,7 +749,7 @@ async function handleDownloadMerged() {
 
     const selection = mergedSelectedChars;
     if (selection.length < 1) {
-        alert('Select at least one character first.');
+        alert(say('請先選至少一個角色。', 'Select at least one character first.'));
         return;
     }
 
@@ -761,7 +762,7 @@ async function handleDownloadMerged() {
     try {
         const canvas = await buildMergedCanvas(selection);
         if (!canvas) {
-            alert('Some character images failed to load. Please try again.');
+            alert(say('有些角色圖片載入失敗，請再試一次。', 'Some character images failed to load. Please try again.'));
             return;
         }
 
@@ -771,7 +772,7 @@ async function handleDownloadMerged() {
         link.click();
     } catch (err: any) {
         console.error('Merged export failed:', err);
-        alert('Failed to generate merged image: ' + err.message);
+        alert(say('合併圖片產生失敗：', 'Failed to generate merged image: ') + err.message);
     } finally {
         if (btn) {
             btn.textContent = originalText;

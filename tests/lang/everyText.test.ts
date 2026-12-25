@@ -29,6 +29,11 @@ describe('the scan itself', () => {
     expect(missingEnglish('new.astro', page('<h2 data-i18n="nav.about">關於我們這群人</h2>{en ? "New" : "新字"}<span lang="zh-Hant">原文內容</span>'))).toEqual([]);
   });
 
+  it('finds English sentences written in a script', () => {
+    expect(missingChinese('new.ts', "box.textContent = 'Prices are temporarily unavailable.'; label(`Loaded ${n} new rows today`);")).toEqual(['Prices are temporarily unavailable.', 'Loaded 1 new rows today']);
+    expect(missingChinese('new.ts', "t('價格暫時無法取得', 'Prices are temporarily unavailable.'); say('載入中', 'Loading the prices now'); throw new Error('Only for the developer'); function f() { if (lang === 'zh') return '今天的價格'; return 'The prices of today'; }")).toEqual([]);
+  });
+
   it('finds English sentences that Chinese readers would see', () => {
     expect(missingChinese('new.astro', page('<p>This was never translated.</p><p data-i18n="nav.about">About this very site</p><code>npm run some thing</code>'))).toEqual(['This was never translated.']);
   });

@@ -1678,7 +1678,7 @@ async function fetchMarketDashboard() {
         if (sequence !== marketDashboardSequence) return;
         marketAutoInstruments = data.automatic?.positions ?? [];
         const custom = data.custom ?? [];
-        renderDashboardRows('market-auto-list', marketAutoInstruments, 'No complete valid holdings snapshot is available yet.');
+        renderDashboardRows('market-auto-list', marketAutoInstruments, '目前還沒有完整有效的持股資料。');
         const updated = document.getElementById('market-auto-updated');
         if (updated) updated.textContent = data.automatic?.snapshotAt ? ` · Snapshot ${new Date(data.automatic.snapshotAt).toLocaleString()}` : '';
         marketCustomInstruments = [];
@@ -1695,7 +1695,7 @@ async function fetchMarketDashboard() {
         const allGroups = await loadAllIndustryGroups('all').catch(() => [] as IndustryGroup[]);
         if (sequence !== marketDashboardSequence) return;
         marketHoldingIndustries = new Map(codes.map((code) => [code, groupsForCode(allGroups, code)]));
-        renderDashboardRows('market-auto-list', marketAutoInstruments, 'No complete valid holdings snapshot is available yet.');
+        renderDashboardRows('market-auto-list', marketAutoInstruments, '目前還沒有完整有效的持股資料。');
         const buys = await eligible;
         if (sequence !== marketDashboardSequence) return;
         marketCustomInstruments = buys;
@@ -1705,8 +1705,8 @@ async function fetchMarketDashboard() {
     } catch (error) {
         if (sequence !== marketDashboardSequence) return;
         console.error('Market dashboard unavailable:', error);
-        renderDashboardRows('market-auto-list', [], 'Automatic selections are temporarily unavailable.');
-        renderDashboardRows('market-custom-list', [], 'Custom selections are temporarily unavailable.');
+        renderDashboardRows('market-auto-list', [], '自動選取的標的暫時無法取得。');
+        renderDashboardRows('market-custom-list', [], '自選標的暫時無法取得。');
     }
 }
 
@@ -3014,7 +3014,7 @@ export function renderPortfolioHistory(points: PortfolioHistoryPoint[]) {
     if (points.length === 0) {
         svg.classList.add('is-hidden');
         empty.hidden = false;
-        empty.textContent = 'No daily portfolio history is available yet.';
+        empty.textContent = '目前還沒有每日總值紀錄。';
         status.textContent = '0 days';
         return;
     }
@@ -3116,7 +3116,7 @@ async function fetchPortfolioHistory() {
         renderResearchPortfolioReturn([]);
         status.textContent = 'Offline';
         const empty = document.getElementById('portfolio-history-empty');
-        if (empty) empty.textContent = 'Daily portfolio history is temporarily unavailable.';
+        if (empty) empty.textContent = '每日總值紀錄暫時無法取得。';
     }
 }
 
@@ -3454,7 +3454,7 @@ async function fetchLeetCodeStats() {
         const leetcodeStats = document.getElementById('leetcode-stats');
         if (leetcodeStats) {
             // 使用后端返回的友好错误信息，或使用默认消息
-            let errorMessage = error.message || 'Failed to load LeetCode stats';
+            let errorMessage = error.message || marketText('Failed to load LeetCode stats', 'LeetCode 統計載入失敗');
             
             // 为常见错误提供更友好的消息
             if (errorMessage.includes('temporarily unavailable')) {
@@ -3462,7 +3462,7 @@ async function fetchLeetCodeStats() {
             } else if (errorMessage.includes('timed out')) {
                 errorMessage = '⏰ ' + errorMessage;
             } else if (!errorMessage.includes('LeetCode')) {
-                errorMessage = 'Failed to load LeetCode stats: ' + errorMessage;
+                errorMessage = `${marketText('Failed to load LeetCode stats', 'LeetCode 統計載入失敗')}: ${errorMessage}`;
             }
             
             leetcodeStats.innerHTML = `
@@ -3803,7 +3803,7 @@ function renderPortfolio(portfolio: Portfolio, offline = false) {
     renderPortfolioAllocation(portfolio);
 }
 
-function resetPortfolioDisplay(message = 'Login required to view account portfolio') {
+function resetPortfolioDisplay(message = '登入後才能查看帳戶資產') {
     (window as any).__marketPortfolioPositioning = null;
     window.dispatchEvent(new CustomEvent('market:portfolio-positioning', { detail: null }));
     const section = document.getElementById('portfolio-section');
@@ -4121,7 +4121,7 @@ async function fetchTxfQuote() {
             if (status) status.textContent = 'Offline';
             const updated = document.getElementById('txf-updated');
             if (updated && updated.textContent === 'Loading...') {
-                updated.textContent = 'Market data temporarily unavailable';
+                updated.textContent = '市場資料暫時無法取得';
             }
         }
     };

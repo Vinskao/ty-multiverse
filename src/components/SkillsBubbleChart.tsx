@@ -634,7 +634,7 @@ export default function SkillsBubbleChart({ data, categoriesData }: SkillsBubble
           {selectedCategory ? selectedCategory : 'Skills Overview'}
         </h5>
         {selectedCategory && (
-          <button className="back-button" onClick={handleBack} aria-label="Back to overview">
+          <button className="back-button" onClick={handleBack} aria-label="回到總覽">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
@@ -648,7 +648,7 @@ export default function SkillsBubbleChart({ data, categoriesData }: SkillsBubble
         height={dimensions.height}
         viewBox={`0 0 ${dimensions.width} ${dimensions.height}`}
         role="img"
-        aria-label={selectedCategory ? `${selectedCategory} skills detail` : 'Skills overview bubble chart'}
+        aria-label={selectedCategory ? `${selectedCategory} 技能明細` : '技能總覽泡泡圖'}
       />
       
       {!selectedCategory && (

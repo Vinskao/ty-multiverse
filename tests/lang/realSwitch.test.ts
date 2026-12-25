@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bindAboutLanguage, clearAboutPrefetch } from '../../src/scripts/aboutLanguage';
+import { bindAboutLanguage, clearAboutPrefetch, replaceAboutContent } from '../../src/scripts/aboutLanguage';
 import { initForeignFlowStrip } from '../../src/scripts/home/foreignFlowStrip';
 import { initTrendTurn } from '../../src/scripts/market/trendTurn';
 
@@ -62,6 +62,15 @@ describe('the real language switch', () => {
     await settle(); await settle();
     expect(heading()).toBe('About');
     expect(api().get()).toBe('en');
+  });
+
+  it('asks for the text once when the page starts up twice, and shows it as soon as it arrives', async () => {
+    document.body.innerHTML = page('en');
+    const fetcher = vi.fn(async () => ({ ok: true, text: async () => page('zh') }));
+    vi.stubGlobal('fetch', fetcher);
+    await Promise.all([replaceAboutContent('zh'), replaceAboutContent('zh')]);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(heading()).toBe('關於');
   });
 
   it('puts the button and the address back when the text cannot be loaded', async () => {

@@ -75,17 +75,36 @@ export function clearAboutPrefetch(): void {
   prefetched.clear();
 }
 
+const prefetching = new Set<'zh' | 'en'>();
 export async function prefetchAboutLanguage(language: 'zh' | 'en'): Promise<void> {
+  if (prefetching.has(language)) return;
+  prefetching.add(language);
   try {
     const response = await fetch(languageUrl(language), { cache: 'no-store', credentials: 'same-origin' });
     if (response.ok) prefetched.set(language, await response.text());
   } catch {
     // best effort: a switch simply fetches on demand
+  } finally {
+    prefetching.delete(language);
   }
 }
 
-/** Fetch the server-rendered language variant and replace only the About profile DOM. */
-export async function replaceAboutContent(language: 'zh' | 'en'): Promise<boolean> {
+let underway: { language: 'zh' | 'en'; request: number; done: Promise<boolean> } | undefined;
+
+/**
+ * Fetch the server-rendered language variant and replace only the About profile DOM. The page starts up twice (module load and
+ * astro:page-load); the second call joins the first instead of throwing its answer away and waiting for another (2026-12-25).
+ */
+export function replaceAboutContent(language: 'zh' | 'en'): Promise<boolean> {
+  if (underway?.language === language && underway.request === latestSwap) return underway.done;
+  const done = swapAboutContent(language);
+  const mine = { language, request: latestSwap, done };
+  underway = mine;
+  void done.finally(() => { if (underway === mine) underway = undefined; });
+  return done;
+}
+
+async function swapAboutContent(language: 'zh' | 'en'): Promise<boolean> {
   const requestId = ++latestSwap;
   const nextUrl = new URL(window.location.href);
   nextUrl.searchParams.set('lang', language);

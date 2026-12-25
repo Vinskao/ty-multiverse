@@ -1021,16 +1021,16 @@ less git-last-50-commits.txt`;
           const token = localStorage.getItem("token");
           const text = textarea.value.trim();
           if (!token) {
-            result.textContent = "Missing token. Please log in again.";
+            result.textContent = "缺少登入憑證，請重新登入。";
             return;
           }
           if (!text) {
-            result.textContent = "Paste git output before ingesting.";
+            result.textContent = "請先貼上 git 輸出再匯入。";
             return;
           }
 
           submitBtn.disabled = true;
-          result.textContent = "Ingesting...";
+          result.textContent = "匯入中…";
           try {
             const response = await fetch("/maya-sawa/git-commits/ingest", {
               method: "POST",
@@ -1045,11 +1045,11 @@ less git-last-50-commits.txt`;
             });
             const data = await response.json();
             if (!response.ok) {
-              throw new Error(data.detail || "Ingest failed");
+              throw new Error(data.detail || "匯入失敗");
             }
-            result.textContent = `Created ${data.created}, duplicate ${data.skipped_duplicate}, trivial ${data.skipped_trivial}, embedding failed ${data.embedding_failed}.`;
+            result.textContent = `新增 ${data.created} 筆，重複 ${data.skipped_duplicate} 筆，略過瑣碎 ${data.skipped_trivial} 筆，向量失敗 ${data.embedding_failed} 筆。`;
           } catch (error) {
-            result.textContent = error instanceof Error ? error.message : "Ingest failed";
+            result.textContent = error instanceof Error ? error.message : "匯入失敗";
           } finally {
             submitBtn.disabled = false;
           }

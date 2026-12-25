@@ -65,11 +65,11 @@ async function main() {
     pages = pickPages([...sitemap.matchAll(/<loc>([^<]+)/g)].map((match) => new URL(match[1]).pathname), readdirSync(fileURLToPath(new URL('src/pages', root)), { recursive: true }));
   }
 
-  // Ready = nothing requested for 1.2 s and the page does not say it is loading (`limit` at most). Waiting for the text itself
+  // Ready = no answer outstanding, nothing requested for 1.2 s and the page does not say it is loading (`limit` at most). Waiting for the text itself
   // to stand still never ends: quotes and clocks keep changing.
   async function settle(page, traffic, limit) {
     for (const end = Date.now() + limit; Date.now() < end; await wait(250)) {
-      if (Date.now() - traffic.at < 1200) continue;
+      if (traffic.open.size || Date.now() - traffic.at < 1200) continue;
       const busy = await page.evaluate(() => document.documentElement.classList.contains('page-loading') || !!document.querySelector('main[aria-busy="true"]')).catch(() => true);
       if (!busy) return;
     }
@@ -88,8 +88,11 @@ async function main() {
       const page = await context.newPage();
       await page.setViewport({ width: 1440, height: 1000 });
       await page.setRequestInterception(true);
-      const traffic = { at: Date.now() };
-      for (const event of ['request', 'requestfinished', 'requestfailed']) page.on(event, () => { traffic.at = Date.now(); });
+      const traffic = { at: Date.now(), open: new Set() };
+      for (const event of ['request', 'requestfinished', 'requestfailed']) page.on(event, (r) => {
+        traffic.at = Date.now();
+        if (event === 'request' && !['eventsource', 'websocket', 'ping'].includes(r.resourceType())) traffic.open.add(r); else traffic.open.delete(r);
+      });
       page.on('request', (r) => (['image', 'media', 'font'].includes(r.resourceType()) || /\/market\/track|google-analytics|googletagmanager|adsbygoogle|monetag/.test(r.url()) ? r.abort() : r.continue())); // text only, and not a visitor
       await page.evaluateOnNewDocument((code) => { if (!sessionStorage.swept) { sessionStorage.swept = 1; localStorage.setItem('site_language', code); } }, from);
       await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 60000 });

@@ -71,13 +71,52 @@ function isInternal(node: ts.Node): boolean {
   for (let child = node, up = node.parent; up && !ts.isBlock(up); child = up, up = up.parent) {
     if (ts.isCallExpression(up)) {
       const name = up.expression.getText();
-      if (/^console\.|^log|\.(includes|startsWith|endsWith|indexOf|split|replace|replaceAll|test|match|has|get|getItem|localeCompare)$/.test(name) && child !== up.expression) return true;
+      if (/^super$|^console\.|^log|\.(includes|startsWith|endsWith|indexOf|split|replace|replaceAll|test|match|has|get|getItem|localeCompare)$/.test(name) && child !== up.expression) return true;
     }
     if (ts.isBinaryExpression(up) && /^(===|!==|==|!=)$/.test(up.operatorToken.getText())) return true;
     if (ts.isElementAccessExpression(up) || ts.isCaseClause(up) || (ts.isPropertyAssignment(up) && up.name === child) || ts.isTypeNode(up)) return true;
     if (ts.isNewExpression(up) && up.expression.getText() === 'RegExp') return true;
   }
   return false;
+}
+
+const holdsChinese = (node: ts.Node): boolean => (isText(node) || ts.isJsxText(node)) && CJK.test(node.getText()) || Boolean(ts.forEachChild(node, (child) => holdsChinese(child) || undefined));
+
+/** An English sentence in a script with its Chinese beside it: t(zh, en), zh ? … : …, { zh, en }, or a key of i18n.json. */
+function hasChinese(node: ts.Node): boolean {
+  let steps = 0;
+  for (let child = node, up = node.parent; up; child = up, up = up.parent) {
+    if (ts.isConditionalExpression(up) && child !== up.condition && (/\b(zh|en|isZh|isEn|lang|language|locale)\b/i.test(up.condition.getText()) || holdsChinese(child === up.whenTrue ? up.whenFalse : up.whenTrue))) return true;
+    if (ts.isIfStatement(up) && /\b(zh|en|lang|language|locale)\b/i.test(up.expression.getText())) return true;
+    if (ts.isPropertyAssignment(up)) {
+      const key = up.name.getText().replace(/['"]/g, '');
+      if (up.parent.properties.some((other) => ts.isPropertyAssignment(other) && isText(other.initializer) && hasKey(`home.${textOf(other.initializer)}`))) return true;
+      if (/^en|En$|english/i.test(key) || up.parent.properties.some((other) => /^zh|Zh$/.test(other.name?.getText() ?? ''))) return true;
+    }
+    // if (lang === 'zh') return '中文'; … the rest of the function is the English half
+    if (ts.isBlock(up) && up.statements.some((one) => one.pos < child.pos && ts.isIfStatement(one) && /\b(zh|en|lang|language)\b/i.test(one.expression.getText()) && holdsChinese(one.thenStatement))) return true;
+    if (ts.isVariableDeclaration(up) && /en$|english|^en/i.test(up.name.getText())) return true;
+    if (ts.isCallExpression(up)) {
+      if (/^(t|both|say|marketText)$/.test(up.expression.getText()) && up.arguments.length > 1) return true;
+      if (up.arguments.some((other) => isText(other) && hasKey(`home.${textOf(other)}`))) return true; // marketI18n('key', 'English')
+    }
+    if ((ts.isCallExpression(up) || ts.isArrayLiteralExpression(up)) && steps < 2 && (ts.isCallExpression(up) ? up.arguments : up.elements).some((other) => other !== child && isText(other) && holdsChinese(other))) return true;
+    steps += 1;
+  }
+  return false;
+}
+
+/** Sentences only: "Loading prices now", not class names, SQL, addresses or product names. */
+function englishInCode(code: string, name: string): string[] {
+  const found: string[] = [];
+  const visit = (node: ts.Node) => {
+    if (isText(node) && !ts.isImportDeclaration(node.parent) && !isInternal(node) && !(ts.isNewExpression(node.parent) && /Error$/.test(node.parent.expression.getText())) && !hasChinese(node)) {
+      for (const text of pieces(textOf(node))) if (/^[A-Z][a-z]+ /.test(text) && !CJK.test(text) && (text.match(/[A-Za-z][A-Za-z'’-]+/g) ?? []).length >= 3) found.push(text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile(name, code, ts.ScriptTarget.Latest, true, name.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS));
+  return found;
 }
 
 /** The element says which text it shows (data-i18n) or that its text is in this language on purpose (lang). */
@@ -151,6 +190,8 @@ export function missingChinese(file: string, source = read(file)): string[] {
     };
     visit(ts.createSourceFile('x.tsx', part, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
   }
+  // what a server answers to a program is not page text
+  if (!/\/api\/|^src\/services\/|\.(json|xml|txt)\.ts$/.test(file)) for (const part of code) found.push(...englishInCode(part, file.endsWith('.tsx') ? 'x.tsx' : 'x.ts'));
   return [...new Set(found)];
 }
 
