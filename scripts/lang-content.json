@@ -3,6 +3,7 @@
   {"selector": ".maintenance-skill-group, .maintenance-category > summary, .skills-section, .education-item, #iSpan, .job-header-main, .diagram-badge", "why": "履歷：技術、證照、學校、公司與職稱"},
   {"selector": ".maintenance-experience li > span, .maintenance-credentials li", "why": "證照名稱"},
   {"selector": "#home-daily-maya, #researcher-maya > a, #researcher-chin > a, #researcher-uiobbeci > a, .knowledge-note, .knowledge-item > strong, .knowledge-item-title, .knowledge-feature h2, .knowledge-feature h3, .knowledge-feature p, .knowledge-row h3, .knowledge-row p, .knowledge-tags, .knowledge-prose, .knowledge-article .knowledge-header", "why": "每日精讀與技術文章用中文寫，標題與內文不翻"},
+  {"selector": ".page-content:has(.knowledge-prose) > .page-head h1, .page-content:has(.knowledge-prose) > .page-head .page-head-lead", "why": "文章的標題與摘要保留原文"},
   {"selector": "#writing-guide", "why": "寫中文文章的規範"},
   {"selector": ".market-report-claim, .market-report-card h5, .market-report-fulltext", "why": "報告標題、主張與原文摘錄保留原文"},
   {"selector": "#macro-commentary-body, #macro-ai-history td, #macro-ai-prompt, .macro-node-analysis-text, .macro-node-meta, #macro-commentary-meta, #market-ai-history td, .market-ai-comment-text", "why": "研究員寫的分析與署名保留原文"},

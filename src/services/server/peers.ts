@@ -1,3 +1,4 @@
+import { englishNames } from './englishNames';
 import { publicJsonSnapshot } from './homePublicReads';
 import { comparableGroups, type PeerComparison, type PeerGroup } from '../../scripts/market/peerComparison';
 
@@ -13,8 +14,12 @@ export async function peerGroups(): Promise<Listed[]> {
   return comparableGroups(groups, id => written.has(id)) as Listed[];
 }
 
-/** One comparison; only ask for ids from peerGroups(), so the cache stays as small as the list. */
-export function peerTable(id: string): Promise<PeerComparison> {
+/** One comparison; only ask for ids from peerGroups(), so the cache stays as small as the list. Right after a release of the
+ *  market server the answer can come without English names, so they are filled in here. */
+export async function peerTable(id: string): Promise<PeerComparison> {
   if (!tables.has(id)) tables.set(id, publicJsonSnapshot<PeerComparison>(`/market/dashboard/peers/${id}`, 300_000, 3_600_000, 8_000));
-  return tables.get(id)!();
+  const table = await tables.get(id)!();
+  if (table.companies.every(company => company.nameEn || !/[\u4e00-\u9fff]/.test(company.name))) return table;
+  const name = await englishNames();
+  return { ...table, companies: table.companies.map(company => ({ ...company, nameEn: company.nameEn ?? name(company.name) })) };
 }

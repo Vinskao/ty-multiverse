@@ -79,12 +79,16 @@ sequenceDiagram
 flowchart LR
     B[maya-sawa 官方英文簡稱] --> P["/api/market/dashboard/company-names"]
     P -->|只在 EN 模式，瀏覽器留一天| L["translator.learn()"]
+    B -->|伺服器留六小時| S["englishNames()<br/>/tools/ 底下的資料卡與同業比較"]
+    S --> T
     L --> T["光寶科 → LTC、2301 光寶科 → 2301 LTC<br/>小型台積電期貨01 → TSMC mini futures 01"]
     D[(literalEn.json)] -->|同一個字以它為準| T
     C[每天的語言檢查] -.有英文卻顯示中文就失敗.-> T
 ```
 
 - 只換單獨出現的名稱、名稱加代號、期貨名稱；句子裡的公司名不換，避免變成半句中文。
+- `/tools/` 底下的頁面由伺服器直接寫成英文，瀏覽器沒有英文層，所以在伺服器換（`src/services/server/englishNames.ts`）。資料卡是不再改的快照，存的是中文名，顯示時才換；2026-12-26 每日檢查抓到這幾頁漏了。
+- 名單讀不到時顯示中文名，頁面照常打開。
 - `scripts/lang-content.json` 標 `"names": true` 的位置，沒有官方英文的公司可以留中文，有的不行。
 
 ## 開發方法

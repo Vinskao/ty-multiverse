@@ -1,3 +1,4 @@
+import { englishNames } from './englishNames';
 import { publicJsonSnapshot } from './homePublicReads';
 import { CARD_ISSUE, CARD_KIND, cardPath, type ListedCard, type ShareCard } from '../../scripts/cards/shareCards';
 
@@ -17,6 +18,12 @@ export function shareCard(kind: string, issue: string): Promise<ShareCard> {
     issues.set(key, publicJsonSnapshot<ShareCard>(`/market/share-cards/${key}`, 3_600_000, 86_400_000, 8_000));
   }
   return issues.get(key)!();
+}
+
+/** For English readers: an issue is kept as it was made, with the companies' Chinese names on both sides. */
+export async function inEnglish(card: ShareCard): Promise<ShareCard> {
+  const name = await englishNames();
+  return { ...card, rows: card.rows.map(row => row.map(cell => ({ ...cell, en: name(cell.en) }))) };
 }
 
 /** For search engines: the newest issue of every kind. */

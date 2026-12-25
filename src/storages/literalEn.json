@@ -1305,6 +1305,7 @@
   "SEC 申報原文轉純文字（只限 www.sec.gov/Archives/edgar/data）": "An SEC filing as plain text (only www.sec.gov/Archives/edgar/data)",
   "台股多空轉折：年線、均線、量價、外資、融資條件與關鍵點位": "Taiwan trend turn: 240-day line, moving averages, volume, foreign flows, margin conditions and key levels",
   "三大法人現貨買賣超（全市場，證交所）": "Net buying of the three institutional investor groups (whole cash market, TWSE)",
+  "公司中文簡稱對英文簡稱（交易所公開資料，每天更新）": "Company short names, Chinese to English (exchange open data, updated daily)",
   "大盤今日狀態（即時漲跌、量能、本益比）": "The market today (live change, volume, price-earnings ratio)",
   "個股歷次法說會與簡報重點": "Past investor conferences of a stock and the main points of the slides",
   "美國 VIX 與 VIX 期貨替代指標的即時值": "Live values of the US VIX and a stand-in for its futures",

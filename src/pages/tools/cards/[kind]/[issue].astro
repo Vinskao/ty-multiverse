@@ -2,10 +2,10 @@
 // One table as it was made: what the share buttons and the posts point to (docs/SHARING.md).
 import ToolLayout from '../../../../layouts/ToolLayout.astro';
 import { cardHtml, cardItem, cardPath, withLang } from '../../../../scripts/cards/shareCards';
-import { cardList, shareCard } from '../../../../services/server/shareCards';
+import { cardList, inEnglish, shareCard } from '../../../../services/server/shareCards';
 const { kind = '', issue = '' } = Astro.params;
 const zh = Astro.url.searchParams.get('lang') !== 'en';
-const [card, all] = await Promise.all([shareCard(kind, issue).catch(() => null), cardList().catch(() => [])]);
+const [card, all] = await Promise.all([shareCard(kind, issue).then(made => (zh ? made : inEnglish(made))).catch(() => null), cardList().catch(() => [])]);
 // An issue that does not exist, or a server that is away: the list is still the best answer.
 if (!card) return Astro.redirect(withLang('/tools/cards', zh), 302);
 const older = (all.find(one => one.kind === kind)?.issues ?? []).filter(one => one !== issue);
