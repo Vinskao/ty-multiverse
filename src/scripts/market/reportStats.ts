@@ -1,5 +1,6 @@
 import { benchmarkAnnualFiscalYear, groupReportDocuments, reportHasAnalyzableText, reportTagIdForReport, type MarketReport } from './reports';
 import type { ResearchTagId } from './researchTaxonomy';
+import { taipeiDay } from '../format/dates';
 
 export type ReportTopicStat = { tagId: ResearchTagId; reports: number; claims: number; tailwind: number; neutral: number; headwind: number;
   stockCodes?: string[];
@@ -9,7 +10,6 @@ export type ReportStats = { reports: number; claims: number; sources: number; ad
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
 const HALF_LIFE_MS = 90 * DAY_MS;
-const taipeiDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short' });
 
 function publicationDay(value: string | null): number {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
@@ -28,7 +28,7 @@ function reportDay(report: MarketReport): number {
 
 function recordedDay(report: MarketReport): number {
   const received = Date.parse(report.received_at ?? '');
-  return Number.isFinite(received) ? publicationDay(taipeiDate.format(received)) : NaN;
+  return Number.isFinite(received) ? publicationDay(taipeiDay(received)) : NaN;
 }
 
 export type ReportRecency = {
@@ -39,7 +39,7 @@ export type ReportRecency = {
 };
 
 export function reportRecencyWeights(reports: readonly MarketReport[], now = new Date()): Map<string, ReportRecency> {
-  const today = taipeiDate.format(now);
+  const today = taipeiDay(now);
   const asOf = publicationDay(today);
   const previousYear = Number(today.slice(0, 4)) - 1;
   const annuals = reports.filter((report) => reportHasAnalyzableText(report) && benchmarkAnnualFiscalYear(report) === previousYear);

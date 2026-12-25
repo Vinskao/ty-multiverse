@@ -1,6 +1,7 @@
 // TAIEX futures participant positions (TAIFEX futContractsDate, collected as taifex:futures-institutional).
 // Net open interest is the standing position ("外資淨空單"); net trading is only that day's change in activity.
 // Covered by tests/market/futuresPositions.test.ts.
+import { dayText } from '../format/dates';
 
 export const OPEN_INTEREST_SOURCE = 'taifex:futures-institutional';
 export const OPEN_INTEREST_FIELDS = ['foreign_net_open_interest', 'trust_net_open_interest', 'dealer_net_open_interest'];
@@ -20,7 +21,7 @@ export function foreignPositionSummary(points: Point[], lang: 'zh' | 'en'): stri
   const latest = known.at(-1);
   if (!latest) return null;
   const now = foreignNet(latest)!;
-  const day = latest.date.slice(5).replace('-', '/');
+  const day = dayText(latest.date, lang);
   const side = (value: number) => value < 0 ? (lang === 'en' ? 'net short' : '淨空單') : (lang === 'en' ? 'net long' : '淨多單');
   const head = lang === 'en'
     ? `Foreign TAIEX futures ${side(now)} ${count(now)} contracts (${day})`

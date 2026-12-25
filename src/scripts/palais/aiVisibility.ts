@@ -1,4 +1,5 @@
 // Text for the AI-search visibility panel at the top of /palais (docs/AI_VISIBILITY.md); tests/palais/aiVisibility.test.ts.
+import { dayText } from '../format/dates';
 export type Totals = { id: string; at: string; checked: number; appeared: number; unavailable: number; bestRank: number | null };
 export type Cell = { keyword: string; platform: string; status: string; appeared: boolean; rank: number | null; cited: boolean; snippet: string; competitors: string[]; change: string };
 export type PlatformTotals = { checked: number; appeared: number; bestRank: number | null };
@@ -8,10 +9,10 @@ export type SocialView = { items: SocialItem[]; unavailable: { platform: string;
 /** "+3（較 11/09）", "持平（較 11/09）", or since when it is recorded. Never shows 0 when there is nothing to compare with. */
 export function socialChange(item: SocialItem): string {
   if (item.weekChange === null || !item.comparedWith) {
-    return item.sinceFirst === null ? `自 ${item.firstDay.slice(5).replace('-', '/')} 起記錄`
-      : `${item.sinceFirst > 0 ? '+' : ''}${item.sinceFirst}（自 ${item.firstDay.slice(5).replace('-', '/')} 起）`;
+    return item.sinceFirst === null ? `自 ${dayText(item.firstDay, 'zh')} 起記錄`
+      : `${item.sinceFirst > 0 ? '+' : ''}${item.sinceFirst}（自 ${dayText(item.firstDay, 'zh')} 起）`;
   }
-  const since = `較 ${item.comparedWith.slice(5).replace('-', '/')}`;
+  const since = `較 ${dayText(item.comparedWith, 'zh')}`;
   if (item.weekChange === 0) return `持平（${since}）`;
   return `${item.weekChange > 0 ? '+' : ''}${item.weekChange}（${since}）`;
 }

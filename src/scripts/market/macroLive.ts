@@ -1,5 +1,6 @@
 // Live volatility readings (Taiwan VIX from TAIFEX, U.S. VIX from Yahoo) joined to the stored daily history.
 // Covered by tests/market/macroVolatility.test.ts.
+import { dayText } from '../format/dates';
 
 export type LiveVolatility = {
   value: number; previousClose: number | null; high: number | null; low: number | null; open?: number | null;
@@ -27,7 +28,7 @@ export function liveReadout(live: LiveVolatility | null, language: 'zh' | 'en'):
   const range = [live.open != null ? `${zh ? '開' : 'Open'} ${live.open}` : '', live.high != null ? `${zh ? '高' : 'High'} ${live.high}` : '',
     live.low != null ? `${zh ? '低' : 'Low'} ${live.low}` : ''].filter(Boolean).join(' ');
   const time = /T(\d{2}:\d{2})/.exec(live.asOf)?.[1] ?? '';
-  return [`${zh ? '即時' : 'Live'} ${live.value}${move}`, range, time && (zh ? `${live.date.slice(5)} ${time}` : `${live.date.slice(5)} ${time}`)].filter(Boolean).join('｜');
+  return [`${zh ? '即時' : 'Live'} ${live.value}${move}`, range, time && `${dayText(live.date, language)} ${time}`].filter(Boolean).join('｜');
 }
 
 /** VIXY, the VIX futures ETF: trades pre and after hours, so it stands in for the futures overnight (it is not the futures). */
@@ -45,5 +46,5 @@ export function futuresProxyReadout(live: LiveFuturesProxy | null, language: 'zh
     live.changePercent != null ? `${zh ? '較昨收' : 'vs prior close'} ${pct(live.changePercent)}` : ''].filter(Boolean).join(zh ? '，' : ', ');
   const time = /T(\d{2}:\d{2})/.exec(live.asOf)?.[1];
   const head = zh ? `VIX 期貨替代指標（VIXY ETF，非期貨本身）${live.value}` : `VIX futures stand-in (VIXY ETF, not the futures) ${live.value}`;
-  return [head, session, moves, time && `${live.date.slice(5)} ${time} ${zh ? '美東' : 'ET'}`].filter(Boolean).join('｜');
+  return [head, session, moves, time && `${dayText(live.date, language)} ${time} ${zh ? '美東' : 'ET'}`].filter(Boolean).join('｜');
 }

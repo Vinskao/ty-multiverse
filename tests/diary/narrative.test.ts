@@ -1,3 +1,4 @@
+import '../format/today';
 import { describe, expect, it } from 'vitest';
 import { buildNarrative, entryDetail } from '../../src/scripts/diary/narrative';
 
@@ -22,9 +23,9 @@ describe('diary narrative', () => {
   it('labels approximate days and falls back to the title when there is no description', () => {
     const [november] = buildNarrative(entries, 'zh');
     expect(november.items[1]).toMatchObject({ date: '約 11/13', text: 'It started here.' });
-    expect(november.items[0]).toMatchObject({ date: '11/02', text: 'Earlier that month' });
+    expect(november.items[0]).toMatchObject({ date: '11/2', text: 'Earlier that month' });
     expect(buildNarrative(entries, 'en')[0].heading).toBe('November 2025');
-    expect(buildNarrative(entries, 'en')[0].items[1].date).toBe('Approx. 11/13');
+    expect(buildNarrative(entries, 'en')[0].items[1].date).toBe('Approx. Nov 13');
   });
 
   it('is empty when only documents are listed', () => {

@@ -1,3 +1,4 @@
+import '../format/today';
 import { describe, it, expect } from 'vitest';
 import { automationNotice, type AutomationStatus } from '../../src/scripts/market/automationStatus';
 

@@ -1,3 +1,4 @@
+import '../format/today';
 import { describe, expect, it } from 'vitest';
 import { renderTrendTurn, trendTurnView, type TrendTurn } from '../../src/scripts/market/trendTurn';
 
@@ -121,7 +122,7 @@ it('gives a market that is still trading its time instead of a date', () => {
   const levels = { date: '2026-12-22', close: 1, averages, high60: { date: '2026-12-01', level: 1 }, low60: { date: '2026-12-01', level: 1 } };
   const data = { state: 'bull' as const, levels, markets: [market], signals: [], counts: { bear: 0, bull: 0 } };
   expect(trendTurnView(data as any, 'zh')!.markets[0].close).toBe('9,561（盤中，台北 01:53）');
-  expect(trendTurnView({ ...data, markets: [{ ...market, live: false }] } as any, 'en')!.markets[0].close).toBe('9,561 (12/22 close)');
+  expect(trendTurnView({ ...data, markets: [{ ...market, live: false }] } as any, 'en')!.markets[0].close).toBe('9,561 (Dec 22 close)');
 });
 
 it('keeps the card inside a phone screen: a wide table scrolls by itself instead of widening the card', async () => {

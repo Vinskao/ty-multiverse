@@ -1,5 +1,6 @@
 // "回饋收件" in the Palais (docs/FEEDBACK.md): is feedback arriving, from which channel, and what were the newest answers.
 import { whereIs, wordsOf, type Answer, type Channel, type Kind, type Reason } from '../feedback/feedback';
+import { momentText } from '../format/dates';
 
 type Group = { channel: string; kind: string; shown: number; answered: number; useful: number; okay: number; unclear: number; likes: number; lastAt: string | null };
 export type FeedbackView = {
@@ -13,18 +14,11 @@ const CHANNEL: Record<Channel, [string, string]> = { site: ['網站', 'Website']
 const KIND: Record<Kind, [string, string]> = { reading: ['每日精讀', 'Daily reading'], stock: ['個股分析', 'Stock analysis'], macro: ['總經評論', 'Macro note'], research: ['產業研究', 'Research'], peer: ['同業比較', 'Comparison'],
   card: ['資料卡', 'Data card'], tool: ['小工具', 'Tool'], report: ['研究報告', 'Report'], article: ['文章', 'Article'], video: ['影片', 'Video'], post: ['貼文', 'Post'], test: ['測試', 'Test'] };
 
-/** 12/25 10:00 in Taipei. */
-export function moment(at: string | null): string {
-  if (!at) return '—';
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(at));
-  const part = (type: string) => parts.find(one => one.type === type)?.value ?? '';
-  return `${part('month')}/${part('day')} ${part('hour')}:${part('minute')}`;
-}
 const make = <T extends keyof HTMLElementTagNameMap>(tag: T, text = '', className = '') => { const node = document.createElement(tag); if (className) node.className = className; node.textContent = text; return node; };
 
 /** What the test button answers: only a time that came back out of the database counts as stored. */
 export function testResult(lastTest: string | null | undefined, lang: 'zh' | 'en'): string {
-  if (lastTest) return lang === 'zh' ? `寫入成功，資料庫在 ${moment(lastTest)} 收到測試。` : `Stored: the database got the test at ${moment(lastTest)}.`;
+  if (lastTest) return lang === 'zh' ? `寫入成功，資料庫在 ${momentText(lastTest, lang)} 收到測試。` : `Stored: the database got the test at ${momentText(lastTest, lang)}.`;
   return lang === 'zh' ? '沒有寫進資料庫，現在的回饋收不到。' : 'Not stored: feedback is not arriving right now.';
 }
 
@@ -34,8 +28,8 @@ export function renderFeedback(box: HTMLElement, view: FeedbackView, lang: 'zh' 
   const name = (list: Record<string, [string, string]>, key: string) => list[key]?.[at] ?? key;
   const { totals } = view;
   const headline = totals.answered
-    ? (zh ? `今天 ${totals.today} 筆，近 ${view.days} 天 ${totals.answered} 筆回答；問題跳出 ${totals.shown} 次。最後一筆 ${moment(totals.lastAt)}。`
-      : `${totals.today} today, ${totals.answered} answers in ${view.days} days; asked ${totals.shown} times. Last one ${moment(totals.lastAt)}.`)
+    ? (zh ? `今天 ${totals.today} 筆，近 ${view.days} 天 ${totals.answered} 筆回答；問題跳出 ${totals.shown} 次。最後一筆 ${momentText(totals.lastAt, lang)}。`
+      : `${totals.today} today, ${totals.answered} answers in ${view.days} days; asked ${totals.shown} times. Last one ${momentText(totals.lastAt, lang)}.`)
     : (zh ? `近 ${view.days} 天問題跳出 ${totals.shown} 次，還沒有人回答。` : `Asked ${totals.shown} times in ${view.days} days, no answer yet.`);
 
   const table = make('table', '', 'feedback-table');
@@ -53,7 +47,7 @@ export function renderFeedback(box: HTMLElement, view: FeedbackView, lang: 'zh' 
       : one.read.why === 'permission' ? (zh ? '平台沒有給讀取權限' : 'The platform has not given the permission to read') : one.read.why === 'failed' ? (zh ? '這一輪一篇都沒讀到，6 小時後再試' : 'No post could be read this round; next try in 6 hours') : (zh ? '登入過期或還沒設定' : 'The sign-in has expired or is not set');
     const title = make('th', name(CHANNEL, one.channel)); title.scope = 'row';
     row.append(title, state,
-      make('td', String(one.shown)), make('td', String(one.answered)), make('td', String(one.likes)), make('td', moment(one.lastAt)));
+      make('td', String(one.shown)), make('td', String(one.answered)), make('td', String(one.likes)), make('td', momentText(one.lastAt, lang)));
   }
   const scroll = make('div', '', 'ai-visibility-scroll');
   scroll.append(table);
@@ -81,7 +75,7 @@ export function renderFeedback(box: HTMLElement, view: FeedbackView, lang: 'zh' 
       const link = make('a', `${name(KIND, one.kind)} ${one.target}`);
       link.href = whereIs({ kind: one.kind as Kind, target: one.target });
       const said = [words.answers[one.answer as Answer] ?? (zh ? '讚' : 'Like'), one.reason ? words.reasons[one.reason as Reason] : '', one.votes > 1 ? `×${one.votes}` : ''].filter(Boolean).join(zh ? '，' : ', ');
-      line.append(make('strong', said), link, make('small', `${name(CHANNEL, one.channel)} ${moment(one.at)}`));
+      line.append(make('strong', said), link, make('small', `${name(CHANNEL, one.channel)} ${momentText(one.at, lang)}`));
       latest.append(line);
     }
     parts.push(make('h3', zh ? '最新回答' : 'Newest answers', 'aiv-sub'), latest);

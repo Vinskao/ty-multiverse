@@ -1,3 +1,4 @@
+import '../format/today';
 import { describe, expect, it } from 'vitest';
 import { watchBadge } from '../../src/scripts/market/watchBadge';
 
@@ -9,7 +10,7 @@ describe('AI watch badge in the custom area', () => {
       text: 'AI 觀察 · 到期 11/27',
       title: 'CoWoS 產能 2027 年再擴（2 份報告支持；11/27 前沒有新報告提到就會移出）',
     });
-    expect(watchBadge(item, false)!.text).toBe('AI watch · until 11/27');
+    expect(watchBadge(item, false)!.text).toBe('AI watch · until Nov 27');
   });
   it('shows nothing for the owner’s own picks or holdings', () => {
     expect(watchBadge({ source: undefined }, true)).toBeNull();

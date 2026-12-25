@@ -1,4 +1,5 @@
 import { formatNumber } from '../format/numbers';
+import { dayText } from '../format/dates';
 
 export type PromotionChannel = { state: string; url: string | null; views?: number; likes?: number; replies?: number; reposts?: number };
 export type PromotionPost = { tool: string; angle: string; title: string; text: string; at: string; visitors: number; channels: Record<string, PromotionChannel> };
@@ -26,7 +27,6 @@ function state(name: string, channel: PromotionChannel, zh: boolean): string {
 }
 
 const DAYS = { zh: ['週一', '週二', '週三', '週四', '週五', '週六', '週日'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
-const shortDay = (at: string, zh: boolean) => new Date(at).toLocaleDateString(zh ? 'zh-TW' : 'en', { month: 'numeric', day: 'numeric', timeZone: 'Asia/Taipei' });
 type Add = (parent: HTMLElement, tag: string, text: string, className?: string) => HTMLElement;
 
 /** The data cards (docs/SHARING.md): folded, because the list is long and only the next one matters every day. */
@@ -42,7 +42,7 @@ function renderCards(root: HTMLElement, cards: NonNullable<Promotion['cards']>, 
     const item = add(list, 'li', '');
     (add(item, 'a', card.title!) as HTMLAnchorElement).href = `/tools/cards/${encodeURIComponent(card.kind)}/${encodeURIComponent(card.issue!)}`;
     const day = card.weekday === null ? (zh ? '輪流' : 'in turn') : DAYS[zh ? 'zh' : 'en'][card.weekday];
-    const posted = card.posted ? (zh ? `${shortDay(card.posted, zh)} 發過` : `posted ${shortDay(card.posted, zh)}`) : (zh ? '還沒發過' : 'not posted yet');
+    const posted = card.posted ? (zh ? `${dayText(card.posted, zh ? 'zh' : 'en')} 發過` : `posted ${dayText(card.posted, zh ? 'zh' : 'en')}`) : (zh ? '還沒發過' : 'not posted yet');
     add(item, 'small', `　${day}　${posted}`);
   }
 }
@@ -71,7 +71,7 @@ export function renderPromotion(root: HTMLElement, promotion: Promotion | null |
     const head = add(item, 'div', '', 'aiv-post-head');
     add(head, 'strong', post.title).title = post.text;
     add(head, 'span', zh ? `帶來 ${count(post.visitors)} 人` : `${count(post.visitors)} visitors`, 'aiv-post-visitors');
-    const line = add(item, 'small', shortDay(post.at, zh));
+    const line = add(item, 'small', dayText(post.at, zh ? 'zh' : 'en'));
     for (const [key, channel] of Object.entries(post.channels)) {
       line.append('　');
       const text = state(PLATFORMS[key] ?? key, channel, zh);

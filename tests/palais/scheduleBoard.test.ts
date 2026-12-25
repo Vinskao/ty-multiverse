@@ -1,3 +1,4 @@
+import '../format/today';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { renderSchedules, type ScheduleRow, type ScheduleView } from '../../src/scripts/palais/scheduleBoard';

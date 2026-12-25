@@ -27,12 +27,12 @@ export const SYSTEMS: System[] = [
   { id: 'notices', name: '手機通知', unifies: '每則訊息只屬於一類：要你處理、市場即時、定時閱讀、工作回報。', figure: 4, unit: '類', check: '推送時檢查分類' },
   { id: 'delivery', name: '上線流程', unifies: '測試通過才上線，上線後自動檢查，失敗就退回前一版。', figure: 5, unit: '個服務', check: '每次上線' },
   { id: 'skills', name: '工作技能', unifies: 'Claude 和 Codex 讀同一份做事方法。', figure: null, unit: '每週一次', check: '每週日 03:30 稽核' },
+  { id: 'dates', name: '日期與時間', unifies: '日期只由一個地方排：台北時間、24 小時制，不是今年才寫年份。', figure: null, unit: '一種寫法', check: '推送時檢查，自己排格式會被擋下' },
   { id: 'schedules', name: '排程總表', unifies: '五個地方的排程列在同一張表，沒跑好的排在最前面。', figure: null, unit: '每輪回報', check: '推送時檢查有沒有漏登記，每晚 22:40 寫進工作回報' },
 ];
 
 /** Most useful first. */
 export const NEXT: Candidate[] = [
-  { id: 'dates', name: '日期與時間', now: '各個檔案自己排格式，中文畫面會出現 12/25/2026, 3:06 PM。', figure: debt.dateFiles, unit: '個檔案', then: '和數字一樣，只用一個共用格式。' },
   { id: 'freshness', name: '資料時間', now: '有的寫「資料到」，有的寫更新時間，有的沒寫，看不出哪一塊過期。', figure: 3, unit: '種寫法', then: '每塊資料用同一個標示，過期時自動提醒。' },
   { id: 'states', name: '載入、空白與錯誤', now: '每個區塊有自己的轉圈動畫和錯誤說法。', figure: debt.spinners, unit: '種轉圈', then: '一個共用元件，固定寫出原因和下一步。' },
   { id: 'buttons', name: '按鈕', now: '同樣的按鈕在不同頁面用不同樣式名稱，大小與圓角慢慢走樣。', figure: debt.buttons, unit: '個樣式名稱', then: '全部改用頁面系統的主要與外框兩種。' },

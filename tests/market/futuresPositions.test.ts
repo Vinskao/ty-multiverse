@@ -1,3 +1,4 @@
+import '../format/today';
 import { describe, expect, it } from 'vitest';
 import { foreignPositionSummary, OPEN_INTEREST_FIELDS } from '../../src/scripts/market/futuresPositions';
 
@@ -18,7 +19,7 @@ describe('TXF participant open interest', () => {
 
   it('states the latest foreign net short and how it changed from the previous trading day', () => {
     expect(foreignPositionSummary(points, 'zh')).toBe('外資台指期淨空單 91,145 口（10/19），較前一交易日減少 2,530 口');
-    expect(foreignPositionSummary(points, 'en')).toBe('Foreign TAIEX futures net short 91,145 contracts (10/19), down 2,530 from the previous trading day');
+    expect(foreignPositionSummary(points, 'en')).toBe('Foreign TAIEX futures net short 91,145 contracts (Oct 19), down 2,530 from the previous trading day');
   });
 
   it('describes a growing short and a net long position', () => {

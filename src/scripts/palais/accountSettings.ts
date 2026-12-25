@@ -1,6 +1,7 @@
 import { GATEWAY_API_BASE } from '../../common/constants/api';
 import { hasPalaisCheckerRole } from '../navigation/menu';
 import { nameLang } from './personName';
+import { momentText } from '../format/dates';
 
 const copy = {
   heading: ['Account settings', '帳號設定'],
@@ -176,7 +177,7 @@ export function initPalaisAccountSettings(): void {
     const article = document.createElement('article');
     article.className = 'access-request';
     article.append(paragraph(t(row.status) + ' · ' + row.approvals + '/' + row.approvals_required),
-      paragraph(row.display_name + ' · ' + new Date(row.created_at).toLocaleString()),
+      paragraph(row.display_name + ' · ' + momentText(row.created_at)),
       paragraph(row.reason));
     if (row.rejection) article.append(paragraph(t('rejectReason') + ' · ' + row.rejection));
     return article;
@@ -234,7 +235,7 @@ export function initPalaisAccountSettings(): void {
       for (const entry of events) {
         const item = document.createElement('article');
         item.className = 'access-request';
-        item.append(paragraph(entry.display_name + ' · ' + t(entry.action) + ' · ' + new Date(entry.created_at).toLocaleString()),
+        item.append(paragraph(entry.display_name + ' · ' + t(entry.action) + ' · ' + momentText(entry.created_at)),
           paragraph(entry.actor));
         if (entry.detail) item.append(paragraph(entry.detail));
         audit.append(item);

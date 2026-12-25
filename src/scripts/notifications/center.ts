@@ -1,5 +1,6 @@
 import { formatNumber } from '../format/numbers';
 import { notificationPanelLayout } from './layout';
+import { momentText } from '../format/dates';
 export type SiteNotification = { id: string; title: string; body: string; href: string; at?: string; attention?: boolean };
 export type RoutineRow = { id: number; kind: string; title: string; body: string; createdAt: string };
 
@@ -63,13 +64,6 @@ export function telegramCopy(lang: string): { label: string; tip: string } {
         tip: 'Maya Sawa 通知機器人：排程研究跑完，會把重點傳到這個聊天室——結論改變、券商目標價調整、需要你處理的事（例如 IB 要重新登入）。它只負責發送，不會讀取你的訊息。' };
 }
 
-/** Taipei wall-clock "MM/DD HH:mm" so the time matches the Telegram message the owner saw. */
-export function taipeiStamp(iso: string): string {
-  const date = new Date(new Date(iso).getTime() + 8 * 3600000);
-  if (Number.isNaN(date.getTime())) return '';
-  const two = (n: number) => String(n).padStart(2, '0');
-  return `${two(date.getUTCMonth() + 1)}/${two(date.getUTCDate())} ${two(date.getUTCHours())}:${two(date.getUTCMinutes())}`;
-}
 export function diaryNotification(result: { pending: boolean; triggeredAt?: string | null; nextDueAt?: string }, username: string, lang = 'zh'): SiteNotification | null {
   if (!result.pending) return null;
   return {
@@ -146,7 +140,7 @@ export function mountNotifications(root: HTMLElement, username: string, items: S
       li.classList.toggle('read', read.includes(item.id));
       li.classList.toggle('attention', Boolean(item.attention));
       const title = document.createElement('strong'); title.textContent = item.title;
-      const stamp = item.at ? taipeiStamp(item.at) : '';
+      const stamp = item.at ? momentText(item.at, lang === 'en' ? 'en' : 'zh') : '';
       const time = stamp ? Object.assign(document.createElement('time'), { textContent: stamp, dateTime: item.at }) : null;
       const body = document.createElement('span'); body.className = 'n-body'; body.textContent = item.body;
       if (item.href) {

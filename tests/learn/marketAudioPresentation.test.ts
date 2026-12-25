@@ -19,7 +19,7 @@ describe('market audio presentation', () => {
   it('formats the audio creation timestamp in Taipei time for Chinese and English', () => {
     const value = '2026-11-04T01:05:00Z';
     expect(marketAudioDateTime(value, 'zh')).toBe('2026年11月4日 09:05（台北時間）');
-    expect(marketAudioDateTime(value, 'en')).toBe('Nov 4, 2026, 9:05 AM (Taipei time)');
+    expect(marketAudioDateTime(value, 'en')).toBe('Nov 4, 2026, 09:05 (Taipei time)');
   });
 
   it.each([undefined, '', 'not-a-date'])('omits missing or invalid timestamps (%s)', value => {

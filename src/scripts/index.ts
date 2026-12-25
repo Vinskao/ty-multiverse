@@ -72,6 +72,7 @@ import { renderTargetDetails } from './market/targetDetails';
 import { setAccountSections } from './market/accountSections';
 import { chartView, visibleRows, addChartControls, bindChartZoom } from './market/chartViewport';
 import { withLiveBar } from './market/liveBar';
+import { clockText, dayText, momentText, monthText, taipeiDay } from './format/dates';
 
 let _leetcodeAvailabilityCleanup: (() => void) | null = null;
 let _marketQuoteTimer: number | null = null;
@@ -296,7 +297,7 @@ export function drawMarketHistoryChart(targetId: string, points: MarketHistoryPo
         const index = Math.round(tick * (points.length - 1) / Math.max(tickCount - 1, 1));
         const anchor = bars ? 'middle' : tick === 0 ? 'start' : tick === tickCount - 1 ? 'end' : 'middle';
         const label = svgEl('text', { x: x(index), y: height - 8, 'text-anchor': anchor }, 'market-history-axis-label');
-        label.textContent = sameYear ? points[index].date.slice(5) : points[index].date; svg.append(label);
+        label.textContent = sameYear ? dayText(points[index].date, undefined, points[index].date) : points[index].date; svg.append(label);
     }
 
     const hoverDots: (SVGCircleElement | null)[] = [];
@@ -704,7 +705,7 @@ function renderMarketFundamentals(payload: any, state: { fetchedAt: number; refr
     const pending = Boolean(payload.historyPending);
     const status = document.getElementById('market-fundamentals-status');
     if (status) {
-        const time = new Date(state.fetchedAt).toLocaleString(marketLocale(), { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const time = momentText(state.fetchedAt);
         const parts = [`${payload.code} · ${marketI18n('marketFundamentalsUpdatedAt', 'updated')} ${time}`];
         if (state.refreshing) parts.push(marketI18n('marketFundamentalsRefreshing', 'refreshing…'));
         if (state.failed) parts.push(marketI18n('marketFundamentalsRefreshFailed', 'refresh failed; showing cached data'));
@@ -860,7 +861,7 @@ function renderTdccOwnership(points: MarketHistoryPoint[]) {
         const name = document.createElement('span'); name.className = 'market-tier-name'; name.textContent = label(bucket);
         const value = document.createElement('strong'); value.textContent = formatNumber(now.percent, 'percent');
         const change = document.createElement('small');
-        if (snapshots.length > 1) appendSignedText(change, `${formatPp(now.percent - then.percent)} · ${marketI18n('marketHistorySinceFirstWeek', 'since')} ${first.point.date.slice(5)}`);
+        if (snapshots.length > 1) appendSignedText(change, `${formatPp(now.percent - then.percent)} · ${marketI18n('marketHistorySinceFirstWeek', 'since')} ${dayText(first.point.date)}`);
         const holders = document.createElement('small'); holders.className = 'market-tier-holders';
         const holderChange = now.holders - then.holders;
         appendSignedText(holders, `${now.holders.toLocaleString(marketLocale())} ${marketI18n('marketHistoryHolders', 'holders')}${snapshots.length > 1 ? ` (${holderChange > 0 ? '+' : ''}${holderChange.toLocaleString(marketLocale())})` : ''}`);
@@ -1036,7 +1037,7 @@ async function loadMarketResearch(instrument: DashboardInstrument) {
         status.textContent = marketText(`No research map saved for ${code} yet.`, `${code} 尚未保存研究（productType=research）。`);
         return;
     }
-    status.textContent = `${code} · ${marketText('revision', '版本')} ${saved.revision} · ${byline(saved.researcher, saved.model, marketLocale() === 'zh-TW')} · ${new Date(saved.updatedAt).toLocaleString()} · ${marketText('as of', '資料截點')} ${record.asOf}`;
+    status.textContent = `${code} · ${marketText('revision', '版本')} ${saved.revision} · ${byline(saved.researcher, saved.model, marketLocale() === 'zh-TW')} · ${momentText(saved.updatedAt)} · ${marketText('as of', '資料截點')} ${record.asOf}`;
     if (record.kind !== 'etf') {
         if (industry) industry.hidden = !industryDiagrams(groups).includes('power-rack');
         renderIndustryPeers(target, groups, code);
@@ -1131,7 +1132,7 @@ function renderMarketAiTable(targetId: string, rows: MarketAiComment[]) {
     const body = table.createTBody();
     for (const row of rows) {
         const tr = body.insertRow();
-        for (const value of [String(row.revision), new Date(row.updatedAt).toLocaleString(marketLocale()), byline(row.researcher, row.model, marketLocale() === 'zh-TW')]) {
+        for (const value of [String(row.revision), momentText(row.updatedAt), byline(row.researcher, row.model, marketLocale() === 'zh-TW')]) {
             const td = tr.insertCell(); td.textContent = value;
         }
         const rating = tr.insertCell(); const badge = buildAnalysisRatingBadge(row.content);
@@ -1257,7 +1258,7 @@ async function loadMacroCommentary() {
         body.append(text);
         if (current) body.append(feedbackEnd('macro', `US.${current.revision}`));
         meta.textContent = current
-            ? `${marketText('Revision', '版本')} ${current.revision} · ${byline(current.researcher, current.model, marketLocale() === 'zh-TW')} · ${new Date(current.updatedAt).toLocaleString(marketLocale())}`
+            ? `${marketText('Revision', '版本')} ${current.revision} · ${byline(current.researcher, current.model, marketLocale() === 'zh-TW')} · ${momentText(current.updatedAt)}`
             : '';
         renderMarketAiTable('macro-ai-history', payload.history.filter((row) => row.revision !== current?.revision));
         (document.getElementById('macro-ai-model') as HTMLInputElement).value = macroCommentaryDraft?.model ?? current?.model ?? '';
@@ -1549,7 +1550,7 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
             const badges = document.createElement('span'); badges.className = 'market-event-badges';
             for (const event of instrumentEvents.filter((item) => !hasStockNotice(item.type)).slice(0, 3)) {
                 const badge = document.createElement('span'); badge.className = 'market-event-badge';
-                badge.textContent = `${marketEventLabel(event.type)} \u00b7 ${event.date.slice(5)}`; badges.append(badge);
+                badge.textContent = `${marketEventLabel(event.type)} \u00b7 ${dayText(event.date)}`; badges.append(badge);
             }
             if (badges.childElementCount) item.append(badges);
         }
@@ -1565,7 +1566,7 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
         // Off-session or broker down: the backend serves the last saved price / last daily close; say so.
         const lastKnown = quote && quote.quoteSource && quote.quoteSource !== 'live'
             ? `${quote.quoteSource === 'dailyClose' ? marketText('Last close', '最後收盤') : marketText('Last price', '最後價格')} · ` : '';
-        timestamp.textContent = quote?.timestamp ? `${lastKnown}${new Date(quote.timestamp).toLocaleString()}` : '--';
+        timestamp.textContent = quote?.timestamp ? `${lastKnown}${momentText(quote.timestamp)}` : '--';
         if (!isTaiwanInstrument(instrument) && instrument.productType !== 'crypto' && quote) {
             timestamp.prepend(`${brokerAvailabilityLabel(quote.availability, marketLocale() === 'zh-TW' ? 'zh' : 'en')} · `);
         }
@@ -1680,7 +1681,7 @@ async function fetchMarketDashboard() {
         const custom = data.custom ?? [];
         renderDashboardRows('market-auto-list', marketAutoInstruments, '目前還沒有完整有效的持股資料。');
         const updated = document.getElementById('market-auto-updated');
-        if (updated) updated.textContent = data.automatic?.snapshotAt ? ` · Snapshot ${new Date(data.automatic.snapshotAt).toLocaleString()}` : '';
+        if (updated) updated.textContent = data.automatic?.snapshotAt ? ` · Snapshot ${momentText(data.automatic.snapshotAt)}` : '';
         marketCustomInstruments = [];
         renderDashboardRows('market-custom-list', [], marketText('Checking buy ratings…', '正在確認買入評級…'));
         const eligible = buyOpportunities(custom, async instrument => {
@@ -1755,7 +1756,7 @@ async function fetchMarketCompanyEvents() {
         }
         for (const event of events) {
             const row = document.createElement('tr');
-            const dateCell = document.createElement('td'); dateCell.className = 'event-date'; dateCell.textContent = event.dateTime || event.date;
+            const dateCell = document.createElement('td'); dateCell.className = 'event-date'; dateCell.textContent = event.dateTime ? momentText(event.dateTime) : dayText(event.date);
             const typeCell = document.createElement('td'); typeCell.textContent = marketEventLabel(event.type);
             const otherSchedules = event.type === 'investor_conference' ? otherConferenceSchedules.get(event.code) : undefined;
             if (otherSchedules) {
@@ -1795,7 +1796,7 @@ async function fetchMarketCompanyEvents() {
             if (event.source && event.sourceUrl) row.title = `${event.source}: ${event.sourceUrl}`;
             body.append(row);
         }
-        if (updated) updated.textContent = payload.checkedAt ? `${marketI18n('marketEventsUpdated', 'Updated')} ${new Date(payload.checkedAt).toLocaleString()}` : '';
+        if (updated) updated.textContent = payload.checkedAt ? `${marketI18n('marketEventsUpdated', 'Updated')} ${momentText(payload.checkedAt)}` : '';
     } catch (error) {
         console.error('Market company events unavailable:', error);
         const row = document.createElement('tr'); const cell = document.createElement('td');
@@ -1822,8 +1823,8 @@ const MACRO_GROUPS: ReadonlyArray<{ id: string; eventGroups: readonly string[]; 
 
 function macroEventDate(event: MacroEvent, withTime = true) {
     const instant = macroEventInstant(event);
-    const time = withTime && event.scheduledAt ? ` · ${instant.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Taipei' })}` : '';
-    return `${instant.toLocaleDateString(undefined, { timeZone: 'Asia/Taipei', month: 'short', day: 'numeric' })}${time}`;
+    const time = withTime && event.scheduledAt ? ` · ${clockText(instant)}` : '';
+    return `${dayText(instant)}${time}`;
 }
 
 function macroHighlightLabel(level: string) {
@@ -2026,7 +2027,7 @@ export function buildMacroTrendChart(indicator: MacroIndicator, format: MacroMet
             const hidden = hiddenSeries.has(item.code ?? item.tone);
             const entry = readoutValues[index];
             entry.hidden = hidden || !value;
-            entry.textContent = !hidden && value ? ` ${describeMacroPoint(value, item.format, item.unit, item.code)}${value.period === period ? '' : ` (${value.period.slice(5)})`}` : '';
+            entry.textContent = !hidden && value ? ` ${describeMacroPoint(value, item.format, item.unit, item.code)}${value.period === period ? '' : ` (${value.period.length > 7 ? dayText(value.period) : monthText(value.period)})`}` : '';
             marker.style.display = !hidden && hovering && value ? '' : 'none';
             if (!hidden && value) {
                 marker.setAttribute('cx', String(x(value.period)));
@@ -2313,7 +2314,7 @@ export function renderMacroLeverage(byCode: Map<string, MacroIndicator>) {
         const note = document.createElement('p'); note.className = 'macro-borrowing-note'; note.textContent = marketText(chart.note.en, chart.note.zh);
         card.append(title, note);
         if (chart.id === 'tw-bias') {   // two averages broken on one day: a warning for a week
-            const broken = biasBreakAlert(Object.fromEntries(chart.codes.map((code) => [code, byCode.get(code)?.history])), new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }));
+            const broken = biasBreakAlert(Object.fromEntries(chart.codes.map((code) => [code, byCode.get(code)?.history])), taipeiDay());
             if (broken) {
                 const alert = document.createElement('p'); alert.className = 'macro-bias-alert'; alert.setAttribute('role', 'alert');
                 alert.textContent = marketText(`Warning: on ${broken.date} the TAIEX closed below its ${broken.lines.map((line) => line.en).join(' and ')} averages at once. This stays up for a week.`,
@@ -2409,7 +2410,7 @@ function renderMacroDashboard(snapshot: MacroSnapshot) {
     const preview = document.querySelector('#macro-dashboard[data-macro-preview]');
     if (preview) {
         const status = document.getElementById('macro-dashboard-status');
-        if (status) status.textContent = snapshot.asOf ? `${marketI18n('macroUpdated','Updated')} · ${new Date(snapshot.asOf).toLocaleString()}` : '';
+        if (status) status.textContent = snapshot.asOf ? `${marketI18n('macroUpdated','Updated')} · ${momentText(snapshot.asOf)}` : '';
         return;
     }
     bindMacroCountryControls();
@@ -2506,7 +2507,7 @@ function renderMacroDashboard(snapshot: MacroSnapshot) {
     if (status) {
         const stale = (snapshot.sources || []).some((source) => source.stale);
         status.textContent = snapshot.status === 'disabled' ? marketI18n('macroNotConfigured','Macro data collection is not enabled yet.')
-            : `${stale ? marketI18n('macroStale','Some data sources are stale') : marketI18n('macroUpdated','Updated')} · ${snapshot.asOf ? new Date(snapshot.asOf).toLocaleString() : ''}`;
+            : `${stale ? marketI18n('macroStale','Some data sources are stale') : marketI18n('macroUpdated','Updated')} · ${snapshot.asOf ? momentText(snapshot.asOf) : ''}`;
     }
 }
 
@@ -3083,7 +3084,7 @@ export function renderPortfolioHistory(points: PortfolioHistoryPoint[]) {
     svg.append(make('path', { d: path, class: 'portfolio-history-line' }));
     points.forEach((point, index) => {
         const circle = make('circle', { cx: String(x(index)), cy: String(y(point.totalAssets)), r: '3.5', class: 'portfolio-history-point', tabindex: '0' });
-        const date = new Date(`${point.date}T00:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit' });
+        const date = dayText(point.date);
         const title = make('title', {});
         title.textContent = `${date} · ${format(point.totalAssets)}`;
         circle.append(title);
@@ -3095,7 +3096,7 @@ export function renderPortfolioHistory(points: PortfolioHistoryPoint[]) {
     [...new Set([0, points.length - 1])].forEach((index) => {
         const anchor = points.length === 1 ? 'middle' : index === 0 ? 'start' : 'end';
         const label = make('text', { x: String(x(index)), y: String(height - 12), 'text-anchor': anchor, class: 'portfolio-history-axis-label' });
-        label.textContent = new Date(`${points[index].date}T00:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit' });
+        label.textContent = dayText(points[index].date);
         svg.append(label);
     });
 }
@@ -3646,7 +3647,7 @@ function renderTxfQuote(quote: TxfQuote, offline = false) {
     setText(
         'txf-updated',
         quoteTime
-            ? new Date(quoteTime).toLocaleString(marketLocale())
+            ? momentText(quoteTime)
             : marketText('Quote time unavailable', '報價時間不明'),
     );
 
@@ -3671,7 +3672,7 @@ function renderMarketUsage(usage: MarketUsage, offline = false) {
     setText('market-usage-limit', `/ ${usage.limitMb.toFixed(0)} MB`);
     setText('market-usage-remaining', `${usage.remainingMb.toFixed(1)} MB`);
     setText('market-usage-connections', usage.connections.toString());
-    setText('market-usage-updated', new Date(usage.fetchedAt).toLocaleTimeString());
+    setText('market-usage-updated', clockText(usage.fetchedAt));
     // source intentionally hidden
     setText('market-usage-status', offline ? 'Offline' : '10m');
 
@@ -3731,7 +3732,7 @@ function renderPortfolio(portfolio: Portfolio, offline = false) {
     document.getElementById('portfolio-total')!.textContent = portfolio.totalAssetsEstimated === null
         ? currency(portfolio.totalPositionExposure)
         : currency(portfolio.totalAssetsEstimated);
-    document.getElementById('portfolio-updated')!.textContent = `${new Date(portfolio.fetchedAt).toLocaleString()} · ${portfolio.valuationNote}`;
+    document.getElementById('portfolio-updated')!.textContent = `${momentText(portfolio.fetchedAt)} · ${portfolio.valuationNote}`;
     const totalPnl = portfolio.totalPnl ?? portfolio.positions.reduce((sum, position) => sum + position.pnl, 0);
     document.getElementById('portfolio-pnl')!.textContent = currency(totalPnl);
     document.getElementById('portfolio-pnl')!.className = totalPnl >= 0 ? 'up' : 'down';

@@ -1,4 +1,5 @@
 // The daily reading shown as a seminar: one to three AI researchers, each about their own field (maya-sawa docs/INVITATIONS.md).
+import { dayText, longDayText, weekdayText } from '../format/dates';
 export type Part = { at: number | null; speaker: string; topic: string; also: string[] };
 export type Invitation = {
   day: string; title: string; seconds: number | null; reading: string; audio: string | null;
@@ -15,9 +16,7 @@ export function minutes(seconds: number | null, zh: boolean): string {
   return zh ? `約 ${count} 分鐘` : `about ${count} minute${count > 1 ? 's' : ''}`;
 }
 export function dayName(day: string, zh: boolean): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  if (zh) return `${date.getUTCMonth() + 1}月${date.getUTCDate()}日（${'日一二三四五六'[date.getUTCDay()]}）`;
-  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return zh ? `${longDayText(day, 'zh').replace(/^\d+年/, '')}（${weekdayText(day, 'zh')}）` : `${weekdayText(day, 'en')}, ${dayText(day, 'en', day)}`;
 }
 
 const EN_PEOPLE: Record<string, { name: string; role: string }> = {

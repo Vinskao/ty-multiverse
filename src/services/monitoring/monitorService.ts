@@ -1,4 +1,5 @@
 // 監控服務 - 監控 Consumer 狀態和系統性能
+import { clockText } from '../../scripts/format/dates';
 export interface ConsumerStatus {
   isConnected: boolean;
   lastHeartbeat: number;
@@ -216,7 +217,7 @@ class MonitorService {
     const status = health.overallHealth === 'healthy' ? '✅' : 
                    health.overallHealth === 'warning' ? '⚠️' : '🚨';
 
-    console.log(`${status} 系統健康檢查 [${new Date(health.timestamp).toLocaleTimeString()}]:`, {
+    console.log(`${status} 系統健康檢查 [${clockText(health.timestamp)}]:`, {
       overallHealth: health.overallHealth,
       consumerConnected: health.consumerStatus.isConnected,
       errorRate: `${(health.errorRate * 100).toFixed(2)}%`,

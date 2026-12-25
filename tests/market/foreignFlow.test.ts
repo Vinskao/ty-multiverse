@@ -1,3 +1,4 @@
+import '../format/today';
 import { describe, expect, it } from 'vitest';
 import { foreignFlowView } from '../../src/scripts/market/foreignFlow';
 
@@ -15,7 +16,7 @@ describe('foreignFlowView', () => {
     expect(view.text).toBe('外資現貨 12/4 大賣超 412 億元，連續 3 日賣超；投信買超 74 億元');
   });
   it('words the same day in English', () => {
-    expect(foreignFlowView({ latest }, 'en')!.text).toBe('Foreign cash market 12/4: heavy net selling, 2.6x the 20-day average daily net, 3 days in a row; trust net buying, 3.7x its 20-day average');
+    expect(foreignFlowView({ latest }, 'en')!.text).toBe('Foreign cash market Dec 4: heavy net selling, 2.6x the 20-day average daily net, 3 days in a row; trust net buying, 3.7x its 20-day average');
   });
   it('marks plain buying as not big and a flat day as neutral without a streak', () => {
     const buy = foreignFlowView({ latest: { ...latest, foreignYi: 38, level: 'buy', streak: 1 } }, 'zh')!;

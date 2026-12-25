@@ -1,5 +1,6 @@
 // Turns diary list summaries into a readable storyline and event metadata into prose parts.
 // Pure so it is covered by tests/diary/narrative.test.ts; panel.ts only renders the result.
+import { dayText, monthText } from '../format/dates';
 
 type Lang = 'zh' | 'en' | string;
 export type StoryEntry = {
@@ -15,15 +16,13 @@ export type Narratives = {
 };
 export type EntryDetail = { description: string; notes: string | null; facts: string[]; tags: string[] };
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function monthHeading(month: string, lang: Lang) {
-  const [year, number] = month.split('-');
-  return lang === 'en' ? `${MONTHS[Number(number) - 1]} ${year}` : `${year} 年 ${Number(number)} 月`;
+  return monthText(month, lang === 'en' ? 'en' : 'zh', true);
 }
 
 function item(entry: StoryEntry, lang: Lang, narratives?: Narratives): StoryItem {
-  const day = entry.entryDate ? entry.entryDate.slice(5).replace('-', '/') : '';
+  const day = entry.entryDate ? dayText(entry.entryDate, lang === 'en' ? 'en' : 'zh', entry.entryDate) : '';
   const approximate = entry.entryDate && entry.datePrecision === 'approximate' ? (lang === 'en' ? 'Approx. ' : '約 ') : '';
   const written = narratives?.entries[entry.id];
   return {

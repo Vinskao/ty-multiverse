@@ -3,6 +3,7 @@ import { formatDuration, progress, sportsIn, SPORT_LABELS, weeklyRunningGoal, ty
 import { MARATHON_GOAL_SECONDS, MARATHON_KM, predictRaceTimes } from './racePrediction';
 import { moduleDrawer } from './healthModules';
 import { formatSplitPace, smooth, splitRows, type RunDetail } from './runDetail';
+import { dayText, monthText, taipeiDay, tickText } from '../format/dates';
 
 type Lang = 'zh' | 'en';
 type Week = { start: string; km: number };
@@ -302,7 +303,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
       bar.type = 'button';
       bar.setAttribute('aria-label', text(week));
       bar.style.setProperty('--h', `${(week.km / max) * 100}%`);
-      bar.append(element('span', 'health-fill'), element('small', '', week.start.slice(5).replace('-', '/')));
+      bar.append(element('span', 'health-fill'), element('small', '', tickText(week.start)));
       for (const event of ['mouseenter', 'focus', 'click']) bar.addEventListener(event, () => { readout.textContent = text(week); });
       bars.append(bar);
     }
@@ -404,7 +405,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
   };
   const progressPanel = (workouts: Workout[], lang: Lang) => {
     const t = (zh: string, en: string) => (lang === 'zh' ? zh : en);
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+    const today = taipeiDay();
     const sports = sportsIn(workouts);
     if (!sports.includes(sport)) sport = 'all';
     const p = progress(workouts, sport, today);
@@ -424,8 +425,8 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     const heading = element('h4', 'hp-title');
     const show = (index: number) => {
       const w = p.weeks[index];
-      const end = new Date(Date.parse(w.start + 'T00:00:00Z') + 6 * 86400000).toISOString().slice(5, 10).replace('-', '/');
-      heading.textContent = index === 11 ? t('本週', 'This week') : `${w.start.slice(5).replace('-', '/')}–${end}`;
+      const end = new Date(Date.parse(w.start + 'T00:00:00Z') + 6 * 86400000).toISOString().slice(0, 10);
+      heading.textContent = index === 11 ? t('本週', 'This week') : `${dayText(w.start, lang)}–${dayText(end, lang)}`;
       stats.replaceChildren();
       for (const [label, value] of [[t('距離', 'Distance'), t(`${formatNumber(w.km, 'decimal')} 公里`, `${formatNumber(w.km, 'decimal')} km`)],
         [t('時間', 'Time'), formatDuration(w.seconds, lang)], [t('爬升海拔', 'Elevation'), t(`${formatNumber(w.ascentM, 'count')} 公尺`, `${formatNumber(w.ascentM, 'count')} m`)]]) {
@@ -469,7 +470,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     let lastMonth = '';
     p.weeks.forEach((w, i) => {
       const month = w.start.slice(5, 7);
-      if (month !== lastMonth && i > 0 && i < 11) add('text', { x: x(i), y: 124, class: 'hp-axis hp-month', 'text-anchor': 'middle' }, t(`${Number(month)} 月`, new Date(w.start).toLocaleString('en', { month: 'short', timeZone: 'UTC' })));
+      if (month !== lastMonth && i > 0 && i < 11) add('text', { x: x(i), y: 124, class: 'hp-axis hp-month', 'text-anchor': 'middle' }, monthText(w.start, lang));
       lastMonth = month;
       dots.push(add('circle', { cx: x(i), cy: y(w.km), r: 4, class: 'hp-dot' }));
     });
@@ -485,7 +486,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
     // Month sheet like Strava's: streak stats, one icon per active day, one flame per week that had activity.
     const streak = element('section', 'hp-card hp-streak');
     const [year, monthNo] = today.split('-').map(Number);
-    const monthTitle = element('h4', 'hp-title hp-cal-title', t(`${year} 年 ${monthNo} 月`, new Date(Date.UTC(year, monthNo - 1, 1)).toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })));
+    const monthTitle = element('h4', 'hp-title hp-cal-title', monthText(today, lang, true));
     const distance = (km: number) => `${formatNumber(km, 'decimal')} ${t('公里', 'km')}`;
     const calStats = element('dl', 'hp-cal-stats hp-streak-stats');
     for (const [label, value] of [
@@ -617,7 +618,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
       pair.push(block(t('本週', 'This week'), t('跑步加健行，週一起算，和上週比較', 'Running plus hiking from Monday, compared with last week'),
         hero(data, lang), chart(data.running.weeks, lang)));
     }
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+    const today = taipeiDay();
     if (data.workouts) {
       const prediction = predictRaceTimes(data.workouts, today, undefined, data.runDetails);
       const raceTitle = t('完賽預測', 'Race predictions');
@@ -669,7 +670,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
       const [title, caption] = [t('每月距離', 'Distance by month'), t('近 12 個月，跑步與健行分開看', 'The last 12 months, running and hiking apart')];
       const content = [legend([['health-swatch-run', t('跑步', 'Running')], ['health-swatch-hike', t('健行', 'Hiking')]]), monthChart(records!.months, lang)];
       const last = records!.months[records!.months.length - 1];
-      const name = t(`${Number(last.month.slice(5))} 月`, new Date(`${last.month}-01T00:00:00Z`).toLocaleString('en', { month: 'short', timeZone: 'UTC' }));
+      const name = monthText(last.month, lang);
       if (data.workouts?.length) blocks.splice(1, 0, drawModule({ id: 'months', title, figure: `${name} ${km(last.runKm + last.hikeKm)}`, caption, content }));
       else pair.push(block(title, caption, ...content));
     }

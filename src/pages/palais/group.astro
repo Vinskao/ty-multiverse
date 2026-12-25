@@ -686,6 +686,7 @@ if (!isLoggedIn) {
   import { storageService } from '../../services/core/storageService';
   import { API_BASE } from '../../common/constants/api';
   import { cartFit, clampCartTop, navBottom } from '../../scripts/palais/cartPosition';
+  import { momentText } from '../../scripts/format/dates';
   import {
     buildIndex,
     buildIndexFromFiles,
@@ -1327,7 +1328,7 @@ if (!isLoggedIn) {
     const status = getIndexStatus(names, timestamp);
     if (status.exists && !status.stale) {
       const stats = getIndexStats();
-      const built = stats ? new Date(stats.builtAt).toLocaleString() : '';
+      const built = stats ? momentText(stats.builtAt) : '';
       if (!confirm(`快取已是最新（${stats?.videos ?? 0} 支影片，建立於 ${built}）。要重新掃描嗎？`)) return;
     }
 

@@ -1,4 +1,5 @@
 import type { ResearchEconomicsPoint } from './researchEconomics';
+import { dayText } from '../format/dates';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -90,7 +91,6 @@ export function renderResearchReturnChart(
     svg.append(make('path', { d: costPath, class: 'research-economics-cost-line' }));
   }
 
-  const dateLabel = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit' });
   const labelIndexes = [...new Set([0, Math.floor((points.length - 1) / 2), points.length - 1])];
   for (const index of labelIndexes) {
     const label = make('text', {
@@ -98,7 +98,7 @@ export function renderResearchReturnChart(
       'text-anchor': index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle',
       class: 'research-economics-axis-label',
     });
-    label.textContent = dateLabel(points[index].date);
+    label.textContent = dayText(points[index].date);
     svg.append(label);
   }
 

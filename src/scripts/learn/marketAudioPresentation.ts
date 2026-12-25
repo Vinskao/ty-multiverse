@@ -1,3 +1,4 @@
+import { longDayText, longMomentText } from '../format/dates';
 type AudioRevision = { productType: string; code: string; revision: number; voice?: string };
 
 export type MarketAudioCardTitleInput = {
@@ -24,16 +25,8 @@ export function marketAudioCardTitle(input: MarketAudioCardTitleInput): string {
 
 export function marketAudioDay(day: string | undefined, language: 'zh' | 'en'): string | null {
   if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
-  const date = new Date(`${day}T00:00:00+08:00`);
-  if (!Number.isFinite(date.getTime())) return null;
-  const formatter = new Intl.DateTimeFormat(language === 'zh' ? 'zh-TW' : 'en-US', {
-    timeZone: 'Asia/Taipei', year: 'numeric', month: language === 'zh' ? 'numeric' : 'short', day: 'numeric',
-  });
-  if (language === 'zh') {
-    const parts = Object.fromEntries(formatter.formatToParts(date).map(part => [part.type, part.value]));
-    return `${parts.year}年${parts.month}月${parts.day}日（台北時間）`;
-  }
-  return `${formatter.format(date)} (Taipei time)`;
+  const text = longDayText(day, language);
+  return text === '—' ? null : `${text}${language === 'zh' ? '（台北時間）' : ' (Taipei time)'}`;
 }
 
 /** Only collapse versions of explicitly marked demo recordings. */
@@ -49,19 +42,8 @@ export function latestTestAudioRevisions<T extends AudioRevision>(items: T[]): T
 }
 
 export function marketAudioDateTime(createdAt: string | undefined, language: 'zh' | 'en'): string | null {
-  if (!createdAt) return null;
-  const date = new Date(createdAt);
-  if (!Number.isFinite(date.getTime())) return null;
-  const options: Intl.DateTimeFormatOptions = {
-    timeZone: 'Asia/Taipei', year: 'numeric', month: language === 'zh' ? 'numeric' : 'short',
-    day: 'numeric', hour: 'numeric', minute: '2-digit', ...(language === 'zh' ? { hourCycle: 'h23' as const } : { hour12: true })
-  };
-  const formatter = new Intl.DateTimeFormat(language === 'zh' ? 'zh-TW' : 'en-US', options);
-  if (language === 'zh') {
-    const parts = Object.fromEntries(formatter.formatToParts(date).map(part => [part.type, part.value]));
-    return `${parts.year}年${parts.month}月${parts.day}日 ${parts.hour}:${parts.minute}（台北時間）`;
-  }
-  return `${formatter.format(date)} (Taipei time)`;
+  const text = longMomentText(createdAt, language);
+  return text === '—' ? null : `${text}${language === 'zh' ? '（台北時間）' : ' (Taipei time)'}`;
 }
 
 /** Newest report day first; ties by creation time. Undated rows go last. */

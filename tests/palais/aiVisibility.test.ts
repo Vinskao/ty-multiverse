@@ -1,3 +1,4 @@
+import '../format/today';
 import { describe, expect, it } from 'vitest';
 import { AUTO_PLATFORMS, cellLabel, headline, platformCard, platformLine, visiblePlatforms, type Cell, type VisibilityView } from '../../src/scripts/palais/aiVisibility';
 
@@ -67,9 +68,9 @@ describe('social numbers', () => {
     asOf: '2026-11-16', weekChange: 3, comparedWith: '2026-11-09', sinceFirst: 3, firstDay: '2026-11-09', ...over });
 
   it('shows the weekly change with the day it is compared with', () => {
-    expect(socialChange(item({}))).toBe('+3（較 11/09）');
-    expect(socialChange(item({ weekChange: -2 }))).toBe('-2（較 11/09）');
-    expect(socialChange(item({ weekChange: 0 }))).toBe('持平（較 11/09）');
+    expect(socialChange(item({}))).toBe('+3（較 11/9）');
+    expect(socialChange(item({ weekChange: -2 }))).toBe('-2（較 11/9）');
+    expect(socialChange(item({ weekChange: 0 }))).toBe('持平（較 11/9）');
   });
 
   it('never shows a zero change before a week of history exists', () => {

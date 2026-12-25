@@ -2,6 +2,7 @@
 // maya-sawa POST /market/automation/check re-runs a routine whose scheduled run found stale IBKR bars, once the
 // owner has logged in and the bars arrived ("scheduled" = the cron run covered it), so the only manual step left
 // is the IB login this notice reminds about.
+import { momentText } from '../format/dates';
 
 export type AutomationRun = { key: string; sessionDate: string | null; state: string; sessionUrl?: string };
 export type AutomationStatus = { ib: { authenticated: boolean; lastSeenAt: string | null; loginUrl: string }; runs: AutomationRun[] };
@@ -25,20 +26,10 @@ const STATE_TEXT: Record<string, Record<Lang, string>> = {
 const LOGIN_HINT = 'ib-login';
 const https = (url: string | undefined) => (url && /^https:\/\//.test(url) ? url : null);
 
-function taipeiTime(iso: string | null) {
-    if (!iso) return null;
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return null;
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
-    }).formatToParts(date).map((part) => [part.type, part.value]));
-    return `${parts.month}/${parts.day} ${parts.hour}:${parts.minute}`;
-}
-
 export function automationNotice(status: AutomationStatus, lang: Lang): AutomationNotice | null {
     const runs = status.runs.filter((run) => STATE_TEXT[run.state]);
     if (status.ib.authenticated && !runs.length) return null;
-    const seen = taipeiTime(status.ib.lastSeenAt);
+    const seen = status.ib.lastSeenAt && momentText(status.ib.lastSeenAt, lang);
     const head = status.ib.authenticated
         ? (lang === 'zh' ? 'IB 已連線' : 'IB is connected')
         : lang === 'zh'

@@ -14,7 +14,6 @@ export const measured: Record<keyof typeof debt, number> = {
   radii: distinct(/border-radius:\s*([^;}!]+)/g),
   spinners: [...styles.matchAll(/@keyframes [\w-]*spin/g)].length,
   buttons: distinct(/(\.[a-z][\w-]*(?:primary|button|btn))(?=[\s,{:])/g),
-  dateFiles: [...text.values()].filter(body => /toLocale(Date|Time)String\(|\)\.toLocaleString\(|Intl\.DateTimeFormat/.test(body)).length,
   ownerPanels: files.filter(name => /src\/components\/.*Panel\.astro$/.test(name)).length,
   documents: readdirSync('docs').filter(name => name.endsWith('.md')).length,
 };

@@ -1,3 +1,4 @@
+import '../format/today';
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { mountNotifications, diaryNotification, routineNotification, fetchRoutineNotifications, collectNotifications, emptyNotice } from '../../src/scripts/notifications/center';

@@ -1,4 +1,5 @@
 // The page that the social channels link to, and the panel in the Palais (docs/FEEDBACK.md).
+import '../format/today';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { whereIs, type Feedback } from '../../src/scripts/feedback/feedback';

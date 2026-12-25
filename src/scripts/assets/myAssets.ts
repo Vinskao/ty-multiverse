@@ -1,5 +1,6 @@
 import { callWithSignIn, signInToken, SignedOut } from '../auth/callWithSignIn';
 import { formatNumber } from '../format/numbers';
+import { momentText } from '../format/dates';
 
 // The page /my-assets: one's own holdings, entered by hand, pasted, or proposed by one's own AI. Nothing is stored before the
 // person has seen what changes and confirmed it. The server decides from the sign-in whose assets these are (docs/MY_ASSETS.md).
@@ -245,7 +246,7 @@ export function initMyAssets(root: ParentNode = document): void {
     ] : [h('p', {}, t('還沒有資料。從下面選一種方式開始。', 'Nothing here yet. Start with one of the ways below.'))]));
     review.hidden = !proposals.length;
     review.replaceChildren(...proposals.map(item => h('section', { className: 'asset-proposal' },
-      h('h2', {}, t(`你的 AI 送來 ${item.count} 筆，請確認`, `Your AI sent ${item.count} rows. Please check them`)), h('small', {}, new Date(item.createdAt).toLocaleString()), changeList(item.changes),
+      h('h2', {}, t(`你的 AI 送來 ${item.count} 筆，請確認`, `Your AI sent ${item.count} rows. Please check them`)), h('small', {}, momentText(item.createdAt)), changeList(item.changes),
       h('p', { className: 'asset-buttons' },
         h('button', { type: 'button', className: 'assets-primary', disabled: Boolean(busy), onclick: () => act(() => ask(`/proposals/${item.id}/confirm`, 'POST', { version: mine!.version })) }, t('確認存檔', 'Confirm')),
         h('button', { type: 'button', className: 'assets-button', disabled: Boolean(busy), onclick: () => act(() => ask(`/proposals/${item.id}`, 'DELETE')) }, t('不要存', 'Discard'))))));

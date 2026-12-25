@@ -46,6 +46,7 @@ const people = team.people.map(person => ({ ...person, grown: developmentOf(reco
 
 <script>
   import { latestEpisodeOf } from "../scripts/about/researchTeam";
+  import { dayText } from "../scripts/format/dates";
   const showLatest = () => {
     const cards = document.querySelectorAll<HTMLElement>("[data-researcher]");
     if (!cards.length) return;
@@ -54,7 +55,7 @@ const people = team.people.map(person => ({ ...person, grown: developmentOf(reco
       .then(({ items }) => cards.forEach(card => {
         const latest = latestEpisodeOf(items ?? [], card.dataset.researcher!);
         const link = card.querySelector<HTMLAnchorElement>("a[data-latest]");
-        if (latest && link) link.textContent = `${link.dataset.latest}${latest.title}（${latest.day.slice(5).replace("-", "/")}）`;
+        if (latest && link) link.textContent = `${link.dataset.latest}${latest.title}（${dayText(latest.day)}）`;
       }))
       .catch(error => console.warn("Latest episodes unavailable", error));  // the plain link stays
   };

@@ -1,5 +1,6 @@
 // Foreign investors' cash-market net buying/selling for the home strip, as served by /market/dashboard/institutional-total.
 // Pure wording: the verdict (big buy/sell) is decided by the backend. maya-sawa docs/INSTITUTIONAL_TOTAL.md
+import { dayText } from '../format/dates';
 
 export interface ForeignFlowLatest {
   date: string; foreignYi: number; trustYi: number; dealerYi?: number; level: string; streak: number;
@@ -18,7 +19,6 @@ const LEVELS: Record<string, { tone: ForeignFlowView['tone']; big: boolean; zh: 
 
 const yi = (value: number) => Math.round(Math.abs(value)).toLocaleString('en-US');
 const billions = (value: number) => (Math.abs(value) / 10).toFixed(1);
-const day = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 
 export function foreignFlowView(data: { latest: ForeignFlowLatest | null } | null | undefined, lang: 'zh' | 'en'): ForeignFlowView | null {
   const latest = data?.latest;
@@ -33,10 +33,10 @@ export function foreignFlowView(data: { latest: ForeignFlowLatest | null } | nul
     const streakText = streak ? `，連續 ${latest.streak} 日${level.tone === 'buy' ? '買超' : '賣超'}` : '';
     const trustText = trust === 0 ? '' : `；投信${trust > 0 ? '買超' : '賣超'}${trustTimes ? `，為近 ${days} 日平均的 ${trustTimes} 倍` : ` ${yi(trust)} 億元`}`;
     const amount = level.tone === 'flat' ? '' : foreignTimes ? `，為近 ${days} 日平均單日淨額的 ${foreignTimes} 倍` : ` ${yi(latest.foreignYi)} 億元`;
-    return { badge: level.zh, tone: level.tone, big: level.big, text: `外資現貨 ${day(latest.date)} ${level.zh}${amount}${streakText}${trustText}` };
+    return { badge: level.zh, tone: level.tone, big: level.big, text: `外資現貨 ${dayText(latest.date, lang)} ${level.zh}${amount}${streakText}${trustText}` };
   }
   const streakText = streak ? `, ${latest.streak} days in a row` : '';
   const trustText = trust === 0 ? '' : `; trust net ${trust > 0 ? 'buying' : 'selling'}${trustTimes ? `, ${trustTimes}x its ${days}-day average` : ` NT$${billions(trust)}B`}`;
   const amount = level.tone === 'flat' ? '' : foreignTimes ? `, ${foreignTimes}x the ${days}-day average daily net` : ` NT$${billions(latest.foreignYi)}B`;
-  return { badge: level.en, tone: level.tone, big: level.big, text: `Foreign cash market ${day(latest.date)}: ${level.en}${amount}${streakText}${trustText}` };
+  return { badge: level.en, tone: level.tone, big: level.big, text: `Foreign cash market ${dayText(latest.date, lang)}: ${level.en}${amount}${streakText}${trustText}` };
 }

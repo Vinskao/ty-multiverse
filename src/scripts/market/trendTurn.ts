@@ -1,6 +1,7 @@
 // Home card: has the TAIEX turned bull->bear or bear->bull? The backend judges each condition (maya-sawa docs/TREND_TURN.md);
 // this module only words and lays it out. Colours follow the site's Taiwan convention: bull red, bear green.
 import { onLanguage } from '../lang/onLanguage';
+import { clockText, dayText } from '../format/dates';
 
 export type Side = 'bull' | 'bear' | 'neutral';
 export interface TrendSignal { key: string; name: string; side: Side; detail: string; detailEn?: string; bearRule: string; bullRule: string }
@@ -33,14 +34,13 @@ const RULE_EN: Record<string, [string, string]> = {
 };
 const AVERAGE_EN: Record<string, string> = { '5': '5-day', '20': '20-day', '60': '60-day', '120': '120-day', '240': '240-day' };
 const points = (value: number) => Math.round(value).toLocaleString('en-US');
-const taipeiTime = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 /** While a market trades the figure is its latest price, so it carries a time; afterwards it is that day's close. */
 const marketTime = (m: TrendMarket, zh: boolean) => {
-  if (!m.live || !m.quotedAt) return m.live === false ? `${day(m.date)} ${zh ? '收盤' : 'close'}` : day(m.date);
-  const time = taipeiTime.format(new Date(m.quotedAt)).slice(-5);
+  if (!m.live || !m.quotedAt) return m.live === false ? `${day(m.date, zh)} ${zh ? '收盤' : 'close'}` : day(m.date, zh);
+  const time = clockText(m.quotedAt);
   return zh ? `盤中，台北 ${time}` : `trading, ${time} Taipei`;
 };
-const day = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+const day = (date: string, zh: boolean) => dayText(date.slice(0, 10), zh ? 'zh' : 'en');
 
 export interface TrendTurnView {
   state: TrendTurn['state']; badge: string; summary: string; asOf: string;
@@ -82,8 +82,8 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
     distance: `${a.distancePct > 0 ? '+' : ''}${a.distancePct.toFixed(1)}%`, above: a.above, key: window === '240',
   }));
   levels.push(
-    { label: zh ? `60 日高 ${day(lv.high60.date)}` : `60-day high ${day(lv.high60.date)}`, level: points(lv.high60.level), distance: '', above: lv.close >= lv.high60.level, key: false },
-    { label: zh ? `60 日低 ${day(lv.low60.date)}` : `60-day low ${day(lv.low60.date)}`, level: points(lv.low60.level), distance: '', above: lv.close >= lv.low60.level, key: false },
+    { label: zh ? `60 日高 ${day(lv.high60.date, zh)}` : `60-day high ${day(lv.high60.date, zh)}`, level: points(lv.high60.level), distance: '', above: lv.close >= lv.high60.level, key: false },
+    { label: zh ? `60 日低 ${day(lv.low60.date, zh)}` : `60-day low ${day(lv.low60.date, zh)}`, level: points(lv.low60.level), distance: '', above: lv.close >= lv.low60.level, key: false },
   );
   const rows = data.signals.map((s) => {
     const [bearEn, bullEn] = RULE_EN[s.key] ?? [s.bearRule, s.bullRule];
@@ -105,19 +105,19 @@ export function trendTurnView(data: TrendTurn | null | undefined, lang: 'zh' | '
   // Today's index replaces an older night session.
   const night = i ? {
     up: i.pct >= 0,
-    text: `${i.time.slice(11, 16) < '13:30' ? (zh ? '盤中加權指數' : 'TAIEX intraday') : (zh ? '今日加權指數' : 'TAIEX today')} ${points(i.price)} (${signed(i.pct)}) · ${day(i.time)} ${i.time.slice(11, 16)}`,
-    note: [...position(i), zh ? `自動更新；下方判斷仍以 ${day(lv.date)} 收盤為準` : `Updates automatically; the conditions below still use the ${day(lv.date)} close`]
+    text: `${i.time.slice(11, 16) < '13:30' ? (zh ? '盤中加權指數' : 'TAIEX intraday') : (zh ? '今日加權指數' : 'TAIEX today')} ${points(i.price)} (${signed(i.pct)}) · ${day(i.time, zh)} ${i.time.slice(11, 16)}`,
+    note: [...position(i), zh ? `自動更新；下方判斷仍以 ${day(lv.date, zh)} 收盤為準` : `Updates automatically; the conditions below still use the ${day(lv.date, zh)} close`]
       .filter(Boolean).join(zh ? '；' : '; '),
   } : n ? {
     up: n.pct >= 0,
-    text: `${zh ? '台指期夜盤' : 'TAIEX futures night session'} ${points(n.price)} (${signed(n.pct)}) · ${day(n.time)} ${n.time.slice(11, 16)}`,
+    text: `${zh ? '台指期夜盤' : 'TAIEX futures night session'} ${points(n.price)} (${signed(n.pct)}) · ${day(n.time, zh)} ${n.time.slice(11, 16)}`,
     note: [...position(n),
       zh ? '期貨價僅供對照，不列入下方判斷' : 'Futures price, for reference only; not used in the conditions below'].filter(Boolean).join(zh ? '；' : '; '),
   } : null;
   return {
     night,
     state: data.state, badge: STATE[data.state][lang], summary,
-    asOf: zh ? `加權指數 ${points(lv.close)}（${day(lv.date)} 收盤）` : `TAIEX ${points(lv.close)} (close ${day(lv.date)})`,
+    asOf: zh ? `加權指數 ${points(lv.close)}（${day(lv.date, zh)} 收盤）` : `TAIEX ${points(lv.close)} (close ${day(lv.date, zh)})`,
     levels, rows,
     marketsTitle: zh ? '各市場均線排列' : 'Moving averages by market',
     modeLabels: zh ? { numbers: '數字', chart: '圖' } : { numbers: 'Numbers', chart: 'Chart' },

@@ -3,6 +3,7 @@
 import { layoutMacroGraph, macroNodeLinks, parseStance, type MacroChainNode, type MacroGraph, type MacroStance } from './macroChains';
 import { chainScrollTarget } from './macroChainNavigation';
 import { byline, type Researcher } from './researcherByline';
+import { momentText } from '../format/dates';
 
 export type MacroNodeAnalysis = { code: string; content: string; model?: string; updatedAt?: string; revision?: number; researcher?: Researcher };
 type Options = {
@@ -68,7 +69,7 @@ export function renderMacroChains(target: HTMLElement, options: Options) {
                 });
                 body.append(more);
             }
-            const meta = [byline(analysis.researcher, analysis.model, zh), analysis.updatedAt ? new Date(analysis.updatedAt).toLocaleString(zh ? 'zh-TW' : 'en-US', { timeZone: 'Asia/Taipei' }) : '',
+            const meta = [byline(analysis.researcher, analysis.model, zh), analysis.updatedAt ? momentText(analysis.updatedAt, zh ? 'zh' : 'en') : '',
                 analysis.revision ? `rev ${analysis.revision}` : ''].filter(Boolean).join(' · ');
             if (meta) body.append(el('small', 'macro-node-meta', meta));
         } else {

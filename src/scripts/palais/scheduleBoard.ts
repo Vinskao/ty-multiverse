@@ -1,5 +1,5 @@
 // "排程總表" in the Palais (docs/PALAIS_SYSTEMS.md): did every schedule run? The list and the verdict come from maya-sawa.
-import { moment } from './feedbackBoard';
+import { momentText } from '../format/dates';
 
 type Words = { zh: string; en: string };
 export type ScheduleState = 'failed' | 'late' | 'ok' | 'waiting' | 'off' | 'unseen';
@@ -19,7 +19,7 @@ function line(row: ScheduleRow, lang: 'zh' | 'en', withPlace = false): HTMLEleme
   item.dataset.state = row.state;
   const place = PLACE[row.place]?.[lang] ?? row.place;
   const model = row.model === 'conversation' ? (lang === 'zh' ? '沿用對話的模型' : 'Model of the conversation') : row.model;
-  const last = row.lastAt ? `${lang === 'zh' ? '最近' : 'Last'} ${moment(row.lastAt)}` : '';
+  const last = row.lastAt ? `${lang === 'zh' ? '最近' : 'Last'} ${momentText(row.lastAt, lang)}` : '';
   item.append(make('strong', row.name[lang]), make('span', STATE[row.state][lang], 'schedule-state'),
     make('span', [withPlace ? place : '', row.when[lang], model].filter(Boolean).join(lang === 'zh' ? '｜' : ' · '), 'schedule-when'), make('span', last, 'schedule-last'));
   return item;

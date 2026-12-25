@@ -1,6 +1,7 @@
 import { classifyTechnical, reportStock, type DailyBar, type TechnicalTone } from '../../scripts/market/topicTechnical';
 import { getReportStats } from './reportStats';
 import { createServerSnapshot } from './serverSnapshot';
+import { taipeiDay } from '../../scripts/format/dates';
 
 const base = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
 // These are the local market indices currently available as persisted dashboard series.
@@ -20,7 +21,7 @@ async function load(): Promise<Snapshot> {
   const reports = await getReportStats();
   if (!reports) throw new Error('Report ranking unavailable');
   const signal = AbortSignal.timeout(18000);
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short' }).format(new Date());
+  const today = taipeiDay();
   const stocks = new Map<string, NonNullable<ReturnType<typeof reportStock>>>();
   const topics = new Map<string, Set<string>>();
   for (const topic of reports.ranking) {

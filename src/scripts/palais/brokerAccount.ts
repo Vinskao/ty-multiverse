@@ -1,5 +1,6 @@
 // Palais "Schwab" card: time, total value and cash; manual sync until the Trader API is approved.
 // maya-sawa docs/BROKER_ACCOUNTS.md
+import { momentText } from '../format/dates';
 export type Snapshot = { accountMask: string; valuedAt: string; totalValue: number; cash: number | null; holdings: number | null; source: string };
 export type Deps = { fetch: typeof fetch; token: () => string | null; lang: () => 'zh' | 'en'; base: string; now?: () => Date };
 
@@ -18,17 +19,11 @@ const text = {
 
 const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-export function formatTime(iso: string, lang: 'zh' | 'en') {
-  return new Date(iso).toLocaleString(lang === 'zh' ? 'zh-TW' : 'en-US', {
-    timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
-  });
-}
-
 export function summaryLines(s: Snapshot, lang: 'zh' | 'en') {
   const t = text[lang];
   const pct = (n: number) => (s.totalValue > 0 ? ` (${((n / s.totalValue) * 100).toFixed(1)}%)` : '');
   const lines = [
-    { label: t.updated, value: `${formatTime(s.valuedAt, lang)} · ${s.source === 'api' ? t.api : t.manual}` },
+    { label: t.updated, value: `${momentText(s.valuedAt, lang)} · ${s.source === 'api' ? t.api : t.manual}` },
     { label: t.total, value: usd(s.totalValue) },
   ];
   if (s.cash !== null) lines.push({ label: t.cash, value: usd(s.cash) + pct(s.cash) });

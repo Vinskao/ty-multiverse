@@ -290,6 +290,7 @@ import { lesson } from "../scripts/learn/lessons";
   import { learningRequest, LoginRequiredError } from "../scripts/learn/learnRequest";
   import { groupLearnTopics } from "../scripts/learn/catalog";
   import { learnDate } from "../scripts/learn/dates";
+  import { dayText, momentText } from '../scripts/format/dates';
   import { showProgress } from "../scripts/learn/progress";
 
   type Topic = {
@@ -622,7 +623,7 @@ import { lesson } from "../scripts/learn/lessons";
       tr.append(element("td", "", row.averageDurationSeconds
         ? `${Math.round(row.averageDurationSeconds / 60)} 分` : "—"));
       tr.append(element("td", "", row.lastSubmittedAt
-        ? learnDate(row.lastSubmittedAt).toLocaleDateString() : "—"));
+        ? dayText(learnDate(row.lastSubmittedAt)) : "—"));
       table.append(tr);
     }
     container.append(table);
@@ -752,7 +753,7 @@ import { lesson } from "../scripts/learn/lessons";
         head.append(element("span", "learn-badge level-3", `${learner.topicsInProgress} 個主題作答中`));
       }
       head.append(element("span", "learn-focus", learner.lastActiveAt
-        ? `最後作答 ${learnDate(learner.lastActiveAt).toLocaleString()}` : "尚未送出任何一輪"));
+        ? `最後作答 ${momentText(learnDate(learner.lastActiveAt))}` : "尚未送出任何一輪"));
       card.append(head);
 
       const table = element("table", "learn-scorecard-table");
@@ -779,7 +780,7 @@ import { lesson } from "../scripts/learn/lessons";
         tr.append(element("td", "", last === null || last === undefined
           ? "—" : `${last} / ${topic.questionCount}`));
         tr.append(element("td", "", topic.lastSubmittedAt
-          ? learnDate(topic.lastSubmittedAt).toLocaleDateString() : "—"));
+          ? dayText(learnDate(topic.lastSubmittedAt)) : "—"));
         table.append(tr);
       }
       card.append(table);
@@ -857,7 +858,7 @@ import { lesson } from "../scripts/learn/lessons";
         return;
       }
       target.replaceChildren(...history.slice(0, 6).map(item => element("p", "learn-history-row",
-        `${learnDate(item.submittedAt).toLocaleDateString()}　${item.quizTitle}　${item.score}/${item.totalQuestions}`)));
+        `${dayText(learnDate(item.submittedAt))}　${item.quizTitle}　${item.score}/${item.totalQuestions}`)));
     } catch {
       target.textContent = "暫時無法讀取作答紀錄";
     }

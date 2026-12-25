@@ -54,6 +54,7 @@
 
 <script>
   import { renderApplications } from '../scripts/palais/applications';
+  import { taipeiDay } from '../scripts/format/dates';
 
   const states: Record<string, string> = {
     pending: '待審核', approved: '已同意', claimed: '準備投遞', submitting: '投遞中',
@@ -114,7 +115,7 @@
         const metadata = document.createElement('small');
         metadata.className = 'job-meta';
         metadata.textContent = [job.company, job.location, job.received &&
-          new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(new Date(job.received))].filter(Boolean).join(' · ');
+          taipeiDay(job.received)].filter(Boolean).join(' · ');
         detail.append(link, metadata, status);
         if (job.note) {
           const note = document.createElement('small');

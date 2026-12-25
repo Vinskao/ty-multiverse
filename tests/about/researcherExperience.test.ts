@@ -1,3 +1,4 @@
+import '../format/today';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { developmentOf, type ResearcherRecord } from '../../src/scripts/about/researcherExperience';
@@ -22,9 +23,9 @@ describe('what each researcher has learned', () => {
     expect(zh.recent[0].when).toBe('12/24 · 3081 聯亞');
     expect(zh.work).toBe('寫過 12 份分析、5 個標的，精讀出場 1 集');
     const en = developmentOf(record, 'en')!;
-    expect(en.skills[0]).toEqual({ name: 'Company accounts', note: '3 lessons · latest 12/24' });
-    expect(developmentOf({ ...record, skills: [{ ...record.skills[0], count: 1 }] }, 'en')!.skills[0].note).toBe('1 lesson · latest 12/24');
-    expect(en.recent[0].when).toBe('12/24 · 3081 LandMark');
+    expect(en.skills[0]).toEqual({ name: 'Company accounts', note: '3 lessons · latest Dec 24' });
+    expect(developmentOf({ ...record, skills: [{ ...record.skills[0], count: 1 }] }, 'en')!.skills[0].note).toBe('1 lesson · latest Dec 24');
+    expect(en.recent[0].when).toBe('Dec 24 · 3081 LandMark');
     expect(en.work).toBe('12 analyses on 5 subjects, 1 daily reading');
   });
   it('leaves out what does not exist yet', () => {
