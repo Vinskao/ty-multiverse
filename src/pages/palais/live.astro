@@ -385,6 +385,10 @@ const mergeEndpoint = isDev
 
 <script>
   import "../../scripts/palaisMediaZoom";
+  import { mergeVideos } from "../../scripts/palais/mergeVideos";
+
+  // The page script below is inline and cannot import.
+  (window as any).tyMergeVideos = mergeVideos;
 </script>
 
 <script is:inline>
@@ -516,34 +520,7 @@ const mergeEndpoint = isDev
     }
 
     try {
-      // Construction of API URL
-      const apiEndpoint = mergeEndpoint;
-
-      const response = await fetch(apiEndpoint, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        if (response.status === 413) {
-          throw new Error(
-            `Upload too large (${totalMb.toFixed(1)} MB). Please trim or compress your videos and try again.`,
-          );
-        }
-        let detail = "Synthesis failed";
-        try {
-          const error = await response.json();
-          // 後端全域 error handler（register_exception_handlers）回傳的是
-          // { message, message_en, ... }，不是 FastAPI 預設的 { detail }。
-          // 兩種都接，避免正式環境下錯誤訊息一律變成 fallback 文字。
-          detail = error.message || error.detail || detail;
-        } catch (e) {
-          detail = `${detail} (HTTP ${response.status})`;
-        }
-        throw new Error(detail);
-      }
-
-      const data = await response.json();
+      const data = await window.tyMergeVideos(mergeEndpoint, formData, totalMb);
 
       const resultVideo = document.getElementById("result-video");
       const downloadMp4 = document.getElementById("download-mp4");

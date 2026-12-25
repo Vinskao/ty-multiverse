@@ -24,7 +24,7 @@ flowchart LR
 | Dance | `/palais/dance` | `scripts/palais/dance.ts` | 只播放畫面上看得到的卡片 |
 | Party | `/palais/party` | `scripts/party.ts` | 舞台與合併預覽的選擇互不影響；每次進頁都從空的開始 |
 | Group | `/palais/group` | 頁面內 | 卡片用縮圖；下載與菜籃合成自己抓原圖 |
-| Live | `/palais/live` | 頁面內 | 把影片合併後下載 |
+| Live | `/palais/live` | 頁面內、`scripts/palais/mergeVideos.ts` | 把影片合併後下載；上傳帶登入憑證，未登入後端會拒絕 |
 | 本機檔案轉換 | `/palais` | `scripts/palais/fileTools.ts` | 圖片與文字檔互轉，全程在瀏覽器，不上傳 |
 | 投遞紀錄 | `/palais` | `scripts/palais/applications.ts` | 見 `LINKEDIN_JOBS.md` |
 
