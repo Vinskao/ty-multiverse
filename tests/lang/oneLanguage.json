@@ -1,6 +1,5 @@
 [
   {"file": "src/scripts/tools/promos.ts", "text": "", "why": "社群貼文只發中文，不是頁面上的字"},
-  {"file": "src/scripts/tools/catalog.ts", "text": " / |每日市場精讀", "why": "英文頁只顯示斜線後面的英文機構名；節目名稱是專有名詞"},
   {"file": "src/scripts/work/writingGuide.ts", "text": "", "why": "寫中文文章的規範，給撰稿的人與 AI，只在文章管理頁"},
   {"file": "src/components/WritingGuide.astro", "text": "", "why": "同上，撰稿規範的說明"},
   {"file": "src/scripts/palais/characterFitPrompt.ts", "text": "", "why": "複製給 AI 的提示詞"},

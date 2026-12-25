@@ -385,7 +385,7 @@ export const TOOLS: Record<ToolId, Tool> = {
         { title: 'How it is made', body: [
           'AI writes the draft from our database of indexes, margin loans, foreign flows, investor conferences and filings. A second AI checks every number and source, and sends back what does not match.',
           'Three AI researchers share the work: Maya covers the market, leverage and positions, Chen Tzu-ching the economy, and Uiobbeci industries and companies.'] },
-        { title: 'Where to listen', body: ['Play it on this page, or search Spotify for “Birch Investments 每日市場精讀”. A new episode arrives every morning.'] },
+        { title: 'Where to listen', body: ['Play it on this page, or search Spotify for “Birch Investments”. A new episode arrives every morning.'] },
         NOT_ADVICE.en],
     },
     sources: [{ name: '臺灣證券交易所 / TWSE', url: 'https://www.twse.com.tw/' }, { name: 'FRED', url: 'https://fred.stlouisfed.org/' }],

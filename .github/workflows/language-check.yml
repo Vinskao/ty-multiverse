@@ -34,6 +34,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock --ignore-scripts --prefix /tmp/sweep puppeteer-core@24
+      - run: mkdir -p node_modules && cp -r /tmp/sweep/node_modules/. node_modules/ # the package finds its own entry file
       - name: Wait until this version is live
         if: github.event_name == 'workflow_run'
         env:
@@ -48,4 +49,3 @@ jobs:
         env:
           PART: ${{ matrix.part }}
           WORKERS: 3
-          PUPPETEER_CORE: file:///tmp/sweep/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js

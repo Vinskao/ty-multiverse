@@ -48,7 +48,8 @@ const read = (content) => {
     out.set(text, place.join(' > '));
   }
   const title = document.title.trim();
-  if (title) out.set(title, '<title>');
+  const ownTitle = [...document.querySelectorAll('h1')].some((heading) => content.length && heading.closest(content.join(','))); // an article's own title
+  if (title && !ownTitle) out.set(title, '<title>');
   return [...out];
 };
 
@@ -73,7 +74,12 @@ async function main() {
       if (!busy) return;
     }
   }
-  const unfold = (page) => page.evaluate(() => document.querySelectorAll('details:not([open])').forEach((fold) => { fold.open = true; }));
+  // Open what is folded and scroll to the end like a reader does: many parts load or start only when they come into view.
+  const unfold = (page) => page.evaluate(async () => {
+    document.querySelectorAll('details:not([open])').forEach((fold) => { fold.open = true; });
+    for (let y = 0; y < document.documentElement.scrollHeight && y < 40000; y += 900) { scrollTo(0, y); await new Promise((done) => setTimeout(done, 30)); }
+    scrollTo(0, 0);
+  });
 
   // One visit per starting language: read the page as loaded, press the button, read it again.
   async function visit(browser, path, from, limit) {
@@ -125,10 +131,11 @@ async function main() {
     const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
     for (let path; (path = jobs.shift());) {
       const once = (limit) => check(browser, path, limit).catch((error) => [{ to: '?', note: String(error.message).slice(0, 120), stuck: [], missing: [] }]);
+      const started = Date.now();
       let results = await once(7000);
       if (results.some((result) => result.note || result.stuck.length)) results = await once(20000); // a slow answer is not a missing translation
       for (const { to, note, stuck, missing } of results) {
-        if (!note && !stuck.length && !missing.length) { console.log(`✓ ${path} → ${to}`); continue; }
+        if (!note && !stuck.length && !missing.length) { console.log(`✓ ${path} → ${to} (${Math.round((Date.now() - started) / 1000)} s)`); continue; }
         failed += 1;
         console.log(`✗ ${path} → ${to}: ${note ?? `stuck ${stuck.length}, missing ${missing.length}${show('stuck', stuck)}${show('missing', missing)}`}`);
       }
