@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { chartPaths, parseAmount, summaryLines, valuedAtFromInput } from '../../src/scripts/palais/brokerAccount';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { chartPaths, initBrokerAccounts, parseAmount, summaryLines, valuedAtFromInput, withSnapshot } from '../../src/scripts/palais/brokerAccount';
 
 describe('brokerAccount', () => {
   it('parses amounts copied from the app', () => {
@@ -48,5 +49,37 @@ describe('brokerAccount', () => {
     expect(readFileSync('src/components/BrokerAccountPanel.astro', 'utf8')).toMatch(/name="valuedAt" type="datetime-local"/);
     const strings = (JSON.parse(readFileSync('src/storages/i18n.json', 'utf8')) as any).brokerAccount.valuedAt;
     expect(strings.en && strings.zh).toBeTruthy();
+  });
+
+  it('shows cash outside the brokers in Taiwan dollars, as one amount', () => {
+    const lines = summaryLines({ accountMask: '', valuedAt: '2026-12-09T13:57:00+00:00', totalValue: 1234, cash: 1234, holdings: 0, source: 'manual' }, 'zh', 'cash');
+    expect(lines.map((l) => `${l.label} ${l.value}`).slice(1)).toEqual(['現金 NT$ 1,234']);
+  });
+
+  it('puts an amount for an earlier day where it belongs and keeps showing the newest', () => {
+    const snap = (valuedAt: string, totalValue: number) => ({ accountMask: '', valuedAt, totalValue, cash: null, holdings: null, source: 'manual' });
+    const history = [snap('2026-12-20T00:00:00Z', 3), snap('2026-12-10T00:00:00Z', 2)];
+    expect(withSnapshot(history, snap('2026-10-12T00:00:00Z', 1)).map((s) => s.totalValue)).toEqual([3, 2, 1]);
+    expect(withSnapshot(history, snap('2026-12-10T00:00:00Z', 9)).map((s) => s.totalValue)).toEqual([3, 9]); // corrected, not doubled
+  });
+
+  it('runs each card on its own: the cash card saves one amount and still shows the newest after an earlier day', async () => {
+    const card = readFileSync('src/components/BrokerAccountPanel.astro', 'utf8');
+    expect(card).toContain('aria-labelledby={`broker-account-${broker}`}'); // two cards on one page: ids must differ
+    const one = (broker: string) => `<section data-broker-account="${broker}" hidden><p data-broker-message></p><dl data-broker-summary></dl><form data-broker-form><input name="totalValue"><input name="valuedAt"><button type="submit"></button></form></section>`;
+    document.body.innerHTML = one('schwab') + one('cash');
+    const newest = { accountMask: '', valuedAt: '2026-12-20T00:00:00Z', totalValue: 500, cash: 500, holdings: 0, source: 'manual' };
+    const get = vi.fn(async (_url: string, init: any = {}) => ({ ok: true, status: 200, json: async () => init.method === 'POST' ? { ...newest, valuedAt: '2026-10-12T00:00:00Z', totalValue: 7, cash: 7 } : { latest: newest, snapshots: [newest] } }));
+    initBrokerAccounts(document, { fetch: get as any, token: () => 't', lang: () => 'zh', base: '' });
+    const cash = document.querySelector<HTMLElement>('[data-broker-account="cash"]')!;
+    await vi.waitFor(() => expect(cash.textContent).toContain('NT$ 500'));
+    expect(document.querySelector('[data-broker-account="schwab"]')!.textContent).toContain('$500.00');
+    cash.querySelector<HTMLInputElement>('[name="totalValue"]')!.value = '7';
+    cash.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(cash.textContent).toContain('已同步'));
+    const sent = get.mock.calls.find(([, init]) => init?.method === 'POST')!;
+    expect(sent[0]).toBe('/api/market/broker-accounts/cash');
+    expect(JSON.parse(sent[1].body)).toMatchObject({ totalValue: 7, cash: 7 });
+    expect(cash.textContent).toContain('NT$ 500');
   });
 });

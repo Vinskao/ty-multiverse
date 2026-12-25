@@ -160,14 +160,16 @@ describe('pieces', () => {
 describe('the home page switch', () => {
   const home = () => { document.body.innerHTML = readFileSync('src/components/AssetsHome.astro', 'utf8').replace(/\r\n/g, '\n').split('---\n')[2].split('<script>')[0]; initAssetsHome(); };
   const zone = () => document.querySelector<HTMLElement>('[data-assets-home]')!;
-  const demo = { '/api/market/dashboard': { automatic: { positions: [{ code: '2330', name: '台積電' }] } }, '/api/market/research-economics': { history: [{ date: '2026-07-01', returnPercent: 0 }, { date: '2026-12-23', returnPercent: 12.3 }] } };
+  const demo = { '/api/market/dashboard': { automatic: { positions: [{ code: '2330', name: '台積電' }] } }, '/api/market/research-economics': { history: [{ date: '2026-07-01', returnPercent: 0 }, { date: '2026-12-23', returnPercent: 12.3 }], basis: { accounts: ['sinopac', 'schwab'], estimated: [] } } };
   const withDemo = () => { for (const [url, answer] of Object.entries(demo)) answers[`GET ${url}`] = answer; };
 
-  it('shows visitors the founder’s names and return without amounts, and an invitation for their own', async () => {
-    store = {}; withDemo(); home();
+  it('shows visitors the largest holdings, says what a sign-in adds, and never asks for the return', async () => {
+    store = {}; withDemo(); answers['GET /api/market/dashboard'] = { automatic: { ...demo['/api/market/dashboard'].automatic, more: 14 } }; home();
     await vi.waitFor(() => expect(zone().textContent).toContain('台積電 2330'));
-    expect(zone().textContent).toContain('+12.30%');
-    expect(zone().textContent).not.toContain('NT$');
+    expect(zone().textContent).toContain('還有 14 檔和報酬率，登入後可看。');
+    expect(zone().querySelector('.holdings-more a')!.getAttribute('href')).toMatch(/^\/login\?redirect=/);
+    expect(zone().textContent).not.toMatch(/NT\$|%/);
+    expect(calls.some(call => call.url.includes('research-economics'))).toBe(false);
     button('我的資產').click();
     expect(zone().querySelector('a')!.getAttribute('href')).toBe('/my-assets');
   });
@@ -176,7 +178,16 @@ describe('the home page switch', () => {
     await vi.waitFor(() => expect(zone().textContent).toContain('NT$ 1,000,000'));
     button('創辦人示範').click();
     await vi.waitFor(() => expect(zone().textContent).toContain('台積電 2330'));
-    expect(zone().textContent).not.toContain('NT$');
+    expect(zone().textContent).toContain('+12.30%');
+    expect(zone().textContent).toContain('永豐、嘉信合計。');
+    expect(zone().textContent).not.toMatch(/NT\$|登入後可看/);
+  });
+  it('still shows the holdings when only the return cannot be read', async () => {
+    withDemo(); answers['GET /api/market/research-economics'] = 503; answers['GET '] = mine(); home();
+    await vi.waitFor(() => expect(zone().textContent).toContain('NT$ 1,000,000'));
+    button('創辦人示範').click();
+    await vi.waitFor(() => expect(zone().textContent).toContain('台積電 2330'));
+    expect(zone().textContent).toContain('報酬率暫時讀不到');
   });
   it('stays away for the founder, who already has the account zone', async () => {
     withDemo(); answers['GET '] = { founder: true }; home();

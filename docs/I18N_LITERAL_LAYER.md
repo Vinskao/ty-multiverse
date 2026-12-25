@@ -71,6 +71,22 @@ sequenceDiagram
 - 瀏覽器分頁上的 `<title>` 也會換。
 - 只做完全比對（含範本），不做模糊比對；英文版本的同一個鍵不能有兩種意思（例如「主題」固定為 Topics）。
 
+## 公司名稱（2026-12-25）
+
+券商 API 沒有英文名稱，改用交易所與櫃買中心公布的官方英文簡稱（約兩千家，後端 `/market/dashboard/company-names`）。
+
+```mermaid
+flowchart LR
+    B[maya-sawa 官方英文簡稱] --> P["/api/market/dashboard/company-names"]
+    P -->|只在 EN 模式，瀏覽器留一天| L["translator.learn()"]
+    L --> T["光寶科 → LTC、2301 光寶科 → 2301 LTC<br/>小型台積電期貨01 → TSMC mini futures 01"]
+    D[(literalEn.json)] -->|同一個字以它為準| T
+    C[每天的語言檢查] -.有英文卻顯示中文就失敗.-> T
+```
+
+- 只換單獨出現的名稱、名稱加代號、期貨名稱；句子裡的公司名不換，避免變成半句中文。
+- `scripts/lang-content.json` 標 `"names": true` 的位置，沒有官方英文的公司可以留中文，有的不行。
+
 ## 開發方法
 
 1. **寫中文，補英文。** 新字直接寫中文，在 `literalEn.json` 加英文；腳本用 `t(zh, en)`、`marketText(en, zh)` 或 `{ zh, en }`。`alert()` 和丟給使用者看的錯誤，字典換不到，用 `src/scripts/lang/say.ts` 的 `say(zh, en)`。忘了就推不上去，訊息會指出檔案與句子；腳本裡寫死的英文句子也算。`throw new Error()` 視為只給開發者看，不檢查，要顯示給人看的請自己用 `say`。

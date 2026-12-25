@@ -51,7 +51,9 @@ import { foreignPositionSummary, OPEN_INTEREST_FIELDS, OPEN_INTEREST_SOURCE } fr
 import { MACRO_GROWTH_CHARTS, macroGrowthMode, macroGrowthModes, setMacroGrowthMode, macroMoneyStock, type MacroGrowthMode } from './market/macroGrowth';
 import { automationNotice, type AutomationStatus } from './market/automationStatus';
 import { ibLoginControl } from './market/ibLogin';
-import { buildResearchEconomicsSeries, buildResearchEconomicsFromReturns, tokenCostsFromDaily, type TokenCostPoint, type PublicPortfolioReturnPoint } from './market/researchEconomics';
+import { buildResearchEconomicsFromReturns, tokenCostsFromDaily, type TokenCostPoint } from './market/researchEconomics';
+import { here, invitation, moreHoldings, returnNote, type FounderReturn } from './market/founderView';
+import { callWithSignIn, signInHeaders, signInToken, SignedOut } from './auth/callWithSignIn';
 import { renderResearchReturnChart } from './market/researchEconomicsChart';
 import { initHeroSearch } from './home/heroSearch';
 import { landSearchHit } from './search/landing';
@@ -84,6 +86,7 @@ let _heroSearchCleanup: (() => void) | null = null;
 // Below-the-fold sections load when scrolled near (see lazy.ts); the refresh timers only touch sections that are already loaded.
 let _lazyLoaders: LazyLoader[] = [];
 let macroLoader: LazyLoader | null = null;
+let returnLoader: LazyLoader | null = null;
 let eventsLoader: LazyLoader | null = null;
 let reportsLoader: LazyLoader | null = null;
 let peerLoader: LazyLoader | null = null;
@@ -191,7 +194,7 @@ interface DashboardInstrument {
 }
 interface MarketDashboardPayload {
     fixed: DashboardInstrument;
-    automatic: { snapshotAt: string | null; positions: DashboardInstrument[] };
+    automatic: { snapshotAt: string | null; positions: DashboardInstrument[]; more?: number };
     custom: DashboardInstrument[];
 }
 
@@ -1061,7 +1064,7 @@ async function loadLiveResearchContext(instrument: DashboardInstrument, sequence
     const researchIndex = paths.push(`/api/market/dashboard/analysis/${encodeURIComponent(researchCode)}?productType=research`) - 1;
     const groupsIndex = paths.push(`/api/market/dashboard/industries?code=${encodeURIComponent(researchCode)}`) - 1;
     const results = await Promise.allSettled(paths.map(async (path) => {
-        const response = await fetch(astroApiPath(path), { cache: 'no-store' });
+        const response = await fetch(astroApiPath(path), { cache: 'no-store', headers: signInHeaders() });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
     }));
@@ -1670,10 +1673,40 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
     }
 }
 
+let boardReader: string | null = null; // whose answer is on the page: visitors and signed-in readers get different ones
+
+/** After a sign-in, a renewed one or a sign-out, everything that depends on who reads is asked for again. */
+function readerChanged() {
+    const list = document.getElementById('market-auto-list');
+    if (!list || boardReader === signInToken()) return;
+    void fetchMarketDashboard();
+    void showWholeBrief();
+    if (returnLoader?.isLoaded()) void loadResearchEconomics();
+}
+document.addEventListener('tym:auth-changed', readerChanged);
+window.addEventListener('storage', (event) => { if (event.key === 'token' || event.key === null) readerChanged(); });
+
+/** The page arrives with the visitors' summary table; a signed-in reader gets the one with every holding. */
+async function showWholeBrief() {
+    const brief = document.getElementById('ai-brief');
+    if (!brief || !hasMarketAuth()) return;
+    brief.setAttribute('aria-busy', 'true');
+    try {
+        const response = await fetch(astroApiPath('/partials/market-brief'), { cache: 'no-store', headers: signInHeaders(), signal: AbortSignal.timeout(20_000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const whole = new DOMParser().parseFromString(await response.text(), 'text/html').getElementById('ai-brief');
+        if (!whole || !brief.isConnected) return;
+        whole.setAttribute('data-brief-lang', marketLocale() === 'zh-TW' ? 'zh' : 'en');
+        brief.replaceWith(document.importNode(whole, true));
+    } catch (error) { console.warn('Whole summary unavailable, keeping the public one:', error); }
+    finally { brief.removeAttribute('aria-busy'); }
+}
+
 async function fetchMarketDashboard() {
     const sequence = ++marketDashboardSequence;
+    boardReader = signInToken();
     try {
-        const response = await sharedFetch(astroApiPath('/api/market/dashboard'));
+        const response = await sharedFetch(astroApiPath('/api/market/dashboard'), signInHeaders());
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json() as MarketDashboardPayload;
         if (sequence !== marketDashboardSequence) return;
@@ -1682,6 +1715,8 @@ async function fetchMarketDashboard() {
         renderDashboardRows('market-auto-list', marketAutoInstruments, '目前還沒有完整有效的持股資料。');
         const updated = document.getElementById('market-auto-updated');
         if (updated) updated.textContent = data.automatic?.snapshotAt ? ` · Snapshot ${momentText(data.automatic.snapshotAt)}` : '';
+        const more = document.getElementById('market-auto-more');
+        if (more) more.replaceChildren(...[moreHoldings(document, data.automatic?.more, marketLocale() === 'zh-TW', here())].filter((line) => line !== null));
         marketCustomInstruments = [];
         renderDashboardRows('market-custom-list', [], marketText('Checking buy ratings…', '正在確認買入評級…'));
         const eligible = buyOpportunities(custom, async instrument => {
@@ -2977,29 +3012,35 @@ async function loadTokenCosts() {
     } catch { /* keep the return line without a cost line */ }
 }
 
-function renderResearchPortfolioReturn(points: PortfolioHistoryPoint[]) {
+let researchReturnSequence = 0;
+/** The founder's return over all accounts: one calculation for every signed-in reader, the founder included. */
+async function loadResearchEconomics() {
     const svg = document.getElementById('research-economics-return-chart') as SVGSVGElement | null;
     const readout = document.getElementById('research-economics-return-readout') as HTMLOutputElement | null;
-    if (!svg || !readout) return;
-    renderResearchReturnChart(svg, readout, buildResearchEconomicsSeries(points, tokenCosts), marketLocale() === 'zh-TW' ? 'zh' : 'en');
-}
-
-async function loadPublicResearchEconomics() {
-    if (hasMarketAuth()) return; // Signed-in visitors use the existing authorized history request.
-    const svg = document.getElementById('research-economics-return-chart') as SVGSVGElement | null;
-    const readout = document.getElementById('research-economics-return-readout') as HTMLOutputElement | null;
-    if (!svg || !readout) return;
+    const note = document.getElementById('research-economics-basis');
+    if (!svg || !readout || !note) return;
+    const sequence = ++researchReturnSequence;
+    const zh = marketLocale() === 'zh-TW';
+    const show = (signedIn: boolean) => {
+        svg.style.display = signedIn ? '' : 'none'; readout.hidden = !signedIn;
+        document.querySelector<HTMLElement>('.research-economics-cost-note')?.toggleAttribute('hidden', !signedIn);
+    };
+    const askForSignIn = () => { show(false); note.replaceChildren(invitation(document, zh ? '報酬率登入後可看。' : 'Sign in to see the return. ', zh, here())); };
+    if (!hasMarketAuth()) { askForSignIn(); return; }
+    show(true); note.replaceChildren();
+    if (!svg.childElementCount) readout.textContent = zh ? '載入中…' : 'Loading…';
     try {
-        const [response] = await Promise.all([
-            fetch(astroApiPath('/api/market/research-economics')),
-            loadTokenCosts(),
-        ]);
+        const [response] = await Promise.all([callWithSignIn(astroApiPath('/api/market/research-economics')), loadTokenCosts()]);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json() as { history?: PublicPortfolioReturnPoint[] };
-        renderResearchReturnChart(svg, readout, buildResearchEconomicsFromReturns(payload.history ?? [], tokenCosts), marketLocale() === 'zh-TW' ? 'zh' : 'en');
+        const { history, basis } = await response.json() as FounderReturn;
+        if (sequence !== researchReturnSequence) return;
+        renderResearchReturnChart(svg, readout, buildResearchEconomicsFromReturns(history ?? [], tokenCosts), zh ? 'zh' : 'en');
+        note.textContent = returnNote(basis, zh);
     } catch (error) {
-        console.error('Public research economics unavailable:', error);
-        renderResearchReturnChart(svg, readout, [], marketLocale() === 'zh-TW' ? 'zh' : 'en');
+        if (sequence !== researchReturnSequence) return;
+        if (error instanceof SignedOut) { askForSignIn(); return; }
+        console.error('Portfolio return unavailable:', error);
+        renderResearchReturnChart(svg, readout, [], zh ? 'zh' : 'en');
     }
 }
 
@@ -3114,13 +3155,10 @@ async function fetchPortfolioHistory() {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const payload = await response.json() as { history?: PortfolioHistoryPoint[] };
         const history = Array.isArray(payload.history) ? payload.history : [];
-        await loadTokenCosts();
         renderPortfolioHistory(history);
-        renderResearchPortfolioReturn(history);
     } catch (error) {
         console.error('Error fetching daily portfolio history:', error);
         renderPortfolioHistory([]);
-        renderResearchPortfolioReturn([]);
         status.textContent = 'Offline';
         const empty = document.getElementById('portfolio-history-empty');
         if (empty) empty.textContent = '每日總值紀錄暫時無法取得。';
@@ -4282,7 +4320,9 @@ function initIndexPage() {
     fetchMarketUsage();
     peerLoader = lazyLoader(document.getElementById('peer-comparison'), loadPeerSection);
     _lazyLoaders.push(peerLoader);
-    _lazyLoaders.push(lazyLoader(document.getElementById('research-economics-panel'), () => { void loadPublicResearchEconomics(); }));
+    returnLoader = lazyLoader(document.getElementById('research-economics-panel'), () => { void loadResearchEconomics(); });
+    _lazyLoaders.push(returnLoader);
+    void showWholeBrief();
     fetchPortfolio();
     if (_marketQuoteTimer !== null) window.clearInterval(_marketQuoteTimer);
     _marketQuoteTimer = window.setInterval(() => {
@@ -4314,6 +4354,7 @@ function refreshMarketLanguage() {
     // The server is slow: keep the page spinner up until the refetched data is back (AppLang.busy, public/scripts/lang.js).
     const jobs: Promise<unknown>[] = [fetchMarketDashboard()];
     if (macroLoader?.isLoaded()) jobs.push(fetchMacroDashboard(), loadMacroCommentary());
+    if (returnLoader?.isLoaded()) jobs.push(loadResearchEconomics());
     jobs.push(Promise.resolve(fetchTxfQuote()), Promise.resolve(fetchMarketUsage()), Promise.resolve(fetchPortfolio()));
     const work = Promise.allSettled(jobs);
     const appLang = (window as any).AppLang;

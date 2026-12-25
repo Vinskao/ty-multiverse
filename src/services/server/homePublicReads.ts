@@ -1,3 +1,4 @@
+import type { APIRoute } from 'astro';
 import { createServerSnapshot } from './serverSnapshot';
 import { readBlog } from './blog';
 import type { LineupVersion } from '../../scripts/market/benchmarkChain';
@@ -38,6 +39,21 @@ export function publicResponseSnapshot(path: string, freshMs: number, maxAgeMs: 
     } catch (error) {
       if (error instanceof UpstreamResponse) return toResponse(error.value);
       return Response.json({ detail: 'Market data unavailable' }, { status: errorStatus, headers: { 'Cache-Control': 'no-store' } });
+    }
+  };
+}
+
+/** Visitors share one answer; a signed-in reader gets their own from maya-sawa, which is never kept for anybody else. */
+export function visitorOrSignedIn(path: string, timeoutMs = 15_000): APIRoute {
+  const visitor = publicResponseSnapshot(path, 0, 0, timeoutMs);
+  return async ({ request }) => {
+    const authorization = request.headers.get('authorization') ?? '';
+    if (!/^bearer \S/i.test(authorization)) return visitor();
+    try {
+      const response = await fetch(base + path, { headers: { Accept: 'application/json', Authorization: authorization }, signal: AbortSignal.timeout(timeoutMs) });
+      return toResponse({ body: await response.text(), status: response.status, type: response.headers.get('Content-Type') || 'application/json' });
+    } catch {
+      return Response.json({ detail: 'Market data unavailable' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
     }
   };
 }

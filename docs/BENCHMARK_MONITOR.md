@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-  Portfolio[目前公開持股標籤] --> Monitor[後端 benchmark/monitor]
+  Portfolio[持股標籤：訪客前三大，登入後全部] --> Monitor[後端 benchmark/monitor]
   Reports[最新已審核年報主張] --> Monitor
   Rules[審核過的條件與新數據] --> Monitor
   Monitor --> Proxy[同源 API no-store]

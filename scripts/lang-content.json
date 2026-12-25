@@ -7,6 +7,7 @@
   {"selector": ".market-report-claim, .market-report-card h5, .market-report-fulltext", "why": "報告標題、主張與原文摘錄保留原文"},
   {"selector": "#macro-commentary-body, #macro-ai-history td, #macro-ai-prompt, .macro-node-analysis-text, .macro-node-meta, #macro-commentary-meta, #market-ai-history td, .market-ai-comment-text", "why": "研究員寫的分析與署名保留原文"},
   {"selector": ".benchmark-version, .benchmark-versions, .benchmark-outlook-body", "why": "供應鏈研究的版本說明保留原文"},
-  {"selector": ".market-company-event-link, .market-watch-instrument, .market-board-tile > small, .data-card-table tbody th, .market-brief-table tbody th[scope=row], .market-brief-signals li > strong, .assets-names, #market-detail-title, .peer-sources, .peer-table th, #portfolio-table th[scope=row]", "why": "股票與公司名稱、外部文章標題"},
+  {"selector": ".market-company-event-link, .market-watch-instrument, .market-board-tile > small, .data-card-table tbody th, .market-brief-table tbody th[scope=row], .market-brief-signals li > strong, .assets-names, #market-detail-title, .peer-table th, #portfolio-table th[scope=row]", "names": true, "why": "股票與公司名稱；有官方英文簡稱的公司仍要顯示英文"},
+  {"selector": ".peer-sources", "why": "外部文章標題保留原文"},
   {"selector": ".tool-words li > a, .maplibregl-ctrl-attrib-inner", "why": "資料來源的機構或文獻名稱"}
 ]

@@ -1,4 +1,5 @@
-// Palais "Schwab" card: time, total value and cash; manual sync until the Trader API is approved.
+// Palais cards for money that no API reads: Schwab (total and cash, until its Trader API is approved) and cash outside the
+// brokers (one amount in Taiwan dollars). Entered by hand with the day it was true.
 // maya-sawa docs/BROKER_ACCOUNTS.md
 import { momentText } from '../format/dates';
 export type Snapshot = { accountMask: string; valuedAt: string; totalValue: number; cash: number | null; holdings: number | null; source: string };
@@ -6,21 +7,27 @@ export type Deps = { fetch: typeof fetch; token: () => string | null; lang: () =
 
 const text = {
   zh: {
-    loading: '正在讀取嘉信帳戶…', saving: '正在同步…', empty: '還沒有同步紀錄。輸入 App「賬戶總結」的數字後按同步。',
+    loading: '正在讀取…', saving: '正在同步…', empty: '還沒有同步紀錄。輸入 App「賬戶總結」的數字後按同步。', emptyCash: '還沒有紀錄。輸入券商以外的現金後按同步。',
     error: '讀取失敗，請稍後再試。', saveError: '同步失敗：', saved: '已同步。',
     updated: '更新於', total: '總值', cash: '現金', holdings: '持股', manual: '手動', api: 'API',
   },
   en: {
-    loading: 'Loading Schwab account…', saving: 'Syncing…', empty: 'No sync yet. Enter the numbers from the app’s Account Summary and press Sync.',
+    loading: 'Loading…', saving: 'Syncing…', empty: 'No sync yet. Enter the numbers from the app’s Account Summary and press Sync.', emptyCash: 'Nothing recorded yet. Enter the cash you hold outside the brokers and press Sync.',
     error: 'Could not load. Try again later.', saveError: 'Sync failed: ', saved: 'Synced.',
     updated: 'Updated', total: 'Total', cash: 'Cash', holdings: 'Holdings', manual: 'manual', api: 'API',
   },
 };
 
 const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const money = (broker: string) => (n: number) => broker === 'cash' ? `NT$ ${Math.round(n).toLocaleString('en-US')}` : usd(n);
 
-export function summaryLines(s: Snapshot, lang: 'zh' | 'en') {
+/** Newest first; an amount for a day that is already there corrects it. */
+export const withSnapshot = (history: Snapshot[], one: Snapshot): Snapshot[] =>
+  [one, ...history.filter((s) => Date.parse(s.valuedAt) !== Date.parse(one.valuedAt))].sort((a, b) => Date.parse(b.valuedAt) - Date.parse(a.valuedAt));
+
+export function summaryLines(s: Snapshot, lang: 'zh' | 'en', broker = 'schwab') {
   const t = text[lang];
+  if (broker === 'cash') return [{ label: t.updated, value: momentText(s.valuedAt, lang) }, { label: t.cash, value: money(broker)(s.totalValue) }];
   const pct = (n: number) => (s.totalValue > 0 ? ` (${((n / s.totalValue) * 100).toFixed(1)}%)` : '');
   const lines = [
     { label: t.updated, value: `${momentText(s.valuedAt, lang)} · ${s.source === 'api' ? t.api : t.manual}` },
@@ -59,10 +66,11 @@ export function valuedAtFromInput(raw: string): string | undefined {
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value) ? value : undefined;
 }
 
-export function initBrokerAccount(root: Document, deps: Deps) {
-  const panel = root.querySelector<HTMLElement>('[data-broker-account]');
+export const initBrokerAccounts = (root: Document, deps: Deps) => root.querySelectorAll<HTMLElement>('[data-broker-account]').forEach((panel) => initBrokerAccount(root, panel, deps));
+
+function initBrokerAccount(root: Document, panel: HTMLElement, deps: Deps) {
   const token = deps.token();
-  if (!panel || !token || panel.dataset.bound) return;
+  if (!token || panel.dataset.bound) return;
   panel.dataset.bound = 'true';
   const broker = panel.dataset.brokerAccount!;
   const message = panel.querySelector<HTMLElement>('[data-broker-message]')!;
@@ -87,16 +95,16 @@ export function initBrokerAccount(root: Document, deps: Deps) {
     if (!paths) return;
     chart.querySelector('[data-line="total"]')!.setAttribute('points', paths.total);
     chart.querySelector('[data-line="cash"]')!.setAttribute('points', paths.cash ?? '');
-    chart.querySelector('title')!.textContent = `${text[deps.lang()].total} / ${text[deps.lang()].cash} · max ${usd(paths.max)}`;
+    chart.querySelector('title')!.textContent = `${text[deps.lang()].total} / ${text[deps.lang()].cash} · max ${money(broker)(paths.max)}`;
   };
 
-  const render = (latest: Snapshot | null) => {
+  const render = () => {
     const t = text[deps.lang()];
-    if (latest && history[0]?.valuedAt !== latest.valuedAt) history = [latest, ...history];
+    const latest = history[0];
     drawChart();
     summary.replaceChildren();
-    if (!latest) { message.textContent = t.empty; return; }
-    for (const { label, value } of summaryLines(latest, deps.lang())) {
+    if (!latest) { message.textContent = broker === 'cash' ? t.emptyCash : t.empty; return; }
+    for (const { label, value } of summaryLines(latest, deps.lang(), broker)) {
       const dt = root.createElement('dt'); dt.textContent = label;
       const dd = root.createElement('dd'); dd.textContent = value;
       summary.append(dt, dd);
@@ -108,15 +116,15 @@ export function initBrokerAccount(root: Document, deps: Deps) {
     busy(true, t.loading);
     try {
       const response = await deps.fetch(url, { cache: 'no-store', headers, signal: AbortSignal.timeout(30000) });
-      if ([401, 403].includes(response.status)) { panel!.hidden = true; return; }
+      if ([401, 403].includes(response.status)) { panel.hidden = true; return; }
       if (!response.ok) throw new Error();
-      panel!.hidden = false;
+      panel.hidden = false;
       message.textContent = '';
       const body = await response.json();
-      history = body.snapshots || [];
-      render(body.latest);
+      history = body.latest ? withSnapshot(body.snapshots || [], body.latest) : [];
+      render();
     } catch {
-      panel!.hidden = false;
+      panel.hidden = false;
       message.textContent = t.error;
     } finally { busy(false); }
   }
@@ -126,7 +134,7 @@ export function initBrokerAccount(root: Document, deps: Deps) {
     const t = text[deps.lang()];
     const data = new FormData(form);
     const totalValue = parseAmount(String(data.get('totalValue') || ''));
-    const cash = parseAmount(String(data.get('cash') || ''));
+    const cash = broker === 'cash' ? totalValue : parseAmount(String(data.get('cash') || ''));
     if (totalValue === null || Number.isNaN(totalValue) || Number.isNaN(cash as number)) {
       message.textContent = t.saveError + (deps.lang() === 'zh' ? '請輸入正確的金額。' : 'enter valid amounts.');
       return;
@@ -140,7 +148,8 @@ export function initBrokerAccount(root: Document, deps: Deps) {
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) { message.textContent = t.saveError + (body.detail || response.status); return; }
-      render(body as Snapshot);
+      history = withSnapshot(history, body as Snapshot);
+      render();
       form.reset();
       message.textContent = t.saved;
     } catch {

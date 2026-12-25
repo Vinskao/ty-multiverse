@@ -1,6 +1,7 @@
-import { callWithSignIn, signInToken, SignedOut } from '../auth/callWithSignIn';
+import { callWithSignIn, signInHeaders, signInToken, SignedOut } from '../auth/callWithSignIn';
+import { here, invitation, moreHoldings, returnNote, type FounderReturn, type ReturnBasis } from '../market/founderView';
 import { formatNumber } from '../format/numbers';
-import { momentText } from '../format/dates';
+import { dayText, momentText } from '../format/dates';
 
 // The page /my-assets: one's own holdings, entered by hand, pasted, or proposed by one's own AI. Nothing is stored before the
 // person has seen what changes and confirmed it. The server decides from the sign-in whose assets these are (docs/MY_ASSETS.md).
@@ -337,7 +338,8 @@ export function initAssetsHome(root: ParentNode = document): void {
   const tabs = [...zone.querySelectorAll<HTMLButtonElement>('[data-assets-view]')];
   let view: 'demo' | 'mine' = 'demo';
   let own: Extract<Mine, { founder: false }> | null = null;
-  let demo: { names: string[]; percent: number | null; since: string; until: string } | 'failed' | null = null;
+  type Result = { percent: number; since: string; until: string; basis?: ReturnBasis } | 'signed-out' | 'failed';
+  let demo: { names: string[]; more: number; result: Result } | 'failed' | null = null;
   const door = (text: string, action: string) => h('div', { className: 'assets-door' }, h('p', {}, text), h('a', { className: 'assets-button', href: '/my-assets' }, action));
   const render = () => {
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.assetsView === view)));
@@ -351,18 +353,34 @@ export function initAssetsHome(root: ParentNode = document): void {
     }
     if (!demo) { body.replaceChildren(h('p', { 'aria-busy': 'true' }, t('載入中…', 'Loading…'))); return; }
     if (demo === 'failed') { body.replaceChildren(h('p', {}, t('示範暫時無法載入。', 'The demo could not be loaded.'))); return; }
-    body.replaceChildren(
-      h('ul', { className: 'assets-names' }, ...demo.names.map(name => h('li', {}, name))),
-      h('p', {}, t('創辦人的持股，金額和股數不公開。', 'What the founder holds. Amounts and share counts are not public.'),
-        demo.percent === null ? null : t(` ${demo.since} 至 ${demo.until} 的報酬率：`, ` Return from ${demo.since} to ${demo.until}: `), demo.percent === null ? null : h('span', { className: tone(demo.percent) }, formatNumber(demo.percent, 'percent', { signed: true }))),
-      ...(demo.percent === null ? [] : [h('p', { className: 'assets-note' }, t('永豐、IBKR、嘉信合計，嘉信 12 月才加入，不含加密貨幣。入出金還沒有扣除，所以轉帳會被算成漲跌。', 'SinoPac, IBKR and Schwab together (Schwab since December), without crypto. Deposits and withdrawals are not removed yet, so transfers count as gains or losses.'))]));
+    const { names, more, result } = demo;
+    const zh = appLang()?.get() === 'zh';
+    const lines: (Node | null)[] = result === 'signed-out'
+      ? [invitation(document, !more ? t('報酬率登入後可看。', 'Sign in to see the return. ') : t(`還有 ${more} 檔和報酬率，登入後可看。`, `${more} more and the return after you sign in. `), zh, here())]
+      : [moreHoldings(document, more, zh, here()),
+        h('p', {}, t('創辦人的持股，金額和股數不公開。', 'What the founder holds. Amounts and share counts are not public.'),
+          ...(result === 'failed' ? [t('報酬率暫時讀不到。', ' The return cannot be read right now.')] : [
+            t(`${dayText(result.since, 'zh')} 至 ${dayText(result.until, 'zh')} 的報酬率：`, ` Return from ${dayText(result.since, 'en')} to ${dayText(result.until, 'en')}: `),
+            h('span', { className: tone(result.percent) }, formatNumber(result.percent, 'percent', { signed: true }))])),
+        result === 'failed' ? null : h('p', { className: 'assets-note' }, returnNote(result.basis, zh), t('入出金還沒有扣除，所以轉帳會被算成漲跌。', ' Deposits and withdrawals are not removed yet, so transfers count as gains or losses.'))];
+    body.replaceChildren(h('ul', { className: 'assets-names' }, ...names.map(name => h('li', {}, name))), ...lines.filter(line => line !== null));
+  };
+  const readReturn = async (): Promise<Result> => {
+    if (!signInToken()) return 'signed-out';
+    try {
+      const answer = await callWithSignIn('/api/market/research-economics');
+      if (!answer.ok) throw new Error(String(answer.status));
+      const { history, basis } = await answer.json() as FounderReturn;
+      return history.length ? { percent: history.at(-1)!.returnPercent, since: history[0].date, until: history.at(-1)!.date, basis } : 'failed';
+    } catch (error) { if (error instanceof SignedOut) return 'signed-out'; console.warn('Founder return unavailable', error); return 'failed'; }
   };
   const loadDemo = async () => {
     try {
-      const [board, past] = await Promise.all(['/api/market/dashboard', '/api/market/research-economics'].map(async url => { const answer = await fetch(url); if (!answer.ok) throw new Error(String(answer.status)); return answer.json(); }));
-      const days = (past.history ?? []) as { date: string; returnPercent: number }[];
-      demo = { names: (board.automatic?.positions ?? []).map((item: any) => item.name && item.name !== item.code ? `${item.name} ${item.code}` : item.code),
-        percent: days.at(-1)?.returnPercent ?? null, since: days[0]?.date ?? '', until: days.at(-1)?.date ?? '' };
+      const result = await readReturn(); // first: a sign-in renewed meanwhile also counts for the holdings
+      const answer = await fetch('/api/market/dashboard', { headers: signInHeaders() });
+      if (!answer.ok) throw new Error(String(answer.status));
+      const { automatic } = await answer.json();
+      demo = { names: (automatic?.positions ?? []).map((item: any) => item.name && item.name !== item.code ? `${item.name} ${item.code}` : item.code), more: automatic?.more ?? 0, result };
     } catch (error) { console.warn('Founder demo unavailable', error); demo = 'failed'; }
     render();
   };

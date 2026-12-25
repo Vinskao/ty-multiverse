@@ -1,3 +1,4 @@
+import { signInHeaders } from '../auth/callWithSignIn';
 import { formatNumber } from '../format/numbers';
 import { monitorDiagram, weightedLabel, weightShare, type BenchmarkMonitor } from './benchmarkMonitor';
 import type { LineupVersion } from './benchmarkChain';
@@ -79,7 +80,7 @@ export function initBenchmarkMonitor(doc: Document = document): void {
     if (pending || stopped || doc.hidden) return;
     pending = true;
     try {
-      const response = await fetch('/api/market/benchmark/monitor', { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+      const response = await fetch('/api/market/benchmark/monitor', { cache: 'no-store', headers: signInHeaders(), signal: AbortSignal.timeout(20000) });
       if (!response.ok) throw new Error('Monitor unavailable');
       const next: BenchmarkMonitor = await response.json();
       if (stopped) return;

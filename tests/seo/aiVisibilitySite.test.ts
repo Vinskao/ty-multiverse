@@ -10,7 +10,17 @@ const source = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf
 // 台股 籌碼 分析 網站. llms.txt still described the site as a Java engineer's personal dashboard, so an AI agent that
 // reads it learns nothing about what the site is or who it is for.
 describe('llms.txt tells AI agents what the site is and who it is for', () => {
-  const read = async () => (await GET({ url: new URL('https://tymultiverse.cc/llms.txt') } as never)).text();
+  const read = async () => (await GET({ url: new URL('http://localhost:4321/llms.txt') } as never)).text();
+  it('links to the public address, whatever address the server itself is reached at (2026-12-25)', async () => {
+    const text = await read();
+    expect(text).not.toContain('localhost');
+    expect(text).toContain('https://tymultiverse.cc/brief.md');
+  });
+  it('says that only the three largest holdings are public', async () => {
+    const text = await read();
+    expect(text).toContain('前三大持股');
+    expect(text).not.toContain('每檔持股');
+  });
 
   it('names the research site and its readers instead of a personal dashboard', async () => {
     const body = await read();

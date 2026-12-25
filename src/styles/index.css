@@ -353,6 +353,10 @@
 	font-size: 0.78rem;
 }
 
+/* "還有 14 檔，登入後可看。" (src/scripts/market/founderView.ts) */
+.holdings-more { margin: .5rem 0 0; color: var(--gray-400); font-size: .85rem; line-height: 1.6; }
+.holdings-more a, .home-page .home-product-pricing .holdings-more a { display: inline-block; margin: 0 0 0 .25rem; padding: .5rem .25rem; font-size: inherit; }
+
 .market-price-block {
 	text-align: right;
 }
@@ -429,6 +433,7 @@
 #research-economics-panel[hidden] { display: none; }
 .research-economics-heading h6 { margin: 0; font-size: .92rem; }
 .research-economics-heading p, .research-economics-cost-note { margin: .25rem 0 .65rem; color: var(--gray-400); font-size: .75rem; line-height: 1.5; }
+#research-economics-basis { margin: .5rem 0; }
 .research-economics-chart { display: block; width: 100%; min-height: 10rem; overflow: visible; }
 .research-economics-gridline { stroke: var(--gray-700); stroke-width: 1; opacity: .55; }
 .research-economics-axis-label { fill: var(--gray-400); font-size: 11px; font-variant-numeric: tabular-nums; }

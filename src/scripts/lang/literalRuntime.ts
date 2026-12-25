@@ -1,5 +1,6 @@
 import dict from '../../storages/literalEn.json';
 import { createLiteralTranslator } from './literal';
+import { companyNames } from './companyNames';
 
 type AppLangApi = { get: () => string; onChange: (callback: (event: { code: string }) => void) => () => void };
 
@@ -20,13 +21,25 @@ function run(root: Node = document.body) {
   } finally { busy = false; }
 }
 
+let named = false;
+/** Company names in English, asked for the first time somebody reads the site in English. */
+async function nameCompanies() {
+  if (named || currentLanguage() !== 'en') return;
+  named = true;
+  const names = await companyNames();
+  if (!names) { named = false; return; }
+  translator.learn(names);
+  if (currentLanguage() === 'en') run();
+}
+
 /** English layer for Chinese-written pages (Learn, API, QA bot): runs now, on language change, and on content the page adds later. */
 export function startLiteralTranslation() {
   const appLang = (window as unknown as { AppLang?: AppLangApi }).AppLang;
   if (!appLang) return;
   run();
+  void nameCompanies();
   stopListening?.();
-  stopListening = appLang.onChange(() => run());
+  stopListening = appLang.onChange(() => { run(); void nameCompanies(); });
   observer?.disconnect();
   observer = new MutationObserver((records) => {
     if (busy || currentLanguage() === 'zh') return;

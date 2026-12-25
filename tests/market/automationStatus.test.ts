@@ -32,6 +32,15 @@ describe('automationNotice', () => {
         }, 'zh')).toBeNull();
     });
 
+    it('asks for nothing when the sign-in is still good and only the quotes dropped (2026-12-25)', () => {
+        const dropped = { ...stale, ib: { ...stale.ib, signedIn: true, loginUrl: 'https://ibkr.example.com/' } };
+        const notice = automationNotice(dropped, 'zh')!;
+        expect(notice.lines[0]).toBe('IB 已登入，但行情中斷（最後更新 10/16 19:34），系統會自動重連');
+        expect(notice.loginUrl).toBeNull();
+        expect(notice.loginHint).toBeNull();
+        expect(automationNotice(dropped, 'en')!.lines[0]).toBe('IB is signed in but its quotes dropped (last update Oct 16, 19:34); the server reconnects by itself');
+    });
+
     it('links straight to the login page once one is configured', () => {
         const notice = automationNotice({ ...stale, ib: { ...stale.ib, loginUrl: 'https://ibkr.example.com/' } }, 'en')!;
         expect(notice.loginUrl).toBe('https://ibkr.example.com/');

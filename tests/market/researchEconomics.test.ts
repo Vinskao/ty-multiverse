@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildResearchEconomicsSeries, tokenCostsFromDaily } from '../../src/scripts/market/researchEconomics';
+import { buildResearchEconomicsFromReturns, tokenCostsFromDaily } from '../../src/scripts/market/researchEconomics';
 
 describe('research cost and portfolio return series', () => {
-  it('uses the first valid portfolio value as the return baseline and aligns cumulative costs by date', () => {
-    expect(buildResearchEconomicsSeries(
+  it('starts at the first day with a return and aligns cumulative costs by date', () => {
+    expect(buildResearchEconomicsFromReturns(
       [
-        { date: '2026-04-01', totalAssets: 0 },
-        { date: '2026-04-02', totalAssets: 100_000 },
-        { date: '2026-04-04', totalAssets: 110_000 },
+        { date: '2026-04-02', returnPercent: 0 },
+        { date: '2026-04-04', returnPercent: 10 },
       ],
       [
         { period: '2026-04-01', totalEstimatedCostUsd: 2 },
@@ -22,8 +21,8 @@ describe('research cost and portfolio return series', () => {
   });
 
   it('aggregates duplicate daily costs, ignores malformed values, and returns no series without a baseline', () => {
-    expect(buildResearchEconomicsSeries(
-      [{ date: '2026-04-02', totalAssets: 200 }],
+    expect(buildResearchEconomicsFromReturns(
+      [{ date: '2026-04-02', returnPercent: 0 }],
       [
         { period: '2026-04-02', totalEstimatedCostUsd: 0.25 },
         { period: '2026-04-02', totalEstimatedCostUsd: 0.75 },
@@ -34,7 +33,7 @@ describe('research cost and portfolio return series', () => {
       { date: '2026-04-02', returnPercent: 0, cumulativeCostUsd: 1 },
     ]);
 
-    expect(buildResearchEconomicsSeries([{ date: '2026-04-02', totalAssets: 0 }], [])).toEqual([]);
+    expect(buildResearchEconomicsFromReturns([{ date: 'invalid', returnPercent: 0 }], [])).toEqual([]);
   });
 });
 
@@ -59,7 +58,7 @@ describe('token cost rows from the ai-usage daily endpoint', () => {
       { period: '2026-10-22', totalEstimatedCostUsd: 0.75 },
       { period: '2026-10-22', totalEstimatedCostUsd: 0.5 },
     ]);
-    const series = buildResearchEconomicsSeries([{ date: '2026-10-12', totalAssets: 100 }, { date: '2026-10-27', totalAssets: 90 }], costs);
+    const series = buildResearchEconomicsFromReturns([{ date: '2026-10-12', returnPercent: 0 }, { date: '2026-10-27', returnPercent: -10 }], costs);
     expect(series.map((row) => row.date)).toEqual(['2026-10-12', '2026-10-22', '2026-10-27']);
     expect(series[1].cumulativeCostUsd).toBeCloseTo(1.25, 6);
     expect(series[2].cumulativeCostUsd).toBeCloseTo(2.75, 6);

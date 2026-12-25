@@ -77,3 +77,36 @@ describe('labels and lists', () => {
     expect(translateLiteral('週一、沒有翻譯的字', words)).toBe('週一、沒有翻譯的字');
   });
 });
+
+// "券商API沒有提供英文名稱是嗎" (2026-12-25): official English short names come from maya-sawa, /market/dashboard/company-names.
+describe('company names on the English site', () => {
+  const dict = { 統一: 'Unify', 期貨: 'Futures', '{n} 檔': '{n} stocks' };
+  const page = (html: string) => { document.body.innerHTML = html; return document.body; };
+  it('uses the official name wherever a company stands alone, after its code or before a note, and gives the Chinese back', () => {
+    const translator = createLiteralTranslator(dict);
+    const body = page('<b>光寶科</b><b>2301 光寶科</b><b>光寶科 2301</b><b>光寶科 · 期貨</b><b>光寶科今天漲停</b><b>沒有名字的公司</b>');
+    const read = () => [...body.children].map((node) => node.textContent);
+    const chinese = read();
+    translator.apply(body, 'en');
+    expect(read()[0]).toBe('光寶科');
+    translator.learn({ 光寶科: 'LTC' });
+    translator.apply(body, 'en');
+    expect(read()).toEqual(['LTC', '2301 LTC', 'LTC 2301', 'LTC · Futures', '光寶科今天漲停', '沒有名字的公司']); // a sentence is never half changed
+    translator.apply(body, 'zh');
+    expect(read()).toEqual(chinese);
+  });
+  it('names a stock’s futures after the company', () => {
+    const translator = createLiteralTranslator(dict);
+    translator.learn({ 台積電: 'TSMC' });
+    const body = page('<b>小型台積電期貨01 · 期貨</b><b>台積電期貨02</b><b>小型某公司期貨01</b><b>台積電期貨的價差</b>');
+    translator.apply(body, 'en');
+    expect([...body.children].map((node) => node.textContent)).toEqual(['TSMC mini futures 01 · Futures', 'TSMC futures 02', '小型某公司期貨01', '台積電期貨的價差']);
+  });
+  it('keeps the site’s own wording when a company is called like an ordinary word', () => {
+    const translator = createLiteralTranslator(dict);
+    translator.learn({ 統一: 'UPEC' });
+    const body = page('<b>統一</b>');
+    translator.apply(body, 'en');
+    expect(body.textContent).toBe('Unify');
+  });
+});

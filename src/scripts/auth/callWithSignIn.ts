@@ -1,4 +1,6 @@
 export const signInToken = () => { try { return localStorage.getItem('token') || localStorage.getItem('accessToken'); } catch { return null; } };
+/** For a request that everybody may make, and that answers more to a signed-in reader. */
+export const signInHeaders = (): Record<string, string> => { const token = signInToken(); return token ? { Authorization: `Bearer ${token}` } : {}; };
 const pause = (ms: number) => new Promise(done => setTimeout(done, ms));
 
 export class SignedOut extends Error {}

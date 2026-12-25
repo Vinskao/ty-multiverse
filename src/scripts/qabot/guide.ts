@@ -1,5 +1,7 @@
 // The chat's guided part: a menu of at most two levels, buttons after each answer and a way out of every dead end
 // (docs/CHAT_SUGGESTIONS.md, tests/qabot/chatGuide.test.ts). None of it calls the AI.
+import { signInHeaders } from '../auth/callWithSignIn';
+
 export const MESSENGER_URL = 'https://m.me/61596064529255';
 export type MenuId = 'main' | 'market' | 'stocks' | 'reports' | 'founder' | 'help' | 'contact';
 export interface Choice {
@@ -75,7 +77,7 @@ export function submenu(id: MenuId, zh: boolean): { text: string; choices: Choic
 /** The site's instruments as links that open each one; an empty list when they cannot be read. */
 export async function instrumentChoices(get: typeof fetch, zh: boolean): Promise<Choice[]> {
     try {
-        const answer = await get('/api/market/dashboard', { signal: AbortSignal.timeout(10_000) });
+        const answer = await get('/api/market/dashboard', { headers: signInHeaders(), signal: AbortSignal.timeout(10_000) });
         if (!answer.ok) return [];
         const positions: { code?: string; name?: string }[] = (await answer.json())?.automatic?.positions ?? [];
         return positions.filter(({ code }) => code).slice(0, 12).map(({ code, name }) => ({

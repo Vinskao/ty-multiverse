@@ -315,7 +315,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 									<span id="txf-updated" class="market-updated">Loading...</span>
 									<span id="txf-market-status" class="market-status">Loading</span>
 								</button>
-								<div class="market-watch-group"><h5><span data-i18n="home.marketAutomaticHoldings">All holdings · largest positions first</span> <small id="market-auto-updated"></small></h5><div id="market-holding-filters" class="market-report-filters" role="group" aria-label="依產業篩選持倉與報告" hidden></div><div id="market-auto-list" class="market-watch-list"><p class="market-updated">等待有效的持股快照。</p></div></div>
+								<div class="market-watch-group"><h5><span data-i18n="home.marketAutomaticHoldings">All holdings · largest positions first</span> <small id="market-auto-updated"></small></h5><div id="market-holding-filters" class="market-report-filters" role="group" aria-label="依產業篩選持倉與報告" hidden></div><div id="market-auto-list" class="market-watch-list"><p class="market-updated">等待有效的持股快照。</p></div><div id="market-auto-more"></div></div>
 								<div class="market-watch-group"><h5><span data-i18n="home.marketOpportunityTitle">AI 機會池</span> <button id="market-custom-edit" class="mcd-edit" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg><span data-i18n="home.marketCustomEdit">Edit</span></button></h5><p class="market-updated" data-i18n="home.marketOpportunityDescription">以報告證據與總經脈絡，研究目前持股之外的機會標的。</p><div id="market-custom-list" class="market-watch-list"><p class="market-updated">Loading...</p></div><p id="market-custom-notice" class="market-updated" role="status"></p></div>
 								<dialog id="market-custom-dialog" class="market-custom-dialog" aria-labelledby="market-custom-title">
 									<header class="mcd-head">
@@ -623,9 +623,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<div class="home-product-pricing-copy"><details class="home-miner"><summary data-i18n="home.productPricingTitle">Miner · 選用的市場資料 API</summary><p data-i18n="home.productPricingBody">研究主張、市場資料與研究圖持續免費開放，首頁以廣告支持營運。Miner 是額外付費的市場資料 API，供需要程式串接的人選用。價格與開放方式尚未公布。</p><a href={mailtoHref('trial', 'zh')} data-contact-topic="trial" data-i18n="home.productContact">Email 洽詢 Miner API</a></details></div>
 							<aside class="home-product-pricing-chart research-economics-panel" aria-label="研究成本與投資報酬">
 								<section id="research-economics-panel" aria-labelledby="research-economics-title">
-									<div class="research-economics-heading"><div><h6 id="research-economics-title" data-i18n="home.portfolioReturnTitle">Portfolio return since first snapshot</h6><p data-i18n="home.portfolioReturnDescription">Return is rebased to 0% on the earliest recorded portfolio value. Account values are never shown.</p></div></div>
+									<div class="research-economics-heading"><div><h6 id="research-economics-title" data-i18n="home.portfolioReturnTitle">創辦人的投資報酬率</h6><p data-i18n="home.portfolioReturnDescription">第一天設為 0%，計算累積報酬率；不顯示帳戶金額。</p></div></div>
 									<svg id="research-economics-return-chart" class="research-economics-chart" role="group" aria-label="投資報酬率歷史"></svg>
 									<output id="research-economics-return-readout" class="market-chart-readout" aria-live="polite">載入資產歷史中…</output>
+									<div id="research-economics-basis" class="market-updated"></div>
 									<p class="research-economics-cost-note" data-i18n="home.researchTokenCostPending">Dashed amber line and right axis: cumulative token cost of the scheduled research routines in USD (estimated). The line appears once the routines start reporting usage.</p>
 								</section>
 							</aside>

@@ -1,0 +1,13 @@
+---
+// Only the summary table, for a reader who signed in after the page arrived: the home page carries the visitors' version
+// (the three largest holdings, maya-sawa docs/PUBLIC_API.md). Asked for by showWholeBrief in src/scripts/index.ts.
+import MarketBrief from '../../components/MarketBrief.astro';
+import { visitorOrSignedIn } from '../../services/server/homePublicReads';
+
+export const partial = true;
+const answer = await visitorOrSignedIn('/market/dashboard/brief?format=json&lang=zh')(Astro as any);
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+if (!answer.ok) return new Response(null, { status: 502 });
+---
+<MarketBrief brief={await answer.json()} />

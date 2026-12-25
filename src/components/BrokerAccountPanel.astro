@@ -1,24 +1,31 @@
 ---
+// Money that no API reads yet, entered by hand (maya-sawa docs/BROKER_ACCOUNTS.md); the amounts show only after sign-in.
+interface Props { broker: 'schwab' | 'cash' }
+const { broker } = Astro.props;
+const cash = broker === 'cash';
 ---
-<section class="broker-account" data-broker-account="schwab" aria-labelledby="broker-account-heading" hidden>
-  <h3 id="broker-account-heading" data-i18n="brokerAccount.title">嘉信 Schwab 帳戶</h3>
+<section class="broker-account" data-broker-account={broker} aria-labelledby={`broker-account-${broker}`} hidden>
+  <h3 id={`broker-account-${broker}`}>{cash ? <span data-i18n="brokerAccount.cashTitle">場外現金</span> : <span data-i18n="brokerAccount.title">嘉信 Schwab 帳戶</span>}</h3>
+  {cash && <p data-i18n="brokerAccount.cashNote">券商以外的現金，計入總資產與報酬率。金額有變時再輸入一次；要補較早的日子，填那一天的時間。</p>}
   <p data-broker-message role="status"></p>
   <dl class="broker-account-summary" data-broker-summary></dl>
+  {!cash && <>
   <svg class="broker-account-chart" data-broker-chart viewBox="0 0 300 80" preserveAspectRatio="none" role="img" hidden>
     <title></title>
     <polyline data-line="total" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
     <polyline data-line="cash" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" />
   </svg>
   <p class="broker-account-legend"><span data-i18n="brokerAccount.legendTotal">— 總值</span>　<span class="is-cash" data-i18n="brokerAccount.legendCash">‑ ‑ 現金</span></p>
+  </>}
   <form class="broker-account-form" data-broker-form>
-    <label><span data-i18n="brokerAccount.total">總值（淨清倉價值）</span>
+    <label>{cash ? <span data-i18n="brokerAccount.cashAmount">金額（新台幣）</span> : <span data-i18n="brokerAccount.total">總值（淨清倉價值）</span>}
       <input name="totalValue" inputmode="decimal" autocomplete="off" required placeholder="0.00" /></label>
-    <label><span data-i18n="brokerAccount.cash">現金（現金轉存計劃賬戶）</span>
-      <input name="cash" inputmode="decimal" autocomplete="off" placeholder="0.00" /></label>
-    <label><span data-i18n="brokerAccount.valuedAt">資料時間（截圖上的時間，留空＝現在）</span>
+    {!cash && <label><span data-i18n="brokerAccount.cash">現金（現金轉存計劃賬戶）</span>
+      <input name="cash" inputmode="decimal" autocomplete="off" placeholder="0.00" /></label>}
+    <label>{cash ? <span data-i18n="brokerAccount.cashValuedAt">哪一天的金額（留空＝現在）</span> : <span data-i18n="brokerAccount.valuedAt">資料時間（截圖上的時間，留空＝現在）</span>}
       <input name="valuedAt" type="datetime-local" autocomplete="off" /></label>
-    <label><span data-i18n="brokerAccount.mask">帳號末 4 碼</span>
-      <input name="accountMask" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="off" /></label>
+    {!cash && <label><span data-i18n="brokerAccount.mask">帳號末 4 碼</span>
+      <input name="accountMask" inputmode="numeric" maxlength="4" pattern="\d{4}" autocomplete="off" /></label>}
     <button type="submit" class="btn is-primary is-sm" data-i18n="brokerAccount.sync">同步</button>
   </form>
 </section>
@@ -45,9 +52,9 @@
 </style>
 
 <script>
-  import { initBrokerAccount } from '../scripts/palais/brokerAccount';
+  import { initBrokerAccounts } from '../scripts/palais/brokerAccount';
   import { nameLang } from '../scripts/palais/personName';
-  const start = () => initBrokerAccount(document, {
+  const start = () => initBrokerAccounts(document, {
     fetch: window.fetch.bind(window),
     token: () => localStorage.getItem('token') || localStorage.getItem('accessToken'),
     lang: nameLang,

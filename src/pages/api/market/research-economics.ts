@@ -1,31 +1,22 @@
 import type { APIRoute } from 'astro';
+import type { FounderReturn } from '../../../scripts/market/founderView';
 
 const MAYA_SAWA_URL = process.env.MAYA_SAWA_INTERNAL_URL || import.meta.env.MAYA_SAWA_INTERNAL_URL || 'http://maya-sawa/maya-sawa';
-const INTERNAL_SECRET = process.env.MARKET_INTERNAL_SECRET || import.meta.env.MARKET_INTERNAL_SECRET;
+const answer = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
-/** Public chart data is deliberately reduced to date + percentage return; account values never leave the server. */
-export const GET: APIRoute = async () => {
-  if (!INTERNAL_SECRET) return Response.json({ error: 'Internal secret not configured' }, { status: 503 });
+/** The founder's return, for signed-in readers only: dates and percentages over all accounts, never an amount. */
+export const GET: APIRoute = async ({ request }) => {
+  const authorization = request.headers.get('authorization') ?? '';
+  if (!/^bearer \S/i.test(authorization)) return answer({ detail: 'Sign in to see the return' }, 401);
   try {
-    const response = await fetch(`${MAYA_SAWA_URL}/market/internal/portfolio/history?limit=1830`, {
-      headers: { 'X-Internal-Secret': INTERNAL_SECRET, Accept: 'application/json' },
+    const response = await fetch(`${MAYA_SAWA_URL}/market/portfolio/returns`, {
+      headers: { Authorization: authorization, Accept: 'application/json' }, signal: AbortSignal.timeout(20_000),
     });
-    if (!response.ok) return Response.json({ error: 'Portfolio return history unavailable' }, { status: response.status });
-    const payload = await response.json() as { history?: Array<{ date?: string; totalAssets?: number }>; returnHistory?: Array<{ date: string; returnPercent: number }> | null };
-    // Deposit-adjusted Taiwan + Schwab series; adding an account is not a return.
-    if (Array.isArray(payload.returnHistory) && payload.returnHistory.length) {
-      return Response.json({ history: payload.returnHistory.map(({ date, returnPercent }) => ({ date, returnPercent })) });
-    }
-    const rows = (payload.history ?? []).filter(row => typeof row.date === 'string' && Number.isFinite(row.totalAssets) && row.totalAssets! > 0)
-      .sort((a, b) => a.date!.localeCompare(b.date!));
-    const baseline = rows[0]?.totalAssets;
-    const history = baseline ? rows.map(row => ({
-      date: row.date!,
-      returnPercent: Math.round(((row.totalAssets! / baseline) - 1) * 1_000_000) / 10_000,
-    })) : [];
-    return Response.json({ history });
+    if (!response.ok) return answer({ detail: 'Portfolio return unavailable' }, response.status);
+    const { history = [], basis } = await response.json() as FounderReturn;
+    return answer({ history: history.map(({ date, returnPercent }) => ({ date, returnPercent })), basis });
   } catch (error) {
-    console.error('Error fetching public portfolio return history:', error);
-    return Response.json({ error: 'Portfolio return history unavailable' }, { status: 502 });
+    console.error('Error fetching the portfolio return:', error);
+    return answer({ detail: 'Portfolio return unavailable' }, 502);
   }
 };

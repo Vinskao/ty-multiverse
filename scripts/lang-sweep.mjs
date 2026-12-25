@@ -16,10 +16,18 @@ export function isForeign(text, lang) {
   return (text.match(/[A-Za-z][A-Za-z'’-]*[a-z]/g) || []).length >= 3;
 }
 
+/** A company still written in Chinese although it has an official English short name (`names`, from /market/dashboard/company-names). */
+export function chineseName(text, names) {
+  return text.split(/ · |・|｜/).some((part) => {
+    const name = part.trim().replace(/^[A-Z0-9.-]{2,10} | [A-Z0-9.-]{2,10}$/g, '');
+    return names.has(name) || names.has(name.replace(/^小型/, '').replace(/期貨\d*$/, ''));
+  });
+}
+
 /** Fixed pages, plus one page of each kind that has many (/work/x, /tools/peers/x). */
 export function pickPages(sitemapPaths, sourceFiles) {
   const fixed = sourceFiles.map((file) => file.replace(/\\/g, '/')).filter((file) => file.endsWith('.astro') && !file.includes('['))
-    .map((file) => `/${file.replace(/\.astro$/, '').replace(/(^|\/)index$/, '')}`).filter((path) => !/^\/(404|login|palais)/.test(path));
+    .map((file) => `/${file.replace(/\.astro$/, '').replace(/(^|\/)index$/, '')}`).filter((path) => !/^\/(404|login|palais|partials)/.test(path));
   const known = new Set(fixed.map((path) => path.replace(/\/$/, '') || '/'));
   const kinds = new Map();
   for (const path of sitemapPaths.map((p) => p.replace(/\/$/, '') || '/')) {
@@ -33,7 +41,7 @@ export function pickPages(sitemapPaths, sourceFiles) {
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // Runs in the page: every visible text, without what `content` says stays in its own language.
-const read = (content) => {
+const read = ({ content, named }) => {
   const out = new Map();
   const skip = ['script,style,noscript,code,pre,svg,textarea,[translate="no"],.lang-switch', ...content].join(',');
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -41,11 +49,11 @@ const read = (content) => {
     const el = walker.currentNode.parentElement;
     const text = walker.currentNode.textContent.replace(/\s+/g, ' ').trim();
     // a lang attribute inside the page says "this text is in that language on purpose"
-    if (!text || !el || el.closest(skip) || el.closest('body [lang]') || !el.checkVisibility({ visibilityProperty: true })) continue;
+    if (!text || !el || (el.closest(skip) && !(named && el.closest(named))) || el.closest('body [lang]') || !el.checkVisibility({ visibilityProperty: true })) continue;
     if (out.has(text)) continue;
     const place = [];
     for (let up = el; up && up !== document.body && place.length < 3; up = up.parentElement) place.unshift(up.id ? `#${up.id}` : up.tagName.toLowerCase() + (up.classList.length ? `.${up.classList[0]}` : ''));
-    out.set(text, place.join(' > '));
+    out.set(text, (named && el.closest(named) ? 'company name: ' : '') + place.join(' > '));
   }
   const title = document.title.trim();
   const ownTitle = [...document.querySelectorAll('h1')].some((heading) => content.length && heading.closest(content.join(','))); // an article's own title
@@ -57,7 +65,11 @@ async function main() {
   const { default: puppeteer } = await import(process.env.PUPPETEER_CORE || 'puppeteer-core');
   const root = new URL('..', import.meta.url);
   const base = (process.argv[2] || 'https://tymultiverse.cc').replace(/\/$/, '');
-  const content = JSON.parse(readFileSync(new URL('scripts/lang-content.json', root), 'utf8')).map((rule) => rule.selector);
+  const rules = JSON.parse(readFileSync(new URL('scripts/lang-content.json', root), 'utf8'));
+  const content = rules.map((rule) => rule.selector);
+  const places = { content, named: rules.filter((rule) => rule.names).map((rule) => rule.selector).join(',') };
+  const names = new Set(Object.keys((await fetch(`${base}/api/market/dashboard/company-names`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))).names ?? {}));
+  const foreign = ([text, place], lang) => (place.startsWith('company name: ') ? lang === 'en' && chineseName(text, names) : isForeign(text, lang));
   const executablePath = [process.env.CHROME_PATH, '/usr/bin/google-chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((path) => path && existsSync(path));
   let pages = process.argv.slice(3);
   if (!pages.length) {
@@ -104,7 +116,7 @@ async function main() {
       await settle(page, traffic, limit);
       await unfold(page);
       await settle(page, traffic, limit);
-      const fresh = await page.evaluate(read, content);
+      const fresh = await page.evaluate(read, places);
       const pressed = await page.evaluate((to) => {
         const group = [...document.querySelectorAll('.lang-switch')].find((el) => el.checkVisibility()) || document.querySelector('.lang-switch');
         if (group) { group.click(); return true; }
@@ -116,7 +128,7 @@ async function main() {
       traffic.at = Date.now();
       await settle(page, traffic, limit);
       await unfold(page);
-      return { fresh, switched: await page.evaluate(read, content) };
+      return { fresh, switched: await page.evaluate(read, places) };
     } finally { await context.close().catch(() => {}); }
   }
 
@@ -125,7 +137,7 @@ async function main() {
     const seen = { zh, en };
     return ['zh', 'en'].map((to) => {
       const known = new Set(seen[to].fresh.map(([text]) => text));
-      return { to, stuck: seen[to === 'zh' ? 'en' : 'zh'].switched.filter(([text]) => isForeign(text, to) && !known.has(text)), missing: seen[to].fresh.filter(([text]) => isForeign(text, to)) };
+      return { to, stuck: seen[to === 'zh' ? 'en' : 'zh'].switched.filter((one) => foreign(one, to) && !known.has(one[0])), missing: seen[to].fresh.filter((one) => foreign(one, to)) };
     });
   }
 

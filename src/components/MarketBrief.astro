@@ -88,6 +88,7 @@ const headers: Text[] = [
 				</p>
 			</div>
 			{!brief && <p class="market-updated">{T(both('摘要暫時無法取得；請改讀 /brief.md。', 'Summary temporarily unavailable; see /brief.md.'))}</p>}
+			{brief?.more > 0 && <p class="holdings-more">{T(both(`這裡只列前三大，還有 ${brief.more} 檔登入後可看。`, `Only the three largest are listed here; ${brief.more} more after you sign in. `))}<a href="/login?redirect=%2F">{T(both('登入', 'Sign in'))}</a></p>}
 			{brief && stocks.length === 0 && overseas.length === 0 && <p class="market-updated">{T(both('目前沒有可摘要的股票持股。', 'No stock holdings to summarise.'))}</p>}
 			{(stocks.length > 0 || overseas.length > 0) && (
 				<div class="market-fin-table-wrap">

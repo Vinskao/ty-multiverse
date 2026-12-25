@@ -21,6 +21,18 @@ export function compileTemplates(dict: LiteralDict): Template[] {
   });
 }
 
+/** A company beside its stock code ("2301 光寶科", "光寶科 2301") or its futures ("小型台積電期貨01"); undefined when it is not known. */
+function companyName(text: string, dict: LiteralDict): string | undefined {
+  const known = (name: string) => (Object.prototype.hasOwnProperty.call(dict, name) ? dict[name] : undefined);
+  const futures = text.match(/^(小型)?(\S+)期貨(\d{2})$/);
+  if (futures) { const name = known(futures[2]); return name && `${name} ${futures[1] ? 'mini ' : ''}futures ${futures[3]}`; }
+  const coded = text.match(/^([A-Z0-9][A-Z0-9.-]{1,9}) (\S+)$/) ?? text.match(/^(\S+) ([A-Z0-9][A-Z0-9.-]{1,9})$/);
+  if (!coded) return undefined;
+  const name = CJK.test(coded[1]) ? coded[1] : coded[2];
+  const english = known(name) ?? companyName(name, dict);
+  return english && text.replace(name, () => english);
+}
+
 export function translateLiteral(text: string, dict: LiteralDict, templates: Template[] = compileTemplates(dict)): string {
   const trimmed = text.trim();
   if (!trimmed || !CJK.test(trimmed)) return text;
@@ -28,6 +40,8 @@ export function translateLiteral(text: string, dict: LiteralDict, templates: Tem
   const lead = text.slice(0, start), tail = text.slice(start + trimmed.length);
   const exact = Object.prototype.hasOwnProperty.call(dict, trimmed) ? dict[trimmed] : undefined;
   if (exact !== undefined && !/\{\w+\}/.test(trimmed)) return lead + exact + tail;
+  const company = companyName(trimmed, dict);
+  if (company) return lead + company + tail;
   let partly: string | undefined; // a template fits, but a {slot} still holds Chinese
   for (const template of templates) {
     const match = trimmed.match(template.pattern);
@@ -61,8 +75,9 @@ const ATTRIBUTES = ['aria-label', 'placeholder', 'title', 'alt'];
 const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'CODE', 'PRE']);
 
 /** Translates a subtree in place and keeps the original Chinese so switching back restores it exactly. */
-export function createLiteralTranslator(dict: LiteralDict) {
-  const templates = compileTemplates(dict);
+export function createLiteralTranslator(reviewed: LiteralDict) {
+  const templates = compileTemplates(reviewed);
+  let dict = reviewed;
   const originals = new WeakMap<Node, string>();
   const shown = new WeakMap<Node, string>();
   const attributeOriginals = new WeakMap<Element, Record<string, string>>();
@@ -103,5 +118,8 @@ export function createLiteralTranslator(dict: LiteralDict) {
     visit(root);
   }
 
-  return { apply };
+  /** More exact strings that arrive later (company names); the reviewed dictionary wins when both know a word. */
+  const learn = (more: LiteralDict) => { dict = { ...more, ...reviewed }; };
+
+  return { apply, learn };
 }
