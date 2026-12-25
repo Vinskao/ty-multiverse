@@ -33,7 +33,7 @@ const optional = (node: ts.Expression) => ts.isConditionalExpression(node) && [n
 function hasEnglish(node: ts.Node): boolean {
   let found = false;
   const visit = (child: ts.Node) => {
-    if (found) return;
+    if (found || ts.isJsxAttribute(child)) return; // class="learn-course" is not a translation
     if (isText(child) && !CJK.test(textOf(child)) && /[A-Za-z]/.test(textOf(child))) found = true;
     else if (ts.isJsxText(child) && !CJK.test(child.text) && /[A-Za-z]{2}/.test(child.text)) found = true;
     else ts.forEachChild(child, visit);
@@ -168,7 +168,7 @@ export function missingEnglish(file: string, source = read(file)): string[] {
   const markup = html.replace(/(<[a-zA-Z][^<>]*(?:data-i18n=|lang="zh)[^<>]*>)[^<]*/g, '$1');
   const found = [...code.flatMap((part) => inCode(part, 'x.ts', file.endsWith('.tsx'))), ...inline.filter((part) => CJK.test(part)).flatMap((part) => inCode(`(${part}\n)`, 'x.tsx', true))];
   for (const [, text] of markup.matchAll(/(?<=[>}])([^<>{}]*[\u3400-\u9fff][^<>{}]*)(?=[<{])/g)) found.push(squeeze(text));
-  for (const [, text] of markup.replace(/<BaseLayout[^>]*>/g, '').matchAll(ATTRIBUTE)) if (CJK.test(text)) found.push(squeeze(text));
+  for (const [, text] of markup.replace(/<BaseLayout[^>]*>/g, (tag) => tag.replace(/\sdescription="[^"]*"/, '')) /* the browser tab is read by visitors, the description by search engines */.matchAll(ATTRIBUTE)) if (CJK.test(text)) found.push(squeeze(text));
   return [...new Set(found)].filter((text) => CJK.test(text) && !translated(text));
 }
 

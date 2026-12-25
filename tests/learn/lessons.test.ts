@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { learnCatalog, lessonPaths, lessonPlace } from '../../src/scripts/learn/catalog';
+import dict from '../../src/storages/literalEn.json';
 import { LESSONS, lesson } from '../../src/scripts/learn/lessons';
 import { bindCheck, finishLesson, finishedLessons, showProgress } from '../../src/scripts/learn/progress';
 
@@ -32,6 +33,10 @@ describe('every lesson has the same three steps', () => {
     walk(LESSONS);
     expect(texts.length).toBeGreaterThan(200);
     expect(texts.filter(({ zh, en }) => !zh || !en || CJK.test(en)).map(({ zh }) => zh)).toEqual([]);
+  });
+
+  it('shows the question in the browser tab in both languages', () => {
+    for (const { id, question } of LESSONS) expect((dict as Record<string, string>)[question.zh], id).toBe(question.en);
   });
 
   it('does not always put the right answer in the same place', () => {

@@ -14,7 +14,7 @@ if (!isLoggedIn) {
   return Astro.redirect(`/login?redirect=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`);
 }
 ---
-<BaseLayout title="Palais Levels | Wavo Yuropha" description="Level list within Palais" indexable={false}>
+<BaseLayout title="力表 | TY Multiverse" description="Level list within Palais" indexable={false}>
   <Fragment slot="head">
     <link rel="stylesheet" href={palaisCssUrl} />
     <link rel="stylesheet" href={levellistCssUrl} />

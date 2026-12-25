@@ -25,8 +25,6 @@
   {"file": "src/scripts/search/macroIndex.ts", "text": "^總經評論 總經", "why": "搜尋用的關鍵字，不顯示"},
   {"file": "src/pages/privacy.astro", "text": "", "why": "兩種語言各一篇，由 tests/lang/privacyLanguages.test.ts 比對段落"},
   {"file": "src/components/Nav.astro", "text": "^Switch to English$", "why": "切換語言的按鈕，兩種語言各有一句"},
-  {"file": "src/pages/palais.astro", "text": "^Palais", "why": "頁名與品牌名"},
-  {"file": "src/pages/palais/levels.astro", "text": "^Palais Levels", "why": "頁名與品牌名"},
   {"file": "src/pages/work/manage.astro", "text": "^Astro, TDD", "why": "標籤範例，標籤本來就是英文"},
   {"file": "src/components/HealthRecord.astro", "text": "^Powered by Apple Health", "why": "產品名稱"},
   {"file": "src/components/AboutMermaidDiagram.astro", "text": "", "why": "架構圖節點，履歷用的技術圖只有英文"},

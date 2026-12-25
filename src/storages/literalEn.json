@@ -1616,5 +1616,19 @@
   "選幾段影片，合併後下載。": "Choose clips, combine them and download the result.",
   "全部角色的三項能力與戰力。": "The three abilities and the power of every character.",
   "角色圖規格": "Character pictures",
-  "新角色的圖片要符合哪些規格，以及交給 AI 的指令。": "What a new character’s picture must meet, and the prompt for the AI."
+  "新角色的圖片要符合哪些規格，以及交給 AI 的指令。": "What a new character’s picture must meet, and the prompt for the AI.",
+  "物價漲多少，市場為什麼在意？": "Why does the market care how fast prices rise?",
+  "政策利率和債券殖利率，差在哪裡？": "How do policy rates and bond yields differ?",
+  "就業和消費數字，怎麼看出景氣？": "What do jobs and spending say about the economy?",
+  "匯率變動，對台灣公司是好是壞？": "Is a currency move good or bad for a Taiwan company?",
+  "一顆晶片從設計到出貨，經過哪些公司？": "Which companies does a chip pass through before it ships?",
+  "價格上漲，是需求變強還是供給變少？": "Did the price rise because demand grew or supply shrank?",
+  "營收創新高，公司就一定賺更多嗎？": "Does record revenue mean a company earns more?",
+  "同一個產業，怎麼看出誰比較強？": "In one industry, how do you see who is stronger?",
+  "同一行程式，為什麼會做出不同的事？": "Why can one line of code do different things?",
+  "抽象類別和介面，該選哪一個？": "Abstract class or interface: which one?",
+  "怎麼寫，之後才好改？": "How do you write code that is easy to change?",
+  "誰可以用這個欄位或方法？": "Who may use this field or method?",
+  "文法、短文填空、閱讀理解。需要登入。": "Grammar, text completion and reading. Sign-in needed.",
+  "學習中心：看懂總經、財報與半導體": "Learning center: macro, financial reports and chips"
 }

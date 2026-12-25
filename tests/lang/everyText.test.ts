@@ -23,6 +23,11 @@ describe('the scan itself', () => {
     expect(found.sort()).toEqual(['全新的功能名稱', '全新的按鈕說明', '還沒翻譯的清單', '剛完成了 1 件新事情', '放在標籤裡的字', '寫在開頭的新字'].sort());
   });
 
+  it('is not misled by class names beside the text, and reads the title of the browser tab (2026-12-25)', () => {
+    expect(missingEnglish('new.astro', page('{a ? <a class="learn-course">x</a> : <span>還沒翻譯的說明</span>}'))).toEqual(['還沒翻譯的說明']);
+    expect(missingEnglish('new.astro', page('<BaseLayout title="沒有翻譯的標題" description="給搜尋引擎看的">x</BaseLayout>'))).toEqual(['沒有翻譯的標題']);
+  });
+
   it('accepts text that already has both languages, and text nobody sees', () => {
     const code = "t('新字', 'New'); const a = zh ? '新字' : 'New'; const b = { zh: '新字', en: 'New' }; const c = { name: '新字', nameEn: 'New' }; console.warn('只給開發者看'); if (x === '比對用') y();";
     expect(missingEnglish('new.ts', code)).toEqual([]);

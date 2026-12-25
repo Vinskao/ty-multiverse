@@ -9,7 +9,7 @@ if (!place || !content) return Astro.redirect('/learn/', 302);
 const { course, subject, next } = place;
 const following = next && { href: lessonPath(next.id), name: next.title, lead: '下一課' };
 ---
-<BaseLayout title={`${course.title}：${content.question.zh}｜TY 市場研究室`} description={`${content.question.zh}${content.points[0].zh}`.slice(0, 150)} lang="zh-TW"
+<BaseLayout title={`${course.title}｜${content.question.zh} | TY 市場研究室`} description={`${content.question.zh}${content.points[0].zh}`.slice(0, 150)} lang="zh-TW"
   heading={{ title: course.title, where: subject.title, lead: content.question }} next={following ?? undefined}>
   <div class="wrapper lesson" data-lesson-page={id}>
     <nav class="lesson-list" aria-label="這個領域的課">
