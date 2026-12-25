@@ -30,10 +30,9 @@ flowchart TD
     N["新頁面、新按鈕、新句子"] -->|push| S["everyText.test.ts<br/>讀 src 底下全部頁面、元件、腳本"]
     S -->|少一種語言| X["測試失敗，不建映像、不部署<br/>訊息列出檔案與那句話"]
     S -->|齊全| P["部署上線"]
-    P --> W["language-check.yml<br/>等到這一版真的上線"]
-    DB["資料庫或 API 新出現的字<br/>（不經過 push）"] --> C["每天 07:47"]
+    P --> W["language-check.yml<br/>每天 07:47 一次"]
+    DB["資料庫或 API 新出現的字<br/>（不經過 push）"] --> W
     W --> L["lang-sweep.mjs<br/>從 sitemap 與 src/pages 找出全部頁面<br/>兩個方向都真的按語言鈕"]
-    C --> L
     L -->|看得到另一種語言的字| M["執行失敗，GitHub 寄信給網站擁有者"]
 ```
 

@@ -157,7 +157,7 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 2. Apply `data-i18n` attributes to HTML elements
 3. If the component is dynamic, use the `getI18n` helper pattern to update text in scripts
 4. Verify persistence across page navigations
-5. **Every text a visitor can read exists in Chinese and English.** `tests/lang/everyText.test.ts` reads every page, component and script from the disk, so new files are covered without registering them; a missing language blocks the deploy. Write Chinese and add the English to `src/storages/literalEn.json`; text that is meant to stay in one language goes into `tests/lang/oneLanguage.json` with a reason. After each deploy and every morning `.github/workflows/language-check.yml` opens the live site in both languages. Slow server: wrap refetches in `AppLang.busy(...)` for the spinner. Full checklist: skill `frontend-feature-polish`.
+5. **Every text a visitor can read exists in Chinese and English.** `tests/lang/everyText.test.ts` reads every page, component and script from the disk, so new files are covered without registering them; a missing language blocks the deploy. Write Chinese and add the English to `src/storages/literalEn.json`; text that is meant to stay in one language goes into `tests/lang/oneLanguage.json` with a reason. Every morning `.github/workflows/language-check.yml` opens the live site in both languages. Slow server: wrap refetches in `AppLang.busy(...)` for the spinner. Full checklist: skill `frontend-feature-polish`.
 
 ### Build Environment / 建置環境
 - This frontend requires Node.js `>= 22.12.0` for `astro build`.
