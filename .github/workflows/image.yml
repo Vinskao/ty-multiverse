@@ -29,8 +29,9 @@ jobs:
       - name: Shared sample data still matches the backend
         run: |
           for f in market-status.json; do
-            curl -fsSL --retry 3 "https://raw.githubusercontent.com/Vinskao/maya-sawa/main/contracts/$f" \
-              | diff --strip-trailing-cr - "tests/fixtures/contracts/$f" \
+            curl -fsSL --retry 8 --retry-delay 10 --retry-all-errors -o "$RUNNER_TEMP/$f" "https://raw.githubusercontent.com/Vinskao/maya-sawa/main/contracts/$f" \
+              || { echo "::error::GitHub did not hand out maya-sawa/contracts/$f; run this job again"; exit 1; }
+            diff --strip-trailing-cr "$RUNNER_TEMP/$f" "tests/fixtures/contracts/$f" \
               || { echo "::error::$f differs from maya-sawa/contracts; copy the backend file and update the frontend to match"; exit 1; }
           done
   image:

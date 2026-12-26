@@ -24,6 +24,6 @@ flowchart LR
 ## 與後端共用的範例資料
 
 `tests/fixtures/contracts/*.json` 是 maya-sawa `contracts/` 的複本，前後端測試用同一份。
-`test` job 會和 maya-sawa `main` 比對，不一致就不建映像。改欄位時先改後端並推上 `main`，再複製到這裡。
+`test` job 會和 maya-sawa `main` 比對，不一致就不建映像。GitHub 暫時給不出檔案時會重試約 80 秒，仍讀不到就停下並寫明是讀不到，不是不一致。改欄位時先改後端並推上 `main`，再複製到這裡。
 正式站冒煙檢查放在 maya-sawa（`scripts/smoke.py`，每 3 小時跑一次，也涵蓋前端部署）。
 

@@ -24,6 +24,14 @@ describe('frontend image is built by GitHub Actions', () => {
     for (const name of args) expect(workflow, name).toContain(`--build-arg ${name}=`);
   });
 
+  it('waits when GitHub cannot hand out the shared sample, and says so instead of calling it different', () => {   // 503 for seven seconds, 2026-12-26
+    const step = workflow.slice(workflow.indexOf('Shared sample data'), workflow.indexOf('  image:'));
+    expect(step).toMatch(/curl -fsSL --retry 8 --retry-delay 10 --retry-all-errors/);
+    expect(step).not.toMatch(/curl[^\n]*\\?\n?\s*\|\s*diff/);   // an empty download is not a difference
+    expect(step.match(/::error::/g)).toHaveLength(2);
+    expect(step.match(/exit 1/g)).toHaveLength(2);   // both still stop the build
+  });
+
   it('Jenkins no longer builds the image and deploys the commit tag', () => {
     expect(jenkinsfile).not.toMatch(/docker build|docker push|dind/);
     expect(jenkinsfile).toContain('python scripts/deploy_wait.py');
