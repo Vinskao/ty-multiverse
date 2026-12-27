@@ -120,7 +120,12 @@ it('hands the finished video over: the phone sheet, or a download plus the uploa
   const desk = { canShareFile: true, touch: false };
   expect(handOver('facebook', phone)).toEqual({ way: 'sheet' });
   expect(handOver('facebook', desk)).toEqual({ way: 'download', open: 'https://www.facebook.com/reels/create' });
-  expect(handOver('instagram', desk).open).toContain('instagram.com');
+  expect(handOver('instagram', desk)).toMatchObject({ way: 'download', open: expect.stringContaining('instagram.com') });
+  // 2026-12-27: a story can only be posted from the phone app, so a computer hands over with a QR code.
+  expect(handOver('instagram', { ...desk, onSite: true }).way).toBe('phone');
+  expect(handOver('instagram', { ...phone, onSite: true }).way).toBe('sheet');
+  expect(handOver('instagram', { canShareFile: false, touch: true, onSite: true }).way).toBe('download');
+  expect(handOver('facebook', { ...desk, onSite: true }).way).toBe('download');
   expect(handOver('line', desk)).toEqual({ way: 'download', open: undefined });
   expect(handOver('x', { canShareFile: false, touch: true }).way).toBe('download');
 });

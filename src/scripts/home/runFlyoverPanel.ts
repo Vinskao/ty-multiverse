@@ -5,7 +5,7 @@ import { flightOf, timedMarks, type Flight } from './runFlight';
 import type { FlyoverMap } from './runFlyoverMap';
 import { runMarks, type PersonalBest, type RunMark } from './runMarks';
 import { iconPaths } from '../../components/IconPaths';
-import { handOver, NETWORKS, REPLAY_S, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
+import { handOver, NETWORKS, qrUrl, REPLAY_S, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
 // Part of the page code on purpose: loaded on demand, its file is gone for a tab opened before an update.
 import { filmArrives, keepFilm, makeOrReceive, olderFilm, storedFilm, tellWhere, type FilmPlace } from './runFilmStore';
 import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
@@ -115,6 +115,13 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   const kept = document.createElement('p');
   kept.className = 'rf-kept';
   kept.setAttribute('role', 'status');
+  /** On a computer: carries on on the phone, the only place an Instagram story can be posted from. */
+  const qr = document.createElement('img');
+  qr.className = 'rf-qr';
+  qr.width = qr.height = 176;
+  qr.hidden = true;
+  let noQr = false;
+  qr.addEventListener('error', () => { noQr = true; relabel(); });
   const send = button('rf-primary');
   const save = button();
   const photo = button();
@@ -182,6 +189,14 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     photoRow.hidden = look !== 'photo';
     send.hidden = !plan;
     save.hidden = !file || (plan?.way === 'download' && !plan.open);
+    const phone = plan?.way === 'phone' && !noQr;
+    if (phone) {
+      const code = qrUrl(run.id, t('zh', 'en') === 'zh');
+      if (qr.getAttribute('src') !== code) qr.src = code;
+      qr.alt = t('用手機開啟這支影片的 QR code', 'QR code that opens this video on your phone');
+    }
+    qr.hidden = !phone;
+    send.className = phone ? '' : 'rf-primary';
     kept.hidden = !place || !ownersBrowser();
     kept.setAttribute('aria-busy', String(place === 'saving'));
     kept.textContent = place === 'saving' ? t('正在存到網站，請先別關這一頁…', 'Saving it to the site. Please keep this page open…')
@@ -190,8 +205,11 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     note.setAttribute('aria-busy', String(busy));
     note.textContent = { idle: t('準備中…', 'Getting ready…'), looking: t('正在讀取做好的影片…', 'Fetching the finished video…'), making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
       ready: sent && plan?.open ? t(`影片已下載。在 ${name} 按「新增影片」，選剛下載的檔案就會播放。`, `The video is saved. On ${name}, add a video and choose the file you just downloaded.`)
+        : plan?.way === 'phone' && noQr ? t('限時動態只能用手機發。請用手機打開這次跑步，按「分享」再選 Instagram。', 'Stories can only be posted from a phone. Open this run on your phone, press Share and choose Instagram.')
+        : plan?.way === 'phone' ? t('限時動態只能用手機發。用手機相機掃 QR code，按「分享到 Instagram」，再選「限時動態」。要發貼文或 Reels，才用下面的按鈕。', 'Stories can only be posted from a phone. Scan the QR code with your phone, press “Share to Instagram”, then choose Stories. For a post or a reel, use the button below.')
         : flat && member ? t(`這是平面版：${why}。用電腦的瀏覽器開這一頁再按「分享」，可以做立體版。`, `This is the flat version: ${why}. Open this page in a computer browser and share again to get the 3D version.`)
         : flat ? t(`這是平面版：${why}。網站會自動做好立體版，通常在上傳後一兩個小時內；停在這頁會自動換上，或晚點再按「分享」。`, `This is the flat version: ${why}. The site makes the 3D version by itself, usually within an hour or two of a new record. It appears here when ready, or share again later.`)
+        : target === 'instagram' && plan?.way === 'sheet' ? t('影片做好了。按「分享到 Instagram」，選 Instagram，再選「限時動態」。', 'The video is ready. Press “Share to Instagram”, choose Instagram, then Stories.')
         : target ? t('影片做好了，按下面的按鈕發出去。', 'The video is ready. Use the button below to post it.')
         : t('影片做好了，選一個要發的地方。', 'The video is ready. Choose where to post it.'),
       failed: t('影片沒有做成，請再試一次。', 'The video could not be made. Please try again.'),
@@ -204,7 +222,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     void tellWhere(shown, zh, film, token() ? ownerToken : null, now => { if (!signal.aborted) { place = now; relabel(); } });
   };
   const device = (id: NetworkId) => handOver(id, { canShareFile: Boolean(file && navigator.canShare?.({ files: [file] })),
-    touch: matchMedia('(pointer: coarse)').matches });
+    touch: matchMedia('(pointer: coarse)').matches, onSite: !member && !local && look === 'map' });
   const download = () => {
     if (!file || !preview) return;
     const a = document.createElement('a');
@@ -225,7 +243,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   const choose = (id: NetworkId) => {
     target = id;
     sent = false;
-    if (file && state === 'ready') { relabel(); deliver(); } else { relabel(); if (state === 'failed') void record(); }
+    if (file && state === 'ready') { relabel(); if (device(id).way !== 'phone') deliver(); } else { relabel(); if (state === 'failed') void record(); }
   };
   const showPhoto = async () => {
     thumb.hidden = member && !ownPhoto;
@@ -352,10 +370,10 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   photoRow.append(thumb, about, photo);
   const side = document.createElement('div');
   side.className = 'rf-story-side';
-  side.append(...looks, note, kept, send, save, make);
+  side.append(...looks, note, qr, kept, send, save, make);
   box.append(side, photoRow, picker);
   /** Called whenever the open menu is drawn: the first time the route is there, the video starts by itself. */
-  return { icons, box, show: () => { relabel(); void askOwner(); if (state === 'idle' && !file) void record(); } };
+  return { icons, box, aim: (id: NetworkId) => { target = id; }, show: () => { relabel(); void askOwner(); if (state === 'idle' && !file) void record(); } };
 }
 
 type Card = { el: HTMLElement; open: () => Promise<void>; close: () => void; relabel: () => void };
@@ -464,11 +482,14 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       story.show();
     };
     const story = makeStory(run, () => route, t, () => { stop(); label(); }, Boolean(owned || source?.local) || memberRun, Boolean(source?.local), marks);
-    share.addEventListener('click', () => {
-      if (menu.hidden) { buildMenu(); menu.hidden = false; share.setAttribute('aria-expanded', 'true'); } else closeMenu();
-    });
+    const openMenu = () => { buildMenu(); menu.hidden = false; share.setAttribute('aria-expanded', 'true'); };
+    share.addEventListener('click', () => { if (menu.hidden) openMenu(); else closeMenu(); });
+    /** Came for sharing: answering the cookie notice on the way must not close the menu. */
+    let pinned = false;
+    /** The QR code on a computer leads here: the menu is open and the network chosen, so one tap is left. */
+    let handedOver = box.dataset.rfOnly === run.id ? NETWORKS.find(network => network.id === new URLSearchParams(location.search).get('share'))?.id : undefined;
     el.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) { closeMenu(); share.focus(); } });
-    document.addEventListener('click', event => { if (!menu.hidden && !el.contains(event.target as Node)) closeMenu(); });
+    document.addEventListener('click', event => { if (!menu.hidden && !pinned && !el.contains(event.target as Node)) closeMenu(); });
     const ownRow = owned ? el$('div', 'rf-own') : null;
     const ownText = document.createElement('span');
     ownText.setAttribute('role', 'status');
@@ -662,7 +683,13 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
         progress = time = 1;
         draw(false);
         (map as FlyoverMap | null)?.overview(false);
-        if (!deps.calm()) wait = window.setTimeout(start, OVERVIEW_MS);
+        if (handedOver) {
+          story.aim(handedOver);
+          handedOver = undefined;
+          pinned = true;
+          openMenu();
+          menu.scrollIntoView?.({ block: 'center' });
+        } else if (!deps.calm()) wait = window.setTimeout(start, OVERVIEW_MS);
       } catch (error) {
         if (mine !== ticket) return;
         console.warn('Run route failed', error);

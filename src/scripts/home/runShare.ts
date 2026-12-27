@@ -2,6 +2,10 @@ import { momentAt, routeBounds, routeLines, type LngLat, type RunRoute } from '.
 
 /** One address per run, so a shared link opens (and previews) that run: src/pages/run/[id].astro. */
 export const runPath = (id: string) => `/run/${encodeURIComponent(id)}`;
+/** Opens the run on a phone with the share menu ready for one network. */
+export const phonePath = (id: string, network: string, zh: boolean) => `${runPath(id)}?share=${network}${zh ? '' : '&lang=en'}`;
+/** The QR code of that address; made by the site itself, for Instagram (src/pages/api/run-qr). */
+export const qrUrl = (id: string, zh: boolean) => `/api/run-qr/${encodeURIComponent(id)}.svg${zh ? '' : '?lang=en'}`;
 export const RUN_PHOTO_URL = '/maya-sawa/site-photo/run';
 /** A still from the founder video on /about, until the owner uploads a running photo. */
 export const RUN_DEFAULT_PHOTO = '/assets/run-photo-story.jpg';
@@ -93,10 +97,13 @@ export type NetworkId = (typeof NETWORKS)[number]['id'];
 /**
  * How the file gets there. No network lets a web page attach a video for the visitor, and a shared address only shows
  * a still picture: a phone gives the file to the app, a computer saves it and opens the upload page.
+ * An Instagram story can only be posted from the phone app, so there a computer shows a QR code that carries on on the phone
+ * (2026-12-27). That needs a film the site has: `onSite`.
  */
-export function handOver(id: NetworkId, device: { canShareFile: boolean; touch: boolean }): { way: 'sheet' | 'download'; open?: string } {
+export function handOver(id: NetworkId, device: { canShareFile: boolean; touch: boolean; onSite?: boolean }): { way: 'sheet' | 'download' | 'phone'; open?: string } {
   if (device.canShareFile && device.touch) return { way: 'sheet' };
-  return { way: 'download', open: NETWORKS.find(network => network.id === id)!.upload };
+  const open = NETWORKS.find(network => network.id === id)!.upload;
+  return { way: id === 'instagram' && device.onSite && !device.touch ? 'phone' : 'download', open };
 }
 
 /** How long making one film may take. The cloud job that films new runs (scripts/film-runs.mjs) allows itself more. */
