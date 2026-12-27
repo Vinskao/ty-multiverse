@@ -44,7 +44,7 @@ describe('the content decides who speaks (2026-12-24)', () => {
   });
   it('knows Maya by her Chinese voice', () => {
     expect(presenterForAudio(undefined, 'cast:chin@0.0,uiobbeci@70.5', 'cast')).toBe('cast');
-    expect(presenterForAudio(undefined, 'zh-CN-XiaoxiaoNeural')).toBe('maya');
+    for (const voice of ['zh-CN-XiaomoNeural', 'zh-CN-XiaoxiaoNeural']) expect(presenterForAudio(undefined, voice)).toBe('maya');   // since 2026-12-27, and before
   });
   it('plays a clip backward before it starts again', () => {
     vi.useFakeTimers();

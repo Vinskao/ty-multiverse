@@ -166,7 +166,7 @@ import { lesson } from "../scripts/learn/lessons";
 
 <script>
   import { marketAudioCardTitle, marketAudioDateTime, marketAudioDay, latestTestAudioRevisions, newestMarketAudioFirst } from '../scripts/learn/marketAudioPresentation';
-  import { MAYA_VOICE, presenterForAudio, dailyReadingTitle } from '../scripts/learn/presenterSchedule';
+  import { MAYA_VOICES, presenterForAudio, dailyReadingTitle } from '../scripts/learn/presenterSchedule';
   import { bindMarketAudioPlayback } from '../scripts/learn/marketAudioPlayback';
   import { bindTrioPlayback, parseTrioTimeline, speakersIn, SPEAKER_NAMES } from '../scripts/learn/trioPlayback';
   import { applyMarketPresenterSettings } from '../scripts/learn/marketPresenterConfig';
@@ -272,7 +272,7 @@ import { lesson } from "../scripts/learn/lessons";
         player.dataset.feedback = item.productType === 'daily' && item.day ? `reading:${item.day}` : `stock:${item.code}.${item.revision}`;
         player.src = `${import.meta.env.BASE_URL}api/market/audio/${encodeURIComponent(item.productType)}/${encodeURIComponent(item.code)}/${item.revision}`;
         if (presenter === 'trio' || presenter === 'cast') bindTrioPlayback(list, player, video, item.voice ?? '');
-        else if (item.voice === MAYA_VOICE) bindTrioPlayback(list, player, video, 'cast:maya@0');
+        else if (MAYA_VOICES.includes(item.voice)) bindTrioPlayback(list, player, video, 'cast:maya@0');
         else bindMarketAudioPlayback(list, player, video, presenter);
         media.append(frame, player);
         card.append(details, media); list.append(card);
