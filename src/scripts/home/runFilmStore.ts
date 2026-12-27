@@ -71,11 +71,18 @@ export async function makeOrReceive(route: RunRoute, zh: boolean, signal: AbortS
   } finally { own.abort(); }
 }
 
-/** Keeps a film that was just made. Only the owner may store it on the site; for anybody else that request is not sent. */
-export async function keepFilm(route: RunRoute, zh: boolean, film: File, ownerToken: (() => Promise<string | null>) | null): Promise<void> {
-  const url = filmUrl(route, zh);
-  await putOnShelf(url, film);
-  if (ownerToken) await saveOnSite(route, zh, film, ownerToken);
+/** Keeps a film that was just made on this device. */
+export const keepFilm = (route: RunRoute, zh: boolean, film: File): Promise<void> => putOnShelf(filmUrl(route, zh), film);
+
+/** Where a film is: `site` for every device, `here` only on this one. */
+export type FilmPlace = 'saving' | 'site' | 'here';
+
+/** Stores the owner's film on the site and tells where it ended up. Signed out (no `ownerToken`), nothing is sent. */
+export async function tellWhere(route: RunRoute, zh: boolean, film: File, ownerToken: (() => Promise<string | null>) | null, tell: (place: FilmPlace) => void, waitMs?: number): Promise<void> {
+  if (ownerToken) tell('saving');
+  const there = ownerToken ? await saveOnSite(route, zh, film, ownerToken, waitMs)
+    : await fetch(filmUrl(route, zh), { method: 'HEAD' }).then(answer => answer.ok).catch(() => false);
+  tell(there ? 'site' : 'here');
 }
 
 /**

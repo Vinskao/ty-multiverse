@@ -1,6 +1,6 @@
 import { File as NodeFile } from 'node:buffer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { filmUrl, keepFilm, makeOrReceive, saveOnSite, storedFilm } from '../../src/scripts/home/runFilmStore';
+import { filmUrl, keepFilm, makeOrReceive, saveOnSite, storedFilm, tellWhere } from '../../src/scripts/home/runFilmStore';
 import type { RunRoute } from '../../src/scripts/home/runFlyover';
 
 const run = (id: string, km = 12.39) => ({ id, day: '2026-12-19', km, seconds: 12824, ascentM: null, segments: [] }) as RunRoute;
@@ -29,7 +29,7 @@ describe('a finished run film is kept', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('comes back from this device without asking the site', async () => {
-    await keepFilm(run('a'), true, film(), null);
+    await keepFilm(run('a'), true, film());
     expect(site).not.toHaveBeenCalled();                      // a visitor's film is not uploaded
     const again = await storedFilm(run('a'), true, go());
     expect(await again!.text()).toBe('frames');
@@ -38,7 +38,8 @@ describe('a finished run film is kept', () => {
   });
 
   it('is stored on the site when the owner made it, and another phone finds it there and keeps it', async () => {
-    await keepFilm(run('a'), true, film(), async () => 'secret');
+    await keepFilm(run('a'), true, film());
+    await tellWhere(run('a'), true, film(), async () => 'secret', () => undefined, 1);
     expect(site.mock.calls[1]).toEqual([filmUrl(run('a'), true), expect.objectContaining({ method: 'PUT', headers: expect.objectContaining({ Authorization: 'Bearer secret' }) })]);
     device.kept.clear();
     site.mockImplementation(async () => new Response('from site', { headers: { 'Content-Type': 'video/mp4' } }));
@@ -71,16 +72,35 @@ describe('a finished run film is kept', () => {
     expect(site).toHaveBeenCalledTimes(2);
   });
 
+  // 2026-12-27: a computer that was signed out made the film, said nothing, and the phone had to make it again.
+  it('says whether other devices can use the film', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const told: string[] = [];
+    const tell = (where: string) => { told.push(where); };
+    await tellWhere(run('a'), true, film(), null, tell, 1);          // signed out, and the site has no film
+    expect(told.splice(0)).toEqual(['here']);
+    expect(site.mock.calls.every(([, init]) => init.method === 'HEAD')).toBe(true);
+    site.mockImplementation(async (_url, init) => new Response(null, { status: init.method === 'HEAD' ? 404 : 200 }));
+    await tellWhere(run('a'), true, film(), async () => 'secret', tell, 1);
+    expect(told.splice(0)).toEqual(['saving', 'site']);
+    site.mockImplementation(async (_url, init) => new Response(null, { status: init.method === 'HEAD' ? 404 : 403 }));
+    await tellWhere(run('a'), true, film(), async () => 'secret', tell, 1);
+    expect(told.splice(0)).toEqual(['saving', 'here']);
+    site.mockImplementation(async () => new Response(null, { status: 200 }));
+    await tellWhere(run('a'), true, film(), null, tell, 1);          // the cloud job was first
+    expect(told).toEqual(['site']);
+  });
+
   it('is made again when the run was corrected or in the other language', async () => {
-    await keepFilm(run('a'), true, film(), null);
+    await keepFilm(run('a'), true, film());
     expect(await storedFilm(run('a', 12.5), true, go())).toBeNull();
     expect(await storedFilm(run('a'), false, go())).toBeNull();
-    await keepFilm(run('a', 12.5), true, film(), null);
+    await keepFilm(run('a', 12.5), true, film());
     expect([...device.kept.keys()].filter(url => url.includes('/zh'))).toHaveLength(1);   // the outdated one is gone
   });
 
   it('keeps only the latest few on a phone', async () => {
-    for (let i = 0; i < 11; i++) await keepFilm(run(`r${i}`), true, film(), null);
+    for (let i = 0; i < 11; i++) await keepFilm(run(`r${i}`), true, film());
     expect(device.kept.size).toBe(8);
     expect(await storedFilm(run('r10'), true, go())).not.toBeNull();
   });
@@ -103,7 +123,7 @@ describe('a finished run film is kept', () => {
     vi.stubGlobal('caches', undefined);
     site.mockRejectedValue(new Error('offline'));
     expect(await saveOnSite(run('a'), true, film(), async () => 'secret', 1)).toBe(false);
-    await keepFilm(run('a'), true, film(), null);
+    await keepFilm(run('a'), true, film());
     expect(await storedFilm(run('a'), true, go())).toBeNull();
     site.mockResolvedValue(new Response('<html>', { headers: { 'Content-Type': 'text/html' } }));
     expect(await storedFilm(run('a'), true, go())).toBeNull();

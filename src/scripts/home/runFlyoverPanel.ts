@@ -6,7 +6,7 @@ import { runMarks, type PersonalBest, type RunMark } from './runMarks';
 import { iconPaths } from '../../components/IconPaths';
 import { handOver, NETWORKS, REPLAY_S, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
 // Part of the page code on purpose: loaded on demand, its file is gone for a tab opened before an update.
-import { filmArrives, keepFilm, makeOrReceive, saveOnSite, storedFilm } from './runFilmStore';
+import { filmArrives, keepFilm, makeOrReceive, storedFilm, tellWhere, type FilmPlace } from './runFilmStore';
 import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
 
 type Lang = 'zh' | 'en';
@@ -88,6 +88,10 @@ const RETRY_MS = [2000, 8000, 20000];
 const hasWebGL = () => { try { return Boolean(document.createElement('canvas').getContext('webgl2')); } catch { return false; } };
 const token = () => { try { return localStorage.getItem('token') || localStorage.getItem('accessToken'); } catch { return null; } };
 
+/** This browser belongs to the owner, also while signed out: only the owner is told where a film is kept. */
+const OWNER_HERE = 'run-film-owner';
+const ownersBrowser = () => { try { return localStorage.getItem(OWNER_HERE) === '1'; } catch { return false; } };
+
 /** The flight over a whole run lasts this long; the finished route is shown for a moment before it starts. */
 const OVERVIEW_MS = 1400;
 
@@ -107,6 +111,9 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   box.className = 'rf-story';
   const note = document.createElement('p');
   note.setAttribute('role', 'status');
+  const kept = document.createElement('p');
+  kept.className = 'rf-kept';
+  kept.setAttribute('role', 'status');
   const send = button('rf-primary');
   const save = button();
   const photo = button();
@@ -123,6 +130,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   let share = 0;
   let target: NetworkId | null = null;
   let sent = false;
+  let place: FilmPlace | '' = '';
   let file: File | null = null;
   let preview: HTMLVideoElement | null = null;
   let owner = false;
@@ -173,6 +181,11 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     photoRow.hidden = look !== 'photo';
     send.hidden = !plan;
     save.hidden = !file || (plan?.way === 'download' && !plan.open);
+    kept.hidden = !place || !ownersBrowser();
+    kept.setAttribute('aria-busy', String(place === 'saving'));
+    kept.textContent = place === 'saving' ? t('正在存到網站，請先別關這一頁…', 'Saving it to the site. Please keep this page open…')
+      : place === 'site' ? t('已存到網站，手機和其他電腦直接拿，不用重做。', 'Saved on the site: your phone and other computers get this one, without making it again.')
+      : place === 'here' ? t('這支影片只在這台裝置，其他裝置要重做。登入後再按一次「分享」，就會存到網站。', 'This video is only on this device, so others have to make it again. Sign in and press Share again to save it to the site.') : '';
     note.setAttribute('aria-busy', String(busy));
     note.textContent = { idle: t('準備中…', 'Getting ready…'), looking: t('正在讀取做好的影片…', 'Fetching the finished video…'), making: t(`影片製作中 ${Math.round(share * 100)}%，請停在這個畫面。`, `Making the video: ${Math.round(share * 100)}%. Please keep this page open.`),
       ready: sent && plan?.open ? t(`影片已下載。在 ${name} 按「新增影片」，選剛下載的檔案就會播放。`, `The video is saved. On ${name}, add a video and choose the file you just downloaded.`)
@@ -184,6 +197,10 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       unsupported: t('這個瀏覽器不能錄製影片，請改用新版 Safari 或 Chrome。', 'This browser cannot record video. Please use a recent Safari or Chrome.'),
       pick: t('先選一張照片，影片會自動開始做。', 'Choose a photo first; the video then starts by itself.'),
       uploading: t('照片上傳中…', 'Uploading the photo…'), 'photo-failed': t('照片沒有上傳成功，請重新登入後再試。', 'The photo was not uploaded. Please sign in again and retry.') }[state];
+  };
+  const keep = (shown: RunRoute, zh: boolean, film: File, signal: AbortSignal) => {
+    if (member || local || !(token() || ownersBrowser())) return;
+    void tellWhere(shown, zh, film, token() ? ownerToken : null, now => { if (!signal.aborted) { place = now; relabel(); } });
   };
   const device = (id: NetworkId) => handOver(id, { canShareFile: Boolean(file && navigator.canShare?.({ files: [file] })),
     touch: matchMedia('(pointer: coarse)').matches });
@@ -222,6 +239,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   const checkOwner = async () => {
     const answer = await fetch('/api/market/auth-status', { headers: { Authorization: `Bearer ${token()}` }, cache: 'no-store' }).catch(() => null);
     owner = Boolean(answer?.ok);
+    if (owner) { try { localStorage.setItem(OWNER_HERE, '1'); } catch { /* storage is off: no message, saving still works */ } }
     relabel();
   };
   const present = (film: File) => {
@@ -243,6 +261,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
     flat = false;
     share = 0;
     sent = false;
+    place = '';
     file = null;
     if (preview) { URL.revokeObjectURL(preview.src); preview.remove(); preview = null; }
     if (look === 'photo' && member && !ownPhoto) { state = 'pick'; relabel(); return; }
@@ -258,7 +277,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
         try {
           made = local ? null : await storedFilm(shown, zh, mine.signal);
           if (made) {
-            if (token() && !member) void saveOnSite(shown, zh, made, ownerToken);
+            keep(shown, zh, made, mine.signal);
           } else {
             state = 'making';
             relabel();
@@ -266,7 +285,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
             const make = async (signal: AbortSignal) => filmRun(shown, zh, progress, signal, await marks());
             const { film, madeHere } = local ? { film: await make(mine.signal), madeHere: false } : await makeOrReceive(shown, zh, mine.signal, make);
             made = film;
-            if (madeHere) void keepFilm(shown, zh, film, token() && !member ? ownerToken : null);
+            if (madeHere) { void keepFilm(shown, zh, film); keep(shown, zh, film, mine.signal); }
           }
         } catch (error) {
           mine.signal.throwIfAborted();
@@ -329,7 +348,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
   photoRow.append(thumb, about, photo);
   const side = document.createElement('div');
   side.className = 'rf-story-side';
-  side.append(...looks, note, send, save, make);
+  side.append(...looks, note, kept, send, save, make);
   box.append(side, photoRow, picker);
   /** Called whenever the open menu is drawn: the first time the route is there, the video starts by itself. */
   return { icons, box, show: () => { relabel(); void askOwner(); if (state === 'idle' && !file) void record(); } };
