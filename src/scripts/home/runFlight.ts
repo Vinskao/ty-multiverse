@@ -1,4 +1,4 @@
-// The camera along a run: down in the streets soon after the start, at the medals and before the finish, high up in between.
+// The camera along a run: down in the streets at the start, at the medals and at the finish, high up in between.
 // The page and the video share it (docs/RUN_FLYOVER_PLAN.md, 「鏡頭」).
 import type { RunRoute } from './runFlyover';
 import type { RunMark } from './runMarks';
@@ -15,11 +15,6 @@ const GAIN = 1;
 const EASE_S = 0.5;
 /** Stops closer together than this would only make the camera bounce. */
 const APART_M = 900;
-/** Many runs begin and end at home: near both ends the houses are never seen from closer than this. */
-const HOME_ZOOM = 15.6;
-const HOME_M = 250;
-/** The first and last descent, far enough from the ends to go all the way down. */
-const FIRST_M = 500;
 const STEP_M = 5;
 const PITCH = { high: 58, street: 68 };
 
@@ -27,14 +22,13 @@ const PITCH = { high: 58, street: 68 };
 export const zoomFor = (speed: number) => Math.min(STREET_ZOOM, Math.max(12.5, 15.9 - Math.log2(Math.max(1, speed) / 133)));
 
 const RANK: Record<RunMark['kind'], number> = { top: 3, '1k': 2, '5k': 1, split: 0, whole: -1 };
-/** Where the camera comes down: after the start, before the finish and at the best one or two medals between them. */
+/** Where the camera comes down: the start, the finish and the best one or two medals between them. */
 export function flightStops(marks: Pick<RunMark, 'kind' | 'progress' | 'record'>[], metres: number): number[] {
-  const stops = metres < FIRST_M * 2 + APART_M ? [0.5] : [FIRST_M / metres, 1 - FIRST_M / metres];
-  const ends = stops.length;
+  const stops = [0, 1];
   const best = [...marks].sort((a, b) => Number(b.record) - Number(a.record) || RANK[b.kind] - RANK[a.kind]);
   for (const { progress } of best) {
-    if (stops.length - ends >= (metres > 8000 ? 1 : 2)) break;
-    if (Math.min(progress, 1 - progress) * metres >= FIRST_M && stops.every(stop => Math.abs(stop - progress) * metres >= APART_M)) stops.push(progress);
+    if (stops.length - 2 >= (metres > 8000 ? 1 : 2)) break;
+    if (stops.every(stop => Math.abs(stop - progress) * metres >= APART_M)) stops.push(progress);
   }
   return stops.sort((a, b) => a - b);
 }
@@ -76,11 +70,7 @@ export function planFlight(metres: number, stops: number[], seconds = REPLAY_S):
   // The height by time, averaged twice, so that no rise begins or ends with a jerk.
   const ticks = seconds * 20;
   const reach = Math.round(EASE_S * 20);
-  let zooms = Array.from({ length: ticks + 1 }, (_, i) => {
-    const at = progressAt(i / ticks);
-    const nearest = HOME_ZOOM + (STREET_ZOOM - HOME_ZOOM) * smooth((Math.min(at, 1 - at) * metres - HOME_M) / (FIRST_M - HOME_M));
-    return Math.min(nearest, zoomFor(speeds[Math.min(steps - 1, Math.floor(at * steps))]));
-  });
+  let zooms = Array.from({ length: ticks + 1 }, (_, i) => zoomFor(speeds[Math.min(steps - 1, Math.floor(progressAt(i / ticks) * steps))]));
   for (let turn = 0; turn < 2; turn++) zooms = zooms.map((_, i) => {
     const near = zooms.slice(Math.max(0, i - reach), i + reach + 1);
     return near.reduce((sum, zoom) => sum + zoom, 0) / near.length;

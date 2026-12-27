@@ -6,7 +6,7 @@ const SHELF = 'run-films';
 /** How many films stay on one phone (about 25 MB each). */
 const KEEP = 8;
 /** Raise this when the film looks different: every stored film is then made again. */
-const DRAWING = 7;
+const DRAWING = 8;
 const ANSWER_MS = 8000;
 
 /** The address of a film. A corrected run has other totals, so it gets a new film. */
@@ -48,8 +48,9 @@ export async function storedFilm(route: RunRoute, zh: boolean, signal: AbortSign
   } catch { signal.throwIfAborted(); return null; } finally { clearTimeout(timer); }
 }
 
-/** The film as it was drawn before. Good enough until the cloud job has made the new one, which takes it hours for all runs. */
-export const olderFilm = (route: RunRoute, zh: boolean, signal: AbortSignal) => storedFilm(route, zh, signal, DRAWING - 1);
+/** The film as it was drawn before, one or two looks ago. Good enough until the cloud job has made the new one, which takes it hours for all runs. */
+export const olderFilm = async (route: RunRoute, zh: boolean, signal: AbortSignal) =>
+  await storedFilm(route, zh, signal, DRAWING - 1) ?? storedFilm(route, zh, signal, DRAWING - 2);
 
 /** Resolves when the site has the film: the cloud job starts within minutes of a new record. Never resolves once aborted. */
 export function filmArrives(route: RunRoute, zh: boolean, signal: AbortSignal, everyMs = 20000): Promise<File> {

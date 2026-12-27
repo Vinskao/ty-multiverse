@@ -94,7 +94,7 @@ describe('a finished run film is kept', () => {
   // 2026-12-27: a new look must not make every phone film its old runs again.
   it('hands out the film with the former look until the new one is there', async () => {
     site.mockImplementation(async (url: string) => (url.includes('v=6-') ? new Response('former', { headers: { 'Content-Type': 'video/mp4' } }) : new Response(null, { status: 404 })));
-    expect(filmUrl(run('a'), true)).toContain('v=7-');
+    expect(filmUrl(run('a'), true)).toContain('v=8-');
     expect(await storedFilm(run('a'), true, go())).toBeNull();
     expect(await (await olderFilm(run('a'), true, go()))!.text()).toBe('former');
     expect(await storedFilm(run('a'), true, go())).toBeNull();   // never mistaken for the new one
