@@ -26,6 +26,7 @@ const check = async width => {
     // Whole-window shots only: an element shot resizes a phone window, which wipes the WebGL canvas and reads as blank.
     const shot = await tab.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/run-map-${width}.png` : undefined });
     const middle = { left: Math.max(0, Math.round(at.x)) + 4, top: Math.round(at.y + at.height * .4), width: Math.round(at.width) - 8, height: Math.round(at.height * .25) };
+    if (middle.top < 0 || middle.top + middle.height > (phone ? 844 : 900)) { result = 'never scrolled into view'; continue; }   // the page above was still growing
     const { channels } = await sharp(await sharp(shot).extract(middle).toBuffer()).stats();
     const variety = Math.max(...channels.slice(0, 3).map(c => c.stdev));
     result = `layer ${layer}/${box}px, variety ${variety.toFixed(1)}${flat ? ', flat drawing' : ''}`;

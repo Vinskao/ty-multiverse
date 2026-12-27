@@ -5,7 +5,7 @@ import { insideTaiwan, routeBounds, routeLines, turnTowards, type LngLat, type R
 import { dressMap, lineData, onPicture, runMapStyle } from './runFlyoverMap';
 import { bannerAt, markText, markView, placeMarks, routeEnds, type RunMark } from './runMarks';
 import { flightOf, timedMarks } from './runFlight';
-import { filmPatience, FLIGHT_S, flightAt, storyState, tooSlow } from './runShare';
+import { filmPatience, FLIGHT_S, flightAt, isPatient, storyState, tooSlow } from './runShare';
 import { drawEnd, drawLabel, drawMedal, drawNumbers, drawRunner, drawShade, HEIGHT, labelSize, WIDTH } from './runVideo';
 
 const FPS = 30;
@@ -74,7 +74,7 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
     map.on('webglcontextlost', () => { lost = true; });
     const taken: number[] = [performance.now()];
     const patience = filmPatience();
-    const frameMs = patience > 600000 ? PATIENT_FRAME_MS : FRAME_MS;
+    const frameMs = isPatient(patience) ? PATIENT_FRAME_MS : FRAME_MS;
     let heading: number | null = null;
     const words = timed.map(mark => ({ mark, ...markText(mark, zh) }));
     const sizes = words.map(({ mark, head, body }) => (mark.kind === 'split' ? { width: 0, height: 0 } : labelSize(ctx, head, body, LABEL)));

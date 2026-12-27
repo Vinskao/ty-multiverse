@@ -136,4 +136,9 @@ describe('when a film takes too long', () => {
     expect(tooSlow(paced([40, 1700]), 600, 300000)).toBe(true);
     expect(tooSlow(paced([590, 600]), 600, 300000)).toBe(true);
   });
+  // 2026-12-27: coming down to the streets is the heaviest part. The cloud gave up on 11 of 12 films there; the one it kept took 58 minutes.
+  it('lets the cloud job use all of its time, whatever the first frames cost', () => {
+    expect(tooSlow(paced([60, 8000]), 1600, 150 * 60000)).toBe(false);
+    expect(tooSlow(paced([60, 8000], [1200, 7500]), 1600, 150 * 60000)).toBe(true);
+  });
 });
