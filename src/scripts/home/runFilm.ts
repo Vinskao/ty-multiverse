@@ -4,7 +4,8 @@ import { BufferTarget, canEncodeVideo, CanvasSource, Mp4OutputFormat, Output } f
 import { insideTaiwan, routeBounds, routeLines, turnTowards, type LngLat, type RunRoute } from './runFlyover';
 import { dressMap, lineData, onPicture, runMapStyle } from './runFlyoverMap';
 import { bannerAt, markText, markView, placeMarks, routeEnds, type RunMark } from './runMarks';
-import { filmPatience, FLIGHT_S, flightAt, flightZoom, storyState, tooSlow } from './runShare';
+import { flightOf, timedMarks } from './runFlight';
+import { filmPatience, FLIGHT_S, flightAt, storyState, tooSlow } from './runShare';
 import { drawEnd, drawLabel, drawMedal, drawNumbers, drawRunner, drawShade, HEIGHT, labelSize, WIDTH } from './runVideo';
 
 const FPS = 30;
@@ -61,9 +62,10 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
     // The numbers cover the top, so the whole route is fitted into the space under them.
     const wide = map.cameraForBounds(routeBounds(segments), { padding: { top: 330, bottom: 150, left: 85, right: 85 } })!;
     const far = { center: wide.center as { lng: number; lat: number }, zoom: wide.zoom!, pitch: 45 };
-    const close = { zoom: Math.max(far.zoom, flightZoom(route.km * 1000)), pitch: 62 };
+    const flight = flightOf(route, marks);
+    const timed = timedMarks(flight, marks);
     const mix = (a: number, b: number, share: number) => a + (b - a) * share;
-    const credit = insideTaiwan(segments) ? '影像：內政部國土測繪中心　地形：Terrain Tiles　地名：© OpenMapTiles © OpenStreetMap'
+    const credit = insideTaiwan(segments) ? '影像：內政部國土測繪中心　地形：Terrain Tiles　地名與建築：© OpenMapTiles © OpenStreetMap'
       : 'Map: © OpenMapTiles © OpenStreetMap　Terrain: Terrain Tiles';
     const done = map.getSource<GeoJSONSource>('done')!;
     const frames = Math.round(FLIGHT_S * FPS);
@@ -74,23 +76,24 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
     const patience = filmPatience();
     const frameMs = patience > 600000 ? PATIENT_FRAME_MS : FRAME_MS;
     let heading: number | null = null;
-    const words = marks.map(mark => ({ mark, ...markText(mark, zh) }));
+    const words = timed.map(mark => ({ mark, ...markText(mark, zh) }));
     const sizes = words.map(({ mark, head, body }) => (mark.kind === 'split' ? { width: 0, height: 0 } : labelSize(ctx, head, body, LABEL)));
     const ends = routeEnds(route);
     const at = (position: LngLat) => { const p = onPicture(map, position); return p && { x: p.x * SCALE, y: p.y * SCALE }; };
-    const drawMarks = (progress: number, near: number) => {
+    /** time: the share of the 45 seconds, as in timedMarks. */
+    const drawMarks = (time: number, near: number) => {
       for (const [name, position] of Object.entries(ends)) { const p = position && at(position); if (p) drawEnd(ctx, p.x, p.y, name === 'finish'); }
       const seen = words.flatMap((word, i) => {
         const p = at(word.mark.position);
-        const view = markView(word.mark, progress, near);
+        const view = markView(word.mark, time, near);
         return p ? [{ ...word, p, view, size: sizes[i] }] : [];
       });
       const places = placeMarks(seen.map(({ p, size }) => ({ x: p.x, y: p.y - 74, ...size })), { left: 40, top: 640, right: WIDTH - 40, bottom: HEIGHT - 250 }, MEDAL);
       seen.forEach(({ badge, mark, p, view }, i) => drawMedal(ctx, places[i].x, places[i].y, p.y, MEDAL, badge, mark.record, view.size, view.opacity));
       seen.forEach(({ head, body, mark, view }, i) => { const box = places[i].label; if (box) drawLabel(ctx, box.x, box.y, head, body, LABEL, mark.record, view.label); });
-      const now = near > 0 ? bannerAt(marks, progress) : null;
+      const now = near > 0 ? bannerAt(timed, time) : null;
       if (now) {
-        const { head, body, mark } = words[marks.indexOf(now.mark)];
+        const { head, body, mark } = words[timed.indexOf(now.mark)];
         const { height } = labelSize(ctx, head, body, BANNER);
         drawLabel(ctx, 80, HEIGHT - 260 - height, head, body, BANNER, mark.record, now.seen);
       }
@@ -99,12 +102,17 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
       signal.throwIfAborted();
       if (lost) throw new Error('The phone ran out of graphics memory');
       if (tooSlow(taken, frames, patience)) throw new Error('Too slow to film');
-      const { progress, near } = flightAt((i / (frames - 1)) * FLIGHT_S);
+      const { time, near } = flightAt((i / (frames - 1)) * FLIGHT_S);
+      const progress = flight.progressAt(time);
       const state = storyState(route, progress);
       heading = heading === null ? state.now.bearing : turnTowards(heading, state.now.bearing, 0.05);
       const [lng, lat] = state.now.position;
-      map.jumpTo({ center: [mix(far.center.lng, lng, near), mix(far.center.lat, lat, near)], zoom: mix(far.zoom, close.zoom, near),
-        pitch: mix(far.pitch, close.pitch, near), bearing: turnTowards(0, heading, near) });
+      const view = flight.view(progress);
+      const zoom = Math.max(far.zoom, view.zoom);
+      // The runner stays in the picture on the way down: each level closer doubles whatever distance is left.
+      const over = 1 - (1 - near) * 2 ** ((far.zoom - zoom) * near);
+      map.jumpTo({ center: [mix(far.center.lng, lng, over), mix(far.center.lat, lat, over)], zoom: mix(far.zoom, zoom, near),
+        pitch: mix(far.pitch, view.pitch, near), bearing: turnTowards(0, heading, near) });
       if (i === 0 || (progress > 0 && progress < 1) || state.km === route.km) await done.setData(lineData(progress > 0 ? routeLines(segments, state.now) : []));
       const until = performance.now() + (i === 0 ? LOAD_MS : frameMs);
       const complete = () => map.areTilesLoaded() && map.isSourceLoaded('done');
@@ -117,7 +125,7 @@ export async function filmRun(route: RunRoute, zh: boolean, onProgress: (share: 
       // Taken in the same task as the drawing: a WebGL canvas is empty afterwards.
       ctx.drawImage(map.getCanvas(), 0, 0, WIDTH, HEIGHT);
       drawShade(ctx);
-      drawMarks(progress, near);
+      drawMarks(time, near);
       const runner = map.project(state.now.position);
       drawRunner(ctx, runner.x * SCALE, runner.y * SCALE, 16);
       // Networks use the first frame as the cover, so the film opens with the result and then counts up.

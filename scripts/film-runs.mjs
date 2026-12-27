@@ -5,10 +5,10 @@ import { filmJobs, workOff } from '../src/scripts/home/filmQueue.ts';
 import { filmUrl } from '../src/scripts/home/runFilmStore.ts';
 
 const [site = 'https://tymultiverse.cc', mode = 'check'] = process.argv.slice(2);
-/** Drawing without a graphics card takes about 45 minutes a film; nobody is waiting for it. */
-const FILM_MS = 90 * 60000;
+/** Drawing without a graphics card takes about an hour a film; nobody is waiting for it. */
+const FILM_MS = 150 * 60000;
 /** The job may run for 300 minutes: no film is begun that could go past that. */
-const LAST_START_MS = 190 * 60000;
+const LAST_START_MS = 140 * 60000;
 const begun = Date.now();
 /** Films to replace although the site has them, e.g. AGAIN="2026-12-14-zh": a film that turned out wrong. */
 const again = new Set((process.env.AGAIN || '').split(/[\s,]+/).filter(Boolean));

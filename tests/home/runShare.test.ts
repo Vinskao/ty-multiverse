@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
-import { FLIGHT_S, REPLAY_S, flightAt, flightZoom, handOver, pictureView, runPath, storyPhoto, storyState, tooSlow } from '../../src/scripts/home/runShare';
+import { FLIGHT_S, REPLAY_S, flightAt, handOver, pictureView, runPath, storyPhoto, storyState, tooSlow } from '../../src/scripts/home/runShare';
 import { findRun, runImage, runImageSvg } from '../../src/services/server/runImage';
 
 const id = '46fe8ae8-0177-45f4-b31a-6b516857b0a2';
@@ -86,32 +86,26 @@ it('gives a shared run its own address, title and picture', () => {
 
 // 2026-12-23: the shared video is the 3D flight itself, not a flat line on a picture.
 it('films the whole route, the flight along it, and the whole route again', () => {
-  expect(flightAt(0)).toEqual({ progress: 0, near: 0 });
+  expect(flightAt(0)).toEqual({ time: 0, near: 0 });
   expect(flightAt(FLIGHT_S / 2).near).toBe(1);
-  expect(flightAt(FLIGHT_S / 2).progress).toBeGreaterThan(0.4);
-  expect(flightAt(FLIGHT_S)).toEqual({ progress: 1, near: 0 });
-  let before = { progress: 0, near: 0 };
+  expect(flightAt(FLIGHT_S / 2).time).toBeGreaterThan(0.4);
+  expect(flightAt(FLIGHT_S)).toEqual({ time: 1, near: 0 });
+  let before = { time: 0, near: 0 };
   for (let s = 0; s <= FLIGHT_S; s += 1 / 30) {
     const now = flightAt(s);
-    expect(now.progress).toBeGreaterThanOrEqual(before.progress);
+    expect(now.time).toBeGreaterThanOrEqual(before.time);
     expect(Math.abs(now.near - before.near)).toBeLessThan(0.06);   // the camera never jumps
-    if (now.progress > 0 && now.progress < 1) expect(now.near).toBe(1);   // the numbers only run while the camera follows
+    if (now.time > 0 && now.time < 1) expect(now.near).toBe(1);   // the numbers only run while the camera follows
     before = now;
   }
 });
 
 // 2026-12-24: the film rushed along the route in 14 seconds while the page took 45.
 it('follows the route exactly as slowly as the page does', () => {
-  const moving = Array.from({ length: Math.round(FLIGHT_S * 30) }, (_, i) => flightAt(i / 30).progress).filter(p => p > 0 && p < 1).length / 30;
+  const moving = Array.from({ length: Math.round(FLIGHT_S * 30) }, (_, i) => flightAt(i / 30).time).filter(p => p > 0 && p < 1).length / 30;
   expect(moving).toBeCloseTo(REPLAY_S, 0);
   expect(readFileSync('src/scripts/home/runFlyoverPanel.ts', 'utf8')).toMatch(/\/ \(REPLAY_S \* 1000\)/);
   expect(FLIGHT_S).toBeLessThan(60);   // one Instagram story
-});
-
-it('flies further from the ground on a longer run, so the ground does not rush past', () => {
-  expect(flightZoom(2000)).toBeLessThanOrEqual(15.6);
-  expect(flightZoom(42195)).toBeLessThan(flightZoom(6000));
-  expect(flightZoom(100000)).toBeGreaterThanOrEqual(12.5);
 });
 
 it('makes the 3D video by default and keeps the picture as a choice for every visitor', () => {

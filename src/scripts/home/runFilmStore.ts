@@ -6,12 +6,12 @@ const SHELF = 'run-films';
 /** How many films stay on one phone (about 25 MB each). */
 const KEEP = 8;
 /** Raise this when the film looks different: every stored film is then made again. */
-const DRAWING = 6;
+const DRAWING = 7;
 const ANSWER_MS = 8000;
 
 /** The address of a film. A corrected run has other totals, so it gets a new film. */
-export const filmUrl = (route: Pick<RunRoute, 'id' | 'km' | 'seconds'>, zh: boolean) =>
-  `/maya-sawa/run-film/${encodeURIComponent(route.id)}/${zh ? 'zh' : 'en'}?v=${DRAWING}-${route.km}-${Math.round(route.seconds)}`;
+export const filmUrl = (route: Pick<RunRoute, 'id' | 'km' | 'seconds'>, zh: boolean, drawing = DRAWING) =>
+  `/maya-sawa/run-film/${encodeURIComponent(route.id)}/${zh ? 'zh' : 'en'}?v=${drawing}-${route.km}-${Math.round(route.seconds)}`;
 
 const shelf = () => (typeof caches === 'undefined' ? Promise.resolve(null) : caches.open(SHELF).catch(() => null));
 
@@ -30,8 +30,8 @@ async function putOnShelf(url: string, film: Blob) {
 }
 
 /** The film made earlier, from this device or from the site; null when it still has to be made. */
-export async function storedFilm(route: RunRoute, zh: boolean, signal: AbortSignal): Promise<File | null> {
-  const url = filmUrl(route, zh);
+export async function storedFilm(route: RunRoute, zh: boolean, signal: AbortSignal, drawing = DRAWING): Promise<File | null> {
+  const url = filmUrl(route, zh, drawing);
   const file = (film: Blob) => new File([film], `run-${route.day}.mp4`, { type: 'video/mp4' });
   const here = await shelf().then(store => store?.match(url)).catch(() => undefined);
   if (here) return file(await here.blob());
@@ -47,6 +47,9 @@ export async function storedFilm(route: RunRoute, zh: boolean, signal: AbortSign
     return file(film);
   } catch { signal.throwIfAborted(); return null; } finally { clearTimeout(timer); }
 }
+
+/** The film as it was drawn before. Good enough until the cloud job has made the new one, which takes it hours for all runs. */
+export const olderFilm = (route: RunRoute, zh: boolean, signal: AbortSignal) => storedFilm(route, zh, signal, DRAWING - 1);
 
 /** Resolves when the site has the film: the cloud job starts within minutes of a new record. Never resolves once aborted. */
 export function filmArrives(route: RunRoute, zh: boolean, signal: AbortSignal, everyMs = 20000): Promise<File> {

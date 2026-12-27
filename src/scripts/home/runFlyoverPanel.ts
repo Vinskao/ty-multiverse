@@ -1,12 +1,13 @@
 import { formatNumber } from '../format/numbers';
 import { formatSplitPace } from './runDetail';
 import { flatProjection, momentAt, routeLines, validRoute, type Moment, type RouteSummary, type RunRoute } from './runFlyover';
+import { flightOf, timedMarks, type Flight } from './runFlight';
 import type { FlyoverMap } from './runFlyoverMap';
 import { runMarks, type PersonalBest, type RunMark } from './runMarks';
 import { iconPaths } from '../../components/IconPaths';
 import { handOver, NETWORKS, REPLAY_S, RUN_PHOTO_URL, runPath, storyPhoto, type NetworkId } from './runShare';
 // Part of the page code on purpose: loaded on demand, its file is gone for a tab opened before an update.
-import { filmArrives, keepFilm, makeOrReceive, storedFilm, tellWhere, type FilmPlace } from './runFilmStore';
+import { filmArrives, keepFilm, makeOrReceive, olderFilm, storedFilm, tellWhere, type FilmPlace } from './runFilmStore';
 import { photoToJpeg, recordRunVideo, videoType } from './runVideo';
 
 type Lang = 'zh' | 'en';
@@ -273,11 +274,14 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
         if (!mine.signal.aborted && Math.round(now * 100) !== Math.round(share * 100)) { share = now; relabel(); }
       };
       let made: File | null = null;
+      let older = false;
       if (look === 'map') {
         try {
           made = local ? null : await storedFilm(shown, zh, mine.signal);
           if (made) {
             keep(shown, zh, made, mine.signal);
+          } else if (!local && !member && (made = await olderFilm(shown, zh, mine.signal))) {
+            older = true;
           } else {
             state = 'making';
             relabel();
@@ -306,7 +310,7 @@ function makeStory(run: RouteSummary, route: () => RunRoute | null, t: (zh: stri
       mine.signal.throwIfAborted();
       present(made);
       // The flat version is only for the meantime: the 3D one takes its place as soon as the site has it.
-      if (flat && !member) void filmArrives(shown, zh, mine.signal).then(film => { flat = false; sent = false; present(film); relabel(); });
+      if ((flat || older) && !member) void filmArrives(shown, zh, mine.signal).then(film => { flat = false; sent = false; present(film); relabel(); });
     } catch (error) {
       if (mine.signal.aborted) return;
       console.warn('Run video failed', error);
@@ -420,9 +424,15 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       const found = runMarks(route!, run.activity, await bestsOf());
       return found.length ? deps.roads(found) : found;
     })());
+    /** Where the camera comes down, and when each place is reached. */
+    const planned = () => (flight ??= flightOf(route!, runMarks(route!, run.activity)));
     const showMarks = () => {
       const here = map;
-      if (here?.mark && route) void marks().then(found => { if (map === here) here.mark!(found, deps.lang() === 'zh'); });
+      if (here?.mark && route) void marks().then(found => {
+        if (map !== here) return;
+        if (!playing) flight = flightOf(route!, found);   // records are known now; a flight under way keeps its plan
+        here.mark!(timedMarks(planned(), found), deps.lang() === 'zh');
+      });
     };
     const closeMenu = () => { menu.hidden = true; share.setAttribute('aria-expanded', 'false'); };
     /** Own runs are private until this button makes one public. */
@@ -496,6 +506,8 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     let route: RunRoute | null = null;
     let map: FlyoverMap | null = null;
     let progress = 1;
+    let time = 1;
+    let flight: Flight | null = null;
     let playing = false;
     let frame = 0;
     let last = 0;
@@ -559,7 +571,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
 
     const draw = (follow: boolean) => {
       if (!route) return;
-      map?.show(momentAt(route.segments, progress), follow, progress);
+      map?.show(momentAt(route.segments, progress), follow, time, planned().view(progress));
       numbers();
     };
     const stop = () => {
@@ -569,16 +581,17 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
     };
     const tick = (now: number) => {
       if (!playing) return;
-      progress = Math.min(1, progress + Math.min(100, now - last) / (REPLAY_S * 1000));
+      time = Math.min(1, time + Math.min(100, now - last) / (REPLAY_S * 1000));
+      progress = planned().progressAt(time);
       last = now;
-      if (progress >= 1) stop();
+      if (time >= 1) stop();
       draw(playing);
       if (!playing) { map?.overview(true); label(); return; }
       frame = requestAnimationFrame(tick);
     };
     const start = () => {
       if (!route || !map || playing) return;
-      progress = 0;
+      progress = time = 0;
       playing = true;
       last = performance.now();
       draw(false);
@@ -593,7 +606,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       stop();
       map?.destroy();
       map = null;
-      progress = 1;
+      progress = time = 1;
       message = '';
       numbers();
       label();
@@ -646,7 +659,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
         await buildMap(mine);
         if (mine !== ticket) return;
         // Show the whole route without playback.
-        progress = 1;
+        progress = time = 1;
         draw(false);
         (map as FlyoverMap | null)?.overview(false);
         if (!deps.calm()) wait = window.setTimeout(start, OVERVIEW_MS);

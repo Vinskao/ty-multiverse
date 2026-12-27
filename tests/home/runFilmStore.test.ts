@@ -1,6 +1,6 @@
 import { File as NodeFile } from 'node:buffer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { filmUrl, keepFilm, makeOrReceive, saveOnSite, storedFilm, tellWhere } from '../../src/scripts/home/runFilmStore';
+import { filmUrl, keepFilm, makeOrReceive, olderFilm, saveOnSite, storedFilm, tellWhere } from '../../src/scripts/home/runFilmStore';
 import type { RunRoute } from '../../src/scripts/home/runFlyover';
 
 const run = (id: string, km = 12.39) => ({ id, day: '2026-12-19', km, seconds: 12824, ascentM: null, segments: [] }) as RunRoute;
@@ -89,6 +89,15 @@ describe('a finished run film is kept', () => {
     site.mockImplementation(async () => new Response(null, { status: 200 }));
     await tellWhere(run('a'), true, film(), null, tell, 1);          // the cloud job was first
     expect(told).toEqual(['site']);
+  });
+
+  // 2026-12-27: a new look must not make every phone film its old runs again.
+  it('hands out the film with the former look until the new one is there', async () => {
+    site.mockImplementation(async (url: string) => (url.includes('v=6-') ? new Response('former', { headers: { 'Content-Type': 'video/mp4' } }) : new Response(null, { status: 404 })));
+    expect(filmUrl(run('a'), true)).toContain('v=7-');
+    expect(await storedFilm(run('a'), true, go())).toBeNull();
+    expect(await (await olderFilm(run('a'), true, go()))!.text()).toBe('former');
+    expect(await storedFilm(run('a'), true, go())).toBeNull();   // never mistaken for the new one
   });
 
   it('is made again when the run was corrected or in the other language', async () => {

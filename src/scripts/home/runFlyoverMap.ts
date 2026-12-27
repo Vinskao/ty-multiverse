@@ -2,6 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { Map as MapLibreMap, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { insideTaiwan, routeBounds, routeLines, turnTowards, type LngLat, type Moment, type RouteSegment, type RunRoute } from './runFlyover';
+import type { Flight } from './runFlight';
 import { bannerAt, markText, markView, placeMarks, routeEnds, type RunMark } from './runMarks';
 
 /** Free sources without a key; swap them here. All of them require attribution. */
@@ -46,6 +47,15 @@ export function dressMap(map: MapLibreMap, segments: RouteSegment[], width = 1) 
     attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>' });
   map.setTerrain({ source: 'elevation', exaggeration: 1.2 });
   map.setSky({ 'sky-color': '#26406e', 'horizon-color': '#a9c4e4', 'fog-color': '#c5d5e8', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.85 });
+  // Houses with their height, where the map knows it; they grow out of the photo as the camera comes down (2026-12-27).
+  if (map.getSource('names')) map.addLayer({ id: 'houses', type: 'fill-extrusion', source: 'names', 'source-layer': 'building', minzoom: 15,
+    filter: ['!=', ['get', 'hide_3d'], true],
+    paint: {
+      'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 5], 4, '#d8cbb6', 20, '#efe8dc', 60, '#dfe6ee'],
+      'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 15.2, 0, 16.2, ['coalesce', ['get', 'render_height'], 5]],
+      'fill-extrusion-base': ['interpolate', ['linear'], ['zoom'], 15.2, 0, 16.2, ['coalesce', ['get', 'render_min_height'], 0]],
+      'fill-extrusion-opacity': 0.66,
+    } });
   map.addSource('route', { type: 'geojson', data: lineData(routeLines(segments)) });
   map.addSource('done', { type: 'geojson', data: lineData([]) });
   const round = { 'line-cap': 'round' as const, 'line-join': 'round' as const };
@@ -159,8 +169,8 @@ function markLayer(map: MapLibreMap, container: HTMLElement, route: RunRoute, zh
 }
 
 export type FlyoverMap = {
-  /** follow: the next frame of a replay (the camera turns gently); otherwise a jump. */
-  show: (moment: Moment, follow: boolean, progress?: number) => void;
+  /** follow: the next frame of a replay (the camera turns gently); otherwise a jump. time: share of the replay, as in timedMarks. */
+  show: (moment: Moment, follow: boolean, time?: number, view?: ReturnType<Flight['view']>) => void;
   /** Medals and fastest stretches; the flat drawing has none. */
   mark?: (marks: RunMark[], zh: boolean) => void;
   /** The whole route; animate = false jumps there at once (the first view of a card). */
@@ -196,8 +206,8 @@ export function createFlyoverMap(container: HTMLElement, route: RunRoute, zh: bo
       let bearing = 0;
       let lineDrawn = 0;
       resolve({
-        show(moment, follow, progress = 1) {
-          marks.at(progress, 1);
+        show(moment, follow, time = 1, view = { zoom: 15.6, pitch: 62 }) {
+          marks.at(time, 1);
           runner.setLngLat(moment.position);
           const now = performance.now();
           if (!follow || now - lineDrawn > 100) {
@@ -205,7 +215,7 @@ export function createFlyoverMap(container: HTMLElement, route: RunRoute, zh: bo
             map.getSource<GeoJSONSource>('done')?.setData(lineData(routeLines(segments, moment)));
           }
           bearing = follow ? turnTowards(bearing, moment.bearing, 0.03) : moment.bearing;
-          map.jumpTo({ center: moment.position, bearing, pitch: 62, zoom: 15.6 });
+          map.jumpTo({ center: moment.position, bearing, ...view });
         },
         overview(animate = true) { marks.at(1, 0); map.fitBounds(bounds, { padding: ROOM, pitch: 50, bearing: 0, duration: animate ? 2500 : 0 }); },
         mark: marks.set,
