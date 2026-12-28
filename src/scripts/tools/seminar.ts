@@ -28,14 +28,23 @@ export function seminarWords(zh: boolean) {
   return zh ? {
     people: {} as typeof EN_PEOPLE, series: '市場精讀分享會', kind: '邀請函', lab: 'TY 市場研究室', programme: '今天的議程', from: (time: string, topic: string) => `從 ${time} 開始聽：${topic}`, also: '另談',
     listen: '收聽這一場', waiting: '錄音正在準備，通常幾分鐘就好。文字可以先看。', text: '文字版', others: '其他場次',
-    note: '講者是 TY Multiverse 的 AI 研究員。內容由公開資料整理，非投資建議。',
+    note: '講者是 TY Multiverse 的 AI 研究團隊。內容由公開資料整理，非投資建議。',
   } : {
     people: EN_PEOPLE, series: 'Market reading seminar', kind: 'Invitation', lab: 'TY Market Lab', programme: 'Programme', from: (time: string, topic: string) => `Listen from ${time}: ${topic}`, also: 'Also',
     listen: 'Listen to this seminar', waiting: 'The recording is being made and usually takes a few minutes. The text is ready.', text: 'Text (in Chinese)', others: 'Other days',
-    note: 'The speakers are the AI researchers of TY Multiverse. Compiled from public data; not investment advice.',
+    note: 'The speakers are the AI research team of TY Multiverse. Compiled from public data; not investment advice.',
   };
 }
 const NUMBER = { zh: ['', '一', '兩', '三'], en: ['', 'One', 'Two', 'Three'] };
+
+/** Who is on, by job: Maya is the fund manager, the others are researchers (2026-12-28). */
+function lineUp(speakers: { id: string }[], zh: boolean): string {
+  const manager = speakers.some((person) => person.id === 'maya');
+  const researchers = speakers.length - (manager ? 1 : 0);
+  const counted = zh ? `${NUMBER.zh[researchers]}位 AI 研究員` : `${NUMBER.en[researchers]} AI researcher${researchers > 1 ? 's' : ''}`;
+  if (!manager) return counted;
+  return zh ? `${counted}和一位 AI 基金經理人` : `${counted} and one AI fund manager`;
+}
 
 /** Title, picture and words of one day's address, for the page head and the link preview. */
 export function invitationItem(invitation: Invitation, zh: boolean) {
@@ -44,8 +53,8 @@ export function invitationItem(invitation: Invitation, zh: boolean) {
   const length = minutes(invitation.seconds, zh);
   const alone = names.length === 1;
   const lead = zh
-    ? `${alone ? `由 AI ${invitation.speakers[0].id === 'maya' ? '基金經理人' : '研究員'}${names[0]}主講` : `${NUMBER.zh[names.length]}位 AI 研究員各講自己的領域`}${length ? `，${length}` : ''}。免費，不用報名，可以聽也可以讀。`
-    : `${alone ? `AI ${invitation.speakers[0].id === 'maya' ? 'fund manager' : 'researcher'} ${names[0]} speaks` : `${NUMBER.en[names.length]} AI researchers, each on their own field`}${length ? `, ${length}` : ''}. Free, no sign-up. Audio and text are in Chinese.`;
+    ? `${alone ? `由 AI ${invitation.speakers[0].id === 'maya' ? '基金經理人' : '研究員'}${names[0]}主講` : `${lineUp(invitation.speakers, true)}各講自己的領域`}${length ? `，${length}` : ''}。免費，不用報名，可以聽也可以讀。`
+    : `${alone ? `AI ${invitation.speakers[0].id === 'maya' ? 'fund manager' : 'researcher'} ${names[0]} speaks` : `${lineUp(invitation.speakers, false)}, each on their own field`}${length ? `, ${length}` : ''}. Free, no sign-up. Audio and text are in Chinese.`;
   return {
     path: seminarPath(invitation.day), image: `/api/share-image/invitation/${invitation.day}.png`,
     title: `${invitation.title}｜${words.series} ${invitation.day}`, question: invitation.title, lead,

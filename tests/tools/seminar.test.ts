@@ -20,10 +20,10 @@ describe('how it is said', () => {
     expect(item.path).toBe('/tools/reading/2026-12-24');
     expect(item.image).toBe('/api/share-image/invitation/2026-12-24.png');
     expect(item.question).toBe(invitation.title);
-    expect(item.lead).toContain('三位 AI 研究員');
+    expect(item.lead).toContain('兩位 AI 研究員和一位 AI 基金經理人');
     expect(item.description).toMatch(/Maya、陳子晴、Uiobbeci/);
     expect(invitationItem({ ...invitation, speakers: invitation.speakers.slice(1, 2) }, true).lead).toContain('AI 研究員陳子晴主講');
-    expect(invitationItem(invitation, false).lead).toMatch(/Three AI researchers/);
+    expect(invitationItem(invitation, false).lead).toMatch(/Two AI researchers and one AI fund manager/);
   });
 
   it('names the researchers in English and has a portrait for each', () => {
@@ -80,8 +80,8 @@ describe('the pages', () => {
   });
 
   it('say that the speakers are AI researchers, and never show the founder', () => {
-    expect(seminarWords(true).note).toMatch(/AI 研究員.*非投資建議/);
-    expect(seminarWords(false).note).toMatch(/AI researchers.*not investment advice/);
+    expect(seminarWords(true).note).toMatch(/AI 研究團隊.*非投資建議/);
+    expect(seminarWords(false).note).toMatch(/AI research team.*not investment advice/);
     for (const source of [component, day, latest]) expect(source).not.toMatch(/founder|創辦人|Wavo/i);
   });
 

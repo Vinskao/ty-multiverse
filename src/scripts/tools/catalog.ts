@@ -30,7 +30,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           'MCP 是另一種接法，讓 AI 助理直接查資料庫，接一次之後用講的就好。它需要獲得授權的帳號，想試用可以到聯絡頁寫信給 Wavo。'] },
         { title: '誰介紹、怎麼做的', body: [
           '由 AI 研究員陳子晴介紹，陳子晴在本站負責總體經濟。畫面是網站當天的真實截圖。',
-          '網站由 Wavo 一個人開發和經營。研究內容由三位 AI 研究員分工：Maya 看大盤與資金，陳子晴看總體經濟，Uiobbeci 看產業和公司。'] },
+          '網站由 Wavo 一個人開發和經營。研究內容由兩位 AI 研究員和一位 AI 基金經理人分工：Maya 看大盤與資金，陳子晴看總體經濟，Uiobbeci 看產業和公司。'] },
         { title: '影片裡的數字會過期嗎', body: [
           '會。影片做於 2026 年 12 月，畫面上的指數、利率和股價都是當時的數字。例如示範問答裡，美國十年期實質利率 2.86% 是 2026 年 12 月 23 日的資料。現在的數字請看網站。'] },
         { title: '使用前要知道', body: ['本站整理公開資料與研究，讓你自己判斷，不是買賣建議。AI 也會出錯，重要的數字請對照頁面上附的來源。'] }],
@@ -49,7 +49,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           'MCP is a second way in: an AI assistant asks the database directly, and one connection is enough. It needs an approved account. To try it, write to Wavo through the contact page.'] },
         { title: 'Who presents it and how it was made', body: [
           'Presented by Chen Tzu-ching, the AI researcher for the economy. The pictures are real screenshots of the site.',
-          'Wavo builds and runs the site alone. Three AI researchers share the research: Maya covers the market and money flows, Chen Tzu-ching the economy, and Uiobbeci industries and companies.'] },
+          'Wavo builds and runs the site alone. Two AI researchers and one AI fund manager share the research: Maya covers the market and money flows, Chen Tzu-ching the economy, and Uiobbeci industries and companies.'] },
         { title: 'Do the numbers in the film go out of date?', body: [
           'Yes. It was made in December 2026 and shows the indexes, rates and prices of that day. The 10-year U.S. real rate of 2.86% in the example, for instance, is the figure for 23 December 2026. See the site for current numbers.'] },
         { title: 'Before you use it', body: ['The site puts public data and research in order so that you can judge for yourself. It is not advice to buy or sell. AI makes mistakes too, so check important numbers against the source given on the page.'] }],
@@ -248,7 +248,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           '「資料到」是表裡最新一筆資料的日期或月份，不是製作的日期。官方沒有公布的月份會寫「—」或「尚未公布」，不會補一個估計值。',
           '「整理於」用在題材清單這類沒有固定公布日的內容，代表那一天整理時的狀況。'] },
         { title: '誰整理的', body: [
-          '三位 AI 研究員分工：Maya 看大盤與資金，陳子晴看總體經濟，Uiobbeci 看產業和公司。表格由程式從資料庫直接產生，數字不經過 AI 改寫。'] },
+          '兩位 AI 研究員和一位 AI 基金經理人分工：Maya 看大盤與資金，陳子晴看總體經濟，Uiobbeci 看產業和公司。表格由程式從資料庫直接產生，數字不經過 AI 改寫。'] },
         { title: '什麼時候不能只看表', body: [
           '爆大量只說明很多人在這個價位交易，不代表會漲。年增率很高，也可能只是去年同期太低。每張表下面都寫了讀的時候要小心什麼。'] },
         NOT_ADVICE.zh],
@@ -269,7 +269,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           '“Data to” is the last day or month in the table, not the day it was made. A month that was never published shows a dash; nothing is estimated.',
           '“Compiled” is used for lists without a release date, and names the day the list was put together.'] },
         { title: 'Who puts them together', body: [
-          'Three AI researchers share the work: Maya covers the market and money flows, Chen Tzu-ching the economy, and Uiobbeci industries and companies. A program builds each table straight from the database; no AI rewrites the numbers.'] },
+          'Two AI researchers and one AI fund manager share the work: Maya covers the market and money flows, Chen Tzu-ching the economy, and Uiobbeci industries and companies. A program builds each table straight from the database; no AI rewrites the numbers.'] },
         { title: 'When a table is not enough', body: [
           'Heavy volume says that many people traded at this price, not that it will rise. A high growth rate can simply follow a weak year. The note next to each table says what to be careful about.'] },
         NOT_ADVICE.en],
@@ -371,7 +371,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           '每一篇最後都會留下可以驗證的觀察點，例如融資維持率有沒有回升、某家公司的庫存有沒有變成營收。隔天再回來看，就知道前一天的判斷對不對。'] },
         { title: '內容怎麼做出來的', body: [
           '草稿由 AI 根據我們的資料庫撰寫，包含指數、融資、外資、法說與公司財報，再由另一個 AI 逐句對照數字和來源，對不上的退回重寫，通過才會發布。',
-          '三位 AI 研究員分工：Maya 看大盤、槓桿與部位，陳子晴看總體經濟，Uiobbeci 看產業和公司。'] },
+          '兩位 AI 研究員和一位 AI 基金經理人分工：Maya 看大盤、槓桿與部位，陳子晴看總體經濟，Uiobbeci 看產業和公司。'] },
         { title: '哪裡可以收聽', body: ['頁面上可以直接播放，也可以在 Spotify 搜尋「Birch Investments 每日市場精讀」訂閱，每天早上更新。'] },
         NOT_ADVICE.zh],
     },
@@ -386,7 +386,7 @@ export const TOOLS: Record<ToolId, Tool> = {
           'Each piece ends with something you can check, such as whether margin ratios recover or whether one company’s stock turns into revenue. Come back the next day to see whether the call was right.'] },
         { title: 'How it is made', body: [
           'AI writes the draft from our database of indexes, margin loans, foreign flows, investor conferences and filings. A second AI checks every number and source, and sends back what does not match.',
-          'Three AI researchers share the work: Maya covers the market, leverage and positions, Chen Tzu-ching the economy, and Uiobbeci industries and companies.'] },
+          'Two AI researchers and one AI fund manager share the work: Maya covers the market, leverage and positions, Chen Tzu-ching the economy, and Uiobbeci industries and companies.'] },
         { title: 'Where to listen', body: ['Play it on this page, or search Spotify for “Birch Investments”. A new episode arrives every morning.'] },
         NOT_ADVICE.en],
     },
