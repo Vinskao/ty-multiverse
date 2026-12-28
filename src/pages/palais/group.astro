@@ -650,7 +650,7 @@ if (!isLoggedIn) {
 
     .button-label {
       white-space: normal;
-      overflow-wrap: normal;
+      overflow-wrap: anywhere;
       word-break: keep-all;
     }
 
@@ -682,6 +682,7 @@ if (!isLoggedIn) {
   import { layoutSingleRow, singleRowExportScale } from '../../scripts/palais/singleRow';
   import { peopleImageUrl, resolveImageUrl, type ImageVariant } from '../../scripts/palais/businessImage';
   import { enableTouchDrag } from '../../scripts/palais/touchDrag';
+  import { followLayout, labelWidth } from '../../scripts/palais/followLayout';
   import { openProfilePanel } from '../../scripts/palais/profilePanel';
   import { storageService } from '../../services/core/storageService';
   import { API_BASE } from '../../common/constants/api';
@@ -864,6 +865,8 @@ if (!isLoggedIn) {
     });
   }
   window.addEventListener('resize', scheduleCharacterInfoLayout);
+  const groupContainerElement = document.getElementById('group-container');
+  if (groupContainerElement) followLayout(groupContainerElement, scheduleCharacterInfoLayout);
 
   function moveCardToCart(card: HTMLElement) {
     const items = document.getElementById('cart-items');
@@ -2035,8 +2038,11 @@ if (!isLoggedIn) {
       const containerRect = groupContainer.getBoundingClientRect();
       infoContainer.style.bottom = '';
       infoContainer.style.top = `${cardRect.bottom - containerRect.top - 40}px`;
-      infoContainer.style.left = `${cardRect.left - containerRect.left}px`;
-      infoContainer.style.width = `${cardRect.width}px`;
+      // The hovered one is above the others and shows the whole name.
+      const width = hovered ? cardRect.width : labelWidth(characterContainer);
+      infoContainer.style.left = `${cardRect.left - containerRect.left + (cardRect.width - width) / 2}px`;
+      infoContainer.style.width = `${width}px`;
+      infoContainer.style.paddingInline = '1px';
     };
     (characterContainer as any).__placeInfo = placeInfo;
     characterContainer.addEventListener('mouseenter', () => placeInfo(true));
@@ -2196,7 +2202,8 @@ if (!isLoggedIn) {
         const power = powerByName.get(card.dataset.name || '') || 0;
         card.dataset.totalPower = String(power);
         card.classList.toggle('is-low-power', power < 100);
-        const name = card.querySelector<HTMLElement>('.character-name');
+        // The name is in the shared layer by now, not inside the card.
+        const name = ((card as any).__infoContainer as HTMLElement | undefined)?.querySelector<HTMLElement>('.character-name');
         if (name) name.style.color = getPowerColor(power);
         const badgeValue = card.querySelector<HTMLElement>('.power-badge-value');
         if (badgeValue) badgeValue.textContent = power.toLocaleString();
