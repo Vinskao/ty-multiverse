@@ -47,6 +47,19 @@ describe('the page /my-assets', () => {
     expect(document.querySelector('[data-when="founder"] a')!.getAttribute('href')).toBe('/#zone-account');
   });
 
+  it('shows the founder the beta after the hedge here too, and says so when it cannot', async () => {
+    const part2 = (before: number, after: number) => ({ before, after, hedgedPercent: 0, longExposure: 0, shortExposure: 0, netExposure: 0 });
+    answers['GET '] = { founder: true };
+    answers['GET /api/market/portfolio'] = { beta: { before: 1.1, after: 0.6, hedgedPercent: 45.5, longExposure: 1_100_000, shortExposure: -500_000, netExposure: 600_000,
+      accounts: { taiwan: part2(0.9, 0.2), ibkr: null }, missing: [], indexDate: '2026-12-28', sessions: 240, ibkrFetchedAt: null } };
+    open(); await ready('founder');
+    await vi.waitFor(() => expect(part('beta').textContent).toContain('避險前 1.10，避掉 46%'));
+    expect(part('beta').hidden).toBe(false);
+    expect(part('beta').querySelector('strong')!.textContent).toBe('0.60');
+    answers['GET /api/market/portfolio'] = 502; open(); await ready('founder');
+    await vi.waitFor(() => expect(part('beta').textContent).toContain('暫時算不出來'));
+  });
+
   it('shows the total, the gain and each holding, and opens the form only when there is nothing yet', async () => {
     answers['GET '] = mine(); open(); await ready('in');
     expect(part('summary').textContent).toContain('NT$ 1,000,000');

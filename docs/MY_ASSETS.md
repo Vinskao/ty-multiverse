@@ -72,3 +72,8 @@ flowchart LR
 2. 登入後的回答絕不放進共用快取；`sharedFetch` 以憑證區分。測試：`tests/market/founderHoldings.test.ts`、`tests/net/sharedFetch.test.ts`。
 3. 首頁的籌碼摘要由伺服器寫成訪客版；登入後 `showWholeBrief()` 向 `/partials/market-brief` 要完整表格換上，共用同一個元件。
 4. 登入、續期或登出（`tym:auth-changed`）時重抓。憑證過期時先給訪客版，不顯示錯誤；續期成功後自動換成完整版。
+
+## 創辦人在這一頁看到什麼（2026-12-28）
+
+- 沒有輸入表單，直接顯示「避險後 Beta」（`/api/market/portfolio` 的 `beta`，文字由 `scripts/market/portfolioBeta.ts` 產生，和首頁帳戶區同一份）。算法在 maya-sawa `docs/PORTFOLIO_BETA.md`。
+- 「到首頁看」連到 `/#zone-account`。帳戶區登入後才顯示，瀏覽器自己跳不到，所以由 `goToAccount()` 在它出現時、資料到齊時各捲一次；讀者自己動過就不再捲。

@@ -2,6 +2,7 @@ import { callWithSignIn, signInHeaders, signInToken, SignedOut } from '../auth/c
 import { here, invitation, moreHoldings, returnNote, type FounderReturn, type ReturnBasis } from '../market/founderView';
 import { formatNumber } from '../format/numbers';
 import { dayText, momentText } from '../format/dates';
+import { betaTexts, type PortfolioBeta } from '../market/portfolioBeta';
 
 // The page /my-assets: one's own holdings, entered by hand, pasted, or proposed by one's own AI. Nothing is stored before the
 // person has seen what changes and confirmed it. The server decides from the sign-in whose assets these are (docs/MY_ASSETS.md).
@@ -131,6 +132,7 @@ export function initMyAssets(root: ParentNode = document): void {
   let note = '';
   let erasing = false;
   let turn = 0;
+  let beta: PortfolioBeta | null | 'loading' | 'failed' = 'loading';
 
   const showForm = () => {
     const market = field('market').value;
@@ -225,6 +227,24 @@ export function initMyAssets(root: ParentNode = document): void {
       h('p', { className: 'asset-buttons' }, h('button', { type: 'button', className: 'assets-button', onclick: () => edit(row) }, t('修改', 'Edit')), gone));
   };
 
+  // The founder has no holdings here, but this is where one looks for the hedge (2026-12-28).
+  const showBeta = () => {
+    const box = part('beta');
+    box.setAttribute('aria-busy', String(beta === 'loading'));
+    if (beta === 'loading') { box.replaceChildren(h('p', { className: 'health-status' }, t('載入中…', 'Loading…'))); return; }
+    if (beta === 'failed' || !beta) { box.replaceChildren(h('p', {}, t('Beta 暫時算不出來，請稍後重新整理。', 'The beta is not available right now. Please reload later.'))); return; }
+    const texts = betaTexts(beta, appLang()?.get() === 'zh');
+    box.replaceChildren(h('p', {}, h('span', {}, texts.label), h('strong', {}, texts.value)), h('small', {}, texts.note),
+      h('ul', { className: 'asset-list' }, ...texts.details.split('\n').map(line => h('li', {}, line))));
+  };
+  const loadBeta = async () => {
+    try {
+      const answer = await callWithSignIn('/api/market/portfolio');
+      beta = answer.ok ? (await answer.json()).beta ?? null : 'failed';
+    } catch { beta = 'failed'; }
+    if (state === 'founder') render();
+  };
+
   const render = () => {
     page.dataset.state = state;
     page.querySelectorAll<HTMLElement>('[data-when]').forEach(element => { element.hidden = !element.dataset.when!.split(' ').includes(state === 'expired' ? 'out' : state); });
@@ -236,6 +256,7 @@ export function initMyAssets(root: ParentNode = document): void {
     status.hidden = !status.textContent;
     status.setAttribute('aria-busy', String(state === 'loading'));
     prompt.textContent = aiPrompt();
+    if (state === 'founder') showBeta();
     if (state !== 'in' || !mine) { review.replaceChildren(); part('list').replaceChildren(); return; }
     const { totals, holdings, proposals, history, fx, aiAddress } = mine;
     const has = holdings.length > 0;
@@ -267,7 +288,7 @@ export function initMyAssets(root: ParentNode = document): void {
     try {
       const answer = await ask<Mine>();
       if (now !== turn) return;
-      if (answer.founder) { state = 'founder'; mine = null; } else {
+      if (answer.founder) { state = 'founder'; mine = null; void loadBeta(); } else {
         const first = !mine;
         state = 'in'; mine = answer;
         if (first && !answer.holdings.length) page.querySelector<HTMLDetailsElement>('[data-asset-way="form"]')!.open = true;

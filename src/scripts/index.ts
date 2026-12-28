@@ -72,7 +72,7 @@ import { addedNotice, canEditCustomSelection } from './market/customSelection';
 import type { TargetAction, TargetView } from './market/priceTargets';
 import { watchBadge } from './market/watchBadge';
 import { renderTargetDetails } from './market/targetDetails';
-import { setAccountSections } from './market/accountSections';
+import { goToAccount, setAccountSections } from './market/accountSections';
 import { chartView, visibleRows, addChartControls, bindChartZoom } from './market/chartViewport';
 import { withLiveBar } from './market/liveBar';
 import { clockText, dayText, momentText, monthText, taipeiDay } from './format/dates';
@@ -4233,6 +4233,7 @@ async function fetchPortfolio() {
         await fetchPortfolioHistory();
         return;
     }
+    goToAccount();
     const cachedPortfolio = readCachedMarketData<Portfolio>(PORTFOLIO_CACHE_KEY);
     try {
         const response = await fetch(astroApiPath('/api/market/portfolio'), {
@@ -4258,6 +4259,7 @@ async function fetchPortfolio() {
         const portfolio: Portfolio = await response.json();
         writeCachedMarketData(PORTFOLIO_CACHE_KEY, portfolio);
         renderPortfolio(portfolio);
+        goToAccount(true);
     } catch (error) {
         console.error('Error fetching portfolio:', error);
         if (cachedPortfolio) renderPortfolio(cachedPortfolio, true);
