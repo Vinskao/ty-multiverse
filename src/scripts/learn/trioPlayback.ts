@@ -107,6 +107,10 @@ export function bindTrioPlayback(list: HTMLElement, audio: HTMLAudioElement, vid
   show();
   audio.addEventListener('timeupdate', show);
   audio.addEventListener('seeked', show);
+  // Fetched when playback starts: asked for only at an assistant's turn, the picture came seconds late over an empty frame.
+  audio.addEventListener('play', () => {
+    for (const who of speakersIn(turns)) if (ASSISTANTS.includes(who)) new Image().src = turnPoster(who, trio);
+  }, { once: true });
   audio.addEventListener('play', () => list.querySelectorAll('audio').forEach(other => { if (other !== audio) other.pause(); }));
   audio.addEventListener('playing', () => { show(); void video.play().catch(() => {}); });
   for (const event of ['pause', 'waiting', 'ended', 'error']) audio.addEventListener(event, () => { stopReverse(); video.pause(); });

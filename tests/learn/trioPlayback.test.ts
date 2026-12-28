@@ -78,6 +78,17 @@ describe('the four assistants speak too (2026-12-28)', () => {
     // Three people, one of them an assistant, are not the three of the trio clips.
     expect(decodeURIComponent(trioClipUrl(parseTrioTimeline('cast:maya@0,shuan@5,chin@9'), 0))).toMatch(/reporterMaya\.mp4$/);
   });
+  it('fetches the pictures when playback starts, so none is late at its turn', () => {
+    const asked: string[] = [];
+    vi.stubGlobal('Image', class { set src(url: string) { asked.push(url); } });
+    const audio = document.createElement('audio'), video = document.createElement('video');
+    bindTrioPlayback(document.createElement('div'), audio, video, 'cast:maya@0,shuan@5,chin@9,doire@20,uiobbeci@30');
+    expect(asked).toEqual([]);
+    audio.dispatchEvent(new Event('play'));
+    audio.dispatchEvent(new Event('play'));
+    expect(asked).toEqual(['/assets/reporter-shuan.webp', '/assets/reporter-doire.webp']);
+    vi.unstubAllGlobals();
+  });
   it('names a small group and calls a larger one the research team', () => {
     expect(castNames('cast:maya@0,shuan@5,chin@9')).toBe('Maya & Shuan & 陳子晴');
     expect(castNames('cast:maya@0,shuan@5,chin@9,doire@20,uiobbeci@30')).toBe('TY Multiverse Research');
