@@ -1,17 +1,10 @@
-import { ASSISTANTS, TEAM } from '../../scripts/qabot/specialists';
-
-// Blurred renditions by source URL, checked against the source ETag so a replaced picture is picked up at once.
-export type BlurCache = Map<string, { etag: string; bytes: Uint8Array }>;
-const BLUR_CACHE_LIMIT = 200; // about 10 KB each
+import { hasInitials, initialsAvatar } from './initialsAvatar';
 
 type AvatarImageDependencies = {
-  blurCache?: BlurCache;
   imageBaseUrl: string;
   authUrl?: string;
   fetcher?: typeof fetch;
-  blur: (source: Uint8Array) => Promise<Uint8Array>;
-  /** Reads the head-only picture of a research assistant. */
-  headshot?: (id: string) => Promise<Uint8Array>;
+  english?: boolean;
 };
 
 export const isSafeAvatarName = (name: string) =>
@@ -44,14 +37,13 @@ const imageResponse = (bytes: Uint8Array, contentType: string, cacheControl = 'p
   },
 );
 
-/** An administrator gets the original of any character; everybody else a blurred picture, and only of the research team. */
+/** An administrator gets the original of any character; everybody else initials, only of the research team, and no picture is read. */
 export async function createAvatarImageResponse(
   name: string,
   authorization: string | null,
   dependencies: AvatarImageDependencies,
 ): Promise<Response> {
   if (!isSafeAvatarName(name)) return Response.json({ error: 'Invalid avatar name' }, { status: 400 });
-  if (!dependencies.imageBaseUrl) return Response.json({ error: 'Avatar source unavailable' }, { status: 503 });
 
   const fetcher = dependencies.fetcher ?? fetch;
   let admin = false;
@@ -68,39 +60,25 @@ export async function createAvatarImageResponse(
     }
   }
 
-  // The same answer as for a name that does not exist: it does not tell who else there is.
-  if (!admin && !TEAM.includes(name)) return Response.json({ error: 'Avatar not found' }, { status: 404 });
-  // The full pictures of the assistants are not for visitors, not even blurred: only the head, or nothing.
-  if (!admin && Object.hasOwn(ASSISTANTS, name)) {
-    try {
-      return imageResponse(await dependencies.blur(await dependencies.headshot!(ASSISTANTS[name])), 'image/webp');
-    } catch {
-      return Response.json({ error: 'Avatar not found' }, { status: 404 });
-    }
+  if (!admin) {
+    // The same answer as for a name that does not exist: it does not tell who else there is.
+    if (!hasInitials(name)) return Response.json({ error: 'Avatar not found' }, { status: 404 });
+    return imageResponse(new TextEncoder().encode(initialsAvatar(name, !!dependencies.english)), 'image/svg+xml');
   }
+  if (!dependencies.imageBaseUrl) return Response.json({ error: 'Avatar source unavailable' }, { status: 503 });
 
   try {
     const sourceUrl = `${dependencies.imageBaseUrl.replace(/\/+$/, '')}/${encodeURIComponent(name)}.png`;
-    const cached = admin ? undefined : dependencies.blurCache?.get(sourceUrl);
     const upstream = await fetcher(sourceUrl, {
-      headers: { Accept: 'image/png,image/*;q=0.8', ...(cached && { 'If-None-Match': cached.etag }) },
+      headers: { Accept: 'image/png,image/*;q=0.8' },
       redirect: 'error',
       signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(15_000) : undefined,
     });
-    if (cached && upstream.status === 304) return imageResponse(cached.bytes, 'image/webp');
     if (!upstream.ok) return Response.json({ error: 'Avatar not found' }, { status: 404 });
     const source = new Uint8Array(await upstream.arrayBuffer());
     const contentType = normalizedImageContentType(upstream.headers.get('content-type')?.split(';')[0] ?? '', source);
     if (!contentType) return Response.json({ error: 'Invalid avatar response' }, { status: 502 });
-    if (admin) return imageResponseFromSource(source, contentType);
-    const blurred = await dependencies.blur(source);
-    const etag = upstream.headers.get('etag');
-    const cache = dependencies.blurCache;
-    if (cache && etag) {
-      if (cache.size >= BLUR_CACHE_LIMIT) cache.delete(cache.keys().next().value!);
-      cache.set(sourceUrl, { etag, bytes: blurred });
-    }
-    return imageResponse(blurred, 'image/webp');
+    return imageResponseFromSource(source, contentType);
   } catch {
     return Response.json({ error: 'Avatar service unavailable' }, { status: 502 });
   }

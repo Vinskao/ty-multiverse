@@ -76,7 +76,7 @@
       this.setupEventListeners();
       this.setupAvatarSelector(); // 新增頭貼選擇器
       this.setupNetworkListener(); // 新增網路狀態監聽
-      this.setupAvatarMasks(); // 頭像遮罩（需登入才顯示）
+      this.watchAccess(); // 登入狀態改變時更新名單與頭像
       // 立即以預設 botName（Maya）填入 UI，不等 API
       this.updateAvatarAndNameAsync();
       this.fetchBotNames(); // 從 API 取得可用 bot 名稱
@@ -179,33 +179,17 @@
       });
     }
 
-    // 頭像遮罩：只有管理員看得到清楚的頭像與全部名單，其他人只有研究團隊七位（scripts/qabot/specialists.ts）
-    private setupAvatarMasks() {
-      this.updateAvatarMasks();
+    // 只有管理員看得到頭像照片與全部名單，其他人只有研究團隊七位，頭像是名字縮寫（services/server/initialsAvatar.ts）
+    private watchAccess() {
 
       // 監聽 storage 變化（同頁 token 異動）
       const accessChanged = () => {
-        this.updateAvatarMasks();
         void this.fetchBotNames();
       };
       window.addEventListener("storage", (e) => {
         if (e.key === "token" || e.key === null) accessChanged();
       });
       document.addEventListener("tym:auth-changed", accessChanged);
-
-      // 防右鍵下載：bubble 階段攔截所有頭像圖片
-      document.addEventListener("contextmenu", (e) => {
-        if (document.body.classList.contains("avatars-locked")) {
-          const target = e.target as HTMLElement;
-          if (
-            target.matches(
-              ".header-avatar, .toggle-image, .bot-avatar, .avatar-selector-img",
-            )
-          ) {
-            e.preventDefault();
-          }
-        }
-      });
     }
 
     /** Asked once per sign-in; the backend decides, and any doubt counts as no. */
@@ -217,11 +201,6 @@
         this.adminAnswer = { token, admin: canShowFullPresenter(token, fetch.bind(window), import.meta.env.PUBLIC_TYMG_URL || "") };
       }
       return this.adminAnswer!.admin;
-    }
-
-    private updateAvatarMasks() {
-      document.body.classList.add("avatars-locked");
-      void this.isAdmin().then((admin) => document.body.classList.toggle("avatars-locked", !admin));
     }
 
     // 重新整理AI專員列表
@@ -498,19 +477,21 @@
 
     private getAvatarUrl(name: string): Promise<string> {
       const token = localStorage.getItem('token');
-      const key = JSON.stringify([name, token]);
+      const language = this.state.currentLanguage; // the initials follow it
+      const key = JSON.stringify([name, token, language]);
       const shared = QABot.avatarRequests.get(key);
       if (shared) return shared;
-      const request = this.requestAvatarUrl(name, token);
+      const request = this.requestAvatarUrl(name, token, language);
       QABot.avatarRequests.set(key, request);
       void request.then((url) => { if (url === this.getDefaultAvatarUrl()) QABot.avatarRequests.delete(key); });
       return request;
     }
 
-    private async requestAvatarUrl(name: string, token: string | null): Promise<string> {
+    private async requestAvatarUrl(name: string, token: string | null, language: string): Promise<string> {
       try {
         const url = new URL('/api/people/avatar', window.location.origin);
         url.searchParams.set('name', name);
+        url.searchParams.set('language', language);
         const response = await fetch(url, {
           signal: AbortSignal.timeout(30_000),
           headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -1564,6 +1545,7 @@
 
     // 重新初始化聊天
     private reinitializeChat() {
+      this.updateAvatarAndName(); // the initials follow the language
       this.elements.chatMessages.innerHTML = "";
       this.state.lastSaucyMessage = "";
       this.state.hasShownInactivityMessage = false;

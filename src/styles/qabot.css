@@ -1479,7 +1479,7 @@
   }
 }
 
-/* ─── 頭像遮罩 ─────────────────────────────────────────── */
+/* ─── 頭像 ─────────────────────────────────────────── */
 .avatar-img-wrap {
   position: relative;
   display: inline-block;
@@ -1497,32 +1497,11 @@
   position: relative;
 }
 
-/* 遮罩偽元素：預設隱藏，avatars-locked 時顯示 */
-body.avatars-locked .avatar-img-wrap::after,
-body.avatars-locked .message-avatar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  pointer-events: none;
-  z-index: 20;
-}
-
 /* message-avatar 需要 relative */
 .message-avatar {
   position: relative;
 }
 
-/* 鎖定時阻止圖片被拖拉/選取 */
-body.avatars-locked .avatar-img-wrap img,
-body.avatars-locked .message-avatar img {
-  user-select: none;
-  -webkit-user-drag: none;
-}
-/* ─── 頭像遮罩 end ───────────────────────────────────────── */
 
 /* Reserve the existing avatar dimensions until the image is decoded. */
 .avatar-pending {
