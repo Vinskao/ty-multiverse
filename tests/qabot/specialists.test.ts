@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { chatSpecialists, RESEARCHERS } from '../../src/scripts/qabot/specialists';
+import { chatSpecialists, TEAM } from '../../src/scripts/qabot/specialists';
 
-it('offers everybody but administrators the three researchers, without asking for the list', async () => {
+it('offers everybody but administrators the research team, without asking for the list', async () => {
   const everybody = vi.fn();
-  expect(await chatSpecialists(false, everybody)).toEqual(['Maya', '陳子晴', 'Uiobbeci']);
+  expect(await chatSpecialists(false, everybody)).toEqual(['Maya', '陳子晴', 'Uiobbeci', 'Kagura', 'Shuan', 'Yui', 'Doire']);
   expect(everybody).not.toHaveBeenCalled();
 });
 it('offers an administrator everybody, Maya included', async () => {
@@ -12,7 +12,7 @@ it('offers an administrator everybody, Maya included', async () => {
 });
 it('falls back to the researchers when the list does not arrive', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
-  expect(await chatSpecialists(true, async () => { throw new Error('down'); })).toEqual(RESEARCHERS);
+  expect(await chatSpecialists(true, async () => { throw new Error('down'); })).toEqual(TEAM);
 });
 it('lets the backend decide who is an administrator', () => {
   const page = readFileSync('src/components/QABot.astro', 'utf8');

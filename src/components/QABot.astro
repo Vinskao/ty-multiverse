@@ -30,7 +30,7 @@
   import { chatFailure, problemHere, reportProblem, wordsOf, type Failure, type Kind } from "../scripts/notice/problem";
   import { checkQaRateLimit, formatQaRateLimitMessage } from "../services/core/qaRateLimiter";
   import { chatUserLabel } from "../scripts/qabot/chatUserLabel";
-  import { chatSpecialists, RESEARCHERS } from "../scripts/qabot/specialists";
+  import { chatSpecialists, TEAM } from "../scripts/qabot/specialists";
   import { canShowFullPresenter } from "../scripts/learn/presenterAccess";
   import { isOutsideChat } from "../scripts/qabot/outsideClose";
   import { isMayaBusyAnswer } from "../scripts/qabot/mayaBusyAnswer";
@@ -179,7 +179,7 @@
       });
     }
 
-    // 頭像遮罩：只有管理員看得到清楚的頭像與全部名單，其他人只有三位研究員（scripts/qabot/specialists.ts）
+    // 頭像遮罩：只有管理員看得到清楚的頭像與全部名單，其他人只有研究團隊七位（scripts/qabot/specialists.ts）
     private setupAvatarMasks() {
       this.updateAvatarMasks();
 
@@ -361,8 +361,8 @@
 
     // 檢查指定角色是否有 welcome 句
     private hasValidMessages(name: string): boolean {
-      // The researchers always stay; without own lines they greet with the general one.
-      return RESEARCHERS.includes(name) || !this.greetingNames || this.greetingNames.includes(name);
+      // The research team always stays; without own lines they greet with the general one.
+      return TEAM.includes(name) || !this.greetingNames || this.greetingNames.includes(name);
     }
 
     private pruneAvailableBots() {
@@ -390,7 +390,7 @@
       }
     }
 
-    // 取得可選的專員：管理員是全部，其他人是三位研究員
+    // 取得可選的專員：管理員是全部，其他人是研究團隊七位
     private async fetchBotNames() {
       const token = localStorage.getItem("token");
       const names = await chatSpecialists(await this.isAdmin(), () => this.allNames());

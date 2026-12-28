@@ -89,6 +89,21 @@ describe('QABot avatar image access', () => {
     expect((await createAvatarImageResponse('Somebody', 'Bearer admin-token', { ...deps, fetcher: admin })).status).toBe(200);
   });
 
+  it('shows visitors only the head of a research assistant and never reads the full picture (2026-12-28)', async () => {
+    const fetcher = vi.fn();
+    const blur = vi.fn(async () => new Uint8Array([2]));
+    const deps = { imageBaseUrl: 'http://images', fetcher, blur };
+    const headshot = vi.fn(async () => new Uint8Array([5]));
+    for (const [name, id] of [['Kagura', 'kagura'], ['Shuan', 'shuan'], ['Yui', 'yui'], ['Doire', 'doire']]) {
+      expect((await createAvatarImageResponse(name, null, { ...deps, headshot })).status).toBe(200);
+      expect(headshot).toHaveBeenLastCalledWith(id);
+      expect(blur).toHaveBeenLastCalledWith(new Uint8Array([5]));
+    }
+    expect((await createAvatarImageResponse('Yui', null, { ...deps, headshot: async () => { throw new Error('gone'); } })).status).toBe(404);
+    expect((await createAvatarImageResponse('Yui', null, deps)).status).toBe(404);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('rejects unsafe names without requesting the image server', async () => {
     const fetcher = vi.fn();
     const response = await createAvatarImageResponse('../secrets', null, {

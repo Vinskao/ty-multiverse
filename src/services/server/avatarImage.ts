@@ -1,4 +1,4 @@
-import { RESEARCHERS } from '../../scripts/qabot/specialists';
+import { ASSISTANTS, TEAM } from '../../scripts/qabot/specialists';
 
 // Blurred renditions by source URL, checked against the source ETag so a replaced picture is picked up at once.
 export type BlurCache = Map<string, { etag: string; bytes: Uint8Array }>;
@@ -10,6 +10,8 @@ type AvatarImageDependencies = {
   authUrl?: string;
   fetcher?: typeof fetch;
   blur: (source: Uint8Array) => Promise<Uint8Array>;
+  /** Reads the head-only picture of a research assistant. */
+  headshot?: (id: string) => Promise<Uint8Array>;
 };
 
 export const isSafeAvatarName = (name: string) =>
@@ -42,7 +44,7 @@ const imageResponse = (bytes: Uint8Array, contentType: string, cacheControl = 'p
   },
 );
 
-/** An administrator gets the original of any character; everybody else a blurred picture, and only of the three researchers. */
+/** An administrator gets the original of any character; everybody else a blurred picture, and only of the research team. */
 export async function createAvatarImageResponse(
   name: string,
   authorization: string | null,
@@ -67,7 +69,15 @@ export async function createAvatarImageResponse(
   }
 
   // The same answer as for a name that does not exist: it does not tell who else there is.
-  if (!admin && !RESEARCHERS.includes(name)) return Response.json({ error: 'Avatar not found' }, { status: 404 });
+  if (!admin && !TEAM.includes(name)) return Response.json({ error: 'Avatar not found' }, { status: 404 });
+  // The full pictures of the assistants are not for visitors, not even blurred: only the head, or nothing.
+  if (!admin && Object.hasOwn(ASSISTANTS, name)) {
+    try {
+      return imageResponse(await dependencies.blur(await dependencies.headshot!(ASSISTANTS[name])), 'image/webp');
+    } catch {
+      return Response.json({ error: 'Avatar not found' }, { status: 404 });
+    }
+  }
 
   try {
     const sourceUrl = `${dependencies.imageBaseUrl.replace(/\/+$/, '')}/${encodeURIComponent(name)}.png`;
