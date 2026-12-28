@@ -13,6 +13,14 @@ describe('the three researchers on /about', () => {
     expect(card).not.toContain('主播');
     expect(read('src/pages/about.astro')).toContain('<ResearchTeam lang={lang} />');
   });
+  it('puts two assistants, one per market, under the macro and the industry researcher (2026-12-28)', () => {
+    const { people } = JSON.parse(read('src/storages/researchers.json'));
+    const under = (id: string) => (people.find((one: { id: string }) => one.id === id).assistants ?? []).map((one: { name: string; role: { zh: string } }) => [one.name, one.role.zh]);
+    expect(under('chin')).toEqual([['Kagura', '台股總經研究助理'], ['Shuan', '美股總經研究助理']]);
+    expect(under('uiobbeci')).toEqual([['Yui', '美股產業研究助理'], ['Doire', '台股產業研究助理']]);
+    expect(under('maya')).toEqual([]);
+    for (const id of ['kagura', 'shuan', 'yui', 'doire']) expect(readFileSync(resolve(process.cwd(), `public/assets/researcher-${id}.webp`)).length).toBeLessThan(20_000);
+  });
   it('finds the newest episode each one spoke in', () => {
     const items = [
       daily('2026-12-21', 'chin', 'zh-CN-Xiaoqi:DragonHDFlashLatestNeural'),
