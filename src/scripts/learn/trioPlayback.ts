@@ -41,7 +41,8 @@ export function castNames(voice: string | undefined): string {
 
 function clipSet(turns: TrioTurn[], trio: boolean): ClipSet {
   const people = speakersIn(turns);
-  if (people.some(who => ASSISTANTS.includes(who))) return SOLO;
+  // The three sit in the studio; the picture cuts to an assistant outside and back.
+  if (people.some(who => ASSISTANTS.includes(who))) return { ...SOLO, ...TRIO };
   if (trio || people.length === 3) return TRIO;
   return people.length === 2 && !people.includes('chin') ? MAYA_AND_UIOBBECI : SOLO;
 }
@@ -79,6 +80,7 @@ export function trioClipUrl(turns: TrioTurn[], index: number, trio = false): str
 export function bindTrioPlayback(list: HTMLElement, audio: HTMLAudioElement, video: HTMLVideoElement, voice: string) {
   const turns = parseTrioTimeline(voice);
   const trio = voice.startsWith('trio:');
+  const studio = trio || turns.some(turn => ASSISTANTS.includes(turn.speaker));
   video.loop = false;
   let current = -1;
   let reversing: ReturnType<typeof setInterval> | undefined;
@@ -100,7 +102,7 @@ export function bindTrioPlayback(list: HTMLElement, audio: HTMLAudioElement, vid
     if (index === current) return;
     current = index;
     stopReverse();
-    video.poster = turnPoster(turns[index]?.speaker ?? 'maya', trio);
+    video.poster = turnPoster(turns[index]?.speaker ?? 'maya', studio);
     video.src = trioClipUrl(turns, index, trio);
     if (!audio.paused) void video.play().catch(() => {});
   };

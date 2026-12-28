@@ -69,14 +69,14 @@ describe('the content decides who speaks (2026-12-24)', () => {
 });
 
 describe('the four assistants speak too (2026-12-28)', () => {
-  it('plays each one their own clip, over a picture of only the head until the clip exists', () => {
+  it('cuts between the three in the studio and the own clip of each assistant, over a picture of only the head until the clip exists', () => {
     const voice = 'cast:maya@0,shuan@5,chin@9,doire@20,uiobbeci@30,maya@50', turns = parseTrioTimeline(voice);
     expect(turns.map((_, index) => decodeURIComponent(trioClipUrl(turns, index)).split('/').pop()))
-      .toEqual(['reporterMaya.mp4', 'reporterShuan.mp4', 'reporter陳子晴.mp4', 'reporterDoire.mp4', 'reporterUiobbeci.mp4', 'reporterMaya2.mp4']);
+      .toEqual(['reporterTrioMaya.mp4', 'reporterShuan.mp4', 'reporterTrio陳子晴.mp4', 'reporterDoire.mp4', 'reporterTrioUiobbeci.mp4', 'reporterTrioMaya.mp4']);
     expect(turnPoster('doire', false)).toBe('/assets/reporter-doire.webp');
     expect(turnPoster('maya', false)).toBe('');
-    // Three people, one of them an assistant, are not the three of the trio clips.
-    expect(decodeURIComponent(trioClipUrl(parseTrioTimeline('cast:maya@0,shuan@5,chin@9'), 0))).toMatch(/reporterMaya\.mp4$/);
+    // Without an assistant nothing changes.
+    expect(decodeURIComponent(trioClipUrl(parseTrioTimeline('cast:maya@0,chin@9'), 0))).toMatch(/reporterMaya\.mp4$/);
   });
   it('fetches the pictures when playback starts, so none is late at its turn', () => {
     const asked: string[] = [];
