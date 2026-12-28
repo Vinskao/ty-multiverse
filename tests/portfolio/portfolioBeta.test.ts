@@ -21,9 +21,12 @@ describe('beta after the hedge (2026-12-28)', () => {
   });
 
   it('does not claim a hedge without a short, and names what it could not count', () => {
-    const plain = betaTexts({ ...beta, after: 0.73, shortExposure: 0, hedgedPercent: 0, missing: ['新股'] }, true);
+    const plain = betaTexts({ ...beta, after: 0.73, shortExposure: 0, hedgedPercent: 0 }, true);
     expect([plain.label, plain.note]).toEqual(['Beta（沒有避險）', '']);
-    expect(plain.details).toContain('沒算進去：新股');
+    // An option that could not be measured may be a hedge, so nothing is said about hedging.
+    const unsure = betaTexts({ ...beta, shortExposure: 0, missing: ['賣權'] }, true);
+    expect(unsure.label).toBe('Beta');
+    expect(unsure.details).toContain('沒算進去：賣權');
     expect(betaTexts({ ...beta, netExposure: -200_000 }, true).details).toContain('約賺 NT$ 2,000');
   });
 

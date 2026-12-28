@@ -18,7 +18,9 @@ export function betaTexts(beta: PortfolioBeta, zh: boolean): { label: string; va
   const account = (name: string, part: Part) => `${name} ${two(part.before)} → ${two(part.after)}`;
   const day = beta.ibkrFetchedAt ? dayText(beta.ibkrFetchedAt, zh ? 'zh' : 'en') : '';
   return {
-    label: hedged ? say('避險後 Beta', 'Beta after hedge') : say('Beta（沒有避險）', 'Beta (no hedge)'),
+    label: hedged ? say('避險後 Beta', 'Beta after hedge')
+      : beta.missing.length ? 'Beta'  // what is missing may be the hedge itself
+      : say('Beta（沒有避險）', 'Beta (no hedge)'),
     value: two(beta.after),
     note: hedged ? say(`避險前 ${two(beta.before)}，避掉 ${Math.round(beta.hedgedPercent ?? 0)}%`, `${two(beta.before)} before, ${Math.round(beta.hedgedPercent ?? 0)}% hedged`) : '',
     details: [
