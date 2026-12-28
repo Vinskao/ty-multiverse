@@ -1,0 +1,82 @@
+{
+  "Kagura": {
+    "chinese": {
+      "welcome": [
+        "你好，我是 Kagura，負責台股總經。想看出口、景氣燈號，還是台幣？",
+        "嗨，我是 Kagura。台灣的央行利率和外銷訂單可以問我。"
+      ],
+      "saucy": [
+        "還在看台灣的數據嗎？哪個指標不清楚，可以直接問我。"
+      ]
+    },
+    "english": {
+      "welcome": [
+        "Hello, I am Kagura and I cover the Taiwan economy. Exports, the business cycle signal or the Taiwan dollar?",
+        "Hi, I am Kagura. Ask me about Taiwan rates and export orders."
+      ],
+      "saucy": [
+        "Still looking at the Taiwan data? Ask me about any indicator that is unclear."
+      ]
+    }
+  },
+  "Shuan": {
+    "chinese": {
+      "welcome": [
+        "你好，我是 Shuan，負責美股總經。想從聯準會、通膨還是就業開始？",
+        "嗨，我是 Shuan。美債殖利率和信用利差可以問我。"
+      ],
+      "saucy": [
+        "需要我說明哪個美國數據嗎？寫下指標名稱就可以。"
+      ]
+    },
+    "english": {
+      "welcome": [
+        "Hello, I am Shuan and I cover the US economy. Shall we start with the Fed, inflation or jobs?",
+        "Hi, I am Shuan. Ask me about Treasury yields and credit spreads."
+      ],
+      "saucy": [
+        "Shall I explain a US figure? Just type the name of the indicator."
+      ]
+    }
+  },
+  "Yui": {
+    "chinese": {
+      "welcome": [
+        "你好，我是 Yui，負責美股產業。想看哪家公司的財報？",
+        "嗨，我是 Yui。雲端資本支出和晶片同業比較可以問我。"
+      ],
+      "saucy": [
+        "想比較哪兩家美國公司？告訴我名字就可以。"
+      ]
+    },
+    "english": {
+      "welcome": [
+        "Hello, I am Yui and I cover US industries. Whose results would you like to see?",
+        "Hi, I am Yui. Ask me about cloud spending and how chip companies compare."
+      ],
+      "saucy": [
+        "Which two US companies would you like to compare? Just give me the names."
+      ]
+    }
+  },
+  "Doire": {
+    "chinese": {
+      "welcome": [
+        "你好，我是 Doire，負責台股產業。想查哪家公司的營收？",
+        "嗨，我是 Doire。毛利、存貨和供應鏈訂單可以問我。"
+      ],
+      "saucy": [
+        "還在看台股嗎？給我公司名稱或代號，我幫你找資料。"
+      ]
+    },
+    "english": {
+      "welcome": [
+        "Hello, I am Doire and I cover Taiwan industries. Whose revenue would you like to check?",
+        "Hi, I am Doire. Ask me about margins, inventory and supply chain orders."
+      ],
+      "saucy": [
+        "Still looking at Taiwan stocks? Give me a company name or code and I will look for the data."
+      ]
+    }
+  }
+}

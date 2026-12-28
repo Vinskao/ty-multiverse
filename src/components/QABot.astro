@@ -879,7 +879,8 @@
       this.elements.chatMessages.appendChild(loadingDiv);
 
       // 延遲 1.5 秒後顯示實際的歡迎消息
-      const lines = loadGreetings(this.apiBase(), this.state.botName, this.state.currentLanguage);
+      const { botName, currentLanguage } = this.state;
+      const lines = this.isAdmin().then((admin) => loadGreetings(this.apiBase(), botName, currentLanguage, admin));
       setTimeout(async () => {
         const { welcome } = await lines;
         // 期間對話已清空（換角色／語言）就不再補上舊招呼
@@ -1509,7 +1510,7 @@
     // 顯示催促消息
     private async showSaucyMessage() {
       this.state.saucyMessageCount++;
-      const { saucy } = await loadGreetings(this.apiBase(), this.state.botName, this.state.currentLanguage);
+      const { saucy } = await loadGreetings(this.apiBase(), this.state.botName, this.state.currentLanguage, await this.isAdmin());
       if (!saucy.length) return;
 
       const messageDiv = this.createMessageStructure(
