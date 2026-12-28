@@ -27,9 +27,9 @@ const people = team.people.map(person => ({ ...person, grown: developmentOf(reco
           <div class="research-team-assistants">
             <h4>{team.assistantsTitle[lang]}</h4>
             {person.assistants.map(one => (
-              <div data-assistant={one.id}>
+              <div id={`researcher-${one.id}`} data-assistant={one.id}>
                 <img src={`${import.meta.env.BASE_URL}assets/researcher-${one.id}.webp`} alt="" width="48" height="48" loading="lazy" />
-                <p><strong>{one.name}</strong><small>{one.role[lang]}</small>{one.covers[lang]}</p>
+                <p><strong>{one.name}</strong><small>{one.role[lang]}</small>{one.covers[lang]}<em>{team.skillsShort[lang]}{one.skills[lang].join(lang === "zh" ? "、" : ", ")}</em></p>
               </div>
             ))}
           </div>

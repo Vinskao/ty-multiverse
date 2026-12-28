@@ -168,7 +168,7 @@ import { lesson } from "../scripts/learn/lessons";
   import { marketAudioCardTitle, marketAudioDateTime, marketAudioDay, latestTestAudioRevisions, newestMarketAudioFirst } from '../scripts/learn/marketAudioPresentation';
   import { MAYA_VOICES, presenterForAudio, dailyReadingTitle } from '../scripts/learn/presenterSchedule';
   import { bindMarketAudioPlayback } from '../scripts/learn/marketAudioPlayback';
-  import { bindTrioPlayback, parseTrioTimeline, speakersIn, SPEAKER_NAMES } from '../scripts/learn/trioPlayback';
+  import { bindTrioPlayback, parseTrioTimeline, castNames } from '../scripts/learn/trioPlayback';
   import { applyMarketPresenterSettings } from '../scripts/learn/marketPresenterConfig';
   import { canShowFullPresenter, createPresenterAccess } from '../scripts/learn/presenterAccess';
   import { GATEWAY_API_BASE } from '../common/constants/api';
@@ -236,7 +236,7 @@ import { lesson } from "../scripts/learn/lessons";
         title.dataset.episodeTitle = item.title ?? '';
         const presenter = presenterForAudio(item.createdAt, item.voice, item.presenter);
         title.dataset.presenterName = item.productType === 'daily'
-          ? ({ maya: 'Maya', chin: '陳子晴', uiobbeci: 'Uiobbeci', duo: 'Maya & Uiobbeci', trio: 'Maya & 陳子晴 & Uiobbeci', cast: speakersIn(parseTrioTimeline(item.voice)).map(who => SPEAKER_NAMES[who]).join(' & ') }[presenter])
+          ? ({ maya: 'Maya', chin: '陳子晴', uiobbeci: 'Uiobbeci', duo: 'Maya & Uiobbeci', trio: 'Maya & 陳子晴 & Uiobbeci', cast: castNames(item.voice) }[presenter])
           : '';
         const date = document.createElement('p');
         date.className = 'market-audio-date';

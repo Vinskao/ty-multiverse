@@ -87,6 +87,10 @@ describe('Maya is a fund manager, not a researcher (2026-12-28)', () => {
     expect(readingHeading(['Maya', '陳子晴'])).toBe('Maya、陳子晴 每日精讀');
     expect(readingHeading(['陳子晴', 'Uiobbeci'])).toBe('陳子晴、Uiobbeci 研究員每日精讀');
   });
+  it('shows the assistants who spoke, and one short heading for a large group', () => {
+    expect(dailyResearchers({ day: '2026-12-29', cast: ['maya', 'yui'] })[1]).toEqual({ id: 'yui', name: 'Yui', image: '/assets/researcher-yui.webp' });
+    expect(readingHeading(['Maya', 'Shuan', '陳子晴', 'Doire'])).toBe('研究團隊每日精讀');
+  });
   it('gives Maya the fund manager title wherever a title is stored', async () => {
     const team = (await import('../../src/storages/researchers.json')).default;
     expect(team.people.find(person => person.id === 'maya')?.role).toEqual({ zh: '基金經理人', en: 'Fund manager' });

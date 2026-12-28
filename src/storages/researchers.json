@@ -4,8 +4,8 @@
     "en": "Two AI researchers, four AI research assistants and one AI fund manager"
   },
   "intro": {
-    "zh": "每天的市場精讀由 Maya、陳子晴、Uiobbeci 分工完成，誰的領域就由誰來講。三人的技能不同，累積的經驗也不同；學到的事會記下來，下次動筆前先讀過。陳子晴和 Uiobbeci 下面各有兩位研究助理，一位看台股，一位看美股。",
-    "en": "Maya, Chen Tzu-ching and Uiobbeci share the daily market reading, one field each. Their skills differ, and so does their experience: what each one learns is recorded and read again before the next piece. Chen Tzu-ching and Uiobbeci each have two research assistants, one for Taiwan and one for the US."
+    "zh": "每天的市場精讀由七個人分工：研究助理說明查到的研究，陳子晴和 Uiobbeci 統整成結論，Maya 開場並收成「所以怎麼做」。每個人的技能不同，累積的經驗也不同；學到的事會記下來，下次動筆前先讀過。",
+    "en": "Seven share the daily market reading: the research assistants explain what they looked up, Chen Tzu-ching and Uiobbeci draw it together, and Maya opens and says what follows from it. Their skills differ, and so does their experience: what each one learns is recorded and read again before the next piece."
   },
   "listen": {
     "zh": "聽 {name} 的每日精讀",
@@ -88,6 +88,18 @@
           "covers": {
             "zh": "台灣的出口與外銷訂單、景氣燈號、央行利率、台幣匯率，以及這些數字對台股的影響。",
             "en": "Taiwan exports and export orders, the business cycle signal, central bank rates, the Taiwan dollar, and what they mean for Taiwan stocks."
+          },
+          "skills": {
+            "zh": [
+              "出口與外銷訂單",
+              "景氣燈號",
+              "台幣與央行利率"
+            ],
+            "en": [
+              "Exports and export orders",
+              "Business cycle signal",
+              "Taiwan dollar and rates"
+            ]
           }
         },
         {
@@ -100,6 +112,18 @@
           "covers": {
             "zh": "聯準會利率、通膨、就業、美債殖利率與信用利差，以及這些數字對美股的影響。",
             "en": "Fed rates, inflation, jobs, Treasury yields and credit spreads, and what they mean for US stocks."
+          },
+          "skills": {
+            "zh": [
+              "聯準會與利率路徑",
+              "美國通膨與就業",
+              "美債與信用利差"
+            ],
+            "en": [
+              "The Fed and the rate path",
+              "US inflation and jobs",
+              "Treasuries and credit spreads"
+            ]
           }
         }
       ]
@@ -145,6 +169,18 @@
           "covers": {
             "zh": "美國雲端與晶片公司的財報、資本支出、法說展望，以及同業比較。",
             "en": "Results, capital spending and guidance of US cloud and chip companies, and how peers compare."
+          },
+          "skills": {
+            "zh": [
+              "雲端資本支出",
+              "美國公司財報與法說",
+              "晶片同業比較"
+            ],
+            "en": [
+              "Cloud capital spending",
+              "US results and calls",
+              "Comparing chip companies"
+            ]
           }
         },
         {
@@ -157,6 +193,18 @@
           "covers": {
             "zh": "台灣供應鏈公司的每月營收、毛利、存貨與法說，以及訂單來自哪些美國客戶。",
             "en": "Monthly revenue, margins, inventory and earnings calls of Taiwan supply chain companies, and which US customers the orders come from."
+          },
+          "skills": {
+            "zh": [
+              "台股每月營收",
+              "毛利與存貨",
+              "訂單與美國客戶"
+            ],
+            "en": [
+              "Monthly revenue in Taiwan",
+              "Margins and inventory",
+              "Orders and US customers"
+            ]
           }
         }
       ]
@@ -177,5 +225,9 @@
   "assistantsTitle": {
     "zh": "研究助理",
     "en": "Research assistants"
+  },
+  "skillsShort": {
+    "zh": "技能：",
+    "en": "Skills: "
   }
 }

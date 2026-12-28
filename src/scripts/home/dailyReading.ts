@@ -24,6 +24,10 @@ const RESEARCHERS: Record<string, { id: string; name: string; image: string }> =
   maya: { id: 'maya', name: 'Maya', image: '/assets/presenter-maya.webp' },
   chin: { id: 'chin', name: '陳子晴', image: '/assets/presenter-chin.webp' },
   uiobbeci: { id: 'uiobbeci', name: 'Uiobbeci', image: '/assets/presenter-uiobbeci.webp' },
+  kagura: { id: 'kagura', name: 'Kagura', image: '/assets/researcher-kagura.webp' },
+  shuan: { id: 'shuan', name: 'Shuan', image: '/assets/researcher-shuan.webp' },
+  yui: { id: 'yui', name: 'Yui', image: '/assets/researcher-yui.webp' },
+  doire: { id: 'doire', name: 'Doire', image: '/assets/researcher-doire.webp' },
 };
 
 /** Everyone in the reading. Since 2026-12-24 the content decides (`cast` from the API); older days had one weekday presenter. */
@@ -67,6 +71,7 @@ export function dailyReadingBlocks(item: { reading?: string | null; content?: st
 /** Heading over one day's reading. Maya is a fund manager, so a heading naming Maya never says 研究員 (2026-12-28). */
 export function readingHeading(names: string[]): string {
   if (names.length === 1 && names[0] === 'Maya') return '基金經理人 Maya 每日精讀';
+  if (names.length > 3) return '研究團隊每日精讀'; // the faces beside it say who
   const joined = names.join('、');
   return names.includes('Maya') ? `${joined} 每日精讀` : `${joined} 研究員每日精讀`;
 }

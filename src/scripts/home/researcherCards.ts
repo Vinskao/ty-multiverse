@@ -2,6 +2,12 @@
 // profile on the About page. Texts: src/storages/researchers.json (shared with About); English comes from literalEn.json.
 import team from '../../storages/researchers.json';
 
+// Assistants sit under their researcher in the file; here everybody has the same card.
+const everybody = team.people.flatMap(person => [
+  { id: person.id, name: person.name.zh, role: person.role.zh, line: person.line.zh, fields: person.fields.zh },
+  ...(person.assistants ?? []).map(one => ({ id: one.id, name: one.name, role: one.role.zh, line: one.covers.zh, fields: one.skills.zh })),
+]);
+
 type Researcher = { id: string; name: string; image: string };
 const LEAVE_MS = 250; // time to move the mouse from a face to the card
 const listeners = new WeakMap<HTMLElement, AbortController>();
@@ -23,13 +29,13 @@ export function showResearchers(box: HTMLElement, people: Researcher[], base: st
     clearTimeout(timer);
     if (id === open) return;
     open = id;
-    const person = team.people.find(one => one.id === id);
+    const person = everybody.find(one => one.id === id);
     card.hidden = !person;
     for (const face of faces) face.setAttribute('aria-expanded', String(Boolean(person) && face.dataset.researcherFace === id));
     if (!person) return;
     const more = make('a', '', '看更多'); more.href = `${base}about/#researcher-${id}`;
-    const fields = make('ul', ''); fields.append(...person.fields.zh.map(field => make('li', '', field)));
-    card.replaceChildren(make('strong', '', person.name.zh), make('small', '', person.role.zh), make('p', '', person.line.zh), fields, more);
+    const fields = make('ul', ''); fields.append(...person.fields.map(field => make('li', '', field)));
+    card.replaceChildren(make('strong', '', person.name), make('small', '', person.role), make('p', '', person.line), fields, more);
   };
   const hide = () => show('');
 

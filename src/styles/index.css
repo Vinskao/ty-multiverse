@@ -2600,7 +2600,7 @@ a.market-size-source:hover, a.market-size-source:focus-visible { text-decoration
 .ui-rule { font-size: .82rem; color: var(--gray-400); }
 .ui-rule > summary { width: fit-content; cursor: pointer; }
 .ui-rule > p, .ui-rule > ol { max-width: 70ch; margin: .5rem 0 0; line-height: 1.7; }
-.home-presenter { position: relative; display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.home-presenter { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; min-width: 0; }
 .home-researcher-face { flex: none; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 999px; background: none; cursor: pointer; }
 .home-researcher-face img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .home-researcher-face:hover img, .home-researcher-face[aria-expanded="true"] img, .home-researcher-face:focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 2px; }

@@ -1,5 +1,6 @@
 /** Episodes with several researchers: voice is "trio:maya@0,chin@7.4,..." or "cast:chin@0,uiobbeci@60.2" — who speaks from which second. */
-export type TrioSpeaker = 'maya' | 'chin' | 'uiobbeci';
+type Assistant = 'kagura' | 'shuan' | 'yui' | 'doire';
+export type TrioSpeaker = 'maya' | 'chin' | 'uiobbeci' | Assistant;
 export type TrioTurn = { speaker: TrioSpeaker; start: number };
 
 const BASE = 'https://tymultiverse.cc/images/people/';
@@ -18,16 +19,35 @@ const SOLO: ClipSet = {
   maya: ['reporterMaya.mp4', 'reporterMaya2.mp4', 'reporterMaya3.mp4'],
   chin: ['reporter陳子晴.mp4'],
   uiobbeci: ['reporterUiobbeci.mp4'],
+  kagura: ['reporterKagura.mp4'],
+  shuan: ['reporterShuan.mp4'],
+  yui: ['reporterYui.mp4'],
+  doire: ['reporterDoire.mp4'],
 };
-export const SPEAKER_NAMES: Record<TrioSpeaker, string> = { maya: 'Maya', chin: '陳子晴', uiobbeci: 'Uiobbeci' };
+/** Shown while an assistant without a clip is speaking: the head only (public/assets/reporter-<id>.webp). */
+const ASSISTANTS: readonly string[] = ['kagura', 'shuan', 'yui', 'doire'];
+export const SPEAKER_NAMES: Record<TrioSpeaker, string> = {
+  maya: 'Maya', chin: '陳子晴', uiobbeci: 'Uiobbeci', kagura: 'Kagura', shuan: 'Shuan', yui: 'Yui', doire: 'Doire',
+};
 
 /** Everyone in the episode, in order of first appearance. */
 export const speakersIn = (turns: TrioTurn[]): TrioSpeaker[] => [...new Set(turns.map(turn => turn.speaker))];
 
+/** Names for the title; a full team would not fit in one. */
+export function castNames(voice: string | undefined): string {
+  const people = speakersIn(parseTrioTimeline(voice));
+  return people.length > 3 ? 'TY Multiverse Research' : people.map(who => SPEAKER_NAMES[who]).join(' & ');
+}
+
 function clipSet(turns: TrioTurn[], trio: boolean): ClipSet {
   const people = speakersIn(turns);
+  if (people.some(who => ASSISTANTS.includes(who))) return SOLO;
   if (trio || people.length === 3) return TRIO;
   return people.length === 2 && !people.includes('chin') ? MAYA_AND_UIOBBECI : SOLO;
+}
+/** The picture behind a turn's clip: an assistant's own head, the three together in a trio episode, otherwise none. */
+export function turnPoster(speaker: TrioSpeaker, trio: boolean): string {
+  return ASSISTANTS.includes(speaker) ? `/assets/reporter-${speaker}.webp` : trio ? TRIO_POSTER : '';
 }
 export const TRIO_POSTER = `${BASE}reporterTrio.png`;
 
@@ -59,7 +79,6 @@ export function trioClipUrl(turns: TrioTurn[], index: number, trio = false): str
 export function bindTrioPlayback(list: HTMLElement, audio: HTMLAudioElement, video: HTMLVideoElement, voice: string) {
   const turns = parseTrioTimeline(voice);
   const trio = voice.startsWith('trio:');
-  if (trio) video.poster = TRIO_POSTER;
   video.loop = false;
   let current = -1;
   let reversing: ReturnType<typeof setInterval> | undefined;
@@ -81,6 +100,7 @@ export function bindTrioPlayback(list: HTMLElement, audio: HTMLAudioElement, vid
     if (index === current) return;
     current = index;
     stopReverse();
+    video.poster = turnPoster(turns[index]?.speaker ?? 'maya', trio);
     video.src = trioClipUrl(turns, index, trio);
     if (!audio.paused) void video.play().catch(() => {});
   };

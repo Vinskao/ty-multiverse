@@ -2549,6 +2549,7 @@ main.about.about-mono > * {
 .about-mono .research-team-assistants strong, .about-mono .research-team-assistants small { display:block; }
 .about-mono .research-team-assistants strong { color:var(--gray-100); }
 .about-mono .research-team-assistants small { color:var(--gray-400); font-size:.8rem; }
+.about-mono .research-team-assistants em { display:block; margin-top:.25rem; color:var(--gray-200); font-style:normal; }
 .about-mono .research-team-grown { display:grid; gap:.75rem; padding-top:1rem; border-top:1px solid var(--gray-800); }
 .about-mono .research-team-grown h4 { margin:0; color:var(--gray-100); font-size:.95rem; }
 .about-mono .research-team-grown dl { display:grid; gap:.35rem; margin:0; font-size:.85rem; }

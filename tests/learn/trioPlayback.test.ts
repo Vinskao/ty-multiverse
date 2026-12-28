@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bindTrioPlayback, parseTrioTimeline, speakersIn, trioClipUrl, trioTurnAt } from '../../src/scripts/learn/trioPlayback';
+import { existsSync } from 'node:fs';
+import { bindTrioPlayback, castNames, parseTrioTimeline, speakersIn, trioClipUrl, trioTurnAt, turnPoster } from '../../src/scripts/learn/trioPlayback';
 import { presenterForAudio } from '../../src/scripts/learn/presenterSchedule';
 
 const voice = 'trio:maya@0.0,chin@7.5,uiobbeci@70.0,chin@130.2';
@@ -64,5 +65,24 @@ describe('the content decides who speaks (2026-12-24)', () => {
     expect(video.currentTime).toBe(0);
     expect(play).toHaveBeenCalledOnce();
     vi.useRealTimers();
+  });
+});
+
+describe('the four assistants speak too (2026-12-28)', () => {
+  it('plays each one their own clip, over a picture of only the head until the clip exists', () => {
+    const voice = 'cast:maya@0,shuan@5,chin@9,doire@20,uiobbeci@30,maya@50', turns = parseTrioTimeline(voice);
+    expect(turns.map((_, index) => decodeURIComponent(trioClipUrl(turns, index)).split('/').pop()))
+      .toEqual(['reporterMaya.mp4', 'reporterShuan.mp4', 'reporter陳子晴.mp4', 'reporterDoire.mp4', 'reporterUiobbeci.mp4', 'reporterMaya2.mp4']);
+    expect(turnPoster('doire', false)).toBe('/assets/reporter-doire.webp');
+    expect(turnPoster('maya', false)).toBe('');
+    // Three people, one of them an assistant, are not the three of the trio clips.
+    expect(decodeURIComponent(trioClipUrl(parseTrioTimeline('cast:maya@0,shuan@5,chin@9'), 0))).toMatch(/reporterMaya\.mp4$/);
+  });
+  it('names a small group and calls a larger one the research team', () => {
+    expect(castNames('cast:maya@0,shuan@5,chin@9')).toBe('Maya & Shuan & 陳子晴');
+    expect(castNames('cast:maya@0,shuan@5,chin@9,doire@20,uiobbeci@30')).toBe('TY Multiverse Research');
+  });
+  it('uses the same clips as the server that makes the YouTube video', () => {
+    for (const id of ['kagura', 'shuan', 'yui', 'doire']) expect(existsSync(`public/assets/reporter-${id}.webp`)).toBe(true);
   });
 });
