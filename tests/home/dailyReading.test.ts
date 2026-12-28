@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyReadingTitle, dailyPresenterName, dailyResearchers } from '../../src/scripts/home/dailyReading';
+import { dailyReadingTitle, dailyPresenterName, dailyResearchers, readingHeading } from '../../src/scripts/home/dailyReading';
 
 describe('homepage daily reading title', () => {
   it('uses the episode title when the approved reading has one', () => {
@@ -78,5 +78,23 @@ describe('homepage daily reading body', () => {
     const page = readFileSync(resolve(__dirname, '../../src/pages/index.astro'), 'utf8');
     expect(page).toContain('dailyReadingBlocks');
     expect(page).not.toContain('content.textContent = latest.content');
+  });
+});
+
+describe('Maya is a fund manager, not a researcher (2026-12-28)', () => {
+  it('names the title when Maya reads alone and never calls Maya 研究員 in a group', () => {
+    expect(readingHeading(['Maya'])).toBe('基金經理人 Maya 每日精讀');
+    expect(readingHeading(['Maya', '陳子晴'])).toBe('Maya、陳子晴 每日精讀');
+    expect(readingHeading(['陳子晴', 'Uiobbeci'])).toBe('陳子晴、Uiobbeci 研究員每日精讀');
+  });
+  it('gives Maya the fund manager title wherever a title is stored', async () => {
+    const team = (await import('../../src/storages/researchers.json')).default;
+    expect(team.people.find(person => person.id === 'maya')?.role).toEqual({ zh: '基金經理人', en: 'Fund manager' });
+    const { seminarWords, invitationItem } = await import('../../src/scripts/tools/seminar');
+    expect(seminarWords(false).people.maya.role).toBe('Fund manager');
+    const solo = { day: '2026-12-28', title: 't', seconds: 60, reading: '', audio: '', programme: [],
+      speakers: [{ id: 'maya', name: 'Maya', role: '基金經理人', topic: 't' }] };
+    expect(invitationItem(solo, true).lead).toContain('由 AI 基金經理人Maya主講');
+    expect(invitationItem(solo, false).lead).toContain('AI fund manager Maya speaks');
   });
 });

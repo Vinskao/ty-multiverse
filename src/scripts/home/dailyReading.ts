@@ -63,3 +63,10 @@ export function dailyReadingBlocks(item: { reading?: string | null; content?: st
   }
   return blocks;
 }
+
+/** Heading over one day's reading. Maya is a fund manager, so a heading naming Maya never says 研究員 (2026-12-28). */
+export function readingHeading(names: string[]): string {
+  if (names.length === 1 && names[0] === 'Maya') return '基金經理人 Maya 每日精讀';
+  const joined = names.join('、');
+  return names.includes('Maya') ? `${joined} 每日精讀` : `${joined} 研究員每日精讀`;
+}

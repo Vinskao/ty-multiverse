@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clock, dayName, invitationItem, minutes, seminarWords, startSeminar, type Invitation } from '../../src/scripts/tools/seminar';
 
 const invitation: Invitation = { day: '2026-12-24', title: '融資追繳升溫，聯亞與網通看庫存變現', seconds: 401, reading: '大家早安。', audio: '/maya-sawa/market/audio/daily/a/1',
-  speakers: [{ id: 'maya', name: 'Maya', role: '大局與部位研究員', topic: '台股融資緩衝快用完' }, { id: 'chin', name: '陳子晴', role: '總經研究員', topic: '利率沒有再升，也還沒鬆' }, { id: 'uiobbeci', name: 'Uiobbeci', role: '產業研究員', topic: '聯亞' }],
+  speakers: [{ id: 'maya', name: 'Maya', role: '基金經理人', topic: '台股融資緩衝快用完' }, { id: 'chin', name: '陳子晴', role: '總經研究員', topic: '利率沒有再升，也還沒鬆' }, { id: 'uiobbeci', name: 'Uiobbeci', role: '產業研究員', topic: '聯亞' }],
   programme: [{ at: 0, speaker: 'maya', topic: '台股融資緩衝快用完', also: [] }, { at: 73, speaker: 'chin', topic: '利率沒有再升，也還沒鬆', also: [] }, { at: 124, speaker: 'uiobbeci', topic: '聯亞', also: ['啟碁'] }] };
 
 describe('how it is said', () => {
@@ -28,7 +28,7 @@ describe('how it is said', () => {
 
   it('names the researchers in English and has a portrait for each', () => {
     for (const speaker of invitation.speakers) {
-      expect(seminarWords(false).people[speaker.id].role).toMatch(/researcher$/);
+      expect(seminarWords(false).people[speaker.id].role).toMatch(speaker.id === 'maya' ? /^Fund manager$/ : /researcher$/);
       const file = `public/assets/speaker-${speaker.id}.webp`;
       expect(existsSync(file)).toBe(true);
       expect(readFileSync(file).length).toBeLessThan(40_000);

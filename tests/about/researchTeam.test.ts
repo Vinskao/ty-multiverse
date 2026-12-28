@@ -9,7 +9,7 @@ const daily = (day: string, presenter: string, voice: string) => ({ productType:
 describe('the three researchers on /about', () => {
   it('has one card per researcher, in both languages, and never calls them hosts', () => {
     const card = read('src/storages/researchers.json');
-    for (const text of ['交易員與基金經理人', '由上而下分析', '總經研究員', '產業研究員', 'Top-down view', 'Macro researcher', 'Industry researcher']) expect(card).toContain(text);
+    for (const text of ['基金經理人', '由上而下分析', '總經研究員', '產業研究員', 'Top-down view', 'Macro researcher', 'Industry researcher']) expect(card).toContain(text);
     expect(card).not.toContain('主播');
     expect(read('src/pages/about.astro')).toContain('<ResearchTeam lang={lang} />');
   });

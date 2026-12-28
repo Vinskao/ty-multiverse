@@ -20,7 +20,7 @@ export function dayName(day: string, zh: boolean): string {
 }
 
 const EN_PEOPLE: Record<string, { name: string; role: string }> = {
-  maya: { name: 'Maya', role: 'Market and position researcher' },
+  maya: { name: 'Maya', role: 'Fund manager' },
   chin: { name: 'Chen Tzu-ching', role: 'Macro researcher' },
   uiobbeci: { name: 'Uiobbeci', role: 'Industry researcher' },
 };
@@ -44,8 +44,8 @@ export function invitationItem(invitation: Invitation, zh: boolean) {
   const length = minutes(invitation.seconds, zh);
   const alone = names.length === 1;
   const lead = zh
-    ? `${alone ? `由 AI 研究員${names[0]}主講` : `${NUMBER.zh[names.length]}位 AI 研究員各講自己的領域`}${length ? `，${length}` : ''}。免費，不用報名，可以聽也可以讀。`
-    : `${alone ? `AI researcher ${names[0]} speaks` : `${NUMBER.en[names.length]} AI researchers, each on their own field`}${length ? `, ${length}` : ''}. Free, no sign-up. Audio and text are in Chinese.`;
+    ? `${alone ? `由 AI ${invitation.speakers[0].id === 'maya' ? '基金經理人' : '研究員'}${names[0]}主講` : `${NUMBER.zh[names.length]}位 AI 研究員各講自己的領域`}${length ? `，${length}` : ''}。免費，不用報名，可以聽也可以讀。`
+    : `${alone ? `AI ${invitation.speakers[0].id === 'maya' ? 'fund manager' : 'researcher'} ${names[0]} speaks` : `${NUMBER.en[names.length]} AI researchers, each on their own field`}${length ? `, ${length}` : ''}. Free, no sign-up. Audio and text are in Chinese.`;
   return {
     path: seminarPath(invitation.day), image: `/api/share-image/invitation/${invitation.day}.png`,
     title: `${invitation.title}｜${words.series} ${invitation.day}`, question: invitation.title, lead,
