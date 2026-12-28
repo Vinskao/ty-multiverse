@@ -504,6 +504,8 @@
 	gap: 0.75rem;
 }
 
+.portfolio-summary > div[hidden] { display: none; }
+
 .portfolio-summary > div {
 	display: grid;
 	gap: 0.25rem;

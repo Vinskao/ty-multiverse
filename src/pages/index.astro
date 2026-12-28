@@ -487,6 +487,12 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 											<small id="portfolio-leverage-formula" class="portfolio-leverage-formula" data-i18n="home.leverageFormulaTaiwan">Taiwan: (futures exposure + stock value + cash) ÷ Taiwan assets</small>
 											<div id="portfolio-leverage-tooltip" class="portfolio-summary-tooltip" role="status"></div>
 										</div>
+										<div id="portfolio-beta-card" class="portfolio-summary-item" hidden>
+											<span id="portfolio-beta-label"></span>
+											<strong id="portfolio-beta" tabindex="0">--</strong>
+											<small id="portfolio-beta-note" class="portfolio-region-split"></small>
+											<div id="portfolio-beta-tooltip" class="portfolio-summary-tooltip" role="status"></div>
+										</div>
 									</div>
 									<p id="portfolio-updated" class="market-updated">--</p>
 									<p id="portfolio-access-message" class="market-updated" hidden></p>

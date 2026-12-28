@@ -10,6 +10,7 @@ import { marketSizeView, type MarketSize } from './market/marketSize';
 import { prioritizeMacroGroups, type MacroCountry } from './market/macroCountry';
 import type { Portfolio, PortfolioPosition } from '../types/portfolio';
 import { taiwanPortfolio } from '../services/core/taiwanPortfolio';
+import { showPortfolioBeta } from './market/portfolioBeta';
 import { hasOverseasRegion, regionSplit } from './market/portfolioRegions';
 // 加上tooltip
 // 使用 astro:page-load 來支援 View Transitions 的客戶端導航
@@ -3806,7 +3807,7 @@ function renderPortfolio(portfolio: Portfolio, offline = false) {
 
     // 合併槓桿的後端公式與台灣單區公式不同；tooltip 和小字都必須跟目前顯示值一致。
     const combinedLeverageFormula = hasOverseas && portfolio.ibkr && portfolio.totalAssetsEstimated
-        ? `(${Math.round(portfolio.totalPositionExposure).toLocaleString()} + IBKR ${Math.round(portfolio.ibkr.twd.grossPositionValue).toLocaleString()}) / ${Math.round(portfolio.totalAssetsEstimated).toLocaleString()}`
+        ? `(${Math.round(portfolio.totalPositionExposure).toLocaleString()} + IBKR ${Math.round(portfolio.ibkr.twd.netPositionValue ?? portfolio.ibkr.twd.grossPositionValue).toLocaleString()}) / ${Math.round(portfolio.totalAssetsEstimated).toLocaleString()}`
         : portfolio.summaryFormulas?.leverageRatio;
     setSummaryTooltip('portfolio-leverage', 'portfolio-leverage-tooltip',
         combinedLeverageFormula ? prettifyFormula(combinedLeverageFormula) : undefined);
@@ -3847,6 +3848,7 @@ function renderPortfolio(portfolio: Portfolio, offline = false) {
     } else if (leverageSplit) {
         leverageSplit.hidden = true;
     }
+    showPortfolioBeta(portfolio.beta);
     renderPortfolioAllocation(portfolio);
 }
 
@@ -3867,6 +3869,7 @@ function resetPortfolioDisplay(message = '登入後才能查看帳戶資產') {
     setText('portfolio-total', '--');
     setText('portfolio-pnl', '--');
     setText('portfolio-leverage', '--');
+    showPortfolioBeta(null);
     ['portfolio-cash-split', 'portfolio-total-split'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) { el.textContent = ''; (el as HTMLElement).hidden = true; }

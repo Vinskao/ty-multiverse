@@ -1,3 +1,5 @@
+import type { PortfolioBeta } from '../scripts/market/portfolioBeta';
+
 export interface PortfolioPosition {
     code: string;
     name?: string;
@@ -12,6 +14,8 @@ export interface PortfolioPosition {
     marketValue: number;
     allocationValue?: number;
     contractSizeShares?: number;
+    pointValue?: number;  // index futures: NT$ per point
+    underlyingCode?: string;
     valuationFormula?: string;
     assetPercentage: number;
 }
@@ -27,6 +31,7 @@ export interface FuturesSummary {
 }
 
 export interface Portfolio {
+    beta?: PortfolioBeta | null;
     cashBalance: number | null;
     stockCashBalance?: number | null;
     futuresAvailableCash?: number;
@@ -69,6 +74,7 @@ export interface Portfolio {
             cashBalance: number;
             netLiquidation: number;
             grossPositionValue: number;
+            netPositionValue?: number;  // longs minus shorts, only with a short
             unrealizedPnl: number;
         };
         positions: Array<{
