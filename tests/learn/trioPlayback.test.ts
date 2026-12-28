@@ -70,7 +70,7 @@ describe('the content decides who speaks (2026-12-24)', () => {
 
 describe('the four assistants speak too (2026-12-28)', () => {
   it('cuts between the three in the studio and the own clip of each assistant, over a picture of only the head until the clip exists', () => {
-    const voice = 'cast:maya@0,shuan@5,chin@9,doire@20,uiobbeci@30,maya@50', turns = parseTrioTimeline(voice);
+    const voice = 'cast:maya@0,shuan@4,chin@9,doire@20,uiobbeci@30,maya@50', turns = parseTrioTimeline(voice);
     expect(turns.map((_, index) => decodeURIComponent(trioClipUrl(turns, index)).split('/').pop()))
       .toEqual(['reporterTrioMaya.mp4', 'reporterShuan.mp4', 'reporterTrio陳子晴.mp4', 'reporterDoire.mp4', 'reporterTrioUiobbeci.mp4', 'reporterTrioMaya.mp4']);
     expect(turnPoster('doire', false)).toBe('/assets/reporter-doire.webp');
@@ -88,6 +88,21 @@ describe('the four assistants speak too (2026-12-28)', () => {
     audio.dispatchEvent(new Event('play'));
     expect(asked).toEqual(['/assets/reporter-shuan.webp', '/assets/reporter-doire.webp']);
     vi.unstubAllGlobals();
+  });
+  it('uses both clips of Shuan and Doire, also when they speak once an episode', () => {
+    const clip = (voice: string, index: number) => trioClipUrl(parseTrioTimeline(voice), index).split('/').pop();
+    expect([clip('cast:maya@0,shuan@4', 1), clip('cast:maya@0,shuan@5.5', 1)]).toEqual(['reporterShuan.mp4', 'reporterShuan2.mp4']);
+    expect(clip('cast:maya@0,yui@5', 1)).toBe('reporterYui.mp4');
+  });
+  it('marks the frame only while an assistant speaks, so the tall clip is shown from the head to the waist', () => {
+    const frame = document.createElement('div'), audio = document.createElement('audio'), video = document.createElement('video');
+    frame.className = 'presenter-frame'; frame.append(video);
+    bindTrioPlayback(document.createElement('div'), audio, video, 'cast:maya@0,shuan@5,chin@9');
+    expect(frame.dataset.outside).toBe('false');
+    for (const [at, outside] of [[6, 'true'], [10, 'false']] as const) {
+      Object.defineProperty(audio, 'currentTime', { value: at, configurable: true }); audio.dispatchEvent(new Event('timeupdate'));
+      expect(frame.dataset.outside).toBe(outside);
+    }
   });
   it('names a small group and calls a larger one the research team', () => {
     expect(castNames('cast:maya@0,shuan@5,chin@9')).toBe('Maya & Shuan & 陳子晴');

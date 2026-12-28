@@ -20,9 +20,9 @@ const SOLO: ClipSet = {
   chin: ['reporter陳子晴.mp4'],
   uiobbeci: ['reporterUiobbeci.mp4'],
   kagura: ['reporterKagura.mp4'],
-  shuan: ['reporterShuan.mp4'],
+  shuan: ['reporterShuan.mp4', 'reporterShuan2.mp4'],
   yui: ['reporterYui.mp4'],
-  doire: ['reporterDoire.mp4'],
+  doire: ['reporterDoire.mp4', 'reporterDoire2.mp4'],
 };
 /** Shown while an assistant without a clip is speaking: the head only (public/assets/reporter-<id>.webp). */
 const ASSISTANTS: readonly string[] = ['kagura', 'shuan', 'yui', 'doire'];
@@ -73,7 +73,9 @@ export function trioClipUrl(turns: TrioTurn[], index: number, trio = false): str
   const speaker = turns[index]?.speaker ?? 'maya';
   const ownTurn = turns.slice(0, index).filter(turn => turn.speaker === speaker).length;
   const clips = clipSet(turns, trio)[speaker] ?? TRIO[speaker]!;
-  return BASE + encodeURIComponent(clips[ownTurn % clips.length]);
+  // An assistant often speaks once an episode, so the second in which the turn starts decides which clip comes first.
+  const first = ASSISTANTS.includes(speaker) ? Math.floor(turns[index].start) : 0;
+  return BASE + encodeURIComponent(clips[(first + ownTurn) % clips.length]);
 }
 
 /** Play the speaker's clip forward, then backward, and switch when the narration reaches the next turn. */
@@ -102,6 +104,8 @@ export function bindTrioPlayback(list: HTMLElement, audio: HTMLAudioElement, vid
     if (index === current) return;
     current = index;
     stopReverse();
+    const frame = video.closest<HTMLElement>('.presenter-frame');
+    if (frame) frame.dataset.outside = String(ASSISTANTS.includes(turns[index]?.speaker));
     video.poster = turnPoster(turns[index]?.speaker ?? 'maya', studio);
     video.src = trioClipUrl(turns, index, trio);
     if (!audio.paused) void video.play().catch(() => {});

@@ -50,6 +50,9 @@
 .market-audio-media .presenter-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .presenter-frame:not([data-full="true"]) { aspect-ratio: 32 / 9; }
 .market-audio-media .presenter-frame:not([data-full="true"]) video { height: 200%; }
+/* The assistants' clips are tall and show the whole person: from the head to the waist (rows 116-416 of 832), still nothing below
+   the top half. A 16:9 picture lands exactly where the rule above puts it. Same numbers as OUTSIDE_VIEW in maya-sawa. */
+.market-audio-media .presenter-frame[data-outside="true"]:not([data-full="true"]) video { top: -38.667%; bottom: auto; height: 277.333%; }
 .presenter-unavailable { position: absolute; inset: 0; padding: 1rem; color: #ddd; }
 .presenter-frame[data-presenter="duo"], .presenter-frame[data-presenter="uiobbeci"] { background-image: none; }
 .presenter-frame:not([data-full="true"])[data-metadata-ready="false"] { background-image: none; }
