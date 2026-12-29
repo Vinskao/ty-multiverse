@@ -9,7 +9,7 @@
       <p>勾選職缺後按「同意投遞」。</p>
       <div data-jobs-list></div>
     </div>
-    <p data-jobs-message role="status"></p>
+    <p class="busy-note" data-jobs-message role="status"></p>
     <div class="jobs-actions">
       <button type="submit" value="approve" disabled hidden>同意投遞</button>
       <button type="submit" value="revoke" disabled hidden>取消同意</button>
@@ -44,16 +44,11 @@
   .linkedin-jobs .jobs-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
   .linkedin-jobs button { min-height: 40px; color: inherit; background: transparent; border: 1px solid var(--aiv-line); border-radius: .45rem; padding: .4rem .75rem; }
   .linkedin-jobs button:disabled { opacity: .5; }
-  .linkedin-jobs[aria-busy="true"] [data-jobs-message]::before {
-    content: ''; display: inline-block; border: 2px solid var(--aiv-line); border-top-color: currentColor;
-    width: .8em; height: .8em; border-radius: 50%; margin-inline-end: .5em; animation: jobs-spin .7s linear infinite;
-  }
-  @keyframes jobs-spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .linkedin-jobs[aria-busy="true"] [data-jobs-message]::before { animation: none; } }
 </style>
 
 <script>
   import { renderApplications } from '../scripts/palais/applications';
+  import { writeWait } from '../scripts/loading/loading';
   import { taipeiDay } from '../scripts/format/dates';
 
   const states: Record<string, string> = {
@@ -179,7 +174,7 @@
     });
     const applications = panel.querySelector<HTMLElement>('[data-applications]')!;
     async function loadApplications() {
-      applications.textContent = '正在載入投遞紀錄…';
+      writeWait(applications, '正在載入投遞紀錄…');
       try {
         const result = await fetch('/api/market/linkedin-jobs?view=applications', {
           headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(18000),

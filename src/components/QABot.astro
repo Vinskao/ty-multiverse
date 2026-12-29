@@ -34,6 +34,7 @@
   import { canShowFullPresenter } from "../scripts/learn/presenterAccess";
   import { isOutsideChat } from "../scripts/qabot/outsideClose";
   import { isMayaBusyAnswer } from "../scripts/qabot/mayaBusyAnswer";
+import { waitLine, whileBusy } from '../scripts/loading/loading';
   class QABot {
     // DOM 元素
     private elements: Record<string, HTMLElement> = {};
@@ -250,8 +251,7 @@
       if (this.elements.avatarSelector) {
         this.elements.avatarSelector.innerHTML = `
           <div class="avatar-selector-loading">
-            <div class="loading-spinner"></div>
-            <p>正在重新連線中...</p>
+            <p class="wait is-block">正在重新連線中...</p>
           </div>
         `;
         this.elements.avatarSelector.style.display = "block";
@@ -558,12 +558,9 @@
       const status = document.createElement("div");
       status.className = "avatar-selector-loading";
       status.setAttribute("role", "status");
-      const spinner = document.createElement("div");
-      spinner.className = "loading-spinner";
-      spinner.setAttribute("aria-hidden", "true");
       const statusText = document.createElement("p");
-      statusText.textContent = english ? "Loading portraits…" : "載入頭像中…";
-      status.append(spinner, statusText);
+      statusText.append(waitLine(english ? "Loading portraits…" : "載入頭像中…", true));
+      status.append(statusText);
       selector.append(status, avatarGrid);
       selector.style.display = "block";
 
@@ -614,7 +611,6 @@
 
       if (avatarGrid.childElementCount) status.remove();
       else {
-        spinner.remove();
         statusText.textContent = english ? "No portraits available." : "目前沒有可顯示的頭像。";
       }
     }
@@ -665,10 +661,10 @@
         this.hideChat(),
       );
       this.elements.historyButton.addEventListener("click", () =>
-        this.loadChatHistory(),
+        void whileBusy(this.elements.historyButton as HTMLButtonElement, () => this.loadChatHistory()),
       );
       this.elements.loadMoreButton.addEventListener("click", () =>
-        this.loadMoreHistory(),
+        void whileBusy(this.elements.loadMoreButton as HTMLButtonElement, () => this.loadMoreHistory()),
       );
       this.elements.askPageToggle.addEventListener("click", () =>
         this.setAskPage(!this.state.askPage),
@@ -792,10 +788,7 @@
 
         if (type === "loading") {
           contentDiv.innerHTML = `
-            <div class="loading">
-              <div class="spinner"></div>
-              <span>正在思考中...</span>
-            </div>
+            <div class="loading"><span class="wait">正在思考中...</span></div>
           `;
         } else if (content) {
           // 確保 content 是字符串類型

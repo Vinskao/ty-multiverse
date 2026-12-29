@@ -116,13 +116,6 @@ body.profile-open { overflow: hidden; }
   border: 1px solid var(--profile-line); border-radius: 999px; cursor: pointer;
 }
 .profile-state { display: flex; align-items: center; gap: 10px; padding: 18px 0; color: var(--profile-muted); font-size: 0.9rem; }
-.profile-spinner {
-  width: 18px; height: 18px; border-radius: 50%;
-  border: 2px solid var(--profile-line); border-top-color: var(--profile-fg);
-  animation: profile-spin 0.8s linear infinite;
-}
-@keyframes profile-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .profile-spinner { animation: none; } }
 
 /* 關係卡片維持可讀寬度，窄螢幕自動換行。 */
 .profile-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr)); gap: 16px 10px; padding: 12px 2px; }

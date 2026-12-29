@@ -3,6 +3,7 @@ import { here, invitation, moreHoldings, returnNote, type FounderReturn, type Re
 import { formatNumber } from '../format/numbers';
 import { dayText, momentText } from '../format/dates';
 import { betaTexts, type PortfolioBeta } from '../market/portfolioBeta';
+import { waitLine, writeStatus, writeWait } from '../loading/loading';
 
 // The page /my-assets: one's own holdings, entered by hand, pasted, or proposed by one's own AI. Nothing is stored before the
 // person has seen what changes and confirmed it. The server decides from the sign-in whose assets these are (docs/MY_ASSETS.md).
@@ -150,7 +151,7 @@ export function initMyAssets(root: ParentNode = document): void {
   const renderPreview = () => {
     preview.hidden = !source;
     if (!source) { preview.replaceChildren(); return; }
-    if (!seen) { preview.replaceChildren(h('p', { 'aria-busy': 'true' }, busy === 'preview' ? t('讀取中…', 'Reading…') : note)); return; }
+    if (!seen) { preview.replaceChildren(busy === 'preview' ? h('p', { role: 'status' }, waitLine(t('讀取中…', 'Reading…'))) : h('p', { role: 'alert' }, note)); return; }
     const count = total(seen.changes), blocked = mode === 'replace' && seen.errors.length > 0;
     const choice = (value: Mode, text: string) => h('label', {}, h('input', { type: 'radio', name: 'asset-mode', checked: mode === value, onchange: () => { mode = value; void look(); } }), ` ${text}`);
     preview.replaceChildren(
@@ -195,6 +196,7 @@ export function initMyAssets(root: ParentNode = document): void {
   const act = async (work: () => Promise<unknown>) => {
     if (busy) return;
     busy = 'act'; render();
+    if (state === 'in') writeStatus(part('note'), t('處理中…', 'Working…'), true);
     try { await work(); note = ''; } catch (error) { note = failure(error); }
     busy = '';
     if (state === 'in') { const kept = note; await load(); note = kept; }
@@ -231,7 +233,7 @@ export function initMyAssets(root: ParentNode = document): void {
   const showBeta = () => {
     const box = part('beta');
     box.setAttribute('aria-busy', String(beta === 'loading'));
-    if (beta === 'loading') { box.replaceChildren(h('p', { className: 'health-status' }, t('載入中…', 'Loading…'))); return; }
+    if (beta === 'loading') { writeWait(box, t('載入中…', 'Loading…')); return; }
     if (beta === 'failed' || !beta) { box.replaceChildren(h('p', {}, t('Beta 暫時算不出來，請稍後重新整理。', 'The beta is not available right now. Please reload later.'))); return; }
     const texts = betaTexts(beta, appLang()?.get() === 'zh');
     box.replaceChildren(h('p', {}, h('span', {}, texts.label), h('strong', {}, texts.value)), h('small', {}, texts.note),
@@ -249,12 +251,11 @@ export function initMyAssets(root: ParentNode = document): void {
     page.dataset.state = state;
     page.querySelectorAll<HTMLElement>('[data-when]').forEach(element => { element.hidden = !element.dataset.when!.split(' ').includes(state === 'expired' ? 'out' : state); });
     const status = part('status');
-    status.textContent = { loading: t('載入中…', 'Loading…'), out: '', in: '', founder: '',
+    writeStatus(status, { loading: t('載入中…', 'Loading…'), out: '', in: '', founder: '',
       expired: t('登入已經過期，請再登入一次。', 'Your sign-in has expired. Please sign in again.'),
       noright: t('這個帳號還不能使用，請到聯絡頁告訴我們。', 'This account cannot use this page yet. Please write to us on the contact page.'),
-      failed: t('你的資產暫時無法載入，請重新整理再試。', 'Your assets could not be loaded. Please reload the page.') }[state];
+      failed: t('你的資產暫時無法載入，請重新整理再試。', 'Your assets could not be loaded. Please reload the page.') }[state], state === 'loading');
     status.hidden = !status.textContent;
-    status.setAttribute('aria-busy', String(state === 'loading'));
     prompt.textContent = aiPrompt();
     if (state === 'founder') showBeta();
     if (state !== 'in' || !mine) { review.replaceChildren(); part('list').replaceChildren(); return; }
@@ -372,7 +373,7 @@ export function initAssetsHome(root: ParentNode = document): void {
       ] : [door(t('記下自己的持股和現金，每天用收盤價算總值。不用給券商帳號密碼，只有你看得到。', 'Keep your own holdings and cash, valued every day at closing prices. No broker login needed, and only you can see it.'), t('開始', 'Start'))]));
       return;
     }
-    if (!demo) { body.replaceChildren(h('p', { 'aria-busy': 'true' }, t('載入中…', 'Loading…'))); return; }
+    if (!demo) { writeWait(body, t('載入中…', 'Loading…'), true); return; }
     if (demo === 'failed') { body.replaceChildren(h('p', {}, t('示範暫時無法載入。', 'The demo could not be loaded.'))); return; }
     const { names, more, result } = demo;
     const zh = appLang()?.get() === 'zh';

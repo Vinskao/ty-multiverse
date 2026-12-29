@@ -104,7 +104,7 @@ const mergeEndpoint = isDev
               disabled
             >
               <span class="btn-text">Synthesize Performance</span>
-              <div class="loader" hidden></div>
+              <span class="load-ring" hidden></span>
             </button>
             <p id="status-msg" class="status-msg"></p>
           </div>
@@ -312,20 +312,7 @@ const mergeEndpoint = isDev
     background: #666;
   }
 
-  .loader {
-    width: 20px;
-    height: 20px;
-    border: 3px solid rgba(255, 255, 255, 0.3);
-    border-radius: 50%;
-    border-top-color: #fff;
-    animation: spin 1s ease-in-out infinite;
-  }
 
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
 
   .status-msg {
     color: rgba(255, 255, 255, 0.8);
@@ -395,7 +382,7 @@ const mergeEndpoint = isDev
     if (!mergeBtn || !statusMsg || mergeBtn.dataset.liveBound === "true") return;
     const mergeEndpoint = mergeBtn.dataset.mergeEndpoint;
     mergeBtn.dataset.liveBound = "true";
-    const loader = mergeBtn.querySelector(".loader");
+    const loader = mergeBtn.querySelector(".load-ring");
     const btnText = mergeBtn.querySelector(".btn-text");
 
   // Initialize file inputs

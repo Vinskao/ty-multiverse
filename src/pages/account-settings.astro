@@ -35,12 +35,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   .account-settings :global(button:disabled) { opacity: .6; cursor: not-allowed; }
   #access-status :global(button) { display: block; margin-top: .75rem; }
   :global(.access-request) { display: grid; gap: .5rem; padding: .75rem; margin-block: .5rem; border: 1px solid var(--gray-700); }
-  #access-status[aria-busy="true"]::before {
-    content: ""; display: inline-block; width: 1em; height: 1em; margin-inline-end: .5rem;
-    border: .16em solid currentColor; border-inline-end-color: transparent; border-radius: 50%;
-    animation: access-spin .75s linear infinite;
-  }
-  @keyframes access-spin { to { transform: rotate(360deg); } }
 </style>
 
 <script>

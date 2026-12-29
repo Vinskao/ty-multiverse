@@ -3,6 +3,7 @@ import { formatNumber } from '../format/numbers';
 import { initHealthRecord, type HealthSummary } from './healthRecord';
 import { initPhoneUpload } from './phoneUpload';
 import { initRunFlyover, type MineSource, type OwnRun } from './runFlyoverPanel';
+import { writeStatus } from '../loading/loading';
 
 // The signed-in person's own runs (page /vitality and the invitation on the home page). Who they are is decided by the server
 // from the sign-in alone; the founder's account gets the founder's records, the same ones the phone uploads to.
@@ -84,11 +85,10 @@ export function initMyRuns(root: ParentNode = document): void {
       element.hidden = !element.dataset.when!.split(' ').includes(state === 'expired' ? 'out' : state);
     });
     page.querySelectorAll<HTMLElement>('[data-member]').forEach(element => { element.hidden = state !== 'in' || founder || !(count + others.length); });
-    status.textContent = { loading: t('載入中…', 'Loading…'), out: '', in: founder && count ? t('這是創辦人帳號：手機和這一頁傳的都存在同一份紀錄，並公開在首頁。', 'This is the founder account: the phone and this page write to the same records, which are public on the home page.') : '',
+    writeStatus(status, { loading: t('載入中…', 'Loading…'), out: '', in: founder && count ? t('這是創辦人帳號：手機和這一頁傳的都存在同一份紀錄，並公開在首頁。', 'This is the founder account: the phone and this page write to the same records, which are public on the home page.') : '',
       expired: t('登入已經過期，請再登入一次。', 'Your sign-in has expired. Please sign in again.'),
-      failed: t('你的紀錄暫時無法載入，請重新整理再試。', 'Your runs could not be loaded. Please reload the page.') }[state];
+      failed: t('你的紀錄暫時無法載入，請重新整理再試。', 'Your runs could not be loaded. Please reload the page.') }[state], state === 'loading');
     status.hidden = !status.textContent;
-    status.setAttribute('aria-busy', String(state === 'loading'));
     part('heading').textContent = state === 'in' && count ? t(`我的紀錄（${count} 筆）`, `My runs (${count})`) : t('範例：創辦人最近一次跑步', 'Example: the founder’s latest run');
     const own = state === 'in' && !founder && count + others.length > 0;
     part('stats-heading').textContent = own ? t('我的活力指標', 'My figures') : state === 'in' && founder ? t('活力指標', 'Figures') : t('範例：創辦人的活力指標', 'Example: the founder’s figures');
@@ -103,6 +103,7 @@ export function initMyRuns(root: ParentNode = document): void {
       button.className = 'my-runs-button';
       button.dataset.removeOther = run.id;
       button.disabled = removing === `busy ${run.id}`;
+      button.setAttribute('aria-busy', String(button.disabled));
       button.textContent = button.disabled ? t('刪除中…', 'Deleting…') : removing === run.id ? t('確定刪除？再按一次', 'Delete? Press again') : t('刪除', 'Delete');
       line.append(what, button);
       return line;
@@ -113,6 +114,7 @@ export function initMyRuns(root: ParentNode = document): void {
     result.replaceChildren(...results.map(([name, how]) => { const line = document.createElement('li'); line.textContent = `${name}：${words(how)}`; return line; }));
     erase.textContent = { '': t('刪除我的全部紀錄', 'Delete all my runs'), sure: t('確定全部刪除？不能復原，再按一次', 'Delete everything? This cannot be undone. Press again'), busy: t('刪除中…', 'Deleting…'), failed: t('沒有刪除成功，再按一次', 'Not deleted. Press again') }[erasing];
     erase.disabled = erasing === 'busy';
+    erase.setAttribute('aria-busy', String(erasing === 'busy'));
   };
 
   const showSample = () => {

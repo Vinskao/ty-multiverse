@@ -57,7 +57,7 @@ export function startFeedback({ language, send = sendFeedback }: Options): () =>
     const say = document.createElement('p');
     say.setAttribute('role', 'status');
     const row = document.createElement('div');
-    row.className = 'feedback-buttons';
+    row.className = 'feedback-buttons busy-row';
     const shut = document.createElement('button');
     shut.type = 'button';
     shut.className = 'feedback-close';

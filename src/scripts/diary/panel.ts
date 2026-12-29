@@ -2,6 +2,7 @@ import { createDiaryClient, diaryEntryLabel, exportPrompt, isoDate, taipeiDate }
 import { buildNarrative, entryDetail, type Narratives } from './narrative';
 import { config } from '../../services/core/config';
 import { storageService } from '../../services/core/storageService';
+import { writeWait } from '../loading/loading';
 
 type Entry = { id: string; title: string; entryDate: string | null; markdown: string; category?: string; datePrecision?: string; entryKind?: string; metadataJson?: string | null };
 type Summary = Omit<Entry, 'markdown'> & { description?: string | null };
@@ -30,7 +31,8 @@ export function mountDiaryPanel(root: HTMLElement, client: Client) {
     get('diary-reader-body').textContent = ''; get('diary-reader-title').textContent = ''; get('diary-reader-detail').replaceChildren();
   };
   const run = async (action: () => Promise<void>) => {
-    try { await action(); } catch (error) { message(error instanceof Error ? error.message : '日記操作失敗，請重試。'); }
+    writeWait(status, lang() === 'en' ? 'Loading…' : '載入中…');
+    try { await action(); if (status.querySelector('.wait')) message(''); } catch (error) { message(error instanceof Error ? error.message : '日記操作失敗，請重試。'); }
   };
   // recent: the latest entries across all dates, shown on open so nothing has to be searched first.
   const load = async (recent = false) => {
@@ -164,7 +166,7 @@ export function mountDiaryPanel(root: HTMLElement, client: Client) {
     e.preventDefault();
     const button = get<HTMLButtonElement>('diary-import-form').querySelector<HTMLButtonElement>('[type="submit"]')!;
     if (button.disabled) return;
-    button.disabled = true;
+    button.disabled = true; button.setAttribute('aria-busy', 'true');
     void run(async () => {
       const result = await client<{ duplicate: boolean }>('/import', {
         entryDate: field('diary-date').value, title: field('diary-title').value,
@@ -177,7 +179,7 @@ export function mountDiaryPanel(root: HTMLElement, client: Client) {
       get<HTMLTextAreaElement>('diary-markdown').value = ''; field('diary-file').value = '';
       await load(); await check();
       message(result.duplicate ? '此份 MD 已匯入，沒有新增重複日記。' : '日記已保存。');
-    }).finally(() => { if (active) button.disabled = false; });
+    }).finally(() => { button.removeAttribute('aria-busy'); if (active) button.disabled = false; });
   });
   on('diary-download', 'click', () => {
     if (!selected) return;

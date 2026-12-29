@@ -1567,10 +1567,6 @@
   "有的寫「資料到」，有的寫更新時間，有的沒寫，看不出哪一塊過期。": "Some blocks give the data date, some the update time and some nothing, so an outdated block does not stand out.",
   "種寫法": "variants",
   "每塊資料用同一個標示，過期時自動提醒。": "One label for every block, with a warning when it is out of date.",
-  "載入、空白與錯誤": "Loading, empty and error states",
-  "每個區塊有自己的轉圈動畫和錯誤說法。": "Each block has its own spinner and its own error text.",
-  "種轉圈": "spinners",
-  "一個共用元件，固定寫出原因和下一步。": "One shared component that always gives the reason and what to do next.",
   "按鈕": "Buttons",
   "同樣的按鈕在不同頁面用不同樣式名稱，大小與圓角慢慢走樣。": "The same button has a different style name on each page, so sizes and corners drift apart.",
   "個樣式名稱": "style names",
@@ -1660,5 +1656,12 @@
   "台股每月營收": "Monthly revenue in Taiwan",
   "毛利與存貨": "Margins and inventory",
   "訂單與美國客戶": "Orders and US customers",
-  "研究團隊每日精讀": "Daily reading by the research team"
+  "研究團隊每日精讀": "Daily reading by the research team",
+  "載入技能圖中…": "Loading the skills chart…",
+  "技能圖暫時畫不出來，請重新整理頁面。": "The skills chart cannot be drawn right now. Please reload the page.",
+  "繪製圖表中…": "Drawing the diagram…",
+  "載入提示": "Loading",
+  "等資料、圖表和按鈕都用同一種提示，太久會說明，不會一直轉。": "Data, charts and buttons all wait in the same way; a long wait is explained and never runs for ever.",
+  "推送時檢查，漏掉提示的新功能會被擋下": "Checked on every push; a new feature without it is stopped",
+  "再試一次": "Try again"
 }

@@ -17,11 +17,6 @@ const { only } = Astro.props;
 </script>
 
 <style is:global>
-  .health-status[aria-busy="true"]::before {
-    content: ''; display: inline-block; width: 1em; height: 1em; margin-inline-end: .5rem; border-radius: 50%;
-    border: 2px solid currentColor; border-right-color: transparent; animation: health-spin .8s linear infinite;
-  }
-  @keyframes health-spin { to { transform: rotate(360deg); } }
   .run-flyover { margin: 1.4rem 0 2rem; }
   .run-flyover > .health-status { margin: .7rem 0 0; }
   .rf-cards { display: grid; gap: 1.5rem; }

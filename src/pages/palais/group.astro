@@ -688,6 +688,7 @@ if (!isLoggedIn) {
   import { API_BASE } from '../../common/constants/api';
   import { cartFit, clampCartTop, navBottom } from '../../scripts/palais/cartPosition';
   import { momentText } from '../../scripts/format/dates';
+  import { writeWait } from '../../scripts/loading/loading';
   import {
     buildIndex,
     buildIndexFromFiles,
@@ -945,7 +946,7 @@ if (!isLoggedIn) {
     if (names.length === 0) return;
 
     const originalText = btn?.textContent ?? '下載';
-    if (btn) { btn.textContent = '合併中…'; btn.disabled = true; }
+    if (btn) { writeWait(btn, '合併中…'); btn.disabled = true; }
     try {
       const timestamp = characterService.getMediaTimestamp();
       const images = await Promise.all(names.map(async (name) => {
@@ -1355,7 +1356,7 @@ if (!isLoggedIn) {
           const eta = done > 0 && percent < 100
             ? `，約剩 ${Math.max(1, Math.round((elapsed / done) * (total - done)))}s`
             : '';
-          label.textContent = `掃描中 ${percent}%（${found} 支${eta}）· 再按取消`;
+          writeWait(label, `掃描中 ${percent}%（${found} 支${eta}）· 再按取消`);
         },
       });
 
@@ -2081,7 +2082,7 @@ if (!isLoggedIn) {
     armyTitle.append(document.createTextNode(army));
     const armyTotalPower = document.createElement('span');
     armyTotalPower.className = 'army-total-power';
-    armyTotalPower.textContent = '計算中…';
+    writeWait(armyTotalPower, '計算中…');
     armyTitle.appendChild(armyTotalPower);
     armyTitle.style.marginBottom = '15px';
 
@@ -2262,7 +2263,7 @@ if (!isLoggedIn) {
 
       if (isRefresh) {
         const refreshBtn = document.getElementById('refresh-data');
-        if (refreshBtn) refreshBtn.setAttribute('disabled', 'true');
+        if (refreshBtn) { refreshBtn.setAttribute('disabled', 'true'); refreshBtn.setAttribute('aria-busy', 'true'); }
       }
 
       // 卡片要整批重建：先斷開預熱觀察器與緩衝，避免舊節點被 IntersectionObserver 抓住不放。
@@ -2276,7 +2277,7 @@ if (!isLoggedIn) {
       rowPlayCount.clear();
       resetWarmState();
 
-      container.innerHTML = '<div style="text-align:center;padding:50px;color:white;font-size:20px;">載入數據中...</div>';
+      writeWait(container, '載入數據中...', true);
 
       characterService = (await import('../../services/api/characterService')).default.getInstance();
 
@@ -2344,7 +2345,7 @@ if (!isLoggedIn) {
 
       if (isRefresh) {
         const refreshBtn = document.getElementById('refresh-data');
-        if (refreshBtn) refreshBtn.removeAttribute('disabled');
+        if (refreshBtn) { refreshBtn.removeAttribute('disabled'); refreshBtn.removeAttribute('aria-busy'); }
       }
     } catch (error) {
       console.error('❌ Group 載入失敗:', error);
@@ -2382,7 +2383,7 @@ if (!isLoggedIn) {
       alert(`Group 模組載入失敗:\n${errMsg}`);
 
       const refreshBtn = document.getElementById('refresh-data');
-      if (refreshBtn) refreshBtn.removeAttribute('disabled');
+      if (refreshBtn) { refreshBtn.removeAttribute('disabled'); refreshBtn.removeAttribute('aria-busy'); }
     }
   }
 
@@ -2390,6 +2391,7 @@ if (!isLoggedIn) {
     const refreshImagesBtn = document.getElementById('refresh-images');
     try {
       refreshImagesBtn?.setAttribute('disabled', 'true');
+      refreshImagesBtn?.setAttribute('aria-busy', 'true');
       characterService = (await import('../../services/api/characterService')).default.getInstance();
       const timestamp = characterService.refreshMediaTimestamp();
       document.querySelectorAll<HTMLImageElement>('.pg-draggable > img').forEach((img) => {
@@ -2404,6 +2406,7 @@ if (!isLoggedIn) {
       syncPairIndexButton();
     } finally {
       refreshImagesBtn?.removeAttribute('disabled');
+      refreshImagesBtn?.removeAttribute('aria-busy');
     }
   }
 
@@ -2710,7 +2713,7 @@ if (!isLoggedIn) {
         try {
           downloadBtn.setAttribute('disabled', 'true');
           const originalText = downloadBtn.innerHTML;
-          downloadBtn.textContent = '準備中...';
+          writeWait(downloadBtn, '準備中...');
 
           const localResult = await saveImagesDirectlyOnLocalWindows(false);
           if (localResult) {
@@ -2729,7 +2732,7 @@ if (!isLoggedIn) {
           }
 
           const macResult = await saveImagesDirectlyOnLocalMac(false, (completed, total) => {
-            downloadBtn.textContent = `寫入中 (${completed}/${total})...`;
+            writeWait(downloadBtn, `寫入中 (${completed}/${total})...`);
           });
           if (macResult) {
             downloadBtn.textContent = formatSaveResult(macResult);
@@ -2758,7 +2761,7 @@ if (!isLoggedIn) {
 
           let completed = 0;
           const total = currentFilteredData.length + videoFiles.length;
-          downloadBtn.textContent = `下載中 (0/${total})...`;
+          writeWait(downloadBtn, `下載中 (0/${total})...`);
 
           await Promise.all(currentFilteredData.map(async (char) => {
             const imgName = char.name || 'default';
@@ -2770,7 +2773,7 @@ if (!isLoggedIn) {
                 imgFolder.file(`${imgName}.png`, blob);
               }
               completed++;
-              downloadBtn.textContent = `下載中 (${completed}/${total})...`;
+              writeWait(downloadBtn, `下載中 (${completed}/${total})...`);
             } catch (err) {
               console.warn(`無法下載圖片: ${imgUrl}`, err);
               completed++;
@@ -2786,11 +2789,11 @@ if (!isLoggedIn) {
               console.warn(`無法下載影片: ${videoUrl}`, err);
             } finally {
               completed++;
-              downloadBtn.textContent = `下載中 (${completed}/${total})...`;
+              writeWait(downloadBtn, `下載中 (${completed}/${total})...`);
             }
           }));
 
-          downloadBtn.textContent = '壓縮中...';
+          writeWait(downloadBtn, '壓縮中...');
           const content = await zip.generateAsync({ type: "blob" });
 
           const link = document.createElement('a');
@@ -2818,7 +2821,7 @@ if (!isLoggedIn) {
         try {
           downloadPaddedBtn.setAttribute('disabled', 'true');
           const originalText = downloadPaddedBtn.innerHTML;
-          downloadPaddedBtn.textContent = '準備中...';
+          writeWait(downloadPaddedBtn, '準備中...');
 
           const localResult = await saveImagesDirectlyOnLocalWindows(true);
           if (localResult) {
@@ -2837,7 +2840,7 @@ if (!isLoggedIn) {
           }
 
           const macResult = await saveImagesDirectlyOnLocalMac(true, (completed, total) => {
-            downloadPaddedBtn.textContent = `處理中 (${completed}/${total})...`;
+            writeWait(downloadPaddedBtn, `處理中 (${completed}/${total})...`);
           });
           if (macResult) {
             downloadPaddedBtn.textContent = formatSaveResult(macResult);
@@ -2865,7 +2868,7 @@ if (!isLoggedIn) {
 
           let completed = 0;
           const total = currentFilteredData.length;
-          downloadPaddedBtn.textContent = `處理中 (0/${total})...`;
+          writeWait(downloadPaddedBtn, `處理中 (0/${total})...`);
 
           await Promise.all(currentFilteredData.map(async (char) => {
             const imgName = char.name || 'default';
@@ -2877,10 +2880,10 @@ if (!isLoggedIn) {
               console.warn(`無法處理圖片: ${imgUrl}`, err);
             }
             completed++;
-            downloadPaddedBtn.textContent = `處理中 (${completed}/${total})...`;
+            writeWait(downloadPaddedBtn, `處理中 (${completed}/${total})...`);
           }));
 
-          downloadPaddedBtn.textContent = '壓縮中...';
+          writeWait(downloadPaddedBtn, '壓縮中...');
           const content = await zip.generateAsync({ type: "blob" });
 
           const link = document.createElement('a');

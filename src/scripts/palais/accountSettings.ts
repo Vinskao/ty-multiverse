@@ -2,6 +2,7 @@ import { GATEWAY_API_BASE } from '../../common/constants/api';
 import { hasPalaisCheckerRole } from '../navigation/menu';
 import { nameLang } from './personName';
 import { momentText } from '../format/dates';
+import { writeWait } from '../loading/loading';
 
 const copy = {
   heading: ['Account settings', '帳號設定'],
@@ -138,7 +139,7 @@ export function initPalaisAccountSettings(): void {
     const buttons = form!.closest('section')!.querySelectorAll<HTMLButtonElement>('button');
     buttons.forEach(el => { el.disabled = true; });
     status.setAttribute('aria-busy', 'true');
-    status.textContent = t('busy');
+    writeWait(status, t('busy'));
     try {
       await action();
       status.textContent = '';

@@ -3,7 +3,7 @@
 <section class="sso-sync" data-sso-sync aria-labelledby="sso-sync-heading" hidden>
   <h3 id="sso-sync-heading" data-i18n="ssoSync.title">人員登入帳號</h3>
   <p data-i18n="ssoSync.hint">替有 email 的人員建立帳號。新帳號沒有任何角色，第一次登入時自行設定密碼與 TOTP。</p>
-  <p data-sso-message role="status"></p>
+  <p class="busy-note" data-sso-message role="status"></p>
   <ul data-sso-list></ul>
   <div class="sso-sync-actions">
     <button type="button" class="btn is-outline is-sm" data-sso-check data-i18n="ssoSync.check">重新核對</button>
@@ -16,12 +16,6 @@
   .sso-sync h3, .sso-sync p { margin: 0 0 .5rem; }
   .sso-sync ul { max-height: 16rem; overflow-y: auto; margin: 0 0 .65rem; padding-inline-start: 1.2rem; overflow-wrap: anywhere; }
   .sso-sync-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .sso-sync[aria-busy="true"] [data-sso-message]::before {
-    content: ''; display: inline-block; width: .8em; height: .8em; margin-inline-end: .5em; border: 2px solid #8886;
-    border-top-color: currentColor; border-radius: 50%; animation: sso-spin .7s linear infinite;
-  }
-  @keyframes sso-spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .sso-sync[aria-busy="true"] [data-sso-message]::before { animation: none; } }
 </style>
 
 <script>

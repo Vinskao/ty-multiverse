@@ -16,7 +16,7 @@ const back = whereIs(thing);
   <section class="wrapper feedback-page" data-feedback-page data-channel={channel as Channel} data-thing={`${thing.kind}:${thing.target}`}>
     {about && <p class="feedback-about" lang="zh-Hant">{about}</p>}
     <p role="status"></p>
-    <div class="feedback-buttons" data-ui-narrow>{ANSWERS.map(answer => <button type="button" data-answer={answer}>{words.answers[answer]}</button>)}</div>
+    <div class="feedback-buttons busy-row" data-ui-narrow>{ANSWERS.map(answer => <button type="button" data-answer={answer}>{words.answers[answer]}</button>)}</div>
     <a href={back}>{zh ? '回到這份內容' : 'Back to the content'}</a>
   </section>
 </BaseLayout>

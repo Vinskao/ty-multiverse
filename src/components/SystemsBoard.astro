@@ -10,9 +10,9 @@ import { NEXT, SYSTEMS } from '../scripts/palais/systems';
   <ul class="systems-list">
     {SYSTEMS.map(one => <li data-system={one.id} data-live={one.live}>
       <h3>{one.href ? <a href={one.href}>{one.name}</a> : one.name}</h3>
-      <p class="systems-figure">{one.figure !== null || one.live ? <><b data-figure>{one.figure ?? '…'}</b> <span>{one.unit}</span></> : <span>{one.unit}</span>}</p>
+      <p class="systems-figure">{one.figure !== null || one.live ? <><b data-figure>{one.figure ?? <span class="load-ring" />}</b> <span>{one.unit}</span></> : <span>{one.unit}</span>}</p>
       <p>{one.unifies}</p>
-      <p class="systems-check"><span>{one.check}</span>{one.live && <span class="systems-day"><span>最近一次</span> <time data-day>…</time></span>}</p>
+      <p class="systems-check"><span>{one.check}</span>{one.live && <span class="systems-day"><span>最近一次</span> <time data-day><span class="load-ring" /></time></span>}</p>
     </li>)}
   </ul>
   <details class="systems-next">
@@ -59,7 +59,7 @@ import { NEXT, SYSTEMS } from '../scripts/palais/systems';
       day.textContent = found?.day ?? '暫時讀不到';
       row.dataset.late = String(!found || isLate(found.day));
       if (found?.figure) figure.textContent = String(found.figure);
-      else if (figure.textContent === '…') figure.textContent = '—';
+      else if (!figure.textContent) figure.textContent = '—';
     }
   }
   document.addEventListener('astro:page-load', () => { if (document.querySelector('[data-systems]')) void load(); });

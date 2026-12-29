@@ -149,25 +149,25 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 					<section class="home-today" aria-labelledby="home-today-title">
 						<h2 id="home-today-title">今日訊號</h2>
 			<section id="trend-turn" class="trend-turn" aria-live="polite" aria-busy="true" aria-label="多空轉折">
-				<div class="trend-turn-loading"><span class="spinner" aria-hidden="true"></span><span data-i18n="home.trendTurnLoading">多空轉折載入中…</span></div>
+				<span class="wait is-block" data-i18n="home.trendTurnLoading">多空轉折載入中…</span>
 			</section>
 
 			<section id="bottom-signal" class="trend-turn" aria-live="polite" aria-busy="true" aria-label="空頭見底訊號">
-				<div class="trend-turn-loading"><span class="spinner" aria-hidden="true"></span><span data-i18n="home.bottomSignalLoading">空頭見底訊號載入中…</span></div>
+				<span class="wait is-block" data-i18n="home.bottomSignalLoading">空頭見底訊號載入中…</span>
 			</section>
 					</section>
 					<section class="home-zone" id="zone-briefing" aria-labelledby="zone-briefing-title">
 						<header class="home-zone-head"><h3 id="zone-briefing-title" class="home-zone-title" data-i18n="home.zoneBriefing">每日精讀與公司事件</h3></header>
 					<section class="market-ai-panel" aria-labelledby="home-daily-maya-title">
 						<div class="macro-commentary-heading"><div class="home-presenter"><h3 id="home-daily-maya-title">研究員每日精讀</h3></div><a href={`${import.meta.env.BASE_URL}learn/#reading`}>前往市場快報</a></div>
-						<div id="home-daily-maya" aria-live="polite"><p class="market-updated">載入最新已審核精讀…</p></div>
+						<div id="home-daily-maya" aria-live="polite"><p class="market-updated"><span class="wait is-block">載入最新已審核精讀…</span></p></div>
 					</section>
 						<div class="home-briefing-row">
 						<section id="market-company-events" class="market-company-events hero-events" aria-labelledby="market-company-events-title">
-							<div class="market-company-events-heading"><div><h4 id="market-company-events-title" data-i18n="home.marketEventsTitle">Recent company events</h4><p data-i18n="home.marketEventsDescription">Official revenue and financial report releases, plus upcoming investor conferences.</p></div><span id="market-company-events-updated" class="market-updated" aria-live="polite" data-i18n="home.marketEventsLoading">Loading events…</span></div>
+							<div class="market-company-events-heading"><div><h4 id="market-company-events-title" data-i18n="home.marketEventsTitle">Recent company events</h4><p data-i18n="home.marketEventsDescription">Official revenue and financial report releases, plus upcoming investor conferences.</p></div><span id="market-company-events-updated" class="market-updated" aria-live="polite"><span class="wait" data-i18n="home.marketEventsLoading">Loading events…</span></span></div>
 							<p class="market-company-events-sources">Sources: <a href="https://openapi.twse.com.tw/" target="_blank" rel="noopener noreferrer">TWSE OpenAPI</a> &middot; <a href="https://mops.twse.com.tw/mops/" target="_blank" rel="noopener noreferrer">MOPS</a> &middot; <a href="https://irplatform.tdcc.com.tw/ir/event/list?lang=zh" target="_blank" rel="noopener noreferrer">集保 IR 平台</a></p>
 							<div class="card-share-row"><span data-card-share="volume-week"></span><div data-card-list="/stocks/" hidden></div></div>
-							<div class="market-company-events-scroll"><table class="market-company-events-table"><thead><tr><th scope="col" data-i18n="home.marketEventsDate">Date</th><th scope="col" data-i18n="home.marketEventsType">Event</th><th scope="col" data-i18n="home.marketEventsInstrument">Instrument</th><th scope="col" data-i18n="home.marketEventsPeriod">Period</th></tr></thead><tbody id="market-company-events-rows"><tr><td colspan="4" class="market-updated"><span data-i18n="home.marketEventsLoadingRows">Loading company events…</span></td></tr></tbody></table></div>
+							<div class="market-company-events-scroll"><table class="market-company-events-table"><thead><tr><th scope="col" data-i18n="home.marketEventsDate">Date</th><th scope="col" data-i18n="home.marketEventsType">Event</th><th scope="col" data-i18n="home.marketEventsInstrument">Instrument</th><th scope="col" data-i18n="home.marketEventsPeriod">Period</th></tr></thead><tbody id="market-company-events-rows"><tr><td colspan="4" class="market-updated"><span class="wait is-block" data-i18n="home.marketEventsLoadingRows">Loading company events…</span></td></tr></tbody></table></div>
 							<div id="market-company-events-more"></div>
 						</section>
 						</div>
@@ -184,7 +184,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 								<span class="home-topic-counts">{formatNumber(topic.claims, 'count')} <span data-i18n="home.statClaims">項主張</span> · {formatNumber(topic.reports, 'count')} <span data-i18n="home.statReports">份報告</span></span>
 								<span class="home-topic-share"><span>加權順風</span> {share === null ? <span>尚無近期順逆風主張</span> : formatNumber(share, 'percent', { digits: 0 })}</span>
 								{topic.tagId !== 'macro' && <span class="home-topic-technical home-topic-share" role="status">
-									<span data-topic-technical-loading>載入技術面…</span>
+									<span data-topic-technical-loading><span class="wait">載入技術面…</span></span>
 									<span data-topic-technical-empty hidden><span>技術面資料不足</span><span data-missing-coverage></span></span>
 									<span data-topic-technical-result hidden>
 										<span>技術面</span> · <span>偏強</span> <span data-strong></span>{' · '}
@@ -208,7 +208,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-reports-title" class="home-zone-title" data-i18n="home.zoneReports">研究報告</h3>{!view && <><span class="home-fold-note">供應鏈圖與可核對原文的主張</span><a href="/reports/">開啟完整頁面</a></>}</summary>
 						{view !== 'reports' && <SemiconductorBenchmark />}
 <section id="market-reports" class="market-reports" aria-labelledby="market-reports-title">
-						<div class="market-reports-heading"><div><h4 id="market-reports-title">研究報告</h4><p data-i18n="home.reportJourney">搜尋報告，展開主張並核對原文。</p>{view === 'reports' && <a href="#benchmark-overview" data-i18n="home.productExplore">探索研究圖</a>}</div><span id="market-reports-status" class="market-updated" role="status" aria-live="polite">載入報告中…</span></div>
+						<div class="market-reports-heading"><div><h4 id="market-reports-title">研究報告</h4><p data-i18n="home.reportJourney">搜尋報告，展開主張並核對原文。</p>{view === 'reports' && <a href="#benchmark-overview" data-i18n="home.productExplore">探索研究圖</a>}</div><span id="market-reports-status" class="market-updated" role="status" aria-live="polite"><span class="wait">載入報告中…</span></span></div>
 						{view === 'reports' && <div class="card-share-row"><span data-card-share="report-topics"></span></div>}
 						<form id="market-report-upload" class="market-report-upload" hidden>
 							<label class="market-report-file">選擇 PDF（可一次多選，每份最多 40 MB）<input name="file" type="file" accept="application/pdf,.pdf" multiple required /><small>檔名會自動作為報告標題；選完即可立即上傳。</small></label>
@@ -235,15 +235,15 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 						<section class="home-zone" id="zone-macro" aria-labelledby="zone-macro-title" >
 							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-macro-title" class="home-zone-title" data-i18n="home.zoneMacro">總體經濟</h3>{!view && <><span class="home-fold-note">利率、通膨、資金與傳導邏輯</span><a href="/macro/">開啟完整頁面</a></>}</summary>
 						<section id="macro-dashboard" class="macro-dashboard" data-macro-view="chains" data-macro-preview={view ? undefined : true} aria-labelledby="macro-dashboard-title" aria-live="polite">
-							<div class="macro-dashboard-heading"><div><h4 id="macro-dashboard-title" data-i18n="home.macroTitle">Key macro data · U.S., Taiwan and more</h4><p data-i18n="home.macroDescription">Labor, inflation, rates, consumption, trade and FX for the U.S., Taiwan and other major economies, with upcoming release reminders.</p></div><span id="macro-dashboard-status" class="market-updated" data-i18n="home.macroLoading">Loading macro data…</span></div>
+							<div class="macro-dashboard-heading"><div><h4 id="macro-dashboard-title" data-i18n="home.macroTitle">Key macro data · U.S., Taiwan and more</h4><p data-i18n="home.macroDescription">Labor, inflation, rates, consumption, trade and FX for the U.S., Taiwan and other major economies, with upcoming release reminders.</p></div><span id="macro-dashboard-status" class="market-updated"><span class="wait" data-i18n="home.macroLoading">Loading macro data…</span></span></div>
 							{view === 'macro' && <div class="card-share-row"><span data-card-share="macro-winds"></span><div data-card-list="/macro/" hidden></div></div>}
 							{!view && <HomeMacroChain href="/macro/#macro-chains" />}
 							{!view && <section id="macro-leverage" class="macro-borrowing macro-leverage" aria-label="Key macro charts"></section>}
 							{view === 'macro' && <>
 							<p data-i18n="home.macroJourney">流動性、利率與景氣如何影響市場？沿邏輯鏈查看每一步的指標。</p>
 							<div class="macro-view-toggle" role="tablist" aria-label="總經檢視方式"><button type="button" role="tab" aria-selected="true" aria-controls="macro-chains" data-macro-view="chains" data-i18n="home.macroViewChains">邏輯鏈</button><button type="button" role="tab" aria-selected="false" aria-controls="macro-indicator-grid" data-macro-view="grid" data-i18n="home.macroViewGrid">指標總表</button></div>
-							<div id="macro-chains" class="macro-chains" role="tabpanel"><p class="market-updated" data-i18n="home.macroLoading">Loading macro data…</p></div>
-							<div id="macro-indicator-grid" class="macro-group-grid" role="tabpanel" hidden><p class="market-updated" data-i18n="home.macroLoading">Loading macro data…</p></div>
+							<div id="macro-chains" class="macro-chains" role="tabpanel"><p class="market-updated"><span class="wait is-block" data-i18n="home.macroLoading">Loading macro data…</span></p></div>
+							<div id="macro-indicator-grid" class="macro-group-grid" role="tabpanel" hidden><p class="market-updated"><span class="wait is-block" data-i18n="home.macroLoading">Loading macro data…</span></p></div>
 							</>}
 							{view === 'macro' && <section id="macro-leverage" class="macro-borrowing macro-leverage" aria-label="Key macro charts"></section>}
 							{view === 'macro' && <>
@@ -254,7 +254,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<div id="macro-event-list" class="macro-other-list" hidden></div>
 							<section id="macro-commentary" class="market-ai-panel macro-commentary" aria-labelledby="macro-commentary-title">
 								<div class="macro-commentary-heading"><h5 id="macro-commentary-title">總經評論｜所有個股分析共用</h5><span id="macro-commentary-meta" class="market-updated"></span></div>
-								<div id="macro-commentary-body" class="macro-commentary-body"><p class="market-updated">載入總經評論中…</p></div>
+								<div id="macro-commentary-body" class="macro-commentary-body"><p class="market-updated"><span class="wait is-block">載入總經評論中…</span></p></div>
 								<details>
 									<summary>更新總經評論（AI 提示、編輯、版本歷史）</summary>
 									<section class="market-ai-research-prompt" aria-labelledby="macro-ai-prompt-title">
@@ -313,11 +313,11 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 								<button id="txf-quote-section" class="market-watch-row" type="button" aria-expanded="false" aria-controls="market-instrument-detail" data-market-symbol="TXF" aria-live="polite">
 									<span class="market-watch-instrument"><strong>TXF</strong><small>臺股期貨 · 近月</small></span>
 									<span class="market-watch-price"><strong id="txf-price">--</strong><small id="txf-change">--</small></span>
-									<span id="txf-updated" class="market-updated">Loading...</span>
-									<span id="txf-market-status" class="market-status">Loading</span>
+									<span id="txf-updated" class="market-updated"><span class="wait">Loading...</span></span>
+									<span id="txf-market-status" class="market-status"><span class="wait">Loading</span></span>
 								</button>
 								<div class="market-watch-group"><h5><span data-i18n="home.marketAutomaticHoldings">All holdings · largest positions first</span> <small id="market-auto-updated"></small></h5><div id="market-holding-filters" class="market-report-filters" role="group" aria-label="依產業篩選持倉與報告" hidden></div><div id="market-auto-list" class="market-watch-list"><p class="market-updated">等待有效的持股快照。</p></div><div id="market-auto-more"></div></div>
-								<div class="market-watch-group"><h5><span data-i18n="home.marketOpportunityTitle">AI 機會池</span> <button id="market-custom-edit" class="mcd-edit" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg><span data-i18n="home.marketCustomEdit">Edit</span></button></h5><p class="market-updated" data-i18n="home.marketOpportunityDescription">以報告證據與總經脈絡，研究目前持股之外的機會標的。</p><div id="market-custom-list" class="market-watch-list"><p class="market-updated">Loading...</p></div><p id="market-custom-notice" class="market-updated" role="status"></p></div>
+								<div class="market-watch-group"><h5><span data-i18n="home.marketOpportunityTitle">AI 機會池</span> <button id="market-custom-edit" class="mcd-edit" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg><span data-i18n="home.marketCustomEdit">Edit</span></button></h5><p class="market-updated" data-i18n="home.marketOpportunityDescription">以報告證據與總經脈絡，研究目前持股之外的機會標的。</p><div id="market-custom-list" class="market-watch-list"><p class="market-updated"><span class="wait is-block">Loading...</span></p></div><p id="market-custom-notice" class="market-updated" role="status"></p></div>
 								<dialog id="market-custom-dialog" class="market-custom-dialog" aria-labelledby="market-custom-title">
 									<header class="mcd-head">
 										<div>
@@ -454,7 +454,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 									<div>
 										<h5 class="section-title">Account Portfolio</h5>
 									</div>
-									<span id="portfolio-status" class="market-status">Loading</span>
+									<span id="portfolio-status" class="market-status"><span class="wait">Loading</span></span>
 								</div>
 								<div class="market-usage-card portfolio-card">
 									<div class="portfolio-summary">
@@ -585,10 +585,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 								<h5 id="portfolio-history-title" class="section-title" data-i18n="home.portfolioHistoryTitle">Daily portfolio value</h5>
 								<p data-i18n="home.portfolioHistoryDescription">Taiwan estimated total assets · daily closing snapshot</p>
 							</div>
-							<span id="portfolio-history-status" class="portfolio-history-status">Loading</span>
+							<span id="portfolio-history-status" class="portfolio-history-status"><span class="wait">Loading</span></span>
 						</div>
 						<div id="portfolio-history-chart" class="portfolio-history-chart">
-							<p id="portfolio-history-empty" class="portfolio-history-empty" data-i18n="home.portfolioHistoryLoading">Loading daily history…</p>
+							<p id="portfolio-history-empty" class="portfolio-history-empty"><span class="wait is-block" data-i18n="home.portfolioHistoryLoading">Loading daily history…</span></p>
 							<svg id="portfolio-history-svg" class="is-hidden" viewBox="0 0 900 280" role="img" aria-label="台股帳戶每日總資產走勢"></svg>
 						</div>
 					</section>
@@ -597,7 +597,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<details class="home-fold"><summary class="home-zone-head"><h3 id="zone-other-title" class="home-zone-title" data-i18n="home.zoneOther">其他資訊</h3><span class="home-fold-note">資料用量與持股籌碼摘要</span></summary>
 							<div class="home-other-info">
 							<section id="market-usage-section" class="market-usage-section market-usage-section--compact" aria-live="polite">
-								<div class="market-quote-heading"><div><h5 class="section-title" data-i18n="home.marketUsageTitle">Usage</h5></div><span id="market-usage-status" class="market-status">Loading</span></div>
+								<div class="market-quote-heading"><div><h5 class="section-title" data-i18n="home.marketUsageTitle">Usage</h5></div><span id="market-usage-status" class="market-status"><span class="wait">Loading</span></span></div>
 								<div class="market-usage-content">
 									<div class="market-usage-card"><div class="market-usage-hero"><strong id="market-usage-used">--</strong><span id="market-usage-limit">--</span></div><div class="market-usage-progress"><div id="market-usage-progress-bar"></div></div><dl class="market-metrics"><div><dt data-i18n="home.marketUsageRemaining">Remaining</dt><dd id="market-usage-remaining">--</dd></div><div><dt data-i18n="home.marketUsageConnections">Connections</dt><dd id="market-usage-connections">--</dd></div><div><dt data-i18n="home.marketUsageUpdated">Updated</dt><dd id="market-usage-updated">--</dd></div></dl></div>
 								</div>
@@ -633,7 +633,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 								<section id="research-economics-panel" aria-labelledby="research-economics-title">
 									<div class="research-economics-heading"><div><h6 id="research-economics-title" data-i18n="home.portfolioReturnTitle">創辦人的投資報酬率</h6><p data-i18n="home.portfolioReturnDescription">第一天設為 0%，計算累積報酬率；不顯示帳戶金額。</p></div></div>
 									<svg id="research-economics-return-chart" class="research-economics-chart" role="group" aria-label="投資報酬率歷史"></svg>
-									<output id="research-economics-return-readout" class="market-chart-readout" aria-live="polite">載入資產歷史中…</output>
+									<output id="research-economics-return-readout" class="market-chart-readout" aria-live="polite"><span class="wait is-block">載入資產歷史中…</span></output>
 									<div id="research-economics-basis" class="market-updated"></div>
 									<p class="research-economics-cost-note" data-i18n="home.researchTokenCostPending">Dashed amber line and right axis: cumulative token cost of the scheduled research routines in USD (estimated). The line appears once the routines start reporting usage.</p>
 								</section>

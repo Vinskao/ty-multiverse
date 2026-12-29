@@ -56,21 +56,7 @@ html.theme-dark {
 html.theme-dark .power-status[data-kind='error'] { color: #ff8a80; }
 html.theme-dark .power-status[data-kind='ok'] { color: #7bd88f; }
 
-.power-status[data-kind='busy']::before,
-.galwall-action-bar [data-status]::before {
-  content: '';
-  display: inline-block;
-  width: 0.9em;
-  height: 0.9em;
-  margin-right: 0.5em;
-  border: 2px solid currentColor;
-  border-top-color: transparent;
-  border-radius: 50%;
-  vertical-align: -0.1em;
-  animation: palais-turn 0.8s linear infinite;
-}
 
-@keyframes palais-turn { to { transform: rotate(1turn); } }
 
 .faction-totals { margin-bottom: 1.25rem; }
 

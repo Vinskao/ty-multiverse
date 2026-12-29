@@ -5,6 +5,7 @@ import { loadFromCdn } from './benchmarkDiagram';
 import { addResearchDiagramZoom } from './researchDiagramZoom';
 import type { MarketReport } from './reports';
 import type { ReportRecency } from './reportStats';
+import { writeWait } from '../loading/loading';
 
 const DIRECTIONS = {
   tailwind: ['Tailwind', '順風'],
@@ -53,9 +54,8 @@ export function reportClaimsDetails(
     if (!graph.open || graph.querySelector('pre') || graph.getAttribute('aria-busy') === 'true') return;
     graph.setAttribute('aria-busy', 'true');
     const status = document.createElement('p');
-    status.className = 'market-report-graph-loading';
     status.setAttribute('role', 'status');
-    status.textContent = zh ? '載入方向圖中…' : 'Loading diagram…';
+    writeWait(status, zh ? '載入方向圖中…' : 'Loading diagram…');
     graph.append(status);
     const pre = document.createElement('pre');
     pre.className = 'mermaid';

@@ -567,29 +567,8 @@ overflow: visible;
   border: 1px solid rgba(255, 192, 203, 0.3);
 }
 
-.weapon-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #ff69b4;
-  font-size: 12px;
-  padding: 10px;
-}
 
-.loading-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 105, 180, 0.3);
-  border-top: 2px solid #ff69b4;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
 
 .weapons-container {
   display: flex;
@@ -804,26 +783,5 @@ overflow: visible;
 }
 
 /* Info 區域載入狀態樣式 */
-.loading-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #ff69b4;
-  font-size: 12px;
-  min-height: 20px;
-}
 
-.loading-state .loading-spinner {
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid rgba(255, 105, 180, 0.3);
-  border-top: 1.5px solid #ff69b4;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
 
-.loading-state span {
-  color: #ff69b4;
-  font-weight: 500;
-}

@@ -27,12 +27,7 @@
   .business-process-note { color: var(--gray-400); font-size: .85rem; margin: .5rem 0; }
   .business-process-status { font-size: .9rem; display: flex; align-items: center; gap: .5rem; }
   .business-process-status[hidden] { display: none; }
-  .business-process-status--loading::before {
-    content: ''; width: 1rem; height: 1rem; border-radius: 50%;
-    border: 2px solid currentColor; border-right-color: transparent; animation: business-process-spin .8s linear infinite;
-  }
   .business-process-status--error { color: #f47067; }
-  @keyframes business-process-spin { to { transform: rotate(360deg); } }
   /* The BPMN renderer draws dark strokes, so the drawing keeps a light sheet in both themes. */
   .business-process-canvas {
     max-width: 1100px; height: min(70vh, 560px); margin: 0 auto;

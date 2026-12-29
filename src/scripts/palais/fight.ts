@@ -2,6 +2,7 @@
 import type { Person } from '../../services/api/peopleService';
 import { calculateWeaponDamage, type Weapon } from '../weapon';
 import type { MediaUrls } from './media';
+import { writeStatus } from '../loading/loading';
 
 export type Side = 'left' | 'right';
 export type Slot = 'main' | 'left' | 'right';
@@ -72,7 +73,7 @@ export async function mountFight(root: HTMLElement, signal: AbortSignal, deps: F
   const pending = new Set<Promise<unknown>>();
   let finished = false;
   const later = (work: () => void, ms: number) => { const timer = setTimeout(work, ms); signal.addEventListener('abort', () => clearTimeout(timer), { once: true }); };
-  const say = (text: string) => { message.textContent = text; };
+  const say = (text: string, waiting = false) => writeStatus(message, text, waiting);
   const team = (side: Side) => SLOTS.map((slot) => teams[side][slot]).filter((fighter): fighter is Fighter => !!fighter);
 
   const pictures = {} as Record<Side, Record<Slot, HTMLImageElement>>;
@@ -108,7 +109,7 @@ export async function mountFight(root: HTMLElement, signal: AbortSignal, deps: F
     write('MagicPower', any ? `魔法：${sum.magic}` : '');
     write('UtilityPower', any ? `武器：${sum.utility}${sum.bonus ? `（+${sum.bonus}）` : ''}` : '');
     write('Attributes', any ? `屬性：${sum.attributes.join('、') || '—'}` : '');
-    write('TotalPower', any ? loading ? '讀取戰力中…' : `總戰力：${sum.total}` : '');
+    writeStatus($(`${side}TotalPower`), any ? loading ? '讀取戰力中…' : `總戰力：${sum.total}` : '', any && loading);
     const box = $(`${side}WeaponsContainer`);
     box.replaceChildren();
     for (const slot of SLOTS) for (const weapon of teams[side][slot]?.weapons ?? []) {
@@ -185,7 +186,7 @@ export async function mountFight(root: HTMLElement, signal: AbortSignal, deps: F
   async function fight() {
     if (!team('left').length || !team('right').length) { say('請先在兩邊各選一位角色。'); return; }
     fightButton.disabled = true;
-    say(pending.size ? '讀取戰力中…' : '');
+    say(pending.size ? '讀取戰力中…' : '', true);
     await Promise.all(pending);
     if (signal.aborted) return;
     say('');
@@ -216,7 +217,7 @@ export async function mountFight(root: HTMLElement, signal: AbortSignal, deps: F
 
   SIDES.forEach(render);
   fightButton.disabled = true;
-  say('正在載入角色…');
+  say('正在載入角色…', true);
   try {
     const [names, found] = await Promise.all([deps.names(), deps.urls()]);
     if (signal.aborted) return;

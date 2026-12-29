@@ -45,7 +45,7 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
       {exampleClaim?.source?.startsWith('https://') && <a href={exampleClaim.source} data-i18n="home.verifySource">查閱原始年報</a>}
     </div>}
     {(current || rows?.length) ? <>
-      <p data-benchmark-loading class="market-updated" role="status">載入研究圖中…</p>
+      <p data-benchmark-loading class="market-updated" role="status"><span class="wait">載入研究圖中…</span></p>
       <pre class="mermaid">{current ? monitorDiagram(current, monitor) : supplyChainDiagram(rows ?? [])}</pre>
     </> : <p>Benchmark 資料暫未載入。</p>}
   </section>
@@ -125,13 +125,6 @@ const exampleClaim = monitor.nodes.find(node => node.code === selectedCode)?.cla
   .overview { scroll-margin-top: calc(var(--nav-height, 3.5rem) + .75rem); margin: .75rem 0 1rem; border: 1px solid #8885; border-radius: .6rem; }
   .overview h5 { margin: 0; padding: .7rem 1rem; font-weight: 650; }
   .overview > p { margin-inline: 1rem; }
-  [data-benchmark-loading]::before {
-    content: ""; display: inline-block; width: .85em; height: .85em; margin-inline-end: .45em;
-    vertical-align: -.1em; border: 2px solid currentColor; border-inline-end-color: transparent;
-    border-radius: 50%; animation: benchmark-spin .8s linear infinite;
-  }
-  @keyframes benchmark-spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { [data-benchmark-loading]::before { animation: none; } }
   .overview pre.mermaid:not([data-processed]) { display: none; }
   .overview pre.mermaid { overflow: visible; margin: 0; padding: .75rem; background: transparent; }
   .overview pre.mermaid :global(svg) { display: block; height: auto; }
