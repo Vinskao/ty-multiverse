@@ -26,6 +26,9 @@ const SOLO: ClipSet = {
 };
 /** Shown until an assistant's clip has loaded: head and shoulders of the business picture (public/assets/reporter-<id>.webp). */
 const ASSISTANTS: readonly string[] = ['kagura', 'shuan', 'yui', 'doire'];
+/** Shown closer to anybody without full permission, because the clothes leave the belly bare (2026-12-29). The rows are in learn.css
+ *  ([data-speaker]) and in maya-sawa's market-presenters.json (publicRows); the cover is drawn for the same rows. */
+const CLOSER: readonly string[] = ['kagura', 'doire'];
 export const SPEAKER_NAMES: Record<TrioSpeaker, string> = {
   maya: 'Maya', chin: '陳子晴', uiobbeci: 'Uiobbeci', kagura: 'Kagura', shuan: 'Shuan', yui: 'Yui', doire: 'Doire',
 };
@@ -47,8 +50,8 @@ function clipSet(turns: TrioTurn[], trio: boolean): ClipSet {
   return people.length === 2 && !people.includes('chin') ? MAYA_AND_UIOBBECI : SOLO;
 }
 /** The picture behind a turn's clip: an assistant's own head, the three together in a trio episode, otherwise none. */
-export function turnPoster(speaker: TrioSpeaker, trio: boolean): string {
-  return ASSISTANTS.includes(speaker) ? `/assets/reporter-${speaker}.webp` : trio ? TRIO_POSTER : '';
+export function turnPoster(speaker: TrioSpeaker, trio: boolean, full = false): string {
+  return ASSISTANTS.includes(speaker) ? `/assets/reporter-${speaker}${CLOSER.includes(speaker) && !full ? '-close' : ''}.webp` : trio ? TRIO_POSTER : '';
 }
 export const TRIO_POSTER = `${BASE}reporterTrio.png`;
 
@@ -105,8 +108,9 @@ export function bindTrioPlayback(list: HTMLElement, audio: HTMLAudioElement, vid
     current = index;
     stopReverse();
     const frame = video.closest<HTMLElement>('.presenter-frame');
-    if (frame) frame.dataset.outside = String(ASSISTANTS.includes(turns[index]?.speaker));
-    video.poster = turnPoster(turns[index]?.speaker ?? 'maya', studio);
+    const speaker = turns[index]?.speaker ?? 'maya';
+    if (frame) { frame.dataset.outside = String(ASSISTANTS.includes(speaker)); frame.dataset.speaker = speaker; }
+    video.poster = turnPoster(speaker, studio, frame?.dataset.full === 'true');
     video.src = trioClipUrl(turns, index, trio);
     if (!audio.paused) void video.play().catch(() => {});
   };
@@ -115,7 +119,7 @@ export function bindTrioPlayback(list: HTMLElement, audio: HTMLAudioElement, vid
   audio.addEventListener('seeked', show);
   // Fetched when playback starts: asked for only at an assistant's turn, the picture came seconds late over an empty frame.
   audio.addEventListener('play', () => {
-    for (const who of speakersIn(turns)) if (ASSISTANTS.includes(who)) new Image().src = turnPoster(who, trio);
+    for (const who of speakersIn(turns)) if (ASSISTANTS.includes(who)) new Image().src = turnPoster(who, trio, video.closest<HTMLElement>('.presenter-frame')?.dataset.full === 'true');
   }, { once: true });
   audio.addEventListener('play', () => list.querySelectorAll('audio').forEach(other => { if (other !== audio) other.pause(); }));
   audio.addEventListener('playing', () => { show(); void video.play().catch(() => {}); });

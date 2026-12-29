@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { bindTrioPlayback, castNames, parseTrioTimeline, speakersIn, trioClipUrl, trioTurnAt, turnPoster } from '../../src/scripts/learn/trioPlayback';
 import { presenterForAudio } from '../../src/scripts/learn/presenterSchedule';
 
@@ -73,7 +73,8 @@ describe('the four assistants speak too (2026-12-28)', () => {
     const voice = 'cast:maya@0,shuan@4,chin@9,doire@20,uiobbeci@30,maya@50', turns = parseTrioTimeline(voice);
     expect(turns.map((_, index) => decodeURIComponent(trioClipUrl(turns, index)).split('/').pop()))
       .toEqual(['reporterTrioMaya.mp4', 'reporterShuan.mp4', 'reporterTrio陳子晴.mp4', 'reporterDoire.mp4', 'reporterTrioUiobbeci.mp4', 'reporterTrioMaya.mp4']);
-    expect(turnPoster('doire', false)).toBe('/assets/reporter-doire.webp');
+    expect(turnPoster('doire', false)).toBe('/assets/reporter-doire-close.webp');
+    expect(turnPoster('doire', false, true)).toBe('/assets/reporter-doire.webp');
     expect(turnPoster('maya', false)).toBe('');
     // Without an assistant nothing changes.
     expect(decodeURIComponent(trioClipUrl(parseTrioTimeline('cast:maya@0,chin@9'), 0))).toMatch(/reporterMaya\.mp4$/);
@@ -86,7 +87,7 @@ describe('the four assistants speak too (2026-12-28)', () => {
     expect(asked).toEqual([]);
     audio.dispatchEvent(new Event('play'));
     audio.dispatchEvent(new Event('play'));
-    expect(asked).toEqual(['/assets/reporter-shuan.webp', '/assets/reporter-doire.webp']);
+    expect(asked).toEqual(['/assets/reporter-shuan.webp', '/assets/reporter-doire-close.webp']);
     vi.unstubAllGlobals();
   });
   it('uses both clips of Shuan and Doire, also when they speak once an episode', () => {
@@ -103,6 +104,19 @@ describe('the four assistants speak too (2026-12-28)', () => {
       Object.defineProperty(audio, 'currentTime', { value: at, configurable: true }); audio.dispatchEvent(new Event('timeupdate'));
       expect(frame.dataset.outside).toBe(outside);
     }
+  });
+  it('shows Doire and Kagura closer to anybody without full permission, so no belly shows', () => {
+    const css = readFileSync('src/styles/learn.css', 'utf8');
+    for (const [who, top, bottom] of [['doire', 120, 324], ['kagura', 186, 382]] as const) {
+      const rule = css.match(new RegExp(`\\[data-speaker="${who}"\\]:not\\(\\[data-full="true"\\]\\) video \\{ top: -([\\d.]+)%; height: ([\\d.]+)%`))!;
+      expect(Number(rule[1])).toBeCloseTo((top / (bottom - top)) * 100, 2);
+      expect(Number(rule[2])).toBeCloseTo((832 / (bottom - top)) * 100, 2);
+      expect(existsSync(`public/assets/reporter-${who}-close.webp`)).toBe(true);
+    }
+    const frame = document.createElement('div'), audio = document.createElement('audio'), video = document.createElement('video');
+    frame.className = 'presenter-frame'; frame.append(video);
+    bindTrioPlayback(document.createElement('div'), audio, video, 'cast:doire@0,maya@5');
+    expect(frame.dataset.speaker).toBe('doire');
   });
   it('names a small group and calls a larger one the research team', () => {
     expect(castNames('cast:maya@0,shuan@5,chin@9')).toBe('Maya & Shuan & 陳子晴');

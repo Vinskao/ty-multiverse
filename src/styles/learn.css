@@ -53,6 +53,9 @@
 /* The assistants' clips are tall and show the whole person: from the head to the waist (rows 116-416 of 832), still nothing below
    the top half. A 16:9 picture lands exactly where the rule above puts it. Same numbers as OUTSIDE_VIEW in maya-sawa. */
 .market-audio-media .presenter-frame[data-outside="true"]:not([data-full="true"]) video { top: -38.667%; bottom: auto; height: 277.333%; }
+/* Closer, so that no belly shows: rows 120-324 and 186-382, the publicRows in maya-sawa. */
+.market-audio-media .presenter-frame[data-outside="true"][data-speaker="doire"]:not([data-full="true"]) video { top: -58.824%; height: 407.843%; }
+.market-audio-media .presenter-frame[data-outside="true"][data-speaker="kagura"]:not([data-full="true"]) video { top: -94.898%; height: 424.49%; }
 .presenter-unavailable { position: absolute; inset: 0; padding: 1rem; color: #ddd; }
 .presenter-frame[data-presenter="duo"], .presenter-frame[data-presenter="uiobbeci"] { background-image: none; }
 .presenter-frame:not([data-full="true"])[data-metadata-ready="false"] { background-image: none; }
