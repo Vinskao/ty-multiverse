@@ -24,7 +24,7 @@ const SOLO: ClipSet = {
   yui: ['reporterYui.mp4'],
   doire: ['reporterDoire.mp4', 'reporterDoire2.mp4'],
 };
-/** Shown while an assistant without a clip is speaking: the head only (public/assets/reporter-<id>.webp). */
+/** Shown until an assistant's clip has loaded: head and shoulders of the business picture (public/assets/reporter-<id>.webp). */
 const ASSISTANTS: readonly string[] = ['kagura', 'shuan', 'yui', 'doire'];
 export const SPEAKER_NAMES: Record<TrioSpeaker, string> = {
   maya: 'Maya', chin: '陳子晴', uiobbeci: 'Uiobbeci', kagura: 'Kagura', shuan: 'Shuan', yui: 'Yui', doire: 'Doire',
