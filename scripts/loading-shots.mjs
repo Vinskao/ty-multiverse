@@ -13,9 +13,9 @@ const phone = { width: 390, height: 844 }, wide = { width: 1440, height: 900 };
 const SHOTS = [
   { name: 'phone-home-dark', ...phone, theme: 'dark', path: '/', at: '#trend-turn' },
   { name: 'wide-home-light', ...wide, theme: 'light', path: '/', at: '#trend-turn' },
-  { name: 'phone-skills-dark', ...phone, theme: 'dark', path: '/about/', at: '.skills-bubble-chart-container', hold: /SkillsBubbleChart/ },
-  { name: 'wide-skills-light', ...wide, theme: 'light', path: '/about/', at: '.skills-bubble-chart-container', hold: /SkillsBubbleChart/ },
-  { name: 'wide-diagram-dark', ...wide, theme: 'dark', path: '/about/', at: '.mermaid-diagram', hold: /mermaid@/ },
+  { name: 'phone-skills-dark', ...phone, theme: 'dark', path: '/', at: '.skills-bubble-chart-container', hold: /SkillsBubbleChart/ },
+  { name: 'wide-skills-light', ...wide, theme: 'light', path: '/', at: '.skills-bubble-chart-container', hold: /SkillsBubbleChart/ },
+  { name: 'wide-diagram-dark', ...wide, theme: 'dark', path: '/about/', at: '.mermaid-diagram:has(.wait)', hold: /mermaid@/ },
   { name: 'phone-macro-light', ...phone, theme: 'light', path: '/macro/', at: '#macro-chains' },
   { name: 'wide-stocks-dark', ...wide, theme: 'dark', path: '/stocks/', at: '#market-custom-list' },
   { name: 'phone-learn-light', ...phone, theme: 'light', path: '/learn/#reading', at: '#market-audio-list' },
@@ -41,14 +41,22 @@ await Promise.all(SHOTS.map(async shot => {
   });
   await page.goto(site + shot.path, { waitUntil: 'domcontentloaded', timeout: 45_000 });
   await page.waitForSelector(shot.at, { timeout: 20_000 }).catch(() => undefined);
-  await page.evaluate(at => document.querySelector(at)?.scrollIntoView({ block: 'center', behavior: 'instant' }), shot.at);
+  await page.evaluate(at => {
+    const place = document.querySelector(at);
+    for (let fold = place?.closest('details:not([open])'); fold; fold = fold.closest('details:not([open])')) fold.open = true;
+    place?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, shot.at);
   await new Promise(done => setTimeout(done, shot.after ?? 2_500));
   const seen = await page.evaluate(at => {
     const place = document.querySelector(at);
     const lines = [...document.querySelectorAll('.wait')].filter(line => line.checkVisibility());
     const turns = line => getComputedStyle(line, '::before').animationName === 'load-spin';
     return { place: Boolean(place), here: place ? [place, ...place.querySelectorAll('.wait')].filter(one => one.matches('.wait') && one.checkVisibility()).map(one => one.textContent) : [],
-      waits: lines.length, still: lines.filter(line => !turns(line)).map(line => line.textContent), line: document.documentElement.hasAttribute('data-reading'),
+      waits: lines.length, ring: place ? [place, ...place.querySelectorAll('.wait')].filter(one => one.matches('.wait') && one.checkVisibility()).slice(0, 1).map(one => {
+        const box = one.getBoundingClientRect(), ring = getComputedStyle(one, '::before');
+        return `${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)} ring ${ring.width} ${ring.borderTopColor} on ${innerWidth}x${innerHeight}`;
+      })[0] : null,
+      still: lines.filter(line => !turns(line)).map(line => line.textContent), line: document.documentElement.hasAttribute('data-reading'),
       note: document.querySelector('[data-wait-note]')?.getAttribute('data-wait-note') ?? null, wider: document.documentElement.scrollWidth - innerWidth };
   }, shot.at);
   await page.screenshot({ path: `${folder}/${shot.name}.png` });
