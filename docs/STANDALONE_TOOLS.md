@@ -10,6 +10,7 @@
 | `/tools/bottom` | 空頭見底了沒 | 與站內「見底訊號」同一份 |
 | `/tools/trend` | 台股現在偏多還是偏空 | 與站內「台股多空」同一份 |
 | `/tools/fear` | VIX 到底多少才可怕 | `/api/tools/fear`（行情資料庫） |
+| `/tools/ranking` | 追蹤清單的公司不分產業排在一起：長線價值與現在 CP 值；點公司就並排比較。登入後多列出不在清單上的持股 | maya-sawa `GET /market/dashboard/ranking`（算法在 maya-sawa `docs/COMPANY_RANKING.md`），每天 08:50 更新 |
 | `/tools/peers`、`/tools/peers/<組別>` | 同一個產業誰比較強；每個產業有自己的網址、預覽圖與分享按鈕（[SHARING.md](SHARING.md)） | 與站內「同業比較」同一份 |
 | `/tools/cards`、`/tools/cards/<種類>/<期別>` | 一張表講一件事：爆大量、強勢股、央行利率、雲端資本支出等 19 種，每一期是不再改的快照（[SHARING.md](SHARING.md)） | maya-sawa 資料卡 |
 | `/tools/race` | 你的全馬能跑多快 | 只在瀏覽器計算 |
@@ -60,6 +61,20 @@ flowchart LR
 3. `src/scripts/tools/promos.ts` 寫至少三個角度，並在 `scripts/tool-pictures.mjs` 加圖，執行 `node scripts/tool-pictures.mjs`。
 4. 跑 `tests/tools`。漏了說明、圖片、角度或英文，測試會擋。
 5. 部署後不用做別的：推廣系統會讀到新服務，並排在下一個。
+
+## `/tools/ranking`：長線價值與現在 CP 值（2026-12-29）
+
+```mermaid
+flowchart LR
+  M[maya-sawa 每天 08:50 算好<br/>GET /market/dashboard/ranking] --> S[伺服器快照 5 分鐘<br/>services/server/ranking.ts]
+  S --> H[rankingHtml 畫好整頁＋資料] --> B[瀏覽器 initRanking<br/>排序、篩選、比較]
+  B -->|有登入才再問一次| A[/api/market/dashboard/ranking/] --> M
+  A -->|多出持股| B
+```
+
+- 伺服器和瀏覽器用同一個 `rankingHtml`，所以沒有 JavaScript 也看得到排行。
+- 點排行或圖上的點就加入比較，最多四家；圖上的號碼和比較表相同。先試過在圖上寫公司名，靠近角落和英文長名字會互相蓋住，所以改成號碼。
+- 開發方法：先用真實回應架一個假的後端（`MAYA_SAWA_INTERNAL_URL` 指過去），看過 1440、390、中英文、深淺色和登入後，才寫測試固定下來。算法和欄位在 maya-sawa `docs/COMPANY_RANKING.md`；多一項數字時，兩邊的名稱都要加。
 
 ## 開發方法
 

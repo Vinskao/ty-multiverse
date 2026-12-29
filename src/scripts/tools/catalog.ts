@@ -4,7 +4,7 @@ export type Lang = 'zh' | 'en';
 type Section = { title: string; body: string[] };
 type Words = { title: string; question: string; lead: string; description: string; sections: Section[] };
 export type Tool = { id: ToolId; zh: Words; en: Words; sources: { name: string; url: string }[] };
-export const TOOL_IDS = ['intro', 'bottom', 'trend', 'fear', 'peers', 'cards', 'race', 'run-video', 'reading'] as const;
+export const TOOL_IDS = ['intro', 'bottom', 'trend', 'fear', 'peers', 'ranking', 'cards', 'race', 'run-video', 'reading'] as const;
 export type ToolId = typeof TOOL_IDS[number];
 export const toolPath = (id: ToolId) => `/tools/${id}`;
 
@@ -229,6 +229,60 @@ export const TOOLS: Record<ToolId, Tool> = {
         NOT_ADVICE.en],
     },
     sources: [{ name: '公開資訊觀測站 / MOPS', url: 'https://mops.twse.com.tw/' }, { name: 'SEC EDGAR', url: 'https://www.sec.gov/edgar' }],
+  },
+  ranking: {
+    id: 'ranking',
+    zh: {
+      title: '長線價值與現在 CP 值排行：不同產業也能比',
+      question: '好公司，現在划算嗎？',
+      lead: '追蹤清單上的公司排在一起，不分產業和國家：一個分數看公司本身，一個分數看今天的股價買到什麼。',
+      description: '台、美、日、韓追蹤清單的公司放在同一張排行：長線價值看賺錢效率、成長、現金與財務安全，現在 CP 值看本益比、現金報酬與預估調整。每天更新，免登入。',
+      sections: [
+        { title: '為什麼要分成兩個分數', body: [
+          '好公司可以很貴，便宜的公司可以很弱。只看一個分數，這兩種會混在一起。',
+          '長線價值完全不看股價，只看公司本身。現在 CP 值看的是用今天的股價買，換到多少獲利、現金和成長。兩個都高，才是「體質強，價格也划算」。'] },
+        { title: '分數是怎麼算的', body: [
+          '每一項數字先換成「贏過清單中百分之幾的公司」，分數就是四項的平均。沒有另外加權，也不是 AI 打的分數。50 分代表在這份清單裡剛好中間。',
+          '長線價值四項：資產報酬率、營收成長、自由現金流佔營收、現金減負債佔營收。現在 CP 值四項：預估本益比、自由現金流和市值比、獲利成長和本益比比、分析師這九十天有沒有調高預估。',
+          '四項裡至少要有三項資料才會有分數。不夠的公司會寫資料不足，排在最後，不會用零代替。'] },
+        { title: '不同產業怎麼能放在一起比', body: [
+          '只用在每個產業意思都相同的數字，而且全部是比率，所以沒有幣別問題。毛利率沒有放進來，因為零售和軟體天生就差很多。',
+          '所有公司用同一個資料來源、同一種算法，不會拿台股的月營收去比美股的季營收。'] },
+        { title: '哪些公司在清單裡', body: [
+          '網站正在追蹤的公司：各產業分組、台股漲多清單、美股追蹤清單和 AI 觀察名單。清單會隨市場變動，所以同一家公司就算自己沒變，分數也可能因為對手換了而改變。',
+          '目前科技股占大多數。想在同一個產業裡比，用上面的產業選單篩選；分數仍然是和整份清單比出來的。'] },
+        { title: '什麼時候會不準', body: [
+          '景氣循環股在獲利最好的時候，本益比看起來最低。記憶體就是例子：排在很前面，可能只是因為獲利正在高峰。本益比不到 5 倍時，頁面會直接提醒。',
+          'CP 值用的是分析師對明年的預估。預估會錯，只有一兩位分析師的公司更容易錯，頁面也會標出來。剛上市、虧損中或財報幣別和股價不同的公司，有些項目算不出來。',
+          '護城河、經營團隊、訴訟和政策都不在分數裡。'] },
+        NOT_ADVICE.zh],
+    },
+    en: {
+      title: 'Long-run value and value for money now, ranked across industries',
+      question: 'A good company, but at a good price?',
+      lead: 'The companies we track in one list, whatever their industry or country. One score is about the company, the other about what today’s price buys.',
+      description: 'Tracked companies from Taiwan, the U.S., Japan and Korea in one ranking: long-run value from returns, growth, cash and safety, and value for money from P/E, cash yield and estimate changes. Daily.',
+      sections: [
+        { title: 'Why two scores', body: [
+          'A good company can be expensive and a cheap one can be weak. A single score mixes the two up.',
+          'Long-run value ignores the share price and looks at the company alone. Value for money now asks how much profit, cash and growth today’s price buys. Only when both are high is a company strong and fairly priced.'] },
+        { title: 'How the scores are worked out', body: [
+          'Every figure becomes “better than x percent of the companies on the list”, and a score is the plain average of its four figures. There are no extra weights and no AI marks. A score of 50 is the middle of this list.',
+          'Long-run value: return on assets, revenue growth, free cash flow against revenue, and cash minus debt against revenue. Value for money now: forward P/E, free cash flow against market value, earnings growth against P/E, and whether analysts raised their estimates in the past 90 days.',
+          'At least three of the four figures are needed. A company with fewer is marked as lacking data and stands at the end. Missing figures are never counted as zero.'] },
+        { title: 'How different industries can share one list', body: [
+          'Only figures that mean the same in every industry are used, and all of them are ratios, so currencies do not matter. Gross margin is left out because shops and software makers differ by nature.',
+          'Every company comes from the same source and the same method, so a month of Taiwan revenue is never held against a quarter of U.S. revenue.'] },
+        { title: 'Which companies are on the list', body: [
+          'The ones this site is tracking: the industry groups, the list of strong Taiwan shares, the U.S. watch list and the AI watch list. The lists move with the market, so a score can change because the others changed.',
+          'Most of them are technology companies at the moment. The industry menu narrows the list; the scores still compare with all of it.'] },
+        { title: 'Where it goes wrong', body: [
+          'Cyclical companies look cheapest when their profits peak. Memory makers are the example: a high place may only mean that profits are at the top. The page says so when the P/E is below 5.',
+          'Value for money rests on analysts’ estimates for next year. Estimates can be wrong, more so with only one or two analysts, and the page marks those. Some figures cannot be worked out for new listings, companies with losses, or shares priced in another currency than their accounts.',
+          'Competitive strength, management, lawsuits and policy are not in the scores.'] },
+        NOT_ADVICE.en],
+    },
+    sources: [{ name: 'Yahoo Finance', url: 'https://finance.yahoo.com/' }],
   },
   cards: {
     id: 'cards',

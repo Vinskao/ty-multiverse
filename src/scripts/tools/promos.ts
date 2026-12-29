@@ -5,7 +5,7 @@ import { toolPath, TOOL_IDS, TOOLS, type ToolId } from './catalog';
 
 export type Promo = { id: string; text: string };
 const NOT_ADVICE = '僅供研究參考，非投資建議。';
-const FINANCE: ToolId[] = ['intro', 'bottom', 'trend', 'fear', 'peers', 'cards', 'reading'];
+const FINANCE: ToolId[] = ['intro', 'bottom', 'trend', 'fear', 'peers', 'ranking', 'cards', 'reading'];
 
 export const PROMOS: Record<ToolId, Promo[]> = {
   // Posted with the film itself (`video` below), so the words say why to watch it.
@@ -34,6 +34,12 @@ export const PROMOS: Record<ToolId, Promo[]> = {
     { id: 'margin-40', text: '毛利率 40% 算高嗎？\n\n在晶圓代工和在組裝廠，答案完全不同。只看一家公司的數字，你不會知道它是強還是普通。\n\n把同產業的公司排在一起：做什麼、護城河在哪、毛利率和漲跌誰高：' },
     { id: 'moat', text: '「這家有護城河」，然後呢？是技術、是客戶，還是只是現在缺貨？\n\n台股和海外同行放進同一張表，一家一家寫。推出來的就標「推論」，查不到就寫沒有資料，不猜數字。\n\n挑你手上那個產業看：' },
     { id: 'month-or-quarter', text: '台灣公司每個月報營收，海外公司多半一季才報一次。\n\n把兩個數字直接拿來比大小，是比較同業時最容易犯的錯。\n\n這張表的每個營收下面，都寫清楚是單月還是單季：' },
+  ],
+  ranking: [
+    { id: 'good-not-cheap', text: '好公司，不等於現在值得付這個價。\n\n我把它拆成兩個分數：一個只看公司，一個只看今天的股價買到什麼。\n\n有些公司第一個分數很高，第二個很低。台、美、日、韓放在同一張排行，自己看：' },
+    { id: 'peak-looks-cheap', text: '本益比最低的時候，常常是最危險的時候。\n\n景氣循環股在獲利高峰，股價除以獲利看起來最便宜。等獲利掉下來，同一個股價就變貴了。\n\n所以這份排行看到本益比低於 5 倍，會直接提醒你：' },
+    { id: 'across-industries', text: '晶圓代工和零售，要怎麼放在一起比？\n\n不能比毛利率，天生就不一樣。要比的是每一塊資產賺多少、營收最後留下多少現金、股價是明年獲利的幾倍。\n\n八個數字，不分產業，一次排完：' },
+    { id: 'estimates-cut', text: '股價跌很多，就是變便宜了嗎？\n\n如果分析師同時把明年的獲利預估往下調，你買到的東西也變少了。\n\n這份排行把「預估正在調高還是調低」也算進 CP 值：' },
   ],
   cards: [
     { id: 'high-or-low', text: '新聞說「年增 60%」，你知道這算高還是低嗎？\n\n一個數字看不出來。把前後幾期、同類的公司放在一起，答案自己會跑出來。\n\n一張表只講一件事，附日期和來源：' },

@@ -1,0 +1,62 @@
+/* /tools/ranking: where each company stands, a few side by side, and the whole ranking below. */
+.rank { display: grid; gap: 2rem; }
+.rank > *, .rank-top > * { min-width: 0; }
+.rank :is(ol) { margin: 0; padding: 0; list-style: none; }
+.rank h2 { font-size: 1.15rem; line-height: 1.4; }
+.rank h2 small { font-family: var(--font-body); margin-inline-start: .75rem; color: var(--gray-300); font-size: .875rem; font-weight: 400; }
+.rank small { font-size: .8rem; font-weight: 400; }
+.rank-choices { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 1.5rem; }
+.rank-choices > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rank-choices .rank-filters { gap: 1rem; }
+.rank-choices label { display: flex; align-items: center; gap: .5rem; color: var(--gray-300); font-size: .9rem; white-space: nowrap; }
+.rank-choices select { min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--gray-600); border-radius: .75rem; background: var(--gray-999); color: var(--gray-0); font: inherit; }
+.rank-top { display: grid; gap: 2rem 3rem; align-items: start; }
+.rank-map { position: relative; aspect-ratio: 1; border: 1px solid var(--gray-700); border-radius: .75rem; background: linear-gradient(var(--gray-700), var(--gray-700)) 50% 0 / 1px 100% no-repeat, linear-gradient(var(--gray-700), var(--gray-700)) 0 50% / 100% 1px no-repeat; }
+.rank-map i { position: absolute; max-width: 46%; padding: .5rem .75rem; color: var(--gray-300); font-size: .8rem; font-style: normal; line-height: 1.4; }
+.rank-map i:is([data-kind='cheap'], [data-kind='both']) { top: 0; }
+.rank-map i:is([data-kind='neither'], [data-kind='good']) { bottom: 0; }
+.rank-map i:is([data-kind='cheap'], [data-kind='neither']) { left: 0; }
+.rank-map i:is([data-kind='both'], [data-kind='good']) { right: 0; text-align: right; }
+.rank-dot { position: absolute; width: 1.5rem; height: 1.5rem; margin: 0 0 -.75rem -.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.rank-dot::before { content: ''; position: absolute; inset: .45rem; border: 1px solid var(--gray-999); border-radius: 999px; background: var(--gray-400); }
+.rank-dot:hover::before { background: var(--gray-0); }
+.rank-dot[aria-pressed='true'] { z-index: 1; color: var(--gray-999); font-size: .85rem; font-weight: 700; line-height: 1.5rem; }
+.rank-dot[aria-pressed='true']::before { inset: 0; z-index: -1; background: var(--gray-0); }
+.rank-number { display: inline-block; width: 1.5rem; margin-inline-end: .5rem; border-radius: 999px; background: var(--gray-0); color: var(--gray-999); font-size: .85rem; font-style: normal; line-height: 1.5rem; text-align: center; }
+.rank-axis { display: flex; justify-content: space-between; margin-block: .5rem !important; color: var(--gray-300); font-size: .85rem; }
+.rank-compare { display: grid; gap: .5rem; }
+.rank-scroll { overflow-x: auto; }
+.rank-table { width: 100%; border-collapse: collapse; font-size: .95rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.rank-table :is(th, td) { padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--gray-800); text-align: right; vertical-align: top; font-weight: 500; }
+.rank-table :is(th, td):first-child { min-width: 7rem; text-align: left; }
+.rank-table thead th { min-width: 5.5rem; font-weight: 700; }
+.rank-table small { display: block; color: var(--gray-300); }
+.rank-table thead button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--gray-300); font: inherit; font-size: .8rem; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rank-score > * { border-bottom-color: var(--gray-600) !important; }
+.rank-score td { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.rank-score th { font-weight: 700 !important; }
+.rank-list { display: grid; gap: .75rem; }
+.rank-list > .tool-button { justify-self: start; }
+.rank-list li button { display: grid; grid-template-columns: 2.5rem minmax(9rem, 1.2fr) minmax(6rem, 1fr) minmax(6rem, 1fr) minmax(12rem, 2fr); align-items: center; gap: .25rem 1.5rem; width: 100%; min-height: 3.5rem; padding: .5rem 0; border: 0; border-bottom: 1px solid var(--gray-800); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rank-list li button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.rank-list li button[aria-pressed='true'] { box-shadow: inset 3px 0 0 var(--gray-0); }
+.rank-place { padding-inline-start: .75rem; color: var(--gray-300); font-variant-numeric: tabular-nums; }
+.rank-name { display: grid; min-width: 0; line-height: 1.4; }
+.rank-name small, .rank-say { color: var(--gray-300); }
+.rank-say { font-size: .9rem; line-height: 1.5; }
+.rank-bar { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .25rem; font-variant-numeric: tabular-nums; }
+.rank-bar small { color: var(--gray-300); }
+.rank-bar i { grid-column: 1 / -1; height: 4px; border-radius: 999px; background: var(--gray-800); }
+.rank-bar u { display: block; height: 100%; border-radius: inherit; background: var(--gray-400); }
+.rank-bar[data-on='true'] u { background: var(--gray-0); }
+@media (min-width: 64rem) { .rank-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 48rem) {
+  .rank-list li button { grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 1rem; padding-block: .75rem; }
+  .rank-name { grid-column: 2 / -1; }
+  .rank-bar:nth-of-type(3) { grid-column: 2; }
+  .rank-say { grid-column: 2 / -1; }
+  .rank-table th small { display: none; }
+  .rank-table thead th small { display: block; }
+  .rank-table thead .rank-number { display: block; margin: 0 0 .25rem auto; }
+  .rank-table :is(th, td):first-child { min-width: 5.5rem; }
+}

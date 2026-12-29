@@ -1,0 +1,22 @@
+---
+// Long-run value and value for money now, over the tracking lists and across industries (docs/STANDALONE_TOOLS.md).
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import rankingCss from '../../styles/ranking.css?url';
+import { publicRanking } from '../../services/server/ranking';
+import { firstView, rankingHtml } from '../../scripts/tools/ranking';
+const zh = Astro.url.searchParams.get('lang') !== 'en';
+const data = await publicRanking().catch(() => null);
+---
+<ToolLayout id="ranking">
+  <link slot="head" rel="stylesheet" href={rankingCss} />
+  <div class="rank" data-rank>
+    {data ? <Fragment set:html={rankingHtml(data, firstView(data), zh)} /> : <p class="tool-wait">{zh ? '載入排行…' : 'Loading the ranking…'}</p>}
+    {data && <script is:inline type="application/json" data-ranking set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />}
+  </div>
+</ToolLayout>
+<script>
+  import { initRanking } from '../../scripts/tools/ranking';
+  import { toolUsed } from '../../scripts/tools/start';
+  const root = document.querySelector<HTMLElement>('[data-rank]');
+  if (root) void initRanking(root, document.documentElement.lang !== 'en', () => toolUsed('ranking'));
+</script>
