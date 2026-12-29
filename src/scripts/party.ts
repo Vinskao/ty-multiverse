@@ -5,6 +5,7 @@ import html2canvas from 'html2canvas';
 // @ts-ignore
 import GIF from 'gif.js';
 import { loadMedia } from './palais/media';
+import { whileBusy, writeWait } from './loading/loading';
 
 // Physics Configuration for Realistic Layout
 const CAMERA_DIST_METERS = 35; // Further distance = cleaner telephoto look (less distortion)
@@ -472,7 +473,7 @@ const initParty = async () => {
     // Bind download
     const downloadBtn = document.getElementById('download-btn');
     if (downloadBtn) {
-        downloadBtn.addEventListener('click', handleDownload);
+        downloadBtn.addEventListener('click', () => void whileBusy(downloadBtn as HTMLButtonElement, handleDownload));
     }
     
     // Bind merged layout download
@@ -538,7 +539,7 @@ async function handleDownloadGif() {
     }
 
     const originalText = btn.textContent;
-    btn.textContent = 'Generating GIF...';
+    writeWait(btn, 'Generating GIF...');
     btn.disabled = true;
 
     try {
@@ -755,7 +756,7 @@ async function handleDownloadMerged() {
 
     const originalText = btn?.textContent ?? '';
     if (btn) {
-        btn.textContent = 'Merging...';
+        writeWait(btn, 'Merging...');
         btn.disabled = true;
     }
 

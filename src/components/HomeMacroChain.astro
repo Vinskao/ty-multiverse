@@ -12,7 +12,7 @@ const source = (lang: 'zh' | 'en') => ['flowchart LR', ...[...graph.rows, ...gra
 ---
 <section class="home-macro-map" data-home-macro-map data-zh={source('zh')} data-en={source('en')}>
   <strong>總經邏輯鏈總覽</strong>
-  <span role="status" data-map-status>載入總經邏輯圖中…</span>
+  <span role="status" data-map-status><span class="wait is-block">載入總經邏輯圖中…</span></span>
   <div data-map-graph></div>
   <a href={href}>查看完整總經邏輯鏈 →</a>
 </section>
@@ -21,6 +21,7 @@ const source = (lang: 'zh' | 'en') => ['flowchart LR', ...[...graph.rows, ...gra
   import { addResearchDiagramZoom } from '../scripts/market/researchDiagramZoom';
   import { getMermaidConfig } from '../scripts/mermaid-theme';
   import { lazyLoader } from '../scripts/lazy';
+  import { writeWait } from '../scripts/loading/loading';
   document.addEventListener('astro:page-load', () => {
     const map = document.querySelector<HTMLElement>('[data-home-macro-map]');
     if (!map || map.dataset.bound) return;
@@ -29,7 +30,7 @@ const source = (lang: 'zh' | 'en') => ['flowchart LR', ...[...graph.rows, ...gra
     const status = map.querySelector<HTMLElement>('[data-map-status]')!;
     const draw = async () => {
       const zh = window.AppLang?.get?.() !== 'en';
-      status.textContent = zh ? '載入總經邏輯圖中…' : 'Loading macro logic map…';
+      writeWait(status, zh ? '載入總經邏輯圖中…' : 'Loading macro logic map…', true);
       status.hidden = false;
       const node = document.createElement('pre');
       node.className = 'mermaid';

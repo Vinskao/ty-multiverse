@@ -4,6 +4,7 @@ import { initPeerSection, showPeerComparison } from './market/peerComparison';
 import { byline, type Researcher } from './market/researcherByline';
 import { openFold } from './home/fold';
 import { sharedFetch } from './net/sharedFetch';
+import { waitLine, whileBusy, writeWait } from './loading/loading';
 import { removeOpportunity, removeWatched } from './market/removeOpportunity';
 import { nameInGroups, takeStockDeepLink } from './market/stockDeepLink';
 import { marketSizeView, type MarketSize } from './market/marketSize';
@@ -475,7 +476,7 @@ async function loadMarketHistory(instrument: DashboardInstrument, selectedTab = 
         await loadOverseasPanel(instrument, selectedTab);
         return;
     }
-    if (status) status.textContent = marketI18n('marketHistoryLoading', 'Loading history…');
+    if (status) writeWait(status, marketI18n('marketHistoryLoading', 'Loading history…'));
     try {
         // Stock futures use their underlying stock. Index futures use the
         // official TAIFEX history stored under their futures code.
@@ -624,7 +625,7 @@ async function loadOverseasPanel(instrument: DashboardInstrument, selectedTab: s
         if (status) status.textContent = marketText('USDT is the quote currency (about 1 US dollar), so it has no price chart.', 'USDT 是計價幣（約 1 美元），沒有行情圖。');
         return;
     }
-    if (status) status.textContent = marketI18n('marketHistoryLoading', 'Loading history…');
+    if (status) writeWait(status, marketI18n('marketHistoryLoading', 'Loading history…'));
     let payload: OverseasResearch & Record<string, any>;
     try { payload = await fetchOverseasResearch(instrument); }
     catch (error) {
@@ -681,7 +682,7 @@ async function loadMarketFundamentals(code: string, productType: string, retries
     }
     const stored = readStoredFundamentals(code);
     if (stored) renderMarketFundamentals(stored.payload, { fetchedAt: stored.fetchedAt, refreshing: true });
-    else if (status) status.textContent = marketI18n('marketHistoryLoading', 'Loading history…');
+    else if (status) writeWait(status, marketI18n('marketHistoryLoading', 'Loading history…'));
     try {
         const response = await fetch(astroApiPath(`/api/market/dashboard/fundamentals/${encodeURIComponent(code)}`));
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -918,6 +919,7 @@ function loadMermaidLibrary() {
 }
 
 async function renderResearchDiagrams(nodes: HTMLElement[]) {
+    const waits = nodes.map((node) => { const line = waitLine(marketText('Drawing the diagram…', '繪製研究圖中…'), true); node.before(line); return line; });
     try {
         const mermaid = await loadMermaidLibrary();
         mermaid.initialize({ ...getMermaidConfig(document.documentElement.classList.contains('theme-dark')), startOnLoad: false, securityLevel: 'strict' });
@@ -929,7 +931,7 @@ async function renderResearchDiagrams(nodes: HTMLElement[]) {
     } catch (error) {
         console.error('Research diagram rendering failed:', error);
         nodes.forEach((node) => node.classList.add('market-research-diagram--source'));
-    }
+    } finally { waits.forEach((line) => line.remove()); }
 }
 
 // Same-group stocks (族群) above the research map: each group's members with their role; the selected one marked.
@@ -1017,7 +1019,7 @@ async function loadMarketResearch(instrument: DashboardInstrument) {
     const sizesRequest = fetch(astroApiPath(`/api/market/dashboard/market-sizes?code=${encodeURIComponent(code)}`), { cache: 'no-store' })
         .then((response) => response.ok ? response.json() : { markets: [] }).then((body) => (body.markets ?? []) as MarketSize[])
         .catch(() => [] as MarketSize[]);
-    status.textContent = marketText('Loading research…', '正在載入研究…');
+    writeWait(status, marketText('Loading research…', '正在載入研究…'), true);
     target.replaceChildren();
     let payload: { analysis: MarketAiComment | null; history: MarketAiComment[] };
     try {
@@ -1058,7 +1060,7 @@ let marketAiLoadSequence = 0;
 async function loadLiveResearchContext(instrument: DashboardInstrument, sequence: number) {
     const target = document.getElementById('market-ai-live-context');
     if (!target) return;
-    target.textContent = marketText('Checking current data…', '正在檢查本次資料…');
+    writeWait(target, marketText('Checking current data…', '正在檢查本次資料…'));
     const paths = ['/api/market/dashboard/brief', '/api/market/dashboard/macro', '/api/market/dashboard/events'];
     if (!isTaiwanInstrument(instrument)) paths.push(`/api/market/dashboard/overseas/${encodeURIComponent(instrument.code)}?market=${encodeURIComponent(instrument.market || '')}`);
     const researchCode = researchRecordCode({ ...instrument, underlyingCode: marketUnderlyingCode(instrument) || null });
@@ -1167,7 +1169,7 @@ async function loadMarketAiAnalysis(instrument: DashboardInstrument) {
     document.getElementById('market-ai-endpoint')!.textContent = new URL(endpoint, location.origin).href;
     document.getElementById('market-ai-current')!.replaceChildren();
     document.getElementById('market-ai-history')!.replaceChildren();
-    status.textContent = marketI18n('marketAiLoading', 'Loading saved analysis…');
+    writeWait(status, marketI18n('marketAiLoading', 'Loading saved analysis…'));
     try {
         const response = await fetch(endpoint, { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -1306,7 +1308,7 @@ function initMacroCommentary() {
         const value = draft(); macroCommentaryDraft = value;
         if (!hasMarketAuth()) { status().textContent = marketI18n('marketAiSignIn', 'Sign in before saving.'); return; }
         const fields = document.getElementById('macro-ai-fields') as HTMLFieldSetElement;
-        fields.disabled = true; status().textContent = marketI18n('marketAiSaving', 'Saving analysis…');
+        fields.disabled = true; writeWait(status(), marketI18n('marketAiSaving', 'Saving analysis…'));
         try {
             const response = await fetch(MACRO_COMMENTARY_ENDPOINT(), { method: 'PUT', headers: { ...marketAuthHeaders(), 'Content-Type': 'application/json' },
                 body: JSON.stringify({ model: value.model, content: value.content, expectedRevision: value.revision }) });
@@ -1354,7 +1356,7 @@ function initMarketAiAnalysis() {
         const fields = document.getElementById('market-ai-fields') as HTMLFieldSetElement;
         marketAiDrafts.set(key, value);
         if (!hasMarketAuth()) { status.textContent = marketI18n('marketAiSignIn', 'Sign in before saving.'); return; }
-        fields.disabled = true; status.textContent = marketI18n('marketAiSaving', 'Saving analysis…');
+        fields.disabled = true; writeWait(status, marketI18n('marketAiSaving', 'Saving analysis…'));
         try {
             const response = await fetch(endpoint, { method: 'PUT', headers: { ...marketAuthHeaders(), 'Content-Type': 'application/json' },
                 body: JSON.stringify({ model: value.model, content: value.content, expectedRevision: value.revision }) });
@@ -1544,10 +1546,9 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
         const watch = watchBadge(instrument, marketLocale() === 'zh-TW');
         if (watch) { const tag = document.createElement('span'); tag.className = 'market-watch-badge'; tag.textContent = watch.text; tag.title = watch.title; item.append(tag); }
         const analysisLabel = document.createElement('span'); analysisLabel.className = 'market-row-analysis';
-        analysisLabel.textContent = marketText('Checking analysis…', '檢查評論…');
         item.append(analysisLabel);
         // the holdings panel hides this badge, so it is only fetched for the custom list
-        if (targetId !== 'market-auto-list') void loadRowAnalysisBadge(analysisLabel, instrument);
+        if (targetId !== 'market-auto-list') { writeWait(analysisLabel, marketText('Checking analysis…', '檢查評論…')); void loadRowAnalysisBadge(analysisLabel, instrument); }
         const instrumentEvents = marketEventsForInstrument(instrument);
         if (instrumentEvents.length) {
             row.classList.add('market-watch-row--event');
@@ -1616,8 +1617,8 @@ function renderDashboardRows(targetId: string, instruments: DashboardInstrument[
                 const notice = document.getElementById('market-custom-notice');
                 const controls = document.querySelectorAll<HTMLButtonElement>('.market-opportunity-remove, #market-custom-edit');
                 controls.forEach(control => { control.disabled = true; });
-                remove.setAttribute('aria-busy', 'true'); remove.textContent = '…';
-                if (notice) notice.textContent = marketText('Removing…', '正在移除…');
+                remove.setAttribute('aria-busy', 'true'); remove.textContent = '';
+                if (notice) writeWait(notice, marketText('Removing…', '正在移除…'));
                 try {
                     if (instrument.source === 'ai-watch') await removeWatched(fetch, astroApiPath('/api/market/dashboard/watch'), marketAuthHeaders(), instrument.code);
                     else await removeOpportunity(fetch, astroApiPath('/api/market/dashboard/custom'), marketAuthHeaders(), instrument.code);
@@ -1719,7 +1720,8 @@ async function fetchMarketDashboard() {
         const more = document.getElementById('market-auto-more');
         if (more) more.replaceChildren(...[moreHoldings(document, data.automatic?.more, marketLocale() === 'zh-TW', here())].filter((line) => line !== null));
         marketCustomInstruments = [];
-        renderDashboardRows('market-custom-list', [], marketText('Checking buy ratings…', '正在確認買入評級…'));
+        const waiting = document.getElementById('market-custom-list');
+        if (waiting) writeWait(waiting, marketText('Checking buy ratings…', '正在確認買入評級…'), true);
         const eligible = buyOpportunities(custom, async instrument => {
             const code = marketUnderlyingCode(instrument) || analysisRecordCode(instrument);
             const kind = marketUnderlyingCode(instrument) ? 'stock' : instrument.productType;
@@ -2235,7 +2237,7 @@ async function renderMacroChainsView(snapshot: MacroSnapshot) {
     if (!target) return;
     bindMacroViewToggle();
     const byCode = new Map((snapshot.indicators || []).map((item) => [item.code, item]));
-    if (!byCode.size) { target.replaceChildren(Object.assign(document.createElement('p'), { className: 'market-updated', textContent: marketI18n('macroLoading', 'Loading macro data…') })); return; }
+    if (!byCode.size) { target.replaceChildren(Object.assign(document.createElement('p'), { className: 'market-updated', textContent: marketText('Macro data is temporarily unavailable. Please reload the page later.', '總體經濟資料暫時無法取得，請稍後重新整理。') })); return; }
     const specs = new Map(MACRO_GROUPS.flatMap((group) => group.metrics.map(([code, label, format]) => [code, { label, format }] as const)));
     const chart = (node: MacroChainNode) => {
         const [base, ...rest] = chartCodes(node, (code) => byCode.has(code)).flatMap((code) => {
@@ -2683,16 +2685,17 @@ function initMarketCustomEditor() {
     };
     const showRecent = async () => {
         if (heading) heading.textContent = marketText('Recently seen', '最近出現過');
-        if (state) state.textContent = '';
+        if (state) writeWait(state, marketText('Loading…', '載入中…'));
         const response = await fetch(`${astroApiPath('/api/market/dashboard/candidates')}?q=`, { headers: marketAuthHeaders() }).catch(() => null);
         const payload = response?.ok ? await response.json() : { results: [] };
         if (input?.value.trim()) return; // the user started typing meanwhile
+        if (state) state.textContent = '';
         renderResults((payload.results ?? []).slice(0, 30), marketText('Type a code or name to search.', '輸入代號或名稱開始搜尋。'));
     };
     const search = async (query: string) => {
         const seq = ++searchSeq;
         if (heading) heading.textContent = marketText('Search results', '搜尋結果');
-        if (state) state.textContent = marketText('Searching…', '搜尋中…');
+        if (state) writeWait(state, marketText('Searching…', '搜尋中…'));
         if (error) error.textContent = '';
         const response = await fetch(`${astroApiPath('/api/market/dashboard/search')}?q=${encodeURIComponent(query)}`, { headers: marketAuthHeaders() }).catch(() => null);
         if (seq !== searchSeq) return; // a newer keystroke superseded this request
@@ -2723,7 +2726,7 @@ function initMarketCustomEditor() {
             if (error) error.textContent = marketText('Sign in to edit custom instruments.', '請先登入再編輯自選標的。');
             return;
         }
-        button.disabled = true;
+        button.disabled = true; button.setAttribute('aria-busy', 'true');
         try {
             const response = await fetch(astroApiPath('/api/market/dashboard/custom'), { headers: marketAuthHeaders() });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -2740,20 +2743,18 @@ function initMarketCustomEditor() {
         } catch (cause) {
             if (error) error.textContent = marketText('Could not load custom instruments. Please try again.', '自選標的載入失敗，請稍後再試。');
             console.error('Custom instruments unavailable:', cause);
-        } finally { button.disabled = false; }
+        } finally { button.disabled = false; button.removeAttribute('aria-busy'); }
     });
     document.getElementById('market-custom-cancel')?.addEventListener('click', () => dialog.close());
     // Clicking the dimmed backdrop closes the dialog like the × button.
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     saveButton?.addEventListener('click', async () => {
-        saveButton.disabled = true;
-        const response = await fetch(astroApiPath('/api/market/dashboard/custom'), {
+        const response = await whileBusy(saveButton, () => fetch(astroApiPath('/api/market/dashboard/custom'), {
             method: 'PUT', headers: { ...marketAuthHeaders(), 'Content-Type': 'application/json' },
             body: JSON.stringify({ symbols: selected }),
-        }).catch(() => null);
+        })).catch(() => null);
         if (!response?.ok) {
             if (error) error.textContent = marketText(`Save failed${response ? ` (HTTP ${response.status})` : ''}.`, `儲存失敗${response ? `（HTTP ${response.status}）` : ''}。`);
-            saveButton.disabled = false;
             return;
         }
         const notice = document.getElementById('market-custom-notice');
@@ -2819,7 +2820,12 @@ function renderMarketReports(reports: MarketReport[]) {
         });
         if (more) more.hidden = shown <= previewLimit;
     };
-    const fulltext = createFulltextSearch((url) => fetch(astroApiPath(url), { cache: 'no-store' }), () => applyFilters());
+    // The words of a report are looked up on the server: the count beside the title turns meanwhile.
+    const count = document.getElementById('market-reports-status');
+    const fulltext = createFulltextSearch((url) => {
+        count?.setAttribute('aria-busy', 'true');
+        return fetch(astroApiPath(url), { cache: 'no-store' }).finally(() => count?.removeAttribute('aria-busy'));
+    }, () => applyFilters());
     if (search?.value) fulltext.query(search.value);
     if (filters) {
         const counts = new Map<string, number>();
@@ -2917,9 +2923,9 @@ function renderMarketReports(reports: MarketReport[]) {
         for (const reportDocument of group.reports.filter(({ can_download }) => can_download)) {
             const actions = document.createElement('div'); actions.className = 'market-report-actions';
             const download = document.createElement('button'); download.type = 'button'; download.textContent = group.reports.length > 1 ? `下載區段 ${group.sections.findIndex(({ report: item }) => item.id === reportDocument.id) + 1}` : '下載原始 PDF';
-            download.addEventListener('click', () => void downloadMarketReport(reportDocument.id)); actions.append(download);
+            download.addEventListener('click', () => void whileBusy(download, () => downloadMarketReport(reportDocument.id))); actions.append(download);
             const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = group.reports.length > 1 ? '刪除此區段' : '刪除報告';
-            remove.addEventListener('click', () => void deleteMarketReport(reportDocument.id)); actions.append(remove); card.append(actions);
+            remove.addEventListener('click', () => void whileBusy(remove, () => deleteMarketReport(reportDocument.id))); actions.append(remove); card.append(actions);
         }
         list.append(card);
     }
@@ -2976,7 +2982,7 @@ function initMarketReports() {
         if (invalid) { status.textContent = `${invalid.name}：請選擇 40 MB 以下的 PDF。`; return; }
         const plans = planReportUploads(files, { title: '', publisher: '', publishedAt: '', visibility: 'public' });
         const batch = ++uploadBatchSequence;
-        status.textContent = `已開始傳送 ${plans.length} 份 PDF；擷取與主張狀態由後端管理。`;
+        writeWait(status, `已開始傳送 ${plans.length} 份 PDF；擷取與主張狀態由後端管理。`);
         form.reset();
         const headers = new Headers(marketAuthHeaders());
         const results = await Promise.all(plans.map(async plan => {
@@ -3031,7 +3037,7 @@ async function loadResearchEconomics() {
     const askForSignIn = () => { show(false); note.replaceChildren(invitation(document, zh ? '報酬率登入後可看。' : 'Sign in to see the return. ', zh, here())); };
     if (!hasMarketAuth()) { askForSignIn(); return; }
     show(true); note.replaceChildren();
-    if (!svg.childElementCount) readout.textContent = zh ? '載入中…' : 'Loading…';
+    if (!svg.childElementCount) writeWait(readout, zh ? '載入中…' : 'Loading…', true);
     try {
         const [response] = await Promise.all([callWithSignIn(astroApiPath('/api/market/research-economics')), loadTokenCosts()]);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);

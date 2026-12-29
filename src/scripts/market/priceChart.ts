@@ -2,6 +2,7 @@ import { formatNumber } from '../format/numbers';
 import { addChartControls, bindChartZoom, chartView, readChartPreference, visibleRows, writeChartPreference } from './chartViewport';
 import { brokerTargetLines, firmColors, type TargetAction } from './priceTargets';
 import { comparisonAt, forwardPeSeries, PRICE_METRICS, priceCandles, type EpsSnapshot, type PriceMetric, type PricePoint, type StatementComparisons } from './priceComparison';
+import { writeWait } from '../loading/loading';
 
 type Options = { zh: boolean; currency: string; comparisons?: StatementComparisons; financialsLoading?: boolean; futures?: boolean; targets?: readonly TargetAction[];
     // Crypto: volume in the coin, and no P/E / inventory / margin overlay or broker targets.
@@ -210,8 +211,8 @@ export function renderPriceChart(targetId: string, points: readonly PricePoint[]
     }
     if (metric !== 'none' && !numbers.length) {
         const note = document.createElement('p'); note.className = 'market-updated';
-        note.textContent = options.financialsLoading && metric !== 'pe' ? (zh ? '正在載入財報指標…' : 'Loading financial metrics…')
-            : zh ? `${metricLabel}在此期間沒有可用資料。` : `${metricLabel}: no available data in this range.`;
+        if (options.financialsLoading && metric !== 'pe') writeWait(note, zh ? '正在載入財報指標…' : 'Loading financial metrics…');
+        else note.textContent = zh ? `${metricLabel}在此期間沒有可用資料。` : `${metricLabel}: no available data in this range.`;
         target.append(note);
     }
     if (hasForward) {

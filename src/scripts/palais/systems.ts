@@ -25,6 +25,7 @@ export const SYSTEMS: System[] = [
   { id: 'reading', name: '每日精讀', unifies: '撰稿、審核、錄音、Podcast 與 YouTube 走同一條流程。', figure: team.people.length, unit: '位研究員', check: '每天一集，日期寫在右邊', href: '/learn/#reading', live: 'reading' },
   { id: 'feedback', name: '回饋', unifies: '報告、錄音、影片看完，都用同樣的三個按鈕問。', figure: KINDS.length - 1, unit: '種內容', check: `${CHANNELS.length} 個管道，可以按「測試能不能寫入」` },
   { id: 'problems', name: '服務說明與回報', unifies: '資料讀不到時，全站用同樣幾句話說明，按一下就寄信給你。', figure: OUTAGES.length - 1, unit: '種狀況', check: '推送時檢查；新功能不用登記就會套用' },
+  { id: 'loading', name: '載入提示', unifies: '等資料、圖表和按鈕都用同一種提示，太久會說明，不會一直轉。', figure: null, unit: '一種寫法', check: '推送時檢查，漏掉提示的新功能會被擋下' },
   { id: 'wall', name: '功能牆', unifies: '首頁的功能格子都來自同一份清單。', figure: wall.flat().length, unit: '格', check: '每天 07:17 逐格點過', href: '/' },
   { id: 'notices', name: '手機通知', unifies: '每則訊息只屬於一類：要你處理、市場即時、定時閱讀、工作回報。', figure: 4, unit: '類', check: '推送時檢查分類' },
   { id: 'delivery', name: '上線流程', unifies: '測試通過才上線，上線後自動檢查，失敗就退回前一版。', figure: 5, unit: '個服務', check: '每次上線' },
@@ -36,7 +37,6 @@ export const SYSTEMS: System[] = [
 /** Most useful first. */
 export const NEXT: Candidate[] = [
   { id: 'freshness', name: '資料時間', now: '有的寫「資料到」，有的寫更新時間，有的沒寫，看不出哪一塊過期。', figure: 3, unit: '種寫法', then: '每塊資料用同一個標示，過期時自動提醒。' },
-  { id: 'states', name: '載入、空白與錯誤', now: '每個區塊有自己的轉圈動畫和錯誤說法。', figure: debt.spinners, unit: '種轉圈', then: '一個共用元件，固定寫出原因和下一步。' },
   { id: 'buttons', name: '按鈕', now: '同樣的按鈕在不同頁面用不同樣式名稱，大小與圓角慢慢走樣。', figure: debt.buttons, unit: '個樣式名稱', then: '全部改用頁面系統的主要與外框兩種。' },
   { id: 'type', name: '字級', now: '規範只有標題三級、內文和註解，實際多很多。', figure: debt.fontSizes, unit: '種寫法', then: '收成六級，新的寫法直接擋下。' },
   { id: 'radius', name: '圓角', now: '規範只有卡片和膠囊兩種。', figure: debt.radii, unit: '種寫法', then: '只留兩種，浮動視窗例外。' },

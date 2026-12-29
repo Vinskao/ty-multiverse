@@ -1,6 +1,6 @@
 <script>
   import { getMermaidConfig } from "../scripts/mermaid-theme";
-  import { prepareDiagrams } from "../scripts/mermaidPlan";
+  import { prepareDiagrams, showDrawing } from "../scripts/mermaidPlan";
 
   let themeObserver: MutationObserver | null = null;
   let mermaidLoading: Promise<void> | null = null;
@@ -21,6 +21,12 @@
   }
 
   async function loadMermaid() {
+    const drawn = showDrawing(Array.from(document.querySelectorAll<HTMLElement>(".mermaid")), "繪製圖表中…");
+    // Without the library the diagram stays readable as text.
+    try { await drawAll(); } catch (error) { mermaidLoading = null; console.warn("Diagrams unavailable", error); } finally { drawn(); }
+  }
+
+  async function drawAll() {
     if (!window["mermaid"]) {
       mermaidLoading ??= new Promise<void>((resolve, reject) => {
         const s = document.createElement("script");

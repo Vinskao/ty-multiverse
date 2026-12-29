@@ -1,3 +1,4 @@
+import { writeWait } from './loading/loading';
 let latestSwap = 0;
 
 export interface AboutLanguageController {
@@ -52,7 +53,7 @@ function showLanguageFailure(language: 'zh' | 'en'): false {
 function showLanguageProgress(language: 'zh' | 'en') {
   const status = document.querySelector<HTMLElement>('[data-about-language-status]');
   if (status) {
-    status.textContent = language === 'zh' ? '語言切換中…' : 'Switching language…';
+    writeWait(status, language === 'zh' ? '語言切換中…' : 'Switching language…');
     status.hidden = false;
   }
   document.querySelector('main.about-mono')?.setAttribute('aria-busy', 'true');

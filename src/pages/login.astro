@@ -1,6 +1,7 @@
 ---
 // 獲取環境變數
 import { BACKEND_URL, SSO_URL, CLIENT_ID, REALM } from '../config';
+import loadingCss from '../styles/loading.css?url';
 
 if (!import.meta.env.PUBLIC_TYMB_URL) {
   throw new Error('PUBLIC_TYMB_URL 環境變量未設置');
@@ -32,6 +33,7 @@ const isValidUrl = authorizationUrl && authorizationUrl.startsWith('http');
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex,nofollow" />
   <title>正在前往登入頁…</title>
+  <link rel="stylesheet" href={loadingCss} />
   <script is:inline>
     // 在頁面加載的最早階段攔截 window.location.replace 和 assign，防止跳轉到主頁
     (function() {
@@ -167,6 +169,7 @@ const isValidUrl = authorizationUrl && authorizationUrl.startsWith('http');
       window.addEventListener('DOMContentLoaded', () => {
         const errorMsg = document.getElementById('error-message');
         if (errorMsg) {
+          document.querySelector('.wait')?.remove();
           errorMsg.textContent = '配置錯誤: 授權 URL 未生成或格式無效，請檢查環境變數配置';
         }
       });
@@ -174,7 +177,7 @@ const isValidUrl = authorizationUrl && authorizationUrl.startsWith('http');
   </script>
 </head>
 <body>
-  <p>正在跳轉到登入頁面...</p>
+  <p><span class="wait">正在跳轉到登入頁面...</span></p>
   <div class="character-container">
     <img src={PEOPLE_IMG_URL + "/DraenyFighting.png"} alt="Draeny" class="character-image" />
     <img src={PEOPLE_IMG_URL + "/SoraneFighting.png"} alt="Miyu" class="character-image" />

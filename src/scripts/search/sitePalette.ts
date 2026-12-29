@@ -3,6 +3,7 @@
 
 import { searchBenchmark, type BenchmarkEntry } from './benchmarkIndex';
 import { buildMacroIndex } from './macroIndex';
+import { writeWait } from '../loading/loading';
 
 type Hit = { report_id: string; title?: string; publisher?: string; page: number; snippet: string };
 const KIND = { company: 'Benchmark・年報依據與驗證', stock: '個股資料・研究', holding: '持股・個股研究', macro: '總體・指標', claim: 'Benchmark・年報主張', theme: 'Benchmark・年度 AI 長線格局' } as const;
@@ -85,7 +86,7 @@ export function initSitePalette(
     clearTimeout(timer);
     const ticket = ++latest;
     if (!q) { results.replaceChildren(); say(''); return; }
-    say(zh() ? '搜尋報告全文中…' : 'Searching report text…');
+    if (status) writeWait(status, zh() ? '搜尋報告全文中…' : 'Searching report text…');
     timer = setTimeout(() => {
       const reports = fetcher(`/api/market/reports/fulltext?q=${encodeURIComponent(q)}`)
         .then((response) => response.ok ? response.json() : { results: [] })

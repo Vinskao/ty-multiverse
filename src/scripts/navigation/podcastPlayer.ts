@@ -1,4 +1,5 @@
 import { dailyPresenter } from '../home/dailyReading';
+import { writeWait } from '../loading/loading';
 
 type Episode = { id: string; title: string; day: string; audio: string };
 
@@ -40,8 +41,7 @@ export function initPodcastPlayer(root: ParentNode = document, load: typeof fetc
   const fetchList = async () => {
     if (loading || episodes.length) return;
     loading = true;
-    title.setAttribute('aria-busy', 'true');
-    title.textContent = '載入節目中…';
+    writeWait(title, '載入節目中…');
     try {
       const response = await load('/api/podcast.json', { signal: AbortSignal.timeout(15000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -65,7 +65,6 @@ export function initPodcastPlayer(root: ParentNode = document, load: typeof fetc
       title.textContent = '節目暫時無法載入，關閉後再開啟可重試。';
     } finally {
       loading = false;
-      title.removeAttribute('aria-busy');
     }
   };
   const setOpen = (open: boolean) => {

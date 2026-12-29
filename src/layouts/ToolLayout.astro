@@ -3,6 +3,7 @@
 // from a social post sees the thing the post was about. The rest of the site does not use this layout.
 import baseLayoutCss from '../styles/base-layout.css?url';
 import globalCss from '../styles/global.css?url';
+import loadingCss from '../styles/loading.css?url';
 import scrollbarsCss from '../styles/scrollbars.css?url';
 import toolsCss from '../styles/tools.css?url';
 import feedbackCss from '../styles/feedback.css?url';
@@ -12,6 +13,7 @@ import CookieConsent from '../components/CookieConsent.astro';
 import CookieNotice from '../components/CookieNotice.astro';
 import FeedbackPrompt from '../components/FeedbackPrompt.astro';
 import ServiceNotice from '../components/ServiceNotice.astro';
+import LoadingSystem from '../components/LoadingSystem.astro';
 import ToolAd from '../components/tools/ToolAd.astro';
 import { TOOLS, toolPath, type ToolId } from '../scripts/tools/catalog';
 import { SITE_ORIGIN, resolvePageMetadata } from '../scripts/seo/siteMetadata';
@@ -60,6 +62,7 @@ const phrases = id === 'cards' && !en ? [...new Intl.Segmenter('zh-Hant', { gran
     </script>
     <link rel="stylesheet" href={baseLayoutCss} />
     <link rel="stylesheet" href={globalCss} />
+    <link rel="stylesheet" href={loadingCss} />
     <link rel="stylesheet" href={scrollbarsCss} />
     <slot name="head" />
     <link rel="stylesheet" href={toolsCss} />
@@ -71,6 +74,7 @@ const phrases = id === 'cards' && !en ? [...new Intl.Segmenter('zh-Hant', { gran
     <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
   </head>
   <body class="tool-body" data-tool={id}>
+    <LoadingSystem />
     <ServiceNotice />
     <header class="tool-bar wrapper">
       <a class="tool-brand" href="/">{en ? 'TY Market Lab' : 'TY 市場研究室'}</a>

@@ -17,7 +17,7 @@ import { lesson } from "../scripts/learn/lessons";
           {subject.courses.map(course => course.kind === 'lesson'
             ? <a class="learn-topic learn-topic-link" data-submenu={subject.id} href={lessonPath(course.id)} hidden>{course.title}</a>
             : <button type="button" class="learn-topic learn-topic-link" data-submenu={subject.id} data-learn-toeic hidden>{course.title}</button>)}
-          {subject.id === 'english' && <nav id="learn-topics" class="learn-topics" data-submenu="english" aria-label="多益題目" hidden>載入中…</nav>}
+          {subject.id === 'english' && <nav id="learn-topics" class="learn-topics" data-submenu="english" aria-label="多益題目" hidden><span class="wait">載入中…</span></nav>}
           {subject.id === 'macroeconomics' && <button id="learn-maya-open" class="learn-topic learn-topic-link" data-submenu="macroeconomics" type="button" hidden>市場快報｜研究員精讀</button>}
         </div>)}
       </nav>
@@ -65,7 +65,7 @@ import { lesson } from "../scripts/learn/lessons";
         <header class="learn-header market-audio-header"><div><h2 id="market-audio-heading" tabindex="-1">每日市場精讀</h2><p class="learn-meta" id="market-audio-description">每日市場分析語音</p></div><button id="learn-audio-back" class="learn-home-link" type="button">← 學習中心</button></header>
         <section class="learn-catalog" aria-labelledby="market-audio-title">
           <div class="learn-catalog-heading"><h2 id="market-audio-title">市場快報｜研究員精讀</h2><span>完整語音</span></div>
-          <div id="market-audio-list" aria-live="polite"><p class="learn-catalog-loading">載入已完成的市場快報…</p></div>
+          <div id="market-audio-list" aria-live="polite"><p><span class="wait is-block">載入已完成的市場快報…</span></p></div>
         </section>
       </section>
 
@@ -290,6 +290,7 @@ import { lesson } from "../scripts/learn/lessons";
   import { learningRequest, LoginRequiredError } from "../scripts/learn/learnRequest";
   import { groupLearnTopics } from "../scripts/learn/catalog";
   import { learnDate } from "../scripts/learn/dates";
+  import { writeWait } from "../scripts/loading/loading";
   import { dayText, momentText } from '../scripts/format/dates';
   import { showProgress } from "../scripts/learn/progress";
 
@@ -402,6 +403,14 @@ import { lesson } from "../scripts/learn/lessons";
     if (mayaButton) mayaButton.setAttribute("aria-current", id === "audio" ? "page" : "false");
     const status = query("#learn-status");
     if (status) status.hidden = true;
+  }
+
+  /** Under the topics, until the chosen one is there; showPhase and showError end it. */
+  function showWaiting(text = "載入中…") {
+    const status = query("#learn-status");
+    if (!status) return;
+    writeWait(status, text, true);
+    status.hidden = false;
   }
 
   function showError(message: string) {
@@ -543,7 +552,7 @@ import { lesson } from "../scripts/learn/lessons";
     if (!session) return;
     saving++;
     const notice = query("#learn-notice");
-    if (notice) notice.textContent = "儲存中…";
+    if (notice) writeWait(notice, "儲存中…");
     try {
       const ack = await request<{ answeredCount: number }>(
         `/learn/topics/${session.quizId}/session/answers`,
@@ -790,6 +799,7 @@ import { lesson } from "../scripts/learn/lessons";
   }
 
   async function loadMentor() {
+    showWaiting();
     try {
       renderMentor(await request<MentorOverview>("/learn/mentor/overview"));
     } catch (error) {
@@ -801,6 +811,7 @@ import { lesson } from "../scripts/learn/lessons";
 
   async function openTopic(quizId: string) {
     renderTopics(quizId);
+    showWaiting();
     try {
       const topic = topics.find(item => item.id === quizId);
       // 已完成且沒有進行中的一輪：先看上一輪檢討，由使用者決定是否再寫一輪
@@ -815,6 +826,7 @@ import { lesson } from "../scripts/learn/lessons";
   }
 
   async function startNewRound(quizId: string) {
+    showWaiting();
     try {
       renderSession(await request<Session>(`/learn/topics/${quizId}/session`, { method: "POST" }));
       await loadTopics(quizId);
@@ -828,6 +840,7 @@ import { lesson } from "../scripts/learn/lessons";
     if (!session) return;
     const button = query<HTMLButtonElement>("#learn-submit")!;
     button.disabled = true;
+    button.setAttribute("aria-busy", "true");
     try {
       const review = await request<Review>(`/learn/topics/${session.quizId}/attempts`, {
         method: "POST",
@@ -840,6 +853,8 @@ import { lesson } from "../scripts/learn/lessons";
       button.disabled = false;
       const notice = query("#learn-notice");
       if (notice) notice.textContent = error instanceof Error ? error.message : "送出失敗";
+    } finally {
+      button.removeAttribute("aria-busy");
     }
   }
 
@@ -851,6 +866,7 @@ import { lesson } from "../scripts/learn/lessons";
   async function loadHistory() {
     const target = query("#learn-history-content");
     if (!target) return;
+    writeWait(target, "載入中…");
     try {
       const history = await request<Array<{ displayName: string; submittedAt: string; score: number; totalQuestions: number; quizTitle: string }>>("/learn/attempts/recent");
       if (!history.length) {
@@ -950,6 +966,7 @@ import { lesson } from "../scripts/learn/lessons";
 
     bindOnce(query("#review-scorecard"), "bound", "click", () => {
       if (!currentQuizId) return;
+      showWaiting();
       void request<Scorecard>(`/learn/topics/${currentQuizId}/scorecard`).then(renderScorecard)
         .catch(error => showError(error instanceof Error ? error.message : "無法讀取成績單"));
     });

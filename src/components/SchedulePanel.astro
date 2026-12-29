@@ -6,7 +6,7 @@
     <h2 id="schedules-title">排程總表</h2>
     <p>時間都是台北時間。沒跑好的會排在最前面，也會寫進每晚 22:40 的工作回報。</p>
   </header>
-  <p class="schedule-loading" data-schedules-note role="status">讀取中…</p>
+  <p class="schedule-loading" data-schedules-note role="status"><span class="wait">讀取中…</span></p>
   <div data-schedules></div>
 </section>
 <style is:global>
@@ -34,6 +34,7 @@
 </style>
 <script>
   import { renderSchedules, type ScheduleView } from '../scripts/palais/scheduleBoard';
+  import { writeWait } from '../scripts/loading/loading';
 
   const token = () => window.localStorage.getItem('token') || window.localStorage.getItem('accessToken');
   const language = () => (window as any).AppLang?.get?.() === 'en' ? 'en' as const : 'zh' as const;
@@ -49,7 +50,7 @@
     if (!bearer) return;
     const note = root.querySelector<HTMLElement>('[data-schedules-note]')!;
     note.hidden = false;
-    note.textContent = '讀取中…';
+    writeWait(note, '讀取中…');
     const response = await fetch('/api/market/schedules', { headers: { Authorization: `Bearer ${bearer}` }, cache: 'no-store', signal: AbortSignal.timeout(30000) }).catch(() => null);
     if (token() !== bearer) return;
     if (response?.status === 401 || response?.status === 403) { root.hidden = true; return; }

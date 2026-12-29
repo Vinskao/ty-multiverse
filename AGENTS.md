@@ -158,6 +158,7 @@ Follow the workspace TDD rules (`../AGENTS.md`, "Test-driven development"): fail
 3. If the component is dynamic, use the `getI18n` helper pattern to update text in scripts
 4. Verify persistence across page navigations
 5. **Every text a visitor can read exists in Chinese and English.** `tests/lang/everyText.test.ts` reads every page, component and script from the disk, so new files are covered without registering them; a missing language blocks the deploy. Write Chinese and add the English to `src/storages/literalEn.json`; text that is meant to stay in one language goes into `tests/lang/oneLanguage.json` with a reason. Every morning `.github/workflows/language-check.yml` opens the live site in both languages. Slow server: wrap refetches in `AppLang.busy(...)` for the spinner. Full checklist: skill `frontend-feature-polish`.
+6. **Everything that waits says so.** Data, charts, late components, pictures and pressed buttons use `src/scripts/loading/loading.ts` or class `wait`; no spinner of its own. `tests/site/loadingSystem.test.ts` finds every new `fetch`, `import()` and island by itself and blocks the deploy until it shows the wait or `tests/site/waits.json` says why not. See [docs/LOADING.md](docs/LOADING.md).
 
 ### Build Environment / 建置環境
 - This frontend requires Node.js `>= 22.12.0` for `astro build`.
@@ -591,6 +592,8 @@ For the current screen-by-screen scope, see [`docs/MONOCHROME_WORKSPACE_REDESIGN
 市場狀態條流程見 [MARKET_HEAT.md](docs/MARKET_HEAT.md)。
 
 看完報告或影片自動詢問的回饋按鈕（新的報告、錄音、影片都要取名）：[docs/FEEDBACK.md](docs/FEEDBACK.md)。
+
+**載入提示（任何要等的功能都要用；不要自己寫轉圈，漏掉會被測試擋下）：** [docs/LOADING.md](docs/LOADING.md)。
 
 資料讀不到時全站共用的說明與「回報問題」寄信（新功能不用登記；不要把伺服器原文或錯誤編號給訪客看）：[docs/SERVICE_NOTICE.md](docs/SERVICE_NOTICE.md)。
 

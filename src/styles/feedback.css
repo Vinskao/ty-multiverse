@@ -11,12 +11,9 @@
 .feedback-buttons button:disabled { opacity: .55; cursor: progress; }
 .feedback-card :is(button):focus-visible { outline: 2px solid var(--gray-0); outline-offset: 2px; }
 /* While an answer is on its way to the database */
-.feedback-buttons[aria-busy='true']::after, .feedback-test[aria-busy='true']::before { content: ''; align-self: center; display: inline-block; width: 1em; height: 1em; margin-inline-end: .4rem; border: 2px solid currentColor; border-right-color: transparent;
-  border-radius: 50%; vertical-align: -.12em; animation: feedback-spin .8s linear infinite; }
-@keyframes feedback-spin { to { transform: rotate(360deg); } }
 @keyframes feedback-in { from { opacity: 0; transform: translateY(.75rem); } }
 @media (max-width: 40rem) { .feedback-card { bottom: calc(6.25rem + var(--feedback-lift, 0px) + env(safe-area-inset-bottom, 0px)); } .tool-body .feedback-card { bottom: calc(1rem + var(--feedback-lift, 0px) + env(safe-area-inset-bottom, 0px)); } }
-@media (prefers-reduced-motion: reduce) { .feedback-card { animation: none; } .feedback-buttons[aria-busy='true']::after, .feedback-test[aria-busy='true']::before { animation-duration: 3s; } }
+@media (prefers-reduced-motion: reduce) { .feedback-card { animation: none; } }
 @media print { .feedback-card { display: none; } }
 /* What the site says when something cannot be read (src/scripts/notice/notice.ts): the same card, at the top, so it never covers the chat, the question or the cookie notice. */
 .feedback-card.service-notice { z-index: 1495; top: calc(var(--sticky-top, 4.5rem) + .75rem); bottom: auto; }

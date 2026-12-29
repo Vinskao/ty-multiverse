@@ -9,6 +9,7 @@ import callToActionCssUrl from '../styles/call-to-action.css?url';
 import contactCtaCssUrl from '../styles/contact-cta.css?url';
 import footerCssUrl from '../styles/footer.css?url';
 import globalCssUrl from '../styles/global.css?url';
+import loadingCssUrl from '../styles/loading.css?url';
 import pageSystemCssUrl from '../styles/page-system.css?url';
 import scrollbarsCssUrl from '../styles/scrollbars.css?url';
 import feedbackCssUrl from '../styles/feedback.css?url';
@@ -46,6 +47,7 @@ import QAPlatform from '../components/QAPlatform.astro';
 import CookieNotice from '../components/CookieNotice.astro';
 import FeedbackPrompt from '../components/FeedbackPrompt.astro';
 import ServiceNotice from '../components/ServiceNotice.astro';
+import LoadingSystem from '../components/LoadingSystem.astro';
 import QABot from '../components/QABot.astro';
 import { ClientRouter } from 'astro:transitions';
 
@@ -216,6 +218,7 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 		</script>
 		<link rel="stylesheet" href={baseLayoutCssUrl} />
 		<link rel="stylesheet" href={globalCssUrl} />
+		<link rel="stylesheet" href={loadingCssUrl} />
 		<link rel="stylesheet" href={scrollbarsCssUrl} />
 		<link rel="stylesheet" href={themeToggleCssUrl} />
 		<link rel="stylesheet" href={navCssUrl} /><link rel="stylesheet" href={marketHeatCss} />
@@ -244,6 +247,7 @@ const websiteStructuredData = Astro.url.pathname === '/' ? {
 		<ClientRouter />
 	</head>
 	<body>
+		<LoadingSystem />
 		<ServiceNotice />
 		<div class="stack backgrounds">
 			<Nav />

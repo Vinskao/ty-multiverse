@@ -1,5 +1,6 @@
 // Palais Dance: one card per character that has videos. A card plays its videos forwards, backwards and on to the next one,
 // but only while it is on screen (docs/PALAIS_SYSTEMS.md).
+import { writeStatus } from '../loading/loading';
 export interface DanceDeps {
   /** Character to video file names, from the shared media list. */
   videos: (refresh: boolean) => Promise<Record<string, string[]>>;
@@ -64,7 +65,7 @@ export async function mountDance(root: HTMLElement, signal: AbortSignal, deps: D
   let round: AbortController | null = null;
 
   function say(kind: 'loading' | 'complete' | 'error', message: string) {
-    text.textContent = message;
+    writeStatus(text, message, kind === 'loading');
     status.classList.toggle('loading-complete', kind === 'complete');
     status.classList.toggle('loading-error', kind === 'error');
     status.classList.toggle('hidden', !message);

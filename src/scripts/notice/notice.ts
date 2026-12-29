@@ -40,7 +40,7 @@ export function startServiceNotice({ language, reload = () => location.reload() 
     shut.setAttribute('aria-label', words.close);
     shut.addEventListener('click', () => { quietUntil = Date.now() + SNOOZE_MS; close(); });
     const row = document.createElement('div');
-    row.className = 'feedback-buttons';
+    row.className = 'feedback-buttons busy-row';
     const button = (name: string, text: string, act: () => void) => {
       const made = document.createElement('button');
       made.type = 'button'; made.dataset.notice = name; made.textContent = text; made.disabled = sending;

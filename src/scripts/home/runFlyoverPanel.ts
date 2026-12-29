@@ -580,6 +580,7 @@ export function initRunFlyover(root: ParentNode = document, base: string = impor
       share.textContent = source?.local ? t('做成影片', 'Make a video') : copied ? t('已複製連結', 'Link copied') : t('分享', 'Share');
       if (!source?.local) share.setAttribute('aria-label', t(`分享 ${run.day} 的路線`, `Share the route of ${run.day}`));
       if (!menu.hidden) buildMenu();
+      ownText.setAttribute('aria-busy', String(ownState === 'saving'));
       ownText.textContent = { saving: t('儲存中…', 'Saving…'), failed: t('沒有存成功，請再試一次。', 'Not saved. Please try again.'), sure: t('刪除後不能復原。', 'This cannot be undone.'),
         press: t('已公開。再按一次「分享」裡的「複製 3D 路線網址」。', 'It is public now. Press “Copy the 3D route address” under Share once more.'),
         '': run.shared ? t('已公開：有網址的人都看得到，包含起點和終點', 'Public: anyone with the address can see it, start and finish included') : t('只有你看得到。公開後，別人也看得到起點和終點。', 'Only you can see this. Once public, others also see where it starts and ends.') }[ownState];

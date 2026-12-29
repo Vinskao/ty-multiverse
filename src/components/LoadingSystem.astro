@@ -1,0 +1,8 @@
+---
+// How the site says "wait" (docs/LOADING.md). In every layout, before every other script that reads data.
+---
+<script>
+  import { startLoading } from '../scripts/loading/loading';
+  const language = () => document.body.dataset.tool ? document.documentElement.lang : (window as any).AppLang?.get?.() ?? document.documentElement.lang;
+  startLoading({ language });
+</script>

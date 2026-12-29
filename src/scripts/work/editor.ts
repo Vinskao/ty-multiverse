@@ -1,5 +1,6 @@
 import { storageService } from '../../services/core/storageService';
 import { articleTemplate, auditArticle } from './writingGuide';
+import { writeWait } from '../loading/loading';
 
 export function markdownFromDraft(slug: string, draft: any) {
   return `---\nslug: ${slug}\ntitle: ${JSON.stringify(draft.title)}\ndescription: ${JSON.stringify(draft.description)}\ncategory: ${JSON.stringify(draft.category)}\ntags: ${JSON.stringify(draft.tags)}\npublishDate: ${draft.publishDate}\n---\n\n${draft.content}\n`;
@@ -85,7 +86,7 @@ export function initBlogEditor() {
   const busy = async (operation: () => Promise<void>) => {
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('.knowledge-page button')];
     buttons.forEach(button => { button.disabled = true; });
-    say('處理中 / Working…');
+    writeWait(status, '處理中 / Working…');
     try { await operation(); }
     catch (error) { say(error instanceof Error ? error.message : '操作失敗 / Failed'); }
     finally { buttons.forEach(button => { button.disabled = false; }); showState(); }

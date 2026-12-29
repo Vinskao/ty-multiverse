@@ -1,6 +1,7 @@
 // Which Mermaid diagrams need drawing now. About holds ~34 diagrams, almost all inside collapsed <details>; drawing all of
 // them on every language switch blocked the main thread for ~4.5 s. Only visible, not-yet-drawn diagrams are drawn; the rest
 // keep their source text and are drawn when their <details> opens.
+import { waitLine } from './loading/loading';
 
 export function isHiddenInClosedDetails(diagram: Element): boolean {
   return diagram.closest('details:not([open])') !== null;
@@ -22,4 +23,16 @@ export function prepareDiagrams(diagrams: HTMLElement[], force: boolean): HTMLEl
     if (!isHiddenInClosedDetails(diagram)) toDraw.push(diagram);
   }
   return toDraw;
+}
+
+/** Says in the place of each visible, undrawn diagram that it is on its way, instead of showing its source. Returns what to call when they are drawn. */
+export function showDrawing(diagrams: HTMLElement[], text: string): () => void {
+  const waits = diagrams.filter((diagram) => !diagram.hasAttribute('data-processed') && !diagram.hasAttribute('data-drawing') && !isHiddenInClosedDetails(diagram))
+    .map((diagram) => {
+      const line = waitLine(text, true);
+      diagram.before(line);
+      diagram.setAttribute('data-drawing', '');
+      return { diagram, line };
+    });
+  return () => waits.forEach(({ diagram, line }) => { line.remove(); diagram.removeAttribute('data-drawing'); });
 }

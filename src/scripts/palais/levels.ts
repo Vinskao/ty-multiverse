@@ -2,6 +2,7 @@
 import type { Person } from '../../services/api/peopleService';
 import { showThumb, type MediaUrls } from './media';
 import { setPersonName } from './personName';
+import { writeStatus, writeWait } from '../loading/loading';
 
 export interface PowerRow { name: string; person: Partial<Person>; physic: number; magic: number; utility: number; total: number; bonus: number }
 export interface Level { name: string; min: number; max: number; color: string }
@@ -90,7 +91,7 @@ export async function mountLevels(root: HTMLElement, signal: AbortSignal, deps: 
   let rows: PowerRow[] = [];
   let urls: MediaUrls | null = null;
   const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
-  const say = (text: string, kind: 'busy' | 'ok' | 'error' | '' = '') => { status.textContent = text; status.dataset.kind = kind; status.hidden = !text; };
+  const say = (text: string, kind: 'busy' | 'ok' | 'error' | '' = '') => { writeStatus(status, text, kind === 'busy'); status.dataset.kind = kind; status.hidden = !text; };
 
   function drawTotals() {
     for (const { faction, count, total } of factionTotals(rows)) {
@@ -213,7 +214,7 @@ export async function mountLevels(root: HTMLElement, signal: AbortSignal, deps: 
     if (!button || !line || index < 0 || button.disabled) return;
     const name = rows[index].name, powers = typed(line);
     button.disabled = true;
-    button.textContent = '更新中…';
+    writeWait(button, '更新中…');
     try {
       await deps.save(name, powers);
       const total = await deps.freshTotal(name).catch(() => undefined);
@@ -234,7 +235,7 @@ export async function mountLevels(root: HTMLElement, signal: AbortSignal, deps: 
   async function during(button: HTMLButtonElement, label: string, failed: string, work: () => Promise<void>) {
     const normal = button.textContent;
     button.disabled = true;
-    button.textContent = label;
+    writeWait(button, label);
     try { await work(); } catch (error) { say(`${failed}：${reason(error)}`, 'error'); } finally { button.disabled = false; button.textContent = normal; }
   }
   syncButton.addEventListener('click', () => void during(syncButton, '同步中…', '同步全部失敗', async () => {

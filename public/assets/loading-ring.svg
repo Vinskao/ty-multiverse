@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><style>circle{transform-origin:50% 50%;animation:r .8s linear infinite}@keyframes r{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){circle{animation-duration:3s}}</style><circle cx="16" cy="16" r="13" fill="none" stroke="#8b8d98" stroke-width="3.5" stroke-dasharray="61 21"/></svg>

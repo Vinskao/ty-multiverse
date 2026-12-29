@@ -153,7 +153,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
     const controls = el('div', 'profile-assignment');
     const button = el('button', 'profile-toggle profile-assign-assistant', t('assignAssistant'));
     const status = el('p', 'profile-assignment-status');
-    const spinner = el('span', 'profile-spinner');
+    const spinner = el('span', 'load-ring');
     spinner.setAttribute('aria-hidden', 'true');
     status.setAttribute('role', 'status');
     button.type = 'button';
@@ -165,8 +165,8 @@ export function openProfilePanel(opts: ProfileOptions): void {
       const activeButton = controls.querySelector<HTMLButtonElement>('.profile-assign-assistant')!;
       activeButton.disabled = busy || state === 'assistantAssigned';
       activeButton.setAttribute('aria-busy', String(busy));
-      if (busy && !activeButton.querySelector('.profile-spinner')) activeButton.prepend(spinner);
-      if (!busy) activeButton.querySelector('.profile-spinner')?.remove();
+      if (busy && !activeButton.querySelector('.load-ring')) activeButton.prepend(spinner);
+      if (!busy) activeButton.querySelector('.load-ring')?.remove();
       controls.querySelector('.profile-assignment-status')!.textContent = state ? t(state) : '';
     }
 
@@ -210,7 +210,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
     if (!relationships) {
       const box = el('div', 'profile-state');
       box.setAttribute('aria-busy', 'true');
-      box.append(el('span', 'profile-spinner'), el('span', undefined, t('loading')));
+      box.append(el('span', 'load-ring'), el('span', undefined, t('loading')));
       section.append(box);
       return section;
     }
@@ -292,7 +292,7 @@ export function openProfilePanel(opts: ProfileOptions): void {
     outfit.setAttribute('aria-pressed', 'false');
 
     async function run(button: HTMLButtonElement, failure: Key, action: (signal: AbortSignal) => Promise<void>) {
-      const spinner = el('span', 'profile-spinner');
+      const spinner = el('span', 'load-ring');
       spinner.setAttribute('aria-hidden', 'true');
       button.prepend(spinner);
       button.setAttribute('aria-busy', 'true');

@@ -1,5 +1,6 @@
 // Footer sign-up for the daily reading by email. The server stores the address as pending and mails a
 // confirmation link; nothing is sent to an address until that link is opened.
+import { whileBusy } from '../loading/loading';
 
 export function initSubscribeForm(
   doc: Document = document,
@@ -16,8 +17,7 @@ export function initSubscribeForm(
     const email = (input?.value ?? '').trim();
     if (!email) return;
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (button) button.disabled = true;
-    fetcher('/api/market/subscriptions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
+    void whileBusy(button, () => fetcher('/api/market/subscriptions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
       .then(async (response) => {
         if (response.ok) {
           // Until the server can send mail it says so, and the form must not promise a confirmation mail.
@@ -31,7 +31,6 @@ export function initSubscribeForm(
           : response.status === 429 ? '今天的訂閱申請已達上限，請明天再試。'
           : '訂閱暫時無法送出，請稍後再試。');
       })
-      .catch(() => say('訂閱暫時無法送出，請稍後再試。'))
-      .finally(() => { if (button) button.disabled = false; });
+      .catch(() => say('訂閱暫時無法送出，請稍後再試。')));
   });
 }

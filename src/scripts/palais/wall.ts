@@ -1,5 +1,6 @@
 // The character wall under Palais Levels: every picture in two drifting rows, reshuffled now and then.
 import { showThumb, type MediaUrls } from './media';
+import { writeStatus } from '../loading/loading';
 
 const SHUFFLE_MS = 40_000;
 
@@ -27,11 +28,11 @@ function shuffle(row: HTMLElement) {
 export async function mountWall(root: HTMLElement, signal: AbortSignal, deps: { files: (refresh: boolean) => Promise<{ files: string[]; urls: MediaUrls }> }) {
   const front = root.querySelector<HTMLElement>('[data-front]')!, back = root.querySelector<HTMLElement>('[data-back]')!;
   const button = root.querySelector<HTMLButtonElement>('[data-refresh]')!, status = root.querySelector<HTMLElement>('[data-status]')!;
-  const say = (text: string) => { status.textContent = text; status.hidden = !text; };
+  const say = (text: string, waiting = false) => { writeStatus(status, text, waiting); status.hidden = !text; };
 
   async function load(refresh: boolean) {
     button.disabled = true;
-    say(refresh ? '正在更新角色牆…' : '正在載入角色牆…');
+    say(refresh ? '正在更新角色牆…' : '正在載入角色牆…', true);
     try {
       const { files, urls } = await deps.files(refresh);
       if (signal.aborted) return;

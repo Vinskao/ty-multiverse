@@ -143,13 +143,6 @@ html[lang="en"] .lesson-body:not([lang="en"]), html:not([lang="en"]) .lesson-bod
 }
 .market-audio-header .learn-home-link { min-height: 40px; }
 #learn-catalog-title { scroll-margin-top: 5rem; }
-.learn-catalog-loading::before {
-  content: ''; display: inline-block; width: .85em; height: .85em; margin-inline-end: .5em;
-  border: .13em solid var(--gray-700); border-top-color: var(--accent-regular);
-  border-radius: 50%; animation: learn-catalog-spin .75s linear infinite;
-}
-@keyframes learn-catalog-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .learn-catalog-loading::before { animation: none; } }
 .learn-topic { display: grid; gap: .35rem; justify-items: start; width: 100%; padding: .85rem .9rem; text-align: left; border: 1px solid var(--gray-800); border-radius: .7rem; background: var(--gray-999-basis); cursor: pointer; color: inherit; font: inherit; }
 .learn-topic:hover { border-color: var(--accent-regular); }
 .learn-topic.active { border-color: var(--accent-regular); box-shadow: inset 3px 0 0 var(--accent-regular); }

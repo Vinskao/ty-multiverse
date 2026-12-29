@@ -3,6 +3,7 @@
 import { formatNumber } from '../format/numbers';
 import { shareButton } from '../share/share';
 import { researcherName, type Researcher } from './researcherByline';
+import { waitHtml } from '../loading/loading';
 
 type Both = { zh: string; en: string };
 type Figures = Partial<Record<'change1m' | 'change6m' | 'fromHigh' | 'revenueYoY' | 'grossMargin' | 'operatingMargin', number | null>>
@@ -98,7 +99,7 @@ function addShare(host: HTMLElement, data: PeerComparison, zh: boolean, named: b
   host.prepend(row);
 }
 
-const loading = (zh: boolean) => `<p class="trend-turn-loading" role="status"><span class="spinner" aria-hidden="true"></span>${zh ? '正在載入同業比較…' : 'Loading the comparison…'}</p>`;
+const loading = (zh: boolean) => `<p role="status">${waitHtml(zh ? '正在載入同業比較…' : 'Loading the comparison…', true)}</p>`;
 const shown = new WeakMap<HTMLElement, string>();
 
 /** Draws one group's comparison into the host; a slower earlier request never replaces a later choice. */

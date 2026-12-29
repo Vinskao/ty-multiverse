@@ -65,6 +65,8 @@ export default function SkillsBubbleChart({ data, categoriesData }: SkillsBubble
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 600, height: 600 });
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  // The server sends this page without the chart, so it says so until the first drawing.
+  const [state, setState] = useState<'waiting' | 'drawn' | 'failed'>('waiting');
 
   // Responsive sizing
   useEffect(() => {
@@ -281,7 +283,9 @@ export default function SkillsBubbleChart({ data, categoriesData }: SkillsBubble
       setSelectedCategory(d.data.name);
     });
 
+      setState('drawn');
     } catch (err) {
+      setState('failed');
       console.error('[BubbleChart] D3 render error:', err);
     }
   }, [data, dimensions]);
@@ -597,7 +601,9 @@ export default function SkillsBubbleChart({ data, categoriesData }: SkillsBubble
       }
     });
 
+      setState('drawn');
     } catch (err) {
+      setState('failed');
       console.error('[Treemap] D3 render error:', err);
     }
   }, [selectedCategory, categoriesData, dimensions]);
@@ -642,6 +648,8 @@ export default function SkillsBubbleChart({ data, categoriesData }: SkillsBubble
         )}
       </div>
       
+      {state === 'waiting' && <p className="chart-wait" role="status"><span className="wait is-block">載入技能圖中…</span></p>}
+      {state === 'failed' && <p role="alert">技能圖暫時畫不出來，請重新整理頁面。</p>}
       <svg
         ref={svgRef}
         width={dimensions.width}
@@ -778,6 +786,13 @@ export default function SkillsBubbleChart({ data, categoriesData }: SkillsBubble
           overflow: visible;
         }
         
+        /* In the place of the chart, which keeps its size. */
+        .chart-wait {
+          position: absolute;
+          inset: 30% 0 auto;
+          margin: 0;
+        }
+
         .bubble-chart-legend,
         .treemap-legend {
           display: flex;

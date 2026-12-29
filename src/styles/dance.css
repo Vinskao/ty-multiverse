@@ -175,14 +175,6 @@
   display: none;
 }
 
-.loading-spinner {
-  width: 24px;
-  height: 24px;
-  border: 3px solid var(--gray-800);
-  border-top: 3px solid var(--accent-light);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
 
 .loading-status span {
   color: var(--gray-300);
@@ -195,9 +187,6 @@
   border-color: rgba(76, 175, 80, 0.3);
 }
 
-.loading-complete .loading-spinner {
-  border-top-color: #4caf50;
-}
 
 .loading-complete span {
   color: #81c784;
@@ -208,9 +197,6 @@
   border-color: rgba(244, 67, 54, 0.3);
 }
 
-.loading-error .loading-spinner {
-  border-top-color: #f44336;
-}
 
 .loading-error span {
   color: #ef5350;
@@ -228,10 +214,6 @@
 }
 
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
 
 /* Mobile responsive */
 @media (max-width: 768px) {

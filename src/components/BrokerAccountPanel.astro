@@ -7,7 +7,7 @@ const cash = broker === 'cash';
 <section class="broker-account" data-broker-account={broker} aria-labelledby={`broker-account-${broker}`} hidden>
   <h3 id={`broker-account-${broker}`}>{cash ? <span data-i18n="brokerAccount.cashTitle">場外現金</span> : <span data-i18n="brokerAccount.title">嘉信 Schwab 帳戶</span>}</h3>
   {cash && <p data-i18n="brokerAccount.cashNote">券商以外的現金，計入總資產與報酬率。金額有變時再輸入一次；要補較早的日子，填那一天的時間。</p>}
-  <p data-broker-message role="status"></p>
+  <p class="busy-note" data-broker-message role="status"></p>
   <dl class="broker-account-summary" data-broker-summary></dl>
   {!cash && <>
   <svg class="broker-account-chart" data-broker-chart viewBox="0 0 300 80" preserveAspectRatio="none" role="img" hidden>
@@ -43,12 +43,6 @@ const cash = broker === 'cash';
   .broker-account-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
   .broker-account-form label { display: grid; gap: .2rem; flex: 1 1 10rem; font-size: .85em; }
   .broker-account-form input { min-width: 0; padding: .35rem .5rem; border: 1px solid #8886; border-radius: 6px; background: transparent; color: inherit; }
-  .broker-account[aria-busy="true"] [data-broker-message]::before {
-    content: ''; display: inline-block; width: .8em; height: .8em; margin-inline-end: .5em; border: 2px solid #8886;
-    border-top-color: currentColor; border-radius: 50%; animation: broker-spin .7s linear infinite;
-  }
-  @keyframes broker-spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .broker-account[aria-busy="true"] [data-broker-message]::before { animation: none; } }
 </style>
 
 <script>

@@ -10,7 +10,7 @@ const data = await publicRanking().catch(() => null);
 <ToolLayout id="ranking">
   <link slot="head" rel="stylesheet" href={rankingCss} />
   <div class="rank" data-rank>
-    {data ? <Fragment set:html={rankingHtml(data, firstView(data), zh)} /> : <p class="tool-wait">{zh ? '載入排行…' : 'Loading the ranking…'}</p>}
+    {data ? <Fragment set:html={rankingHtml(data, firstView(data), zh)} /> : <p class="wait is-block">{zh ? '載入排行…' : 'Loading the ranking…'}</p>}
     {data && <script is:inline type="application/json" data-ranking set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />}
   </div>
 </ToolLayout>

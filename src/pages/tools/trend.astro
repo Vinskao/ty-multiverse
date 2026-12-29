@@ -5,7 +5,7 @@ const en = Astro.url.searchParams.get('lang') === 'en';
 ---
 <ToolLayout id="trend">
   <link slot="head" rel="stylesheet" href={indexCss} />
-  <section id="trend-turn" class="trend-turn" aria-live="polite" aria-busy="true" aria-label={en ? 'Market trend' : '多空轉折'}><p class="tool-wait">{en ? 'Loading today’s reading…' : '載入今天的判讀…'}</p></section>
+  <section id="trend-turn" class="trend-turn" aria-live="polite" aria-busy="true" aria-label={en ? 'Market trend' : '多空轉折'}><p class="wait is-block">{en ? 'Loading today’s reading…' : '載入今天的判讀…'}</p></section>
   <p class="tool-note" data-tool-failed hidden>{en ? 'The data cannot be read right now. Please try again in a few minutes.' : '現在讀不到資料，請過幾分鐘再試。'}</p>
 </ToolLayout>
 <script>

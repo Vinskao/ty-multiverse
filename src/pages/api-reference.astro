@@ -28,12 +28,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <p>依終端提示登入。若需要重新登入，請執行下列指令。</p>
       <pre class="api-curl"><code>codex mcp login ty-research</code></pre>
     </section>
-    <p id="api-status" class="api-status" role="status" aria-live="polite" aria-busy="true">載入規格中…</p>
-    <div id="api-groups" class="stack gap-8"></div>
+    <p id="api-status" class="api-status" role="status"></p>
+    <div id="api-groups" class="stack gap-8"><span class="wait is-block">載入規格中…</span></div>
   </main>
 </BaseLayout>
 
 <script>
+  import { loadInto } from "../scripts/loading/loading";
   import { groupExamples, groupOperations, publicOperations, schemaRows } from "../scripts/api/publicSpec";
 
   const status = document.getElementById("api-status");
@@ -48,13 +49,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
   async function load() {
     if (!status || !root) return;
-    try {
+    const read = async () => {
       const response = await fetch("/maya-sawa/public-openapi.json", {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(20_000),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const operations = publicOperations(await response.json(), window.location.origin);
+      return publicOperations(await response.json(), window.location.origin);
+    };
+    const draw = (operations: Awaited<ReturnType<typeof read>>) => {
       status.textContent = `共 ${operations.length} 個文件端點`;
       for (const [title, rows] of groupOperations(operations)) {
         const section = el("section", "api-group");
@@ -104,11 +107,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         }
         root.append(section);
       }
-    } catch {
-      status.textContent = "規格暫時無法載入，請稍後再試。";
-    } finally {
-      status.setAttribute("aria-busy", "false");
-    }
+    };
+    await loadInto(root, { wait: "載入規格中…", failed: "規格暫時無法載入，請稍後再試。", retry: "再試一次", read, draw });
   }
   void load();
 </script>
@@ -117,21 +117,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   .api-reference code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .api-note { color: var(--gray-300); border-left: 3px solid var(--accent-regular); padding-left: 0.75rem; }
   .api-status { color: var(--gray-400); }
-  .api-status[aria-busy="true"]::before {
-    content: "";
-    display: inline-block;
-    width: 0.85em;
-    height: 0.85em;
-    margin-inline-end: 0.5em;
-    border: 2px solid currentColor;
-    border-inline-end-color: transparent;
-    border-radius: 50%;
-    animation: api-spec-spin 0.8s linear infinite;
-  }
-  @keyframes api-spec-spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) {
-    .api-status[aria-busy="true"]::before { animation: none; }
-  }
   #research-mcp { min-width: 0; }
   #research-mcp h2 { margin: 0; font-size: 1.15rem; }
   #research-mcp p { margin: 0; }

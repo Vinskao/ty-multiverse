@@ -103,7 +103,7 @@ describe('the page', () => {
   });
 
   it('says what to expect while there is no ranking yet', async () => {
-    root.innerHTML = '<p class="tool-wait">載入排行…</p>';
+    root.innerHTML = '<p class="wait is-block">載入排行…</p>';
     await initRanking(root, true, used, vi.fn(async () => new Response('', { status: 503 })));
     expect(root.textContent).toBe(rankingWords(true).waiting);
   });

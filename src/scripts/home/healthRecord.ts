@@ -4,6 +4,7 @@ import { MARATHON_GOAL_SECONDS, MARATHON_KM, predictRaceTimes } from './racePred
 import { moduleDrawer } from './healthModules';
 import { formatSplitPace, smooth, splitRows, type RunDetail } from './runDetail';
 import { dayText, monthText, taipeiDay, tickText } from '../format/dates';
+import { writeWait } from '../loading/loading';
 
 type Lang = 'zh' | 'en';
 type Week = { start: string; km: number };
@@ -599,7 +600,7 @@ export function initHealthRecord(root: ParentNode = document, deps: Deps = defau
       caption: t('每公里配速、海拔與心率', 'Pace, elevation and heart rate of each kilometre'), content: [wrap] });
   };
   const render = () => {
-    if (state === 'loading') status.textContent = deps.lang() === 'zh' ? '載入中…' : 'Loading…';
+    if (state === 'loading') writeWait(status, deps.lang() === 'zh' ? '載入中…' : 'Loading…');
     if (failed && !details) status.textContent = deps.lang() === 'zh' ? '活動紀錄暫時無法載入。' : 'Activity records could not be loaded.';
     if (!data) return;
     const lang = deps.lang();

@@ -1,0 +1,91 @@
+/* The one way this site says "wait" (docs/LOADING.md). Colours come from the text beside the ring, so it fits light, dark and every page.
+   `.wait` holds the words, so replacing the words also ends the wait. */
+@keyframes load-spin { to { transform: rotate(1turn); } }
+
+.wait::before,
+.load-ring,
+:is(.wait-over[aria-busy='true'], [aria-busy='true'] > .wait-over)::after,
+[aria-busy='true'] .busy-note:not(:empty)::before,
+.busy-row[aria-busy='true']::after,
+:is(button, a, p, span, small, strong, li, summary, h1, h2, h3, h4, h5, h6, output, [role='status'])[aria-busy='true']:not(:has(.wait, .load-ring))::before {
+  content: '';
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  margin: 0;
+  margin-inline-end: .5em;
+  vertical-align: -.125em;
+  border: .14em solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  background: none;
+  animation: load-spin var(--load-turn, .8s) linear infinite;
+}
+
+[hidden].load-ring { display: none; }
+
+/* In a button that is only a symbol the ring takes its place. */
+button[aria-busy='true']:is(:empty, :has(> svg:only-child))::before { margin-inline-end: 0; }
+button[aria-busy='true'] > svg:only-child { display: none; }
+
+/* A whole block that waits: a chart, a table, a page part. It keeps some height, so what follows does not jump far. */
+.wait.is-block { display: grid; place-content: center; justify-items: center; gap: .75rem; min-block-size: 8rem; padding: 1rem; color: var(--gray-300); text-align: center; }
+.wait.is-block::before { inline-size: 2em; block-size: 2em; margin-inline-end: 0; }
+
+/* A ring on top of a picture, a film or a dialog (class `wait-over` on the frame, aria-busy while it waits). */
+:is(.wait-over[aria-busy='true'], [aria-busy='true'] > .wait-over)::after { position: absolute; z-index: 1; inset-inline-start: 50%; inset-block-start: 45%; inline-size: 2.5rem; block-size: 2.5rem; margin: -1.25rem 0 0 -1.25rem; color: rgb(255 255 255 / .85); pointer-events: none; }
+
+/* A row of buttons where one was pressed. */
+.busy-row[aria-busy='true']::after { align-self: center; }
+
+/* Longer than usual, or never arrived (written by the watchdog in src/scripts/loading/loading.ts). */
+.wait[data-wait-note]::after { content: attr(data-wait-note); display: block; opacity: .8; }
+.wait[data-wait-state='late']::before { display: none; }
+
+/* A diagram keeps its source text until it is drawn; a ring stands in its place meanwhile. */
+.mermaid[data-drawing] { block-size: 0; margin-block: 0; padding-block: 0; overflow: hidden; visibility: hidden; }
+
+/* Something on the page is being read: a thin line at the very top. Every read gets it, also one nobody thought of. */
+html[data-reading]:not(.page-loading)::before {
+  content: '';
+  position: fixed;
+  z-index: 2147483000;
+  inset-block-start: env(safe-area-inset-top, 0);
+  inset-inline: 0;
+  block-size: 3px;
+  background: var(--accent-regular, currentColor);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  animation: load-line 1.4s ease-in-out infinite;
+}
+@keyframes load-line { 0% { transform: translateX(-35%) scaleX(.35); } 100% { transform: translateX(100%) scaleX(.35); } }
+
+/* Changing page while the server answers (class set by src/scripts/pageLoading.ts and AppLang.busy). */
+html.page-loading { cursor: progress; }
+html.page-loading body::after {
+  content: '';
+  position: fixed;
+  z-index: 2147483000;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  box-sizing: border-box;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  margin: -1.75rem 0 0 -1.75rem;
+  border: 4px solid rgb(255 255 255 / 25%);
+  border-top-color: var(--accent-regular, #fff);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: load-spin var(--load-turn, .8s) linear infinite;
+}
+
+/* A picture that takes a while shows a ring in its own frame. */
+img[data-wait-image] { background: url('/assets/loading-ring.svg') center / 2rem no-repeat; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --load-turn: 3s; }
+  html[data-reading]::before { animation: none; opacity: .7; }
+}
+@media print { html[data-reading]::before { display: none; } }

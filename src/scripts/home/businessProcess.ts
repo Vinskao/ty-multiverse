@@ -1,4 +1,5 @@
 import { GATEWAY_API_BASE } from '../../common/constants/api';
+import { writeWait } from '../loading/loading';
 
 /** Hand-maintained BPMN 2.0 overviews: gateway docs/BUSINESS_PROCESS_BPMN.md and backend docs/PRODUCT_INTEGRITY.md. */
 export const BACKEND_BPMN_URL = `${GATEWAY_API_BASE}/api/business-processes.bpmn`;
@@ -93,8 +94,8 @@ export function initBusinessProcess(root: ParentNode = document, deps: Deps = de
     if (picker) picker.disabled = true;
     canvas.setAttribute('aria-busy', 'true');
     status.hidden = false;
-    status.className = 'business-process-status business-process-status--loading';
-    status.textContent = '流程圖載入中…';
+    status.className = 'business-process-status';
+    writeWait(status, '流程圖載入中…');
     try {
       const response = await deps.fetch(picker?.value === 'backend' ? BACKEND_BPMN_URL : GATEWAY_BPMN_URL, { signal: AbortSignal.any([lifecycle.signal, AbortSignal.timeout(TIMEOUT_MS)]) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);

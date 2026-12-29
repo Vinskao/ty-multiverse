@@ -593,9 +593,7 @@ export default function AiTokenUsageDashboard() {
     <div style={styles.wrapper}>
       <OperationsTimelineChart usage={daily} usageLoading={loading} />
       {loading ? (
-        <div style={{ padding: '1.5rem', color: 'var(--accent-light)', opacity: 0.6, fontSize: '0.85rem', letterSpacing: '0.06em' }}>
-          載入中…
-        </div>
+        <p role="status"><span className="wait is-block">載入中…</span></p>
       ) : <>
       {/* Top bar: title + KPIs */}
       <div style={styles.topBar}>

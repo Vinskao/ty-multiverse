@@ -779,8 +779,6 @@ html[lang='en'] .site-search-pages a span { display: none; } /* the name itself 
 .podcast-panel p { margin: 0; line-height: 1.4; }
 .podcast-day { color: var(--gray-200); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .podcast-title { font-size: 1rem; font-weight: 600; }
-.podcast-title[aria-busy="true"]::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-inline-end: .5rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: podcast-spin .8s linear infinite; }
-@keyframes podcast-spin { to { transform: rotate(360deg); } }
 .podcast-panel audio { display: block; width: 100%; height: 2.75rem; margin: .75rem 0; color-scheme: light; }
 :root.theme-dark .podcast-panel audio { color-scheme: dark; }
 .podcast-panel audio::-webkit-media-controls-enclosure { border: 1px solid var(--glass-border); border-radius: 999px; background: var(--glass-bg-strong); }

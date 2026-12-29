@@ -1,4 +1,5 @@
 // Palais "local file conversion": pictures to base64 text files and back. Everything happens in the browser; no file is uploaded.
+import { writeWait } from '../loading/loading';
 export type Zip = { file: (name: string, data: string | Blob) => unknown; generateAsync: (options: { type: 'blob' }) => Promise<Blob> };
 export interface FileToolDeps { zip: () => Promise<Zip>; save: (blob: Blob, name: string) => void }
 
@@ -22,7 +23,7 @@ export function mountFileTools(root: HTMLElement, signal: AbortSignal, deps: Fil
 
   async function convert(files: File[], work: (file: File, index: number) => Promise<readonly [string, string | Blob]>, prefix: string) {
     if (!files.length) { status.textContent = '沒有可以轉換的檔案。'; return; }
-    status.textContent = '轉換中…';
+    writeWait(status, '轉換中…');
     root.setAttribute('aria-busy', 'true');
     const failed: string[] = [];
     try {
