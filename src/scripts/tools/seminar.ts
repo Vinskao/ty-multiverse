@@ -1,4 +1,4 @@
-// The daily reading shown as a seminar: one to three AI researchers, each about their own field (maya-sawa docs/INVITATIONS.md).
+// The daily reading shown as a seminar: up to seven AI speakers, each about their own field (maya-sawa docs/INVITATIONS.md).
 import { dayText, longDayText, weekdayText } from '../format/dates';
 export type Part = { at: number | null; speaker: string; topic: string; also: string[] };
 export type Invitation = {
@@ -23,6 +23,10 @@ const EN_PEOPLE: Record<string, { name: string; role: string }> = {
   maya: { name: 'Maya', role: 'Fund manager' },
   chin: { name: 'Chen Tzu-ching', role: 'Macro researcher' },
   uiobbeci: { name: 'Uiobbeci', role: 'Industry researcher' },
+  kagura: { name: 'Kagura', role: 'Taiwan macro research assistant' },
+  shuan: { name: 'Shuan', role: 'US macro research assistant' },
+  yui: { name: 'Yui', role: 'US industry research assistant' },
+  doire: { name: 'Doire', role: 'Taiwan industry research assistant' },
 };
 export function seminarWords(zh: boolean) {
   return zh ? {
@@ -35,15 +39,18 @@ export function seminarWords(zh: boolean) {
     note: 'The speakers are the AI research team of TY Multiverse. Compiled from public data; not investment advice.',
   };
 }
-const NUMBER = { zh: ['', '一', '兩', '三'], en: ['', 'One', 'Two', 'Three'] };
+const NUMBER = { zh: ['', '一', '兩', '三', '四'], en: ['', 'one', 'two', 'three', 'four'] };
+const ASSISTANTS = ['kagura', 'shuan', 'yui', 'doire'];
 
-/** Who is on, by job: Maya is the fund manager, the others are researchers (2026-12-28). */
+/** Who is on, by job: the researchers, their assistants (from 2026-12-29) and the fund manager. */
 function lineUp(speakers: { id: string }[], zh: boolean): string {
-  const manager = speakers.some((person) => person.id === 'maya');
-  const researchers = speakers.length - (manager ? 1 : 0);
-  const counted = zh ? `${NUMBER.zh[researchers]}位 AI 研究員` : `${NUMBER.en[researchers]} AI researcher${researchers > 1 ? 's' : ''}`;
-  if (!manager) return counted;
-  return zh ? `${counted}和一位 AI 基金經理人` : `${counted} and one AI fund manager`;
+  const managers = speakers.filter((person) => person.id === 'maya').length;
+  const assistants = speakers.filter((person) => ASSISTANTS.includes(person.id)).length;
+  const jobs = [[speakers.length - managers - assistants, ' AI 研究員', 'AI researcher'], [assistants, '研究助理', 'research assistant'], [managers, ' AI 基金經理人', 'AI fund manager']] as const;
+  const groups = jobs.filter(([count]) => count).map(([count, job, enJob]) => zh ? `${NUMBER.zh[count]}位${job}` : `${NUMBER.en[count]} ${enJob}${count > 1 ? 's' : ''}`);
+  const last = groups.pop()!;
+  const text = groups.length ? `${groups.join(zh ? '、' : ', ')}${zh ? '和' : ' and '}${last}` : last;
+  return text[0].toUpperCase() + text.slice(1);
 }
 
 /** Title, picture and words of one day's address, for the page head and the link preview. */

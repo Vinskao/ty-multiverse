@@ -26,10 +26,16 @@ describe('how it is said', () => {
     expect(invitationItem(invitation, false).lead).toMatch(/Two AI researchers and one AI fund manager/);
   });
 
+  it('counts the assistants who speak as assistants', () => {
+    const speakers = ['maya', 'shuan', 'chin', 'doire', 'uiobbeci'].map(id => ({ id, name: id, role: '', topic: '' }));
+    expect(invitationItem({ ...invitation, speakers }, true).lead).toContain('兩位 AI 研究員、兩位研究助理和一位 AI 基金經理人各講自己的領域');
+    expect(invitationItem({ ...invitation, speakers }, false).lead).toContain('Two AI researchers, two research assistants and one AI fund manager, each');
+  });
+
   it('names the researchers in English and has a portrait for each', () => {
-    for (const speaker of invitation.speakers) {
-      expect(seminarWords(false).people[speaker.id].role).toMatch(speaker.id === 'maya' ? /^Fund manager$/ : /researcher$/);
-      const file = `public/assets/speaker-${speaker.id}.webp`;
+    for (const id of ['maya', 'chin', 'uiobbeci', 'kagura', 'shuan', 'yui', 'doire']) {
+      expect(seminarWords(false).people[id].role).toMatch(id === 'maya' ? /^Fund manager$/ : ['chin', 'uiobbeci'].includes(id) ? /researcher$/ : /research assistant$/);
+      const file = `public/assets/speaker-${id}.webp`;
       expect(existsSync(file)).toBe(true);
       expect(readFileSync(file).length).toBeLessThan(40_000);
     }

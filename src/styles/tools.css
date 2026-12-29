@@ -98,6 +98,7 @@
 .seminar-people { display: grid; grid-template-columns: repeat(var(--people, 3), minmax(0, 1fr)); gap: 1rem; align-content: start; }
 .seminar-people[data-count='1'] { --people: 1; max-width: 18rem; }
 .seminar-people[data-count='2'] { --people: 2; max-width: 34rem; }
+.seminar-people:is([data-count='4'], [data-count='7']) { --people: 4; }
 .seminar-people li { display: grid; align-content: start; gap: .1rem; min-width: 0; line-height: 1.45; }
 .seminar-people img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; margin-bottom: .6rem; border-radius: 1.5rem; object-fit: cover; }
 .seminar-people strong { font-size: clamp(1.05rem, 2.6vw, 1.5rem); line-height: 1.25; }
