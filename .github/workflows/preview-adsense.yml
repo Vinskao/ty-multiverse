@@ -1,0 +1,57 @@
+# Only on this branch: builds the site and reads the pages without JavaScript. Not merged.
+name: Preview pages
+on:
+  push:
+    branches: ['ci/adsense-content']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --legacy-peer-deps
+      - run: npx astro build
+      - name: Read and picture the pages
+        env:
+          MAYA_SAWA_INTERNAL_URL: https://tymultiverse.cc/maya-sawa
+          HOST: 127.0.0.1
+          PORT: '4321'
+        run: |
+          node ./dist/server/entry.mjs > server.log 2>&1 &
+          sleep 8
+          mkdir shots
+          at=http://127.0.0.1:4321
+          slug=$(curl -s $at/work/ | grep -o '/work/[a-z0-9-]*"' | head -1 | tr -d '"')
+          for p in / /reports/ /macro/ /stocks/ /work/ "$slug" /learn/inflation /learn/solid; do
+            code=$(curl -s -o page.html -w '%{http_code}' "$at$p")
+            echo "=== $p $code $(wc -c < page.html) bytes; zones: $(grep -o 'id="zone-[a-z]*"' page.html | tr '\n' ' '); robots: $(grep -o 'name="robots"[^>]*' page.html)"
+            python3 - <<'PY'
+          import re,html
+          s=open('page.html').read()
+          s=re.sub(r'(?s)<(script|style|template|svg).*?</\1>','',s)
+          m=re.search(r'(?s)<body.*',s); s=m.group(0) if m else s
+          t=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',s)))
+          print(len(t),'characters;',len(re.findall('[\u4e00-\u9fff]',t)),'Chinese'); print(t[:2500])
+          PY
+          done
+          curl -s $at/sitemap.xml | grep -o '<loc>[^<]*' | head -30
+          n=0
+          for p in /reports/ /macro/ /stocks/ /work/ "$slug" /learn/inflation /; do
+            n=$((n+1))
+            for w in 1440 500; do
+              google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=$w,2600 --virtual-time-budget=15000 --screenshot=shots/$n-$w.png "$at$p" 2>/dev/null || true
+            done
+          done
+          echo "=== server"; tail -40 server.log; ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
+          retention-days: 2
