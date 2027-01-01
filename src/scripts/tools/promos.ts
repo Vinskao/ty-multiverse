@@ -70,7 +70,7 @@ export const PROMOS: Record<ToolId, Promo[]> = {
 };
 
 /** Written, but not posted until the owner has read the texts and said yes: maya-sawa posts whatever is on the list, in public. */
-export const WAITING: ToolId[] = ['inflation'];
+export const WAITING: ToolId[] = [];
 
 export function promoList() {
   return { services: TOOL_IDS.filter(id => !WAITING.includes(id)).map(id => ({ id, title: TOOLS[id].zh.question, path: toolPath(id), image: `/assets/tools/${id}-post.png`,
