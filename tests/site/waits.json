@@ -118,6 +118,7 @@
   "src/scripts/qabot/greetings.ts#getJson": "quiet: a built-in greeting is there meanwhile",
   "src/scripts/search/sitePalette.ts#benchmarkIndex": "shown: the status of the search",
   "src/scripts/tools/fearView.ts#get": "shown: `.wait` in the page",
+  "src/scripts/tools/inflation.ts#initInflation": "shown: a ring in the page when it came without figures",
   "src/scripts/weapon.ts#applyWeaponDamage": "shown: by the caller",
   "src/scripts/work/editor.ts#load": "shown: busy() turns the status",
   "src/scripts/work/editor.ts#refresh": "shown: busy() turns the status",

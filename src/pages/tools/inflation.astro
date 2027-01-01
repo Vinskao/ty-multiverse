@@ -1,0 +1,22 @@
+---
+// How widely U.S. consumer prices are rising: the share of items up at least 3% on the year (docs/STANDALONE_TOOLS.md).
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import inflationCss from '../../styles/inflation.css?url';
+import { publicInflation } from '../../services/server/inflation';
+import { inflationHtml } from '../../scripts/tools/inflation';
+const zh = Astro.url.searchParams.get('lang') !== 'en';
+const data = await publicInflation().catch(() => null);
+---
+<ToolLayout id="inflation">
+  <link slot="head" rel="stylesheet" href={inflationCss} />
+  <div class="breadth" data-breadth>
+    {data ? <Fragment set:html={inflationHtml(data, zh)} /> : <p class="wait is-block">{zh ? '載入通膨資料…' : 'Loading the inflation figures…'}</p>}
+    {data && <script is:inline type="application/json" data-breadth-data set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />}
+  </div>
+</ToolLayout>
+<script>
+  import { initInflation } from '../../scripts/tools/inflation';
+  import { toolUsed } from '../../scripts/tools/start';
+  const root = document.querySelector<HTMLElement>('[data-breadth]');
+  if (root) void initInflation(root, document.documentElement.lang !== 'en', () => toolUsed('inflation'));
+</script>

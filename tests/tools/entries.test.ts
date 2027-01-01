@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { TOOL_IDS, TOOLS, toolPath } from '../../src/scripts/tools/catalog';
-import { PROMOS, promoList } from '../../src/scripts/tools/promos';
+import { PROMOS, promoList, WAITING } from '../../src/scripts/tools/promos';
 import { showsPublisherAds } from '../../src/scripts/ads/placement';
 
 const layout = readFileSync('src/layouts/ToolLayout.astro', 'utf8');
@@ -54,7 +54,7 @@ it.each(TOOL_IDS)('%s has at least three posts that open with a hook and never g
 
 it('hands the posts over with the address, the picture and, for market pages, the note that it is not advice', () => {
   const { services } = promoList();
-  expect(services.map(service => service.id)).toEqual([...TOOL_IDS]);
+  expect(services.map(service => service.id)).toEqual(TOOL_IDS.filter(id => !WAITING.includes(id)));
   for (const service of services) {
     expect(service.path).toBe(toolPath(service.id));
     expect(existsSync(`public${service.image}`)).toBe(true);

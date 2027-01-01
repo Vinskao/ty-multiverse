@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '../format/today';
 
 // "登入才能看創辦人前三大以外的標的物以及報酬率" (2026-12-25). maya-sawa decides what each reader gets; these tests make sure
 // the site passes the sign-in on, never mixes the two answers, and says what a sign-in would add. Made-up companies.

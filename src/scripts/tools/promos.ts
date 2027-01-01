@@ -5,7 +5,7 @@ import { toolPath, TOOL_IDS, TOOLS, type ToolId } from './catalog';
 
 export type Promo = { id: string; text: string };
 const NOT_ADVICE = '僅供研究參考，非投資建議。';
-const FINANCE: ToolId[] = ['intro', 'bottom', 'trend', 'fear', 'peers', 'ranking', 'cards', 'reading'];
+const FINANCE: ToolId[] = ['intro', 'bottom', 'trend', 'fear', 'inflation', 'peers', 'ranking', 'cards', 'reading'];
 
 export const PROMOS: Record<ToolId, Promo[]> = {
   // Posted with the film itself (`video` below), so the words say why to watch it.
@@ -29,6 +29,11 @@ export const PROMOS: Record<ToolId, Promo[]> = {
     { id: 'divide-16', text: 'VIX 40 到底多可怕？除以 16 就知道。\n\n40 ÷ 16 = 2.5，代表市場預期一天上下 2.5%。VIX 20 大約是一天 1.3%。\n\n台灣和美國的恐慌指數放在同一頁，還會告訴你今天比過去多少天更緊張：' },
     { id: 'vix-40-myth', text: '「VIX 破 40 就是底部」，2008 年信這句話的人很慘。\n\n那年 9 月底 VIX 就升破 40，美股到隔年 3 月才見到低點。\n\n恐慌指數適合回答「現在有多緊張」，不適合單獨拿來抄底。今天多緊張：' },
     { id: 'home-or-world', text: '台灣在恐慌，美國很平靜，代表什麼？\n\n壓力多半來自自己家裡：融資追繳、個別產業的壞消息，或避險的人突然變多。兩邊一起升高，才比較像全球的事。\n\n兩個數字放在一起看：' },
+  ],
+  inflation: [
+    { id: 'average', text: '通膨 3%，可能是兩件完全不同的事。\n\n一種是油價大漲，其他東西沒動。一種是一半的東西都在漲。平均數一樣，後面那種難收拾得多。\n\n把美國人買的東西一項一項拆開，看漲 3% 以上的有多少：' },
+    { id: 'last-to-fall', text: '油價會跌，薪水很少跌。\n\n所以服務類的通膨總是最後才降：剪頭髮、看醫生、修車，成本大部分是人。\n\n核心服務、居住、核心月增率，和漲價的項目有多少，放在同一頁看：' },
+    { id: 'two-tenths', text: '核心通膨單月 0.2%，到底算多還是算少？\n\n乘上一年，大約是 2.4%，離聯準會的 2% 目標不遠。單月 0.3% 就是 3.7% 左右。差 0.1，一整年差很多。\n\n現在是哪一種，漲價的範圍有沒有變大：' },
   ],
   peers: [
     { id: 'margin-40', text: '毛利率 40% 算高嗎？\n\n在晶圓代工和在組裝廠，答案完全不同。只看一家公司的數字，你不會知道它是強還是普通。\n\n把同產業的公司排在一起：做什麼、護城河在哪、毛利率和漲跌誰高：' },
@@ -64,7 +69,10 @@ export const PROMOS: Record<ToolId, Promo[]> = {
   ],
 };
 
+/** Written, but not posted until the owner has read the texts and said yes: maya-sawa posts whatever is on the list, in public. */
+export const WAITING: ToolId[] = ['inflation'];
+
 export function promoList() {
-  return { services: TOOL_IDS.map(id => ({ id, title: TOOLS[id].zh.question, path: toolPath(id), image: `/assets/tools/${id}-post.png`,
+  return { services: TOOL_IDS.filter(id => !WAITING.includes(id)).map(id => ({ id, title: TOOLS[id].zh.question, path: toolPath(id), image: `/assets/tools/${id}-post.png`,
     note: FINANCE.includes(id) ? NOT_ADVICE : '', posts: PROMOS[id], ...(id === 'intro' && { video: filmFile('-tall.mp4') }) })) };
 }

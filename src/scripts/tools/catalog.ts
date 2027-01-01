@@ -4,7 +4,7 @@ export type Lang = 'zh' | 'en';
 type Section = { title: string; body: string[] };
 type Words = { title: string; question: string; lead: string; description: string; sections: Section[] };
 export type Tool = { id: ToolId; zh: Words; en: Words; sources: { name: string; url: string }[] };
-export const TOOL_IDS = ['intro', 'bottom', 'trend', 'fear', 'peers', 'ranking', 'cards', 'race', 'run-video', 'reading'] as const;
+export const TOOL_IDS = ['intro', 'bottom', 'trend', 'fear', 'inflation', 'peers', 'ranking', 'cards', 'race', 'run-video', 'reading'] as const;
 export type ToolId = typeof TOOL_IDS[number];
 export const toolPath = (id: ToolId) => `/tools/${id}`;
 
@@ -189,6 +189,56 @@ export const TOOLS: Record<ToolId, Tool> = {
         NOT_ADVICE.en],
     },
     sources: [{ name: '臺灣期貨交易所 / TAIFEX', url: 'https://www.taifex.com.tw/cht/7/vixDaily3MNew' }, { name: 'Cboe', url: 'https://www.cboe.com/tradable_products/vix/' }],
+  },
+  inflation: {
+    id: 'inflation',
+    zh: {
+      title: '美國通膨正在擴散嗎？有多少項目年漲 3% 以上',
+      question: '通膨正在擴散嗎？',
+      lead: '美國人買的東西和服務，一項一項看價格：漲 3% 以上的有多少，比三個月前多還是少。',
+      description: '美國通膨擴散指標：用 PCE 官方細項算出有多少項目年漲 3% 以上，附 2000 年起的走勢、核心服務、居住、核心月增率與每一項的漲幅。每月更新，免登入。',
+      sections: [
+        { title: '為什麼要看擴散', body: [
+          '通膨率是一個平均數。平均 3% 可能是油價一項大漲，也可能是一半的東西都在漲，兩種情況差很多。',
+          '只有少數東西在漲，等那幾樣的價格回穩，通膨就會下來。大多數東西都在漲，代表漲價已經變成習慣，要花比較久才會降溫，利率也比較難快速下降。'] },
+        { title: '這個數字怎麼算', body: [
+          '美國經濟分析局每個月公布個人消費（PCE）的細項，從牛肉、機票到看醫生都有。我們取最細的那一層，一項一項和一年前的價格比，漲 3% 以上就算一項，再除以全部項目。',
+          '「項目佔比」每一項都算一票，麵包和房租一樣重。「花費佔比」改用大家花的錢來算，所以房租、醫療這些大項目影響比較大。兩條線一起上升，擴散的訊號比較可靠。',
+          '和三個月前相比多 3 個百分點以上，頁面寫「正在擴散」；少 3 個百分點以上，寫「正在收斂」；中間就寫沒有明顯方向，因為單月的數字本來就會跳動。'] },
+        { title: '為什麼和新聞寫的數字不一樣', body: [
+          '新聞常引用達拉斯聯準銀行截尾平均 PCE 的項目清單，大約 177 項。官方表上最細的項目比較多，兩邊合併小項目的方式也不同，所以比例會接近，但不會一樣。',
+          '比較的時候，用同一個來源自己的前後期來比，不要拿這裡的數字減掉新聞的數字。'] },
+        { title: '另外四個數字在看什麼', body: [
+          '核心 PCE 去掉食品和能源，是聯準會最看重的通膨指標，目標是 2%。單月的變化比較早轉彎：每個月 0.2%，一年大約是 2.4%。',
+          '核心服務的成本大部分是薪水，通常最慢降下來。居住是單一最大的花費，新租約的價格要過一段時間才會反映在這裡。'] },
+        { title: '多久更新一次', body: ['每月下旬，官方公布上個月的資料後更新。官方也會修正前幾個月的數字，所以整條線每個月都會重算，你今天看到的舊數字，下個月可能會有一點不同。'] },
+        NOT_ADVICE.zh],
+    },
+    en: {
+      title: 'Is U.S. inflation spreading? The share of items up 3% or more',
+      question: 'Is inflation spreading?',
+      lead: 'Everything Americans buy, item by item: how many prices are up at least 3% on the year, and whether that is more or fewer than three months ago.',
+      description: 'Inflation breadth from the official PCE detail: the share of items up 3% or more, its path since 2000, core services, housing, the monthly core pace and every item’s change. Monthly, no sign-in.',
+      sections: [
+        { title: 'Why breadth matters', body: [
+          'The inflation rate is an average. An average of 3% can come from oil alone, or from half of everything rising. Those are very different situations.',
+          'When only a few things rise, inflation fades once they settle. When most things rise, raising prices has become a habit; it takes longer to cool, and interest rates are harder to cut quickly.'] },
+        { title: 'How the number is worked out', body: [
+          'Every month the Bureau of Economic Analysis publishes the detail of personal consumption (PCE), from beef and air fares to doctor visits. We take the finest level, compare each price with a year earlier, count the items up 3% or more and divide by all of them.',
+          'By number of items, bread and rent count the same. By spending, the large bills such as rent and health care count for more. When both lines rise, the signal is more reliable.',
+          'Three points or more above three months earlier is called spreading, three points or more below is called narrowing. Anything between has no clear direction, because a single month always moves a little.'] },
+        { title: 'Why it differs from the number in the news', body: [
+          'News stories often use the Dallas Fed’s list for its trimmed mean PCE, about 177 items. The finest level of the official table has more, and small items are grouped differently, so the shares are close but not equal.',
+          'Compare each source with its own past. Do not subtract one from the other.'] },
+        { title: 'What the other four numbers show', body: [
+          'Core PCE leaves out food and energy. It is the measure the Fed watches most, with a goal of 2%. The monthly change turns first: 0.2% a month is about 2.4% a year.',
+          'Most of the cost of core services is wages, so they are usually the last to come down. Housing is the largest single expense, and new rents take a while to show up in it.'] },
+        { title: 'How often it updates', body: ['Late each month, after the official figures for the month before. Earlier months are revised as well, so the whole line is worked out again every time and an old figure can change a little.'] },
+        NOT_ADVICE.en],
+    },
+    sources: [
+      { name: '美國經濟分析局 / BEA', url: 'https://apps.bea.gov/iTable/?reqid=19&step=3&isuri=1&nipa_table_list=2017&categories=underlying' },
+      { name: '達拉斯聯準銀行截尾平均 PCE / Dallas Fed, Trimmed Mean PCE', url: 'https://www.dallasfed.org/research/pce' }],
   },
   peers: {
     id: 'peers',

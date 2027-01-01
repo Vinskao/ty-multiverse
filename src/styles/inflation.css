@@ -1,0 +1,71 @@
+/* /tools/inflation: the share of prices that are rising, its path, and what is behind it. */
+.breadth { display: grid; gap: 2.5rem; }
+.breadth > *, .breadth-pair > *, .breadth-now > * { min-width: 0; }
+.breadth :is(h2, p, ol, ul, dl, dd) { margin: 0; }
+.breadth :is(ol, ul) { padding: 0; list-style: none; }
+.breadth h2 { font-size: 1.15rem; line-height: 1.4; }
+.breadth > section, .breadth-pair > section { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .75rem; }
+.breadth small { font-size: .8rem; font-weight: 400; color: var(--gray-300); }
+.breadth-now { --breadth-gap: 1rem 3rem; gap: var(--breadth-gap) !important; }
+.breadth-now > div { display: grid; align-content: center; gap: .5rem; }
+.breadth-big { display: grid; gap: .25rem; }
+.breadth-big strong { font-size: clamp(3rem, 12vw, 4.5rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.breadth-big span { font-size: 1.1rem; }
+.breadth-turn { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; font-size: 1.1rem; }
+.breadth-turn b { padding: .15rem .75rem; border: 1px solid var(--gray-600); border-radius: 999px; }
+.breadth-turn b[data-turn='wider'] { border-color: #b3261e; background: #b3261e; color: #fff; }
+.breadth-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.breadth-head > div { display: flex; gap: .5rem; }
+.breadth-readout { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; min-height: 1.7em; font-variant-numeric: tabular-nums; }
+.breadth [data-line] { --tone: var(--gray-0); }
+.breadth [data-line='weight'] { --tone: #b07d12; }
+.theme-dark .breadth [data-line='weight'] { --tone: #e3b93c; }
+.breadth [data-line='normal'] { --tone: var(--gray-400); }
+.breadth-readout span[data-line] strong { color: var(--tone); }
+.breadth-chart { position: relative; margin-block: .5rem; cursor: crosshair; touch-action: pan-y; }
+.breadth-chart:focus-visible { outline: 2px solid var(--gray-0); outline-offset: 4px; }
+.breadth-chart svg { display: block; width: 100%; height: clamp(13rem, 32vw, 21rem); overflow: visible; }
+.breadth-line { fill: none; stroke: var(--tone); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.breadth-line[data-line='weight'] { stroke-width: 1.5; }
+.breadth-grid { stroke: var(--gray-800); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.breadth-normal { stroke: var(--gray-400); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.breadth-cross { stroke: var(--gray-500); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.breadth-axis { position: absolute; left: 0; transform: translateY(-100%); color: var(--gray-300); font-size: .75rem; pointer-events: none; }
+.breadth-dot { position: absolute; width: .6rem; height: .6rem; margin: -.3rem 0 0 -.3rem; border: 2px solid var(--gray-999); border-radius: 50%; background: var(--gray-0); pointer-events: none; }
+.breadth-dot[data-dot='weight'] { background: #b07d12; }
+.theme-dark .breadth-dot[data-dot='weight'] { background: #e3b93c; }
+.breadth-keys { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; font-size: .875rem; }
+.breadth-keys span::before { content: ''; display: inline-block; width: 1.25rem; margin-inline-end: .5rem; border-top: 2px solid var(--tone); vertical-align: middle; }
+.breadth-keys span[data-line='normal']::before { border-top-style: dashed; }
+.breadth-four { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.5rem 3rem; }
+.breadth-four > div { display: grid; align-content: start; gap: .25rem; padding-top: .75rem; border-top: 1px solid var(--gray-700); }
+.breadth-four dt { font-weight: 600; }
+.breadth-four dd strong { font-size: 2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.breadth-four dd small { display: block; }
+.breadth-bands { display: grid; gap: .5rem; }
+.breadth-bands li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 4rem; align-items: center; gap: .75rem; font-variant-numeric: tabular-nums; }
+.breadth-bands span { white-space: nowrap; }
+.breadth-bands i { height: 1.25rem; border-radius: .3rem; background: var(--gray-800); }
+.breadth-bands u { display: block; height: 100%; border-radius: inherit; background: var(--gray-400); }
+.breadth-bands :is([data-band='3'], [data-band='4']) u { background: #b3261e; }
+.breadth-bands b { text-align: right; }
+.breadth-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem 3rem; }
+.breadth-crossed li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: .5rem; border-bottom: 1px solid var(--gray-800); }
+.breadth-crossed small { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.breadth-table { width: 100%; border-collapse: collapse; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.breadth-table :is(th, td) { padding: .6rem 0 .6rem .75rem; border-bottom: 1px solid var(--gray-800); text-align: right; font-weight: 400; }
+.breadth-table :is(th, td):first-child { padding-left: 0; text-align: left; }
+.breadth-table thead th { color: var(--gray-300); font-size: .8rem; }
+.breadth-table tbody th { font-weight: 600; }
+.breadth-table td { white-space: nowrap; }
+.breadth-all[open] > div { max-height: 32rem; }
+@media (min-width: 64rem) { .breadth-now { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) !important; } }
+/* On a phone each row becomes a block: the name, then its figures with their own labels. */
+@media (max-width: 40rem) {
+  .breadth-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .breadth-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem 1rem; padding-block: .6rem; border-bottom: 1px solid var(--gray-800); }
+  .breadth-table tbody :is(th, td) { display: flex; justify-content: space-between; gap: .5rem; padding: 0; border: 0; }
+  .breadth-table tbody th { grid-column: 1 / -1; }
+  .breadth-table tbody td::before { content: attr(data-name); color: var(--gray-300); font-size: .8rem; }
+  .breadth-bands li { grid-template-columns: 4.75rem minmax(0, 1fr) 3.5rem; }
+}
