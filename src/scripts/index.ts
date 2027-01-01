@@ -1763,7 +1763,8 @@ function marketEventLabel(type: MarketCompanyEvent['type']) {
 async function fetchMarketCompanyEvents() {
     const body = document.getElementById('market-company-events-rows');
     const updated = document.getElementById('market-company-events-updated');
-    if (!body) return;
+    // the stocks view has no events table, but its rows still need the event marks below
+    if (!body && !document.getElementById('market-custom-list')) return;
     try {
         const response = await sharedFetch(astroApiPath('/api/market/dashboard/events'), signInHeaders());
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -1785,6 +1786,7 @@ async function fetchMarketCompanyEvents() {
         // the holdings panel does not show event badges, so only the custom list is rebuilt
         renderDashboardRows('market-custom-list', marketCustomInstruments, marketText('No buy-rated opportunities, or ratings are unavailable.', '目前沒有買入評級的機會標的，或評級暫時無法讀取。'));
         applyStockBadges();
+        if (!body) return;
         body.replaceChildren();
         if (!events.length) {
             const row = document.createElement('tr'); const cell = document.createElement('td');
@@ -1839,6 +1841,7 @@ async function fetchMarketCompanyEvents() {
         if (updated) updated.textContent = payload.checkedAt ? `${marketI18n('marketEventsUpdated', 'Updated')} ${momentText(payload.checkedAt)}` : '';
     } catch (error) {
         console.error('Market company events unavailable:', error);
+        if (!body) return;
         const row = document.createElement('tr'); const cell = document.createElement('td');
         cell.colSpan = 4; cell.className = 'market-updated'; cell.textContent = marketI18n('marketEventsUnavailable', 'Company events are temporarily unavailable.');
         body.replaceChildren(row); row.append(cell);

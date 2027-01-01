@@ -65,7 +65,7 @@ describe('homepage search and contact contract', () => {
         expect(json.productDecideBody.zh).toMatch(/研究圖像/);
         expect(json.productDecideBody.zh).toMatch(/標的/);
         expect(json.productFaqTitle.zh).toContain('AI');
-        expect(source('src/pages/index.astro')).toContain(`description="${json.heroTagline.zh}"`);
+        expect(source('src/pages/index.astro')).toContain(`description={view ? viewMeta[view].description : '${json.heroTagline.zh}'}`);
     });
 
     it('keeps the server-rendered Chinese identical to the i18n source, so the page does not flash different words on load', () => {

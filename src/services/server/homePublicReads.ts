@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { createServerSnapshot } from './serverSnapshot';
 import { readBlog } from './blog';
+import { isDailyReading } from '../../scripts/seo/articleSeo';
 import type { LineupVersion } from '../../scripts/market/benchmarkChain';
 import type { BenchmarkMonitor } from '../../scripts/market/benchmarkMonitor';
 
@@ -72,7 +73,7 @@ function toResponse({ body, status, type }: PublicResponse) {
 }
 
 export const homeArticles = createServerSnapshot(
-  async () => (await readBlog('articles', 2_500)).slice(0, 4),
+  async () => (await readBlog('articles', 2_500)).filter((row: { id?: string; tags?: string[] }) => !isDailyReading(row)).slice(0, 4),
   { freshMs: 30_000, maxAgeMs: 120_000 },
 );
 

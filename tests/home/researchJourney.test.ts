@@ -17,7 +17,7 @@ describe('public research journey', () => {
 
   it('offers symbol search above the stock watchlist and recognizes market articles', () => {
     expect(page('index.astro')).toMatch(/data-site-search-trigger[\s\S]+id="market-watchlist"/);
-    expect(page('work.astro')).toContain('isDailyReading(row)');
+    expect(page('work.astro')).toContain('blogCatalog(');
     expect(page('work/[...slug].astro')).toContain('/macro/#macro-chains');
   });
 });

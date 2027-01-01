@@ -2,20 +2,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WritingGuide from '../components/WritingGuide.astro';
 import { readBlog } from '../services/server/blog';
-import { articleTopic } from '../scripts/work/articleTopic';
-import { sortArticles } from '../scripts/work/catalog';
-import { isDailyReading } from '../scripts/seo/articleSeo';
-let projects = [];
+import { blogCatalog } from '../scripts/work/catalog';
+let projects = [], readings = [];
 let unavailable = false;
 try {
-  projects = sortArticles((await readBlog()).map((row) => ({ id: row.id, data: { ...row, category: isDailyReading(row) ? '市場研究' : articleTopic(row), publishDate: new Date(row.publishDate) } })));
+  ({ all: projects, readings } = blogCatalog(await readBlog()));
 } catch { unavailable = true; Astro.response.status = 503; }
 const categories = [...new Set(projects.map(({data}) => data.category).filter(Boolean))].sort();
 const latest = projects[0];
 ---
 <BaseLayout title="工程知識庫與開發紀錄 | TY Multiverse" description="TY Multiverse 的架構決策、實作紀錄與技術知識：從資料整合、AI 研究到部署驗證。" lang="zh-TW" indexable={!unavailable}>
   <a slot="page-actions" class="page-action" href="#article-library" data-i18n="work.browse">瀏覽知識庫 ↓</a>
-  <a slot="page-actions" class="page-action" href="/work/manage" data-i18n="work.manage">文章管理 ↗</a>
+  <a slot="page-actions" class="page-action" data-palais-admin hidden href="/work/manage" data-i18n="work.manage">文章管理 ↗</a>
   <div class="wrapper knowledge-page">
     {unavailable && <p class="knowledge-notice" role="status" data-i18n="work.unavailable">文章服務暫時無法使用，請稍後再試。</p>}
     {latest && <section class="knowledge-feature" aria-labelledby="latest-title">
@@ -33,6 +31,7 @@ const latest = projects[0];
           <option value="舊敘事認證" data-i18n="work.existingNarrative">舊敘事認證</option>
         </select></label>
       </form>
+      {readings[0] && <p class="knowledge-readings"><span>每日精讀排在文章之後，也可以從分類選「市場研究」。</span><a href={`/work/${readings[0].id}`}>最新一篇每日精讀</a></p>}
       <p id="article-results" role="status" aria-live="polite"></p>
       <ol class="knowledge-list">
         {projects.map((project, at) => <li data-article-id={project.id} hidden={at >= 12}><article class="knowledge-row">

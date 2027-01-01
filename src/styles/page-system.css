@@ -15,6 +15,22 @@
 .page-action:focus-visible, .page-next a:focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 3px; }
 
 html[lang='en'] .page-head-lead [lang='zh-Hant'], html:not([lang='en']) .page-head-lead [lang='en'] { display: none; }
+/* Content the server sends in both languages: only the reader's own shows. */
+html[lang='en'] .in-both > [lang='zh-Hant'], html[lang='en'] .in-both > a > [lang='zh-Hant'], html:not([lang='en']) .in-both > [lang='en'], html:not([lang='en']) .in-both > a > [lang='en'] { display: none; }
+
+/* How to read /reports, /macro and /stocks: stays below the live data. */
+.view-guide { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-800); color: var(--gray-100); line-height: 1.75; }
+.view-guide-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem 3rem; margin-top: 1rem; }
+.view-guide-parts section { min-width: 0; max-width: 70ch; }
+.view-guide-parts h5 { margin: 0 0 .5rem; color: var(--gray-0); font-size: 1rem; line-height: 1.4; }
+.view-guide-parts p { margin: 0 0 .75rem; }
+
+/* The macro chains in words, until their cards are drawn. */
+.macro-chains-text { color: var(--gray-200); line-height: 1.7; }
+.macro-chains-text h5 { margin: 1.5rem 0 .25rem; color: var(--gray-0); font-size: 1rem; }
+.macro-chains-text dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem 3rem; }
+.macro-chains-text dt { color: var(--gray-0); font-weight: 600; }
+.macro-chains-text dd { margin: 0; }
 
 /* Long text pages: the same left edge as every page, with lines short enough to read. */
 .page-text { padding-block: 0 3rem; color: var(--gray-100); line-height: 1.75; }

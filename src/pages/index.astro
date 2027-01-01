@@ -28,19 +28,29 @@ import indexCssUrl from '../styles/index.css?url';
 import openSourceCssUrl from '../styles/open-source.css?url';
 import MarketBrief from '../components/MarketBrief.astro';
 import { stockPreview } from '../scripts/market/stockDeepLink';
-import { peerGroups } from '../services/server/peers';
+import { peerGroups, peerTable } from '../services/server/peers';
+import { peerComparisonHtml } from '../scripts/market/peerComparison';
+import ViewGuide from '../components/ViewGuide.astro';
+import RecentReports from '../components/RecentReports.astro';
+import MacroChainsText from '../components/MacroChainsText.astro';
 import { SITE_ORIGIN } from '../scripts/seo/siteMetadata';
-import { getReportStats } from '../services/server/reportStats';
+import { getRecentReports, getReportStats } from '../services/server/reportStats';
 import { tailwindShare } from '../scripts/market/reportStats';
 import { researchTagLabel } from '../scripts/market/researchTaxonomy';
 import { formatNumber } from '../scripts/format/numbers';
 
 // Server-rendered so AI agents that read raw HTML (no JS) still see the holdings' chip summary.
-const [marketBrief, reportStats, projects] = await Promise.all([
-	homeMarketBrief().catch(() => null),
-	getReportStats(),
-	homeArticles().catch(() => []),
+// /reports, /macro and /stocks are this page narrowed to one zone. Only that zone is in their HTML, with content the server already
+// has, so each address says something of its own before any script runs (docs/SEO.md, AdSense "low value content").
+const view = (Astro.props as { view?: 'reports' | 'macro' | 'stocks' }).view;
+const [marketBrief, reportStats, projects, recentReports, peers] = await Promise.all([
+	view ? null : homeMarketBrief().catch(() => null),
+	view ? null : getReportStats(),
+	view ? [] : homeArticles().catch(() => []),
+	view === 'reports' ? getRecentReports() : [],
+	view === 'stocks' ? peerGroups().catch(() => []) : [],
 ]);
+const firstPeers = peers[0] ? await peerTable(peers[0].id).catch(() => null) : null;
 const ranking = reportStats?.ranking ?? [];
 
 let serverStartTime = new Date().toISOString();
@@ -52,13 +62,10 @@ try {
 }
 
 // 檢查是否需要顯示登入提示
-// /reports, /macro and /stocks render this same page narrowed to one zone (see those pages). Their server HTML is the
-// homepage's (data loads in the browser), so they are noindex: AdSense flagged the site as low value content (2026-11-14).
-const view = (Astro.props as { view?: 'reports' | 'macro' | 'stocks' }).view;
 const viewMeta = {
-	reports: { title: '研究報告｜TY 市場研究室', canonical: 'https://tymultiverse.cc/reports/' },
-	macro: { title: '總體經濟｜TY 市場研究室', canonical: 'https://tymultiverse.cc/macro/' },
-	stocks: { title: '個股｜TY 市場研究室', canonical: 'https://tymultiverse.cc/stocks/' },
+	reports: { title: '研究報告｜TY 市場研究室', canonical: 'https://tymultiverse.cc/reports/', description: '公開的法說、財報、SEC 申報與研究文章，整理成一條條附頁碼與出處的主張，並標出順風或逆風。' },
+	macro: { title: '總體經濟｜TY 市場研究室', canonical: 'https://tymultiverse.cc/macro/', description: '從通膨、利率、流動性、景氣到台灣出口，沿著六條邏輯鏈看總體經濟如何影響股價的獲利與本益比。' },
+	stocks: { title: '個股｜TY 市場研究室', canonical: 'https://tymultiverse.cc/stocks/', description: '把價格、法人、融資融券、股權分散、財報與同業放在同一頁，看一家公司值不值得繼續研究。' },
 };
 // A shared stock (/stocks/?stock=) shows its own name and conclusion in the link preview (docs/SHARING.md).
 const shared = view === 'stocks' && Astro.url.searchParams.has('stock')
@@ -74,11 +81,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 ---
 <BaseLayout
 	title={pageTitle}
-	description="法說、財報、SEC 申報與公開研究頻道，由 AI 整理成附來源與頁碼的主張，連到標的、技術、供應鏈與總體經濟。"
+	description={view ? viewMeta[view].description : '法說、財報、SEC 申報與公開研究頻道，由 AI 整理成附來源與頁碼的主張，連到標的、技術、供應鏈與總體經濟。'}
 	canonical={pageCanonical}
 	image={shared ? SITE_ORIGIN + shared.image : undefined}
 	imageAlt={shared?.title}
-	indexable={!view}
 	heading={view ? undefined : false}
 	lang="zh-Hant"
 >
@@ -117,6 +123,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 
 			<header class="hero stack hero-layout">
 				<div class="hero-main">
+					{!view && <>
 					<div class="hero-header">
 						<div class="hero-title-block">
 						<p class="home-product-brand" data-i18n="home.productBrand">TY Multiverse · TY 市場研究室</p>
@@ -197,14 +204,15 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							); })}
 						</ol>
 					</section>}
+					</>}
 					<section id="market-overview" class="market-overview">
-						<div class="market-overview-header">
+						{!view && <div class="market-overview-header">
 							<div>
 								<h4 class="section-title" data-i18n="home.marketOverviewTitle">Market Overview</h4>
 							</div>
 							<p class="market-overview-note" data-i18n="home.marketOverviewNote">Refreshed every 10 minutes</p>
-						</div>
-						<section class="home-zone" id="zone-reports" aria-labelledby="zone-reports-title">
+						</div>}
+						{(!view || view === 'reports') && <section class="home-zone" id="zone-reports" aria-labelledby="zone-reports-title">
 							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-reports-title" class="home-zone-title" data-i18n="home.zoneReports">研究報告</h3>{!view && <><span class="home-fold-note">供應鏈圖與可核對原文的主張</span><a href="/reports/">開啟完整頁面</a></>}</summary>
 						{view !== 'reports' && <SemiconductorBenchmark />}
 <section id="market-reports" class="market-reports" aria-labelledby="market-reports-title">
@@ -223,16 +231,17 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 								<label class="market-report-search" for="market-report-search">搜尋報告
 									<input id="market-report-search" type="search" autocomplete="off" placeholder="搜尋標題、來源或報告主張" />
 								</label>
-								<div id="market-report-list" data-report-preview={view ? undefined : 6} class="market-report-list" aria-live="polite"></div>
+								<div id="market-report-list" data-report-preview={view ? undefined : 6} class="market-report-list" aria-live="polite">{recentReports.length > 0 && <RecentReports reports={recentReports} />}</div>
 								{view && <button type="button" id="market-report-more" class="market-report-more" hidden>顯示更多報告</button>}
                                 {!view && <a id="home-all-reports" href="/reports/#market-reports" data-i18n="home.allReportsLink">查看完整報告清單</a>}
 							</div>
 						</div>
 					</section>
 						{view === 'reports' && <SemiconductorBenchmark />}
+						{view === 'reports' && <ViewGuide view="reports" />}
 						</details>
-						</section>
-						<section class="home-zone" id="zone-macro" aria-labelledby="zone-macro-title" >
+						</section>}
+						{(!view || view === 'macro') && <section class="home-zone" id="zone-macro" aria-labelledby="zone-macro-title" >
 							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-macro-title" class="home-zone-title" data-i18n="home.zoneMacro">總體經濟</h3>{!view && <><span class="home-fold-note">利率、通膨、資金與傳導邏輯</span><a href="/macro/">開啟完整頁面</a></>}</summary>
 						<section id="macro-dashboard" class="macro-dashboard" data-macro-view="chains" data-macro-preview={view ? undefined : true} aria-labelledby="macro-dashboard-title" aria-live="polite">
 							<div class="macro-dashboard-heading"><div><h4 id="macro-dashboard-title" data-i18n="home.macroTitle">Key macro data · U.S., Taiwan and more</h4><p data-i18n="home.macroDescription">Labor, inflation, rates, consumption, trade and FX for the U.S., Taiwan and other major economies, with upcoming release reminders.</p></div><span id="macro-dashboard-status" class="market-updated"><span class="wait" data-i18n="home.macroLoading">Loading macro data…</span></span></div>
@@ -242,7 +251,7 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							{view === 'macro' && <>
 							<p data-i18n="home.macroJourney">流動性、利率與景氣如何影響市場？沿邏輯鏈查看每一步的指標。</p>
 							<div class="macro-view-toggle" role="tablist" aria-label="總經檢視方式"><button type="button" role="tab" aria-selected="true" aria-controls="macro-chains" data-macro-view="chains" data-i18n="home.macroViewChains">邏輯鏈</button><button type="button" role="tab" aria-selected="false" aria-controls="macro-indicator-grid" data-macro-view="grid" data-i18n="home.macroViewGrid">指標總表</button></div>
-							<div id="macro-chains" class="macro-chains" role="tabpanel"><p class="market-updated"><span class="wait is-block" data-i18n="home.macroLoading">Loading macro data…</span></p></div>
+							<div id="macro-chains" class="macro-chains" role="tabpanel"><p class="market-updated"><span class="wait is-block" data-i18n="home.macroLoading">Loading macro data…</span></p><MacroChainsText /></div>
 							<div id="macro-indicator-grid" class="macro-group-grid" role="tabpanel" hidden><p class="market-updated"><span class="wait is-block" data-i18n="home.macroLoading">Loading macro data…</span></p></div>
 							</>}
 							{view === 'macro' && <section id="macro-leverage" class="macro-borrowing macro-leverage" aria-label="Key macro charts"></section>}
@@ -300,9 +309,10 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<p class="macro-source-note"><span data-i18n="home.macroSources">Sources</span>: <a href="https://www.bls.gov/developers/" target="_blank" rel="noopener noreferrer">BLS</a> · <a href="https://fred.stlouisfed.org/docs/api/fred/" target="_blank" rel="noopener noreferrer">FRED</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener noreferrer">Federal Reserve</a> · <a href="https://www.financecalendar.com/api/" target="_blank" rel="noopener noreferrer">Finance Calendar</a></p>
                             </>}
 						</section>
+						{view === 'macro' && <ViewGuide view="macro" />}
 						</details>
-						</section>
-						<section class="home-zone" id="zone-stocks" aria-labelledby="zone-stocks-title">
+						</section>}
+						{(!view || view === 'stocks') && <section class="home-zone" id="zone-stocks" aria-labelledby="zone-stocks-title">
 							<details class="home-fold" open={Boolean(view)}><summary class="home-zone-head" tabindex={view ? -1 : undefined}><h3 id="zone-stocks-title" class="home-zone-title" data-i18n="home.zoneStocks">股票</h3>{!view && <><span class="home-fold-note">持股、報價與個股分析</span><a href="/stocks/">開啟完整頁面</a></>}</summary>
 							{view === 'stocks' && <div class="home-product-actions"><button type="button" data-site-search-trigger aria-haspopup="dialog" aria-controls="site-search" data-i18n="home.stockJourney">搜尋公司或代號</button></div>}
 							{view === 'stocks' && <div class="card-share-row"><div data-card-list="/stocks/" hidden></div></div>}
@@ -442,13 +452,14 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<h4 id="peer-comparison-title" class="section-title" data-i18n="home.peerTitle">同業比較</h4>
 							<p class="market-overview-note" data-i18n="home.peerNote">同一個產業的公司放在一起看：做什麼、差在哪、數字誰強。</p>
 							<p class="market-overview-note"><a href="/tools/ranking" data-i18n="home.rankingLink">不同產業一起排：長線價值與現在 CP 值</a></p>
-							<div class="market-report-filters" data-peer-groups></div>
-							<div data-peer-table></div>
+							<div class="market-report-filters in-both" data-peer-groups>{peers.map((group) => <a class="market-report-filter" href={`/tools/peers/${group.id}`}><span lang="zh-Hant">{group.name.zh}</span><span lang="en">{group.name.en}</span></a>)}</div>
+							<div class="in-both" data-peer-table>{firstPeers && <><div lang="zh-Hant" set:html={peerComparisonHtml(firstPeers, true)} /><div lang="en" set:html={peerComparisonHtml(firstPeers, false)} /></>}</div>
 						</section>}
+						{view === 'stocks' && <ViewGuide view="stocks" />}
 						</details>
-						</section>
-						<AssetsHome />
-						<section class="home-zone" id="zone-account" aria-labelledby="zone-account-title" data-account-only hidden>
+						</section>}
+						{!view && <AssetsHome />}
+						{(!view || view === 'stocks') && <section class="home-zone" id="zone-account" aria-labelledby="zone-account-title" data-account-only hidden>
 							<header class="home-zone-head"><h3 id="zone-account-title" class="home-zone-title" data-i18n="home.zoneAccount">帳戶</h3></header>
 							<section id="portfolio-section" class="market-usage-section portfolio-section" aria-live="polite" data-account-only hidden>
 								<div class="market-quote-heading">
@@ -593,8 +604,8 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 							<svg id="portfolio-history-svg" class="is-hidden" viewBox="0 0 900 280" role="img" aria-label="台股帳戶每日總資產走勢"></svg>
 						</div>
 					</section>
-						</section>
-						<section class="home-zone" id="zone-other" aria-labelledby="zone-other-title">
+						</section>}
+						{!view && <section class="home-zone" id="zone-other" aria-labelledby="zone-other-title">
 							<details class="home-fold"><summary class="home-zone-head"><h3 id="zone-other-title" class="home-zone-title" data-i18n="home.zoneOther">其他資訊</h3><span class="home-fold-note">資料用量與持股籌碼摘要</span></summary>
 							<div class="home-other-info">
 							<section id="market-usage-section" class="market-usage-section market-usage-section--compact" aria-live="polite">
@@ -609,12 +620,13 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 					</details>
 							</div>
 						</details>
-						</section>
+						</section>}
 					</section>
 				</div>
 
 			</header>
 
+			{!view && <>
 			<HealthRecord />
 
 			<details class="home-fold home-fold--about"><summary class="home-zone-head"><h2 class="home-zone-title">關於這個產品</h2><span class="home-fold-note">運作方式、資料保護、開源專案與維護經驗</span></summary>
@@ -652,10 +664,11 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 			<OpenSourceProjects />
 			<MaintainerExperience />
 			</details>
+			</>}
 
 		</div>
 
-		<main class="wrapper stack gap-20 lg:gap-48">
+		{!view && <main class="wrapper stack gap-20 lg:gap-48">
 			<section class="section with-background with-cta">
 				<header class="section-header stack gap-2 lg:gap-4">
 					<h5 class="section-title" data-i18n="home.collectionsTitle">Collections</h5>
@@ -683,9 +696,9 @@ const showLoginAlert = Astro.url.searchParams.get('showLoginAlert') === 'true';
 			</section>
 
 
-		</main>
+		</main>}
 
-		<HomeContact />
+		{!view && <HomeContact />}
 	</div>
 	<script src="../scripts/index.ts"></script>
 	<script>

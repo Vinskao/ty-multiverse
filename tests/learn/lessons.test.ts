@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { learnCatalog, lessonPaths, lessonPlace } from '../../src/scripts/learn/catalog';
 import dict from '../../src/storages/literalEn.json';
 import { LESSONS, lesson } from '../../src/scripts/learn/lessons';
+import { LESSON_DEPTH } from '../../src/scripts/learn/lessonDepth';
 import { bindCheck, finishLesson, finishedLessons, showProgress } from '../../src/scripts/learn/progress';
 
 const CJK = /[\u4e00-\u9fff]/;
@@ -33,6 +34,14 @@ describe('every lesson has the same three steps', () => {
     walk(LESSONS);
     expect(texts.length).toBeGreaterThan(200);
     expect(texts.filter(({ zh, en }) => !zh || !en || CJK.test(en)).map(({ zh }) => zh)).toEqual([]);
+  });
+
+  // 2027-01-01: the lessons alone were a few hundred characters each, which AdSense reads as thin pages.
+  it.each(LESSONS.map(one => one.id))('%s: is worked through with examples in both languages', (id) => {
+    const parts = LESSON_DEPTH[id], said = parts.flatMap(part => [part.title, ...part.body]);
+    expect(parts.length).toBeGreaterThanOrEqual(4);
+    expect(said.map(({ zh }) => zh).join('').length).toBeGreaterThan(400);
+    expect(said.filter(({ zh, en }) => !zh || !en || CJK.test(en))).toEqual([]);
   });
 
   it('shows the question in the browser tab in both languages', () => {

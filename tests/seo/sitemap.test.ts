@@ -27,6 +27,7 @@ describe('SSR sitemap route', () => {
     expect(response.headers.get('content-type')).toContain('application/xml');
     expect(response.headers.get('cache-control')).toContain('max-age=3600');
     expect(xml).toContain('<loc>https://tymultiverse.cc/</loc>');
+    for (const view of ['reports', 'macro', 'stocks']) expect(xml).toContain(`<loc>https://tymultiverse.cc/${view}/</loc>`); // the address in their canonical
     expect(xml).toContain('<loc>https://tymultiverse.cc/work/seo-guide</loc>');
     expect(xml).toContain('<loc>https://tymultiverse.cc/work/macro-research-2026</loc>');
     expect(xml).not.toContain('admin');

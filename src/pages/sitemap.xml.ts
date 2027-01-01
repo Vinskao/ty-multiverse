@@ -9,7 +9,7 @@ import { lessonPaths } from '../scripts/learn/catalog';
 
 export const prerender = false;
 
-const publicPaths = ['/', '/about', '/contact', '/privacy', '/work', '/learn', '/vitality', '/my-assets', '/api-reference', ...TOOL_IDS.map(toolPath), ...lessonPaths];
+const publicPaths = ['/', '/about', '/contact', '/privacy', '/reports/', '/macro/', '/stocks/', '/work', '/learn', '/vitality', '/my-assets', '/api-reference', ...TOOL_IDS.map(toolPath), ...lessonPaths];
 // Last article list that loaded: a slow or restarting Maya must not drop every article from the sitemap (2026-11-14).
 let lastArticlePaths: string[] = [];
 let lastPeerPaths: string[] = [];

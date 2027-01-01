@@ -27,7 +27,7 @@ it('leads with search over public research and keeps paid Miner access secondary
 
 it('shows library numbers and the topic ranking only from server data, never invented figures', () => {
   const page = readFileSync('src/pages/index.astro', 'utf8');
-  expect(page).toContain("import { getReportStats } from '../services/server/reportStats'");
+  expect(page).toContain("import { getRecentReports, getReportStats } from '../services/server/reportStats'");
   expect(page).toMatch(/reportStats && reportStats\.reports > 0 &&[\s\S]*class="home-report-stats"/);
   expect(page).toMatch(/ranking\.length > 0 &&[\s\S]*class="home-topic-ranking"/);
   expect(page).toContain('data-report-topic={topic.tagId}');

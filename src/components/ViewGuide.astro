@@ -1,0 +1,13 @@
+---
+// How to read /reports, /macro and /stocks: text that stays on the page next to the live data (src/scripts/site/viewGuides.ts).
+import { VIEW_GUIDES, type GuideView } from '../scripts/site/viewGuides';
+interface Props { view: GuideView }
+const { view } = Astro.props;
+const LANGS = [['zh', 'zh-Hant'], ['en', 'en']] as const;
+---
+<section class="view-guide in-both" aria-labelledby="view-guide-title" data-view-guide={view}>
+  <h4 id="view-guide-title" class="section-title">怎麼讀這一頁</h4>
+  {LANGS.map(([lang, code]) => <div class="view-guide-parts" lang={code}>
+    {VIEW_GUIDES[view].map(part => <section><h5>{part.title[lang]}</h5>{part.body.map(text => <p>{text[lang]}</p>)}</section>)}
+  </div>)}
+</section>

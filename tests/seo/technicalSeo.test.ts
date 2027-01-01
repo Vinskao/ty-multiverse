@@ -1,3 +1,4 @@
+import { VIEW_GUIDES } from '../../src/scripts/site/viewGuides';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -64,9 +65,30 @@ describe('technical SEO metadata', () => {
   });
 });
 
-// 2026-11-14 AdSense "low value content": these three serve the homepage's server HTML, so they stay out of the index.
-it('marks the reports, macro and stocks views noindex', () => {
+// 2027-01-01 AdSense "low value content": these three used to send the homepage's HTML and hide most of it with CSS. Each now sends
+// only its own zone, with text of its own, and is in the index again (docs/SEO.md).
+describe('the reports, macro and stocks views are pages of their own', () => {
   const page = readFileSync('src/pages/index.astro', 'utf8');
-  expect(page).toContain('indexable={!view}');
-  for (const view of ['reports', 'macro', 'stocks']) expect(readFileSync(`src/pages/${view}.astro`, 'utf8')).toContain(`view="${view}"`);
+  it('leave every other zone out of the HTML instead of hiding it', () => {
+    expect(page).not.toContain('indexable={!view}');
+    for (const view of ['reports', 'macro', 'stocks']) {
+      expect(readFileSync(`src/pages/${view}.astro`, 'utf8')).toContain(`view="${view}"`);
+      expect(page).toContain(`{(!view || view === '${view}') && <section class="home-zone" id="zone-${view}"`);
+      expect(page).toContain(`<ViewGuide view="${view}" />`);
+    }
+    for (const home of ['<AssetsHome />', '<section class="home-zone" id="zone-other"', '<main class="wrapper', '<HomeContact />']) expect(page, home).toContain(`{!view && ${home}`);
+    expect(page).toMatch(/\{!view && <>\s*<HealthRecord \/>/);
+  });
+  it('have real content in the HTML before any script runs', () => {
+    expect(page).toContain('<RecentReports reports={recentReports} />');
+    expect(page).toContain('<MacroChainsText />');
+    expect(page).toContain('set:html={peerComparisonHtml(firstPeers, true)}');
+  });
+  it('explain themselves at length in both languages', () => {
+    for (const parts of Object.values(VIEW_GUIDES)) {
+      const said = parts.flatMap(part => [part.title, ...part.body]);
+      expect(said.map(({ zh }) => zh).join('').length).toBeGreaterThan(500);
+      expect(said.filter(({ zh, en }) => !zh || !en || /[\u4e00-\u9fff]/.test(en))).toEqual([]);
+    }
+  });
 });

@@ -149,3 +149,18 @@ flowchart LR
 依台灣 Benchmark 環節整理母標題與子標題。先測試離子植入、CMP 與 AI 封裝標題，再加入規劃中的目錄。研究報告區由 Astro 伺服器向 Maya 讀取公司與官方年報位置，沿用既有內網 URL，不需額外憑證。報告 API 不可用時提示未載入，研究報告庫仍可使用。
 
 測試 `node node_modules/vitest/vitest.mjs run tests/learn`。部署後驗收 `/reports#benchmark` 和 `/learn` 半導體選單。
+
+## 每堂課的例子（2027-01-01）
+
+三個步驟下方多一段「用例子弄懂」，內容在 `src/scripts/learn/lessonDepth.ts`，以課程 id 對應，只由伺服器讀取。每堂課至少四段，用假設的數字算一次或用一小段程式說明，中英文都要有；例子裡的數字要自己驗算過。
+
+```mermaid
+flowchart LR
+  Lessons[lessons.ts 三個步驟] --> Page[learn/lesson.astro]
+  Depth[lessonDepth.ts 例子] --> Page
+  Page --> Both[同一頁輸出中英文，依語言顯示]
+```
+
+## 開發方法
+
+先在 `tests/learn/lessons.test.ts` 要求每堂課都有例子、兩種語言與最低字數，再寫內容。新增課程時少了例子，測試會擋下來。

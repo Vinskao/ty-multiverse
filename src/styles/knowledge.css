@@ -51,6 +51,8 @@
 .knowledge-article{min-width:0}
 .knowledge-article .knowledge-article .knowledge-split .knowledge-prose{margin:1.5rem 0}
 .knowledge-article-facts{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.5rem;color:var(--gray-300);font-variant-numeric:tabular-nums}
+.knowledge-owner{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;max-width:76ch;margin:2rem auto;padding-top:1.5rem;border-top:1px solid var(--gray-700);color:var(--gray-300);line-height:1.8}
+.knowledge-readings{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin-bottom:1rem;color:var(--gray-300);line-height:1.8}
 .knowledge-prose{max-width:76ch;margin:3rem auto;font-size:1.05rem;line-height:1.95;overflow-wrap:anywhere}
 .knowledge-prose :is(h1,h2,h3,h4){color:var(--gray-0);line-height:1.5;margin:2.5rem 0 1rem}
 .knowledge-prose h1{font-size:1.9rem}

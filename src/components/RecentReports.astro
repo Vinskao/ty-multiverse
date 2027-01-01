@@ -1,0 +1,14 @@
+---
+// The first reports of /reports as the server knows them, so the page has something to read before the browser draws the whole
+// library over it (renderMarketReports replaces these cards). Claims are written in Chinese and stay that way, like in the library.
+import type { RecentReport } from '../scripts/market/recentReports';
+interface Props { reports: RecentReport[] }
+const { reports } = Astro.props;
+const DIRECTION = { tailwind: '順風', neutral: '中性', headwind: '逆風' } as const;
+---
+{reports.map(report => <article class="market-report-card">
+  <h5 lang="zh-Hant">{report.title}</h5>
+  <p>{report.meta}</p>
+  {report.claims.map(claim => <p class="market-report-claim">{`p.${claim.page} · `}<span>{DIRECTION[claim.direction]}</span>{' · '}<span lang="zh-Hant">{claim.claim}</span></p>)}
+  {report.source && <p><a href={report.source} target="_blank" rel="noopener noreferrer">查看原文</a></p>}
+</article>)}

@@ -3,6 +3,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { learnCatalog, lessonPath, lessonPlace } from '../../scripts/learn/catalog';
 import { lesson, type Both } from '../../scripts/learn/lessons';
+import { LESSON_DEPTH } from '../../scripts/learn/lessonDepth';
 const { lesson: id = '' } = Astro.params;
 const place = lessonPlace(id), content = lesson(id);
 if (!place || !content) return Astro.redirect('/learn/', 302);
@@ -48,6 +49,10 @@ const following = next && { href: lessonPath(next.id), name: next.title, lead: '
               </li>)}</ul>
             </div>
           </div>
+        </div>
+        <div class="lesson-depth">
+          <h2>{t('用例子弄懂', 'Work through it')}</h2>
+          {LESSON_DEPTH[id].map(part => <section><h3>{say(part.title)}</h3>{part.body.map(text => <p>{say(text)}</p>)}</section>)}
         </div>
         <p class="lesson-source">{t('資料來源：', 'Source: ')}<a href={content.source.url} target="_blank" rel="noopener noreferrer">{say(content.source.name)}</a></p>
       </article>;

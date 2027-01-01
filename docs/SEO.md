@@ -4,6 +4,7 @@
 
 - 正式網域固定為 `https://tymultiverse.cc`。所有共用版型頁面輸出正式網域 canonical；canonical 會移除 query/hash，避免追蹤參數與 About 語言參數形成重複 URL。
 - 公開入口（首頁、關於、知識庫、學習中心、API 規格與已發布知識文章）可以索引。登入、管理、個人工作區、遊戲模組、錯誤頁與服務故障頁輸出 `noindex`；不在 sitemap 列出。
+- `/reports/`、`/macro/`、`/stocks/` 與首頁共用 `index.astro`，但伺服器只輸出該頁自己的區塊（2027-01-01）。資料載入前就有內容：報告主張（`RecentReports`）、邏輯鏈文字（`MacroChainsText`）、同業比較表與閱讀說明（`ViewGuide`）。瀏覽器程式載入後會換成完整的互動版本，因此這三頁可以索引，也列在 sitemap。
 - Sitemap 由 SSR route 產生，因 Astro sitemap integration 無法列出 SSR 動態路由。固定公開頁即使文章服務暫時離線仍會輸出；文章資料可用時再附上符合 slug 格式的公開文章 URL。
 - `robots.txt` 指向 sitemap 並減少 API 路徑的爬取。機器可讀的籌碼摘要與 `llms.txt` 保持可被明確請求，但透過 `X-Robots-Tag` 避免成為搜尋結果頁。
 - 共用 head 提供描述、canonical、Open Graph、X/Twitter 大型分享卡片與可縮放 viewport。首頁使用 `WebSite` JSON-LD 指定「TY 市場研究室」站名；沒有編造公司地址、評論、價格或金融服務資格。

@@ -7,13 +7,13 @@ import { stockNames } from '../../services/server/stockNames';
 import ArticleSidebar from '../../components/ArticleSidebar.astro';
 import MermaidLoader from '../../components/MermaidLoader.astro';
 import { articleTopic } from '../../scripts/work/articleTopic';
-import { sortArticles } from '../../scripts/work/catalog';
+import { blogCatalog } from '../../scripts/work/catalog';
 import { articleStructuredData, isDailyReading } from '../../scripts/seo/articleSeo';
 const slug = Astro.params.slug || '';
 let article;
 let status = 200;
 let catalog = [];
-try { catalog = sortArticles((await readBlog()).map((row) => ({ id: row.id, data: { ...row, category: articleTopic(row), publishDate: new Date(row.publishDate) } }))); } catch { /* the list stays empty; the article below still loads */ }
+try { catalog = blogCatalog(await readBlog()).all; } catch { /* the list stays empty; the article below still loads */ }
 if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) status = 404;
 else {
   try { article = await readBlog(`articles/${slug}`); }
@@ -35,6 +35,7 @@ const asked = day ? `reading:${day}` : `article:${slug.slice(0, 80)}`;
     {article ? <>
       <div class="knowledge-article-facts"><time datetime={article.publishDate}>{article.publishDate.slice(0,10)}</time><div class="knowledge-tags">{article.tags.map(tag => <span>{tag}</span>)}</div></div>
       <article class="knowledge-prose" set:html={html} />
+      <p class="knowledge-owner"><span>{marketReading ? '每日精讀由 AI 依公開資料撰寫，審核通過才發布。TY Multiverse 由 Wavo 經營。' : 'TY Multiverse 由 Wavo 經營。'}</span><a href="/about/">關於作者</a><a href="/contact/">回報錯誤</a></p>
       <div data-feedback-end={asked}></div>
       {marketReading && <nav class="knowledge-header-links" aria-label="Research tools">
         <a href="/reports/#market-reports" data-i18n="home.zoneReports">研究報告</a>

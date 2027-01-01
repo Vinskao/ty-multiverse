@@ -1,0 +1,25 @@
+---
+// The macro chains in words, from the same file as the drawn ones (macroLogicGraph.json). The browser replaces this with the cards and
+// their charts (renderMacroChains), so the text is what a reader without scripts, or a search engine, gets of this page.
+import graph from '../storages/macroLogicGraph.json';
+type Both = { zh: string; en: string };
+const titles = new Map<string, Both>([...graph.nodes, ...graph.focus].map(node => [node.id, node.title]));
+const next = (id: string) => graph.edges.filter(edge => edge.from === id);
+---
+<div class="macro-chains-text in-both">
+  {(['zh', 'en'] as const).map(lang => <div lang={lang === 'zh' ? 'zh-Hant' : 'en'}>
+    {graph.rows.map(row => <section>
+      <h5>{row.title[lang]}</h5>
+      <p>{row.thesis[lang]}</p>
+      <dl>{graph.nodes.filter(node => node.row === row.id).map(node => <div>
+        <dt>{node.title[lang]}</dt>
+        <dd>{node.question[lang]}</dd>
+        {next(node.id).map(edge => <dd>→ {titles.get(edge.to)?.[lang]}{lang === 'zh' ? '：' : ': '}{edge.mechanism[lang]}</dd>)}
+      </div>)}</dl>
+    </section>)}
+    <section>
+      <h5>{lang === 'zh' ? '最後收斂到股票的焦點' : 'Where the chains meet: what moves stocks'}</h5>
+      <dl>{graph.focus.map(node => <div><dt>{node.title[lang]}</dt><dd>{node.question[lang]}</dd></div>)}</dl>
+    </section>
+  </div>)}
+</div>

@@ -129,6 +129,11 @@ html[lang="en"] .lesson-body:not([lang="en"]), html:not([lang="en"]) .lesson-bod
 .lesson-answers button[data-shown="wrong"] { border-style: dashed; color: var(--gray-200); }
 .lesson-answers button[data-shown="wrong"]::before { content: '✕ ' / ''; }
 .lesson-answers p { margin: .25rem 0 .5rem; padding-inline: 1rem; color: var(--gray-200); font-size: .95rem; }
+.lesson-depth { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--gray-800); }
+.lesson-depth h2 { margin: 0 0 1.5rem; font-size: 1.25rem; line-height: 1.4; }
+.lesson-depth section { max-width: 70ch; margin-bottom: 2rem; }
+.lesson-depth h3 { margin: 0 0 .5rem; color: var(--gray-0); font-size: 1.25rem; line-height: 1.5; }
+.lesson-depth p { margin: 0 0 .75rem; }
 .lesson-source { margin: 2rem 0 0; color: var(--gray-300); font-size: .875rem; }
 .lesson-source a { color: inherit; }
 :is(.learn-overview, .lesson) :is(a, button, summary):focus-visible { outline: 2px solid var(--accent-regular); outline-offset: 3px; }

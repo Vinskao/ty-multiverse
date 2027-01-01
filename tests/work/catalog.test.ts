@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { filterArticles, sortArticles } from '../../src/scripts/work/catalog';
+import { blogCatalog, filterArticles, sortArticles } from '../../src/scripts/work/catalog';
 
 const old = { id: 'java', data: { title: 'Java', description: '基礎筆記', category: 'Java', tags: ['JVM'], publishDate: new Date('2024-01-01') } };
 const recent = { id: 'engineering', data: { title: '工程紀錄', description: 'SSR 與驗證', category: 'Engineering', tags: ['Astro'], publishDate: new Date('2026-10-27') } };
@@ -18,6 +19,30 @@ describe('knowledge catalog', () => {
     expect(filterArticles([old, recent], 'Astro', 'Java')).toEqual([]);
     expect(filterArticles([old, recent], '', '')).toHaveLength(2);
     expect(filterArticles([], '', '')).toEqual([]);
+  });
+});
+
+// 2027-01-01: a reading comes out every day, and in plain date order they filled the first screen of the blog and of every article's sidebar.
+describe('written articles come before the daily readings', () => {
+  const row = (id: string, publishDate: string, tags: string[] = []) => ({ id, title: id, description: '', tags, publishDate });
+  const rows = [row('daily-reading-2026-12-31', '2026-12-31', ['Daily Reading']), row('redis', '2026-10-01', ['Redis']), row('daily-reading-2026-12-30', '2026-12-30'), row('astro-ssr', '2026-12-01', ['Astro'])];
+  it('keeps each kind newest first and loses none', () => {
+    const { all, articles, readings } = blogCatalog(rows);
+    expect(all.map(({ id }) => id)).toEqual(['astro-ssr', 'redis', 'daily-reading-2026-12-31', 'daily-reading-2026-12-30']);
+    expect([articles.length, readings[0].id]).toEqual([2, 'daily-reading-2026-12-31']);
+  });
+  it('files a reading under market research everywhere, never under software engineering', () => {
+    expect(blogCatalog(rows).readings.map(({ data }) => data.category)).toEqual(['市場研究', '市場研究']);
+  });
+  it('is the order of the list, the sidebar and the home page', () => {
+    expect(readFileSync('src/pages/work.astro', 'utf8')).toContain('blogCatalog(await readBlog())');
+    expect(readFileSync('src/pages/work/[...slug].astro', 'utf8')).toContain('blogCatalog(await readBlog()).all');
+    expect(readFileSync('src/services/server/homePublicReads.ts', 'utf8')).toMatch(/homeArticles[\s\S]{0,160}!isDailyReading\(row\)/);
+  });
+  it('says who runs the site under every article and keeps the editor link for the admin', () => {
+    const article = readFileSync('src/pages/work/[...slug].astro', 'utf8');
+    expect(article).toMatch(/class="knowledge-owner"[\s\S]*href="\/about\/"[\s\S]*href="\/contact\/"/);
+    expect(readFileSync('src/pages/work.astro', 'utf8')).toMatch(/data-palais-admin hidden href="\/work\/manage"/);
   });
 });
 

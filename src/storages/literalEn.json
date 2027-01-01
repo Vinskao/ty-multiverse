@@ -1663,5 +1663,15 @@
   "載入提示": "Loading",
   "等資料、圖表和按鈕都用同一種提示，太久會說明，不會一直轉。": "Data, charts and buttons all wait in the same way; a long wait is explained and never runs for ever.",
   "推送時檢查，漏掉提示的新功能會被擋下": "Checked on every push; a new feature without it is stopped",
-  "再試一次": "Try again"
+  "再試一次": "Try again",
+  "怎麼讀這一頁": "How to read this page",
+  "每日精讀由 AI 依公開資料撰寫，審核通過才發布。TY Multiverse 由 Wavo 經營。": "Daily readings are written by AI from public material and published only after review. TY Multiverse is run by Wavo.",
+  "TY Multiverse 由 Wavo 經營。": "TY Multiverse is run by Wavo.",
+  "關於作者": "About the author",
+  "回報錯誤": "Report a mistake",
+  "每日精讀排在文章之後，也可以從分類選「市場研究」。": "Daily readings come after the articles. You can also choose “Market research” under categories.",
+  "最新一篇每日精讀": "The latest daily reading",
+  "公開的法說、財報、SEC 申報與研究文章，整理成一條條附頁碼與出處的主張，並標出順風或逆風。": "Public earnings calls, financial reports, SEC filings and research articles, split into claims with a page, a source and a tailwind or headwind mark.",
+  "從通膨、利率、流動性、景氣到台灣出口，沿著六條邏輯鏈看總體經濟如何影響股價的獲利與本益比。": "From inflation, rates, liquidity and growth to Taiwan’s exports: six chains that show how the economy reaches company earnings and valuations.",
+  "把價格、法人、融資融券、股權分散、財報與同業放在同一頁，看一家公司值不值得繼續研究。": "Price, institutions, margin trading, ownership, financials and peers on one page, to see whether a company deserves more research."
 }
