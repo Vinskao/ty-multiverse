@@ -34,6 +34,10 @@ describe('the page', () => {
     expect(html).toContain('2026 年 11 月，200 項裡有 2 項');
     expect(inflationHtml(data(), false)).toContain('Spreading');
   });
+  it('shows two decimals where an item crossed 3%, so 3.05% to 2.95% does not read as 3.1% to 3.0%', () => {
+    const html = inflationHtml({ ...data(), items: [item('Eggs', 2.9512, 3.0549)] }, true);
+    expect(html).toContain('3.05% 變成 2.95%');
+  });
   it('never lets a name from the file become markup', () => expect(inflationHtml(data(), true)).not.toContain('<b>line</b>'));
   it('says a missing number is missing', () => expect(inflationHtml(data([...withEnd(50, 51, 52), month('2026-11', 56, { housing: null })].slice(-40)), true)).toMatch(/居住<\/dt><dd><strong>—/));
   it('has the same words in both languages', () => expect(Object.keys(inflationWords(false))).toEqual(Object.keys(inflationWords(true))));

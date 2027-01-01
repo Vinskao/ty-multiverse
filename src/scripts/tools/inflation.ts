@@ -105,7 +105,7 @@ ${TICKS.filter(tick => tick <= top).map(tick => `<span class="breadth-axis" styl
 
 function crossed(title: string, items: Item[], zh: boolean): string {
   const words = inflationWords(zh), shown = items.slice(0, 8);
-  return `<section><h2>${title}</h2>${shown.length ? `<ul class="breadth-crossed">${shown.map(item => `<li><span>${safe(itemName(item.name, zh))}</span><small>${words.was(change(item.lastMonth), change(item.change))}</small></li>`).join('')}</ul>${items.length > shown.length ? `<p class="tool-note">${words.more(items.length - shown.length)}</p>` : ''}` : `<p class="tool-note">${words.nobody}</p>`}</section>`;
+  return `<section><h2>${title}</h2>${shown.length ? `<ul class="breadth-crossed">${shown.map(item => `<li><span>${safe(itemName(item.name, zh))}</span><small>${words.was(change(item.lastMonth, 2), change(item.change, 2))}</small></li>`).join('')}</ul>${items.length > shown.length ? `<p class="tool-note">${words.more(items.length - shown.length)}</p>` : ''}` : `<p class="tool-note">${words.nobody}</p>`}</section>`;
 }
 
 const table = (kind: string, head: string[], rows: string[][]) => `<table class="breadth-table" data-kind="${kind}"><thead><tr>${head.map(cell => `<th scope="col">${cell}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((cell, i) => `<td data-name="${head[i + 1]}">${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
