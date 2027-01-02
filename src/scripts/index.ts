@@ -411,7 +411,6 @@ export function drawMarketHistoryChart(targetId: string, points: MarketHistoryPo
 // Each broker's target prices, drawn on the price chart as one line per broker (same axis as the price).
 type BrokerTargets = { actions: TargetAction[]; views: TargetView[]; epsEstimates?: EpsSnapshot[] };
 const brokerTargetCache = new Map<string, BrokerTargets>();
-let brokerDetailsKey = '';
 function brokerTargetIdentity(instrument: DashboardInstrument | null | undefined) {
     if (!instrument) return null;
     const taiwan = isTaiwanInstrument(instrument);
@@ -449,14 +448,15 @@ function drawMarketOHLCVolumeChart(targetId: string, points: MarketHistoryPoint[
         targets: futures || crypto || !identity ? undefined : brokerTargetCache.get(`${identity.market}:${identity.code}`)?.actions,
         forwardEps: futures || crypto || !identity ? undefined : brokerTargetCache.get(`${identity.market}:${identity.code}`)?.epsEstimates,
     });
-    // The broker table and report views under the chart; drawn once per instrument so a resize does not close an opened broker.
+    // The broker table and report views under the chart; drawn once per instrument and language, so a resize does not close an opened broker.
+    // The key stays on the element: after a visit to another page the element is new and has to be drawn again.
     const details = document.getElementById('market-targets-detail');
     const known = futures || !identity ? undefined : brokerTargetCache.get(`${identity.market}:${identity.code}`);
-    const detailsKey = known && identity ? `${identity.market}:${identity.code}` : '';
-    if (detailsKey !== brokerDetailsKey) {
-        brokerDetailsKey = detailsKey;
-        details?.replaceChildren();
-        if (known && details) {
+    const detailsKey = known && identity ? `${identity.market}:${identity.code}:${marketLocale()}` : '';
+    if (details && detailsKey !== (details.dataset.drawn ?? '')) {
+        details.dataset.drawn = detailsKey;
+        details.replaceChildren();
+        if (known) {
             const closes = priceCandles(points, sourceKeys, volumeField).map(candle => ({ date: candle.date, close: candle.close }));
             renderTargetDetails('market-targets-detail', { actions: known.actions, closes, views: known.views,
                 currency: ({ TW: 'TWD', US: 'USD', JP: 'JPY', KR: 'KRW' }[market] || market), zh: marketLocale() === 'zh-TW' });

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { firmColors, historyCloses, latestTargets, type TargetAction } from '../../src/scripts/market/priceTargets';
 import { renderTargetDetails } from '../../src/scripts/market/targetDetails';
@@ -123,4 +124,23 @@ describe('broker target lines on the price chart', () => {
     expect(lines.map(line => line.firm)).toEqual(['乙', '丙', '甲']);
     expect(brokerTargetLines([], dates)).toEqual([]);
   });
+});
+
+// 2027-01-02: the daily language check found the broker note and the report views of /stocks still in the old language after a switch.
+it('draws the details again after a language switch or a visit to another page, not on a resize', () => {
+  const script = readFileSync('src/scripts/index.ts', 'utf8');
+  expect(script).toContain('${identity.market}:${identity.code}:${marketLocale()}');
+  expect(script).toContain("detailsKey !== (details.dataset.drawn ?? '')"); // on the element, so a new page starts empty
+  expect(script).not.toContain('let brokerDetailsKey');
+});
+
+it('writes the labels in the reader’s language and keeps the publisher as the report has it', () => {
+  const views = [{ ...view(3, '2026-11-12', 'tailwind', '愛德萬'), dateKind: 'recorded' as const }];
+  renderTargetDetails('targets-test', { actions: [], closes, currency: 'JPY', zh: false, views });
+  const head = document.querySelector('.market-target-view-list strong')!;
+  expect(head.textContent).toBe('2026-11-12 (recorded) · 愛德萬');
+  expect(head.querySelector('.market-target-view-publisher')!.textContent).toBe('愛德萬');
+  renderTargetDetails('targets-test', { actions: [], closes, currency: 'JPY', zh: false, views: [view(1, '2026-11-12', 'neutral', '')] });
+  expect(document.querySelector('.market-target-view-list strong')!.textContent).toContain('publisher not stated');
+  expect(document.querySelector('.market-target-view-publisher')).toBeNull();
 });

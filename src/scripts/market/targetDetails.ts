@@ -22,7 +22,10 @@ export function renderTargetDetails(targetId: string, options: Options) {
         const [zhLabel, enLabel, tone] = direction(view.direction);
         const badge = document.createElement('span'); badge.className = `market-target-view-badge ${tone}`; badge.textContent = zh ? zhLabel : enLabel;
         const kind = view.dateKind === 'recorded' ? (zh ? '（入庫日）' : ' (recorded)') : view.dateKind === 'data' ? (zh ? '（資料截點）' : ' (data date)') : '';
-        const head = document.createElement('strong'); head.textContent = `${view.date ?? (zh ? '未標日期' : 'undated')}${kind} · ${view.publisher || (zh ? '未標示出版者' : 'publisher not stated')}`;
+        const head = document.createElement('strong'); head.textContent = `${view.date ?? (zh ? '未標日期' : 'undated')}${kind} · `;
+        const publisher = document.createElement('span'); publisher.textContent = view.publisher || (zh ? '未標示出版者' : 'publisher not stated');
+        if (view.publisher) publisher.className = 'market-target-view-publisher'; // a name, kept as the report has it
+        head.append(publisher);
         const text = document.createElement('p'); text.textContent = view.claim;
         const source = document.createElement('small'); source.textContent = `《${view.title}》 p.${view.page} · ${view.evidence}`;
         li.append(badge, head, text, source);
