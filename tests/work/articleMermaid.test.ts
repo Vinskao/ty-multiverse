@@ -12,6 +12,20 @@ describe('article flowcharts', () => {
     expect(html).toContain('language-ts');
   });
 
+  // 2026-12-07 SEO check: /work/r2dbc served 12 <h1> (page title + every Markdown "#"). The header keeps the only <h1>.
+  it('keeps the page title as the only <h1> by moving article headings down one level', () => {
+    const html = renderArticle('# R2DBC 是什麼？\n\n## 基礎概念\n\n###### 深層\n\n```\n<h1>code</h1>\n```');
+    expect(html).not.toMatch(/<h1>/);
+    expect(html).toContain('<h2>R2DBC 是什麼？</h2>');
+    expect(html).toContain('<h3>基礎概念</h3>');
+    expect(html).toContain('<h6>深層</h6>');
+    expect(html).toContain('&lt;h1&gt;code&lt;/h1&gt;');
+  });
+
+  it('leaves articles that already start at "##" unchanged', () => {
+    expect(renderArticle('## 段落\n\n### 小節')).toBe('<h2>段落</h2>\n<h3>小節</h3>');
+  });
+
   const base = articleTemplate(new Date('2026-11-30T00:00:00Z')).replace('slug: new-article', 'slug: x');
   const chart = (label: string) => `\n\n## 流程\n\n\`\`\`mermaid\nflowchart TD\n  A["${label}"] --> B["回覆"]\n\`\`\`\n`;
 
